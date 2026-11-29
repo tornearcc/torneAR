@@ -52,6 +52,11 @@ export default function ChallengesInboxScreen() {
 
     useFocusEffect(useCallback(() => { loadInbox(); }, [loadInbox]));
 
+    // Misma ficha que se abre desde Ranking y Buscar.
+    function openOpponentTeam(teamId: string) {
+        router.push({ pathname: '/team-stats', params: { teamId, viewerTeamId: activeTeamId ?? '' } });
+    }
+
     async function handleAccept(c: ChallengeInboxEntry) {
         try {
             setActionLoading(c.challengeId);
@@ -219,12 +224,17 @@ export default function ChallengesInboxScreen() {
                                         <AppIcon family="material-community" name="shield" size={20} color="#869585" />
                                     </View>
                                 )}
-                                <View className="flex-1">
+                                <TouchableOpacity
+                                    className="flex-1"
+                                    onPress={() => openOpponentTeam(c.opponentTeamId)}
+                                    accessibilityRole="button"
+                                    accessibilityLabel={`Ver el equipo ${c.opponentTeamName}`}
+                                >
                                     <Text className="font-uiBold text-[13px] text-neutral-on-surface">{c.opponentTeamName}</Text>
                                     <Text className="font-ui text-[10px] text-neutral-on-surface-variant">
                                         {new Date(c.createdAt).toLocaleDateString('es-AR')} · {c.direction === 'RECIBIDO' ? 'Enviado por' : 'Por'} {c.creatorName.split(' ')[0]}
                                     </Text>
-                                </View>
+                                </TouchableOpacity>
                                 <View className={`rounded-full px-2.5 py-1 ${c.matchType === 'RANKING' ? 'bg-warning-tertiary/15' : 'bg-info-secondary/10'}`}>
                                     <Text className={`font-displayBlack text-[10px] uppercase tracking-wider ${c.matchType === 'RANKING' ? 'text-warning-tertiary' : 'text-info-secondary'}`}>
                                         {c.matchType === 'RANKING' ? '🏆 Ranking' : '🤝 Amistoso'}
@@ -232,8 +242,13 @@ export default function ChallengesInboxScreen() {
                                 </View>
                             </View>
 
-                            <View className="mb-3">
+                            <View className="mb-3 flex-row items-center justify-between">
                                 <Text className="font-ui text-[11px] text-neutral-on-surface-variant">Rating rival: <Text className="font-uiBold text-neutral-on-surface">{c.opponentElo}</Text></Text>
+                                {/* Antes había que salir a buscar al rival para saber quién te desafiaba (pedido de Agustín, 27/11). */}
+                                <TouchableOpacity onPress={() => openOpponentTeam(c.opponentTeamId)} className="flex-row items-center gap-1 py-1 pl-3" hitSlop={8}>
+                                    <Text className="font-uiBold text-[11px] text-brand-primary">Ver equipo</Text>
+                                    <AppIcon family="material-community" name="chevron-right" size={14} color="#53E076" />
+                                </TouchableOpacity>
                             </View>
 
                             {/* Recibido pendiente: Aceptar / Rechazar (sólo capitanía) */}
