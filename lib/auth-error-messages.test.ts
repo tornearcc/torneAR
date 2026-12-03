@@ -5,7 +5,16 @@ import { PASSWORD_MIN_LENGTH } from './schemas/authSchema';
 describe('getAuthErrorMessage', () => {
   it('maps invalid credentials', () => {
     const message = getAuthErrorMessage({ message: 'Invalid login credentials' }, 'login');
-    expect(message).toBe('Correo o contrasena incorrectos.');
+    expect(message).toContain('Correo o contraseña incorrectos.');
+    expect(message).toContain('Regístrate');
+  });
+
+  it('explica el rechazo por contraseña muy común', () => {
+    const message = getAuthErrorMessage(
+      { message: 'Password is known to be weak and easy to guess, please choose a different one.' },
+      'signup',
+    );
+    expect(message).toContain('muy fácil de adivinar');
   });
 
   it('maps email already registered', () => {
@@ -32,6 +41,11 @@ describe('getAuthErrorMessage', () => {
 });
 
 describe('getGenericSupabaseErrorMessage', () => {
+  it('explica que la imagen es muy pesada', () => {
+    const message = getGenericSupabaseErrorMessage({ message: 'The object exceeded the maximum allowed size' });
+    expect(message).toContain('muy pesada');
+  });
+
   it('maps network issues', () => {
     const message = getGenericSupabaseErrorMessage({ message: 'Failed to fetch' });
     expect(message).toBe('No hay conexion con el servidor. Verifica internet e intentalo nuevamente.');
