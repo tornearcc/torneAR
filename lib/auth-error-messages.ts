@@ -26,7 +26,15 @@ export function getAuthErrorMessage(error: unknown, mode: 'login' | 'signup' = '
   }
 
   if (msg.includes('invalid login credentials')) {
-    return 'Correo o contrasena incorrectos.';
+    // La pantalla abre en modo login: quien recién baja la app suele cargar sus
+    // datos ahí sin tener cuenta (72 rechazos entre el 02 y el 03/12/2026).
+    return 'Correo o contraseña incorrectos. Si todavía no tenés cuenta, tocá «Regístrate» abajo. Si te registraste con Google o Apple, entrá con ese botón.';
+  }
+
+  // Protección de contraseñas filtradas de Supabase. Sin este caso caía en el
+  // genérico y la persona no sabía qué corregir.
+  if (msg.includes('known to be weak')) {
+    return 'Esa contraseña es muy fácil de adivinar. Elegí otra, más larga o menos común.';
   }
 
   if (msg.includes('email not confirmed')) {
@@ -121,6 +129,11 @@ export function getGenericSupabaseErrorMessage(
 
   if (msg.includes('network request failed') || msg.includes('failed to fetch')) {
     return 'No hay conexion con el servidor. Verifica internet e intentalo nuevamente.';
+  }
+
+  // Storage: la foto supera el límite del bucket.
+  if (msg.includes('exceeded the maximum allowed size')) {
+    return 'La imagen es muy pesada. Elegí una más liviana.';
   }
 
   if (msg.includes('duplicate key value') || msg.includes('unique constraint')) {
