@@ -93,6 +93,7 @@ export function FilterModal({
           title="Filtrar por zona"
           clearLabel="Cualquier zona"
           onClear={() => setLocalZone(null)}
+          onBeforePlaceRequest={onClose}
         />
       }
     >

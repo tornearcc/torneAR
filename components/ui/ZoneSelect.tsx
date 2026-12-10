@@ -157,6 +157,11 @@ export interface ZoneSelectSheetProps {
   inline?: boolean;
   /** Abrir con el teclado desplegado. Por defecto no: con recientes se elige sin escribir. */
   autoFocus?: boolean;
+  /**
+   * Además de cerrar el sheet, lo que hay que cerrar antes de abrir el
+   * formulario de pedido de ciudad: el `<Modal>` que contiene un sheet `inline`.
+   */
+  onBeforePlaceRequest?: () => void;
 }
 
 export function ZoneSelectSheet({
@@ -173,7 +178,12 @@ export function ZoneSelectSheet({
   suggestedLabel = 'Tu zona',
   inline = false,
   autoFocus = false,
+  onBeforePlaceRequest,
 }: ZoneSelectSheetProps) {
+  const closeForPlaceRequest = () => {
+    onClose();
+    onBeforePlaceRequest?.();
+  };
   const [query, setQuery] = useState('');
   const { recent, remember } = useRecentZones();
   const keyboardHeight = useKeyboardHeight();
@@ -396,13 +406,24 @@ export function ZoneSelectSheet({
               </Text>
               {/* Antes, el que no encontraba su ciudad (sobre todo en el
                   registro) abandonaba sin que nos enteráramos. */}
-              <MissingPlaceLink kind="zona" surface="zone_select" query={query} variant="card" />
+              <MissingPlaceLink
+                kind="zona"
+                surface="zone_select"
+                query={query}
+                variant="card"
+                onBeforeNavigate={closeForPlaceRequest}
+              />
             </View>
           }
           ListFooterComponent={
             rows.length > 0 ? (
               <View className="px-5 pb-2 pt-1">
-                <MissingPlaceLink kind="zona" surface="zone_select" query={hasQuery ? query : null} />
+                <MissingPlaceLink
+                  kind="zona"
+                  surface="zone_select"
+                  query={hasQuery ? query : null}
+                  onBeforeNavigate={closeForPlaceRequest}
+                />
               </View>
             ) : null
           }

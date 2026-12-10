@@ -51,6 +51,7 @@ export function RankingFilterModal({ visible, onClose, filters, onApply }: Props
                     title="Filtrar por zona"
                     clearLabel="Global (todas)"
                     onClear={() => setLocalFilters(prev => ({ ...prev, zone: null }))}
+                    onBeforePlaceRequest={onClose}
                 />
             }
         >

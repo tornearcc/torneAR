@@ -295,6 +295,7 @@ export function ProposalModal({ visible, matchType = 'RANKING', onClose, onSubmi
             title="Zona del partido"
             options={zoneOptions}
             optionsLoading={!zonesLoaded}
+            onBeforePlaceRequest={onClose}
           />
         </>
       }
@@ -433,7 +434,7 @@ export function ProposalModal({ visible, matchType = 'RANKING', onClose, onSubmi
                 Todavía no hay zonas con complejos cargados.
               </Text>
             </View>
-            <MissingPlaceLink kind="cancha" surface="proposal" variant="card" />
+            <MissingPlaceLink kind="cancha" surface="proposal" variant="card" onBeforeNavigate={onClose} />
           </View>
         ) : (
           <View className="mb-4">
@@ -515,7 +516,12 @@ export function ProposalModal({ visible, matchType = 'RANKING', onClose, onSubmi
                 ))}
               </View>
             )}
-            <MissingPlaceLink kind="cancha" surface="proposal" zone={selectedZoneName} />
+            <MissingPlaceLink
+              kind="cancha"
+              surface="proposal"
+              zone={selectedZoneName}
+              onBeforeNavigate={onClose}
+            />
             <View className="mb-4" />
           </>
         )}
