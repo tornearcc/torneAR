@@ -1,5 +1,6 @@
 // tornear/lib/schemas/authSchema.ts
 import * as z from 'zod';
+import { isWeakPassword } from '@/lib/auth-hints';
 
 /**
  * Largo minimo de contrasena. FUENTE UNICA DE VERDAD del cliente.
@@ -36,11 +37,19 @@ export const signInSchema = z.object({
 /**
  * REGISTRO — espejo exacto de la regla del server.
  */
+/**
+ * Contraseña nueva (registro y recuperación). Además del largo, frena en el
+ * cliente las que la protección de contraseñas filtradas de Supabase rechaza
+ * seguro: 80 registros cayeron ahí del 03/12 al 10/12, recién al tocar «Crear».
+ */
+const newPasswordField = z
+  .string()
+  .min(PASSWORD_MIN_LENGTH, `La contraseña debe tener al menos ${PASSWORD_MIN_LENGTH} caracteres`)
+  .refine((value) => !isWeakPassword(value), 'Esa contraseña es muy fácil de adivinar. Sumale letras y números.');
+
 export const signUpSchema = z.object({
   email: emailField,
-  password: z
-    .string()
-    .min(PASSWORD_MIN_LENGTH, `La contraseña debe tener al menos ${PASSWORD_MIN_LENGTH} caracteres`),
+  password: newPasswordField,
 });
 
 /**
@@ -52,9 +61,7 @@ export const signUpSchema = z.object({
  */
 export const updatePasswordSchema = z
   .object({
-    password: z
-      .string()
-      .min(PASSWORD_MIN_LENGTH, `La contraseña debe tener al menos ${PASSWORD_MIN_LENGTH} caracteres`),
+    password: newPasswordField,
     confirmPassword: z.string().min(1, 'Repetí la contraseña'),
   })
   .refine((data) => data.password === data.confirmPassword, {
