@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CityRequestForm } from '@/components/place-request/CityRequestForm';
@@ -60,19 +60,23 @@ export default function PlaceRequestModal() {
     }
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-    fetchMyVenueRequests()
-      .then((rows) => {
-        if (!cancelled) setMyRequests(rows);
-      })
-      .catch((error) => {
-        Logger.warn('No se pudieron cargar los pedidos propios', { scope: 'place-request.load', error });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  // Al volver a la pantalla (por ejemplo desde la notificación de que se
+  // resolvió un pedido) se recarga, así «Mis pedidos» no queda viejo.
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
+      fetchMyVenueRequests()
+        .then((rows) => {
+          if (!cancelled) setMyRequests(rows);
+        })
+        .catch((error) => {
+          Logger.warn('No se pudieron cargar los pedidos propios', { scope: 'place-request.load', error });
+        });
+      return () => {
+        cancelled = true;
+      };
+    }, []),
+  );
 
   const toggleFormat = (format: TeamFormatValue) =>
     setFormats((prev) => (prev.includes(format) ? prev.filter((f) => f !== format) : [...prev, format]));

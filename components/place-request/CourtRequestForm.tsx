@@ -71,6 +71,7 @@ export function CourtRequestForm(props: Props) {
           placeholder="Elegí la zona"
           title="Zona de la cancha"
           suggestedValue={props.suggestedZone}
+          hidePlaceRequest
         />
       </View>
 
