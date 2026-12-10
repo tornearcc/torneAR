@@ -4916,6 +4916,8 @@ export type Database = {
         | "DISPUTA_RESUELTA"
         | "DENUNCIA_NUEVA"
         | "ANUNCIO"
+        | "PROPUESTA_PARTIDO"
+        | "MENSAJE_PARTIDO"
       player_position:
         | "CUALQUIERA"
         | "ARQUERO"
@@ -5121,6 +5123,8 @@ export const Constants = {
         "DISPUTA_RESUELTA",
         "DENUNCIA_NUEVA",
         "ANUNCIO",
+        "PROPUESTA_PARTIDO",
+        "MENSAJE_PARTIDO",
       ],
       player_position: [
         "CUALQUIERA",

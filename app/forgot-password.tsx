@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { HeroButton } from '@/components/ui/HeroButton';
 import { getGenericSupabaseErrorMessage } from '@/lib/auth-error-messages';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { GlobalLoader } from '@/components/GlobalLoader';
 import { sendPasswordReset } from '@/lib/auth-data';
@@ -13,7 +13,9 @@ import { useMinimumVisible } from '@/hooks/useMinimumVisible';
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
-  const [email, setEmail] = useState('');
+  // Viene precargado desde el login cuando la persona no pudo entrar.
+  const { email: emailParam } = useLocalSearchParams<{ email?: string }>();
+  const [email, setEmail] = useState(typeof emailParam === 'string' ? emailParam : '');
   const [loading, setLoading] = useState(false);
   const { showAlert, AlertComponent } = useCustomAlert();
   // Flag de presentación; el guard de reentrada sigue siendo `loading`.

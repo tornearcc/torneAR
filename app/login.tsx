@@ -31,6 +31,8 @@ import {
 } from '@/lib/schemas/authSchema';
 import { LegalConsentCheckbox } from '@/components/ui/LegalConsentCheckbox';
 import { LegalLinksNotice } from '@/components/ui/LegalLinksNotice';
+import { AppIcon } from '@/components/ui/AppIcon';
+import { emailDomain, suggestEmailFix } from '@/lib/auth-hints';
 
 export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
@@ -44,6 +46,11 @@ export default function LoginScreen() {
   // Consentimiento legal. Sólo aplica al registro: una cuenta que ya existe
   // aceptó al crearse y volver a pedírselo en cada login no aporta nada.
   const [acceptedLegal, setAcceptedLegal] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  // Logins rechazados por credenciales en esta visita. Con uno ya se ofrecen
+  // los atajos a «Crear cuenta» y «Recuperar contraseña» (292 rechazos del
+  // 03/12 al 10/12: mucha gente nueva carga sus datos en «Iniciar sesión»).
+  const [failedLogins, setFailedLogins] = useState(0);
 
   const { showAlert, AlertComponent } = useCustomAlert();
 
@@ -104,7 +111,7 @@ export default function LoginScreen() {
   // 6 caracteres deben poder entrar), registro exige PASSWORD_MIN_LENGTH.
   // RHF reasigna control._options en cada render, asi que cambiar el resolver
   // al alternar de modo toma efecto en la validacion siguiente.
-  const { control, handleSubmit, clearErrors, formState: { errors } } = useForm<AuthFormData>({
+  const { control, handleSubmit, clearErrors, setValue, getValues, formState: { errors } } = useForm<AuthFormData>({
     resolver: zodResolver(isLogin ? signInSchema : signUpSchema),
     // `onTouched`: el error de contraseña corta desaparece apenas se corrige, en
     // vez de quedar colgado hasta el próximo envío.
@@ -126,6 +133,7 @@ export default function LoginScreen() {
   // En registro el consentimiento es parte de la validez del formulario: sin él
   // no hay alta posible, así que gatea el botón igual que un campo incompleto.
   const canSubmit = schemaValid && (isLogin || acceptedLegal);
+  const emailFix = suggestEmailFix(values.email ?? '');
 
   // Red de seguridad: la retención del guard se suelta al cerrar el modal, pero
   // si la pantalla se desmonta antes por cualquier vía, dejarla puesta bloquearía
@@ -136,7 +144,19 @@ export default function LoginScreen() {
   // "debe tener al menos 8 caracteres" queda colgado despues de volver a login.
   const toggleMode = () => {
     clearErrors();
+    setFailedLogins(0);
     setIsLogin((prev) => !prev);
+  };
+
+  // Atajos después de un login rechazado. «Crear cuenta» conserva el correo y
+  // la contraseña cargados: quien no tenía cuenta no tiene que tipear de nuevo.
+  const goToSignup = () => {
+    clearErrors();
+    setFailedLogins(0);
+    setIsLogin(false);
+  };
+  const goToRecovery = () => {
+    router.push({ pathname: '/forgot-password', params: { email: getValues('email') } });
   };
 
   // 3. La función onSubmit recibe directamente los datos validados
@@ -200,11 +220,16 @@ export default function LoginScreen() {
     if (error) {
       // Supabase devuelve el fallo de credenciales como valor, no como throw: sin
       // esto, un login rechazado no dejaría ninguna huella en telemetría.
+      const invalidCredentials = isLogin && (error.message ?? '').toLowerCase().includes('invalid login credentials');
+      if (invalidCredentials) setFailedLogins((n) => n + 1);
       Logger.warn('Autenticación rechazada', {
         scope: 'login.onSubmit',
         mode: isLogin ? 'login' : 'signup',
         status: error.status,
         reason: error.message,
+        // Sólo el dominio, para ver si son errores de tipeo (gmial.com…).
+        emailDomain: emailDomain(data.email),
+        attempt: invalidCredentials ? failedLogins + 1 : undefined,
       });
       showAlert('Error de autenticacion', getAuthErrorMessage(error, isLogin ? 'login' : 'signup'));
     }
@@ -325,6 +350,17 @@ export default function LoginScreen() {
               )}
             />
             {errors.email && <Text className="text-red-500 text-xs mt-1">{errors.email.message}</Text>}
+            {emailFix && (
+              <TouchableOpacity
+                onPress={() => setValue('email', emailFix, { shouldValidate: true })}
+                className="mt-2"
+                accessibilityRole="button"
+              >
+                <Text className="font-ui text-xs text-warning-tertiary">
+                  ¿Quisiste decir <Text className="font-uiBold">{emailFix}</Text>? Tocá para corregirlo.
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
 
           <View>
@@ -333,15 +369,29 @@ export default function LoginScreen() {
               control={control}
               name="password"
               render={({ field: { onChange, onBlur, value } }) => (
-                <TextInput
-                  className={`w-full rounded-xl border px-4 py-4 text-neutral-on-surface ${errors.password ? 'border-red-500' : 'border-neutral-outline-variant/15'} bg-surface-low`}
-                  placeholder="••••••••"
-                  placeholderTextColor="#BCCBB9"
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  value={value}
-                  secureTextEntry
-                />
+                <View className="justify-center">
+                  <TextInput
+                    className={`w-full rounded-xl border py-4 pl-4 pr-12 text-neutral-on-surface ${errors.password ? 'border-red-500' : 'border-neutral-outline-variant/15'} bg-surface-low`}
+                    placeholder="••••••••"
+                    placeholderTextColor="#BCCBB9"
+                    onBlur={onBlur}
+                    onChangeText={onChange}
+                    value={value}
+                    secureTextEntry={!showPassword}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                  />
+                  {/* Ver la contraseña: en el celular un error de tipeo no se ve
+                      y termina en «Correo o contraseña incorrectos». */}
+                  <TouchableOpacity
+                    onPress={() => setShowPassword((v) => !v)}
+                    className="absolute right-3 p-1"
+                    accessibilityRole="button"
+                    accessibilityLabel={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  >
+                    <AppIcon name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color="#BCCBB9" />
+                  </TouchableOpacity>
+                </View>
               )}
             />
             {errors.password && <Text className="text-red-500 text-xs mt-1">{errors.password.message}</Text>}
@@ -350,17 +400,34 @@ export default function LoginScreen() {
                 de que el server rechace la contrasena. */}
             {!isLogin && !errors.password && (
               <Text className="font-ui mt-1 text-xs text-neutral-outline">
-                Mínimo {PASSWORD_MIN_LENGTH} caracteres.
+                Mínimo {PASSWORD_MIN_LENGTH} caracteres, con letras y números. Evitá cosas como 12345678 o boca1234.
               </Text>
             )}
 
-            {isLogin && (
-              <TouchableOpacity onPress={() => router.push('/forgot-password')} className="mt-2 items-end">
+            {isLogin && failedLogins === 0 && (
+              <TouchableOpacity onPress={goToRecovery} className="mt-2 items-end">
                 <Text className="font-uiBold text-xs text-brand-primary">¿Olvidaste tu contraseña?</Text>
               </TouchableOpacity>
             )}
           </View>
         </View>
+
+        {isLogin && failedLogins > 0 && (
+          <View className="mb-6 rounded-xl border border-warning-tertiary/30 bg-surface-container p-4">
+            <Text className="font-uiBold mb-1 text-sm text-neutral-on-surface">¿No podés entrar?</Text>
+            <Text className="font-ui mb-3 text-xs text-neutral-on-surface-variant">
+              Si es tu primera vez, todavía no tenés cuenta: creala con estos mismos datos.
+            </Text>
+            <View className="flex-row gap-3">
+              <TouchableOpacity onPress={goToSignup} className="flex-1 items-center rounded-lg bg-brand-primary py-3">
+                <Text className="font-uiBold text-sm text-surface-base">Crear cuenta</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={goToRecovery} className="flex-1 items-center rounded-lg border border-neutral-outline/40 py-3">
+                <Text className="font-uiBold text-sm text-neutral-on-surface">Recuperar contraseña</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
 
         {!isLogin && (
           <LegalConsentCheckbox
