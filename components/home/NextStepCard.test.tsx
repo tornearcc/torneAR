@@ -22,17 +22,39 @@ describe('NextStepCard (rediseño etapa 1)', () => {
     const onAction = vi.fn();
     render(
       <NextStepCard
-        next={{ kind: 'COMPLETE_TEAM', team: { id: 't1', name: 'Los Pibes', inviteCode: 'K7P2QX', shieldUrl: null, members: 2, needed: 7, format: 'FUTBOL_7' } }}
+        next={{ kind: 'COMPLETE_TEAM', team: { id: 't1', name: 'Los Pibes', inviteCode: 'K7P2QX', shieldUrl: null, members: 2, needed: 5, format: 'FUTBOL_7' } }}
         onAction={onAction}
       />,
     );
     expect(screen.getByText('Completá Los Pibes')).toBeTruthy();
-    expect(screen.getByText('Son 2 de 7. Un F7 necesita 7 para jugar.')).toBeTruthy();
-    expect(screen.getAllByText('+')).toHaveLength(5);
+    expect(screen.getByText('Te faltan 3 para poder jugar un F7. El día del partido podés sumar un invitado.')).toBeTruthy();
+    expect(screen.getAllByText('+')).toHaveLength(3);
     fireEvent.click(screen.getByText('Invitar a mis amigos'));
     expect(onAction).toHaveBeenCalledWith('invite');
     fireEvent.click(screen.getByText('Copiar'));
     expect(onAction).toHaveBeenCalledWith('copy_code');
+  });
+
+  it('equipo incompleto con jugadores libres en su zona: botón para verlos', () => {
+    const onAction = vi.fn();
+    render(
+      <NextStepCard
+        next={{ kind: 'COMPLETE_TEAM', team: { id: 't1', name: 'Los Pibes', inviteCode: 'K7P2QX', shieldUrl: null, members: 1, needed: 3, format: 'FUTBOL_5', zone: 'Palermo', playersLookingInZone: 4 } }}
+        onAction={onAction}
+      />,
+    );
+    fireEvent.click(screen.getByText('Ver 4 jugadores de Palermo que buscan equipo'));
+    expect(onAction).toHaveBeenCalledWith('find_players');
+  });
+
+  it('sin jugadores libres en la zona, no hay botón', () => {
+    render(
+      <NextStepCard
+        next={{ kind: 'COMPLETE_TEAM', team: { id: 't1', name: 'Los Pibes', inviteCode: 'K7P2QX', shieldUrl: null, members: 1, needed: 3, format: 'FUTBOL_5', zone: 'Palermo', playersLookingInZone: 0 } }}
+        onAction={vi.fn()}
+      />,
+    );
+    expect(screen.queryByText(/que busca/)).toBeNull();
   });
 
   it('equipo listo: «Buscar rival»', () => {

@@ -93,8 +93,8 @@ export interface HomeViewData {
 
 /**
  * Equipo que el usuario capitanea (o subcapitanea) con menos jugadores que los
- * que pide su formato (rediseño, etapa 1). Inicio lo muestra como «Completá tu
- * equipo · n de N».
+ * que hacen falta para confirmar un partido en su formato (embudo 10/12; antes
+ * era el equipo completo). Inicio lo muestra como «Completá tu equipo».
  */
 export interface HomeIncompleteTeam {
   id: string;
@@ -102,6 +102,10 @@ export interface HomeIncompleteTeam {
   inviteCode: string;
   shieldUrl: string | null;
   members: number;
+  /** Miembros para poder CONFIRMAR un partido en su formato (embudo 10/12), no el equipo completo. */
   needed: number;
   format: TeamFormat | null;
+  /** Zona del equipo y cuántos jugadores de ahí buscan equipo en el Mercado (embudo 10/12). Opcionales por los tests. */
+  zone?: string | null;
+  playersLookingInZone?: number;
 }

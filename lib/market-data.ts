@@ -15,7 +15,7 @@ export async function fetchMarketViewData(
 
   const [teamPosts, playerPosts, managedTeams, myTeamIds] = await Promise.all([
     fetchTeamPosts(selectedPosition, zone),
-    fetchPlayerPosts(selectedPosition, undefined),
+    fetchPlayerPosts(selectedPosition, undefined, zone),
     fetchUserManagedTeams(profile.auth_user_id),
     fetchAllUserTeamIds(profile.id),
   ]);

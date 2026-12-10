@@ -112,11 +112,20 @@ describe('fetchIncompleteCaptainTeam (rediseño etapa 1)', () => {
     id, name: `Equipo ${id}`, invite_code: 'AB12CD34', is_active: true, preferred_format: format, shield_url: null, ...extra,
   });
 
+  // format_rules y app_settings como en producción (F5 arranca con 4, F7 con 6;
+  // 1 lugar de invitado): para jugar hacen falta 3 en F5 y 5 en F7.
   function mockTables(members: { team_id: string }[], teams: unknown, teamError: unknown = null) {
-    from.mockImplementation(((table: string) =>
-      table === 'team_members'
-        ? createQueryBuilder({ data: members, error: null })
-        : createQueryBuilder({ data: teams, error: teamError })) as never);
+    from.mockImplementation(((table: string) => {
+      if (table === 'team_members') return createQueryBuilder({ data: members, error: null });
+      if (table === 'format_rules')
+        return createQueryBuilder({
+          data: [{ format: 'FUTBOL_5', min_players_to_start: 4 }, { format: 'FUTBOL_7', min_players_to_start: 6 }],
+          error: null,
+        });
+      if (table === 'app_settings') return createQueryBuilder({ data: { value: '1' }, error: null });
+      if (table === 'market_player_posts') return createQueryBuilder({ data: null, error: null, count: 4 } as never);
+      return createQueryBuilder({ data: teams, error: teamError });
+    }) as never);
   }
 
   it('sin equipos que gestione (solo jugador), ni consulta', async () => {
@@ -125,15 +134,23 @@ describe('fetchIncompleteCaptainTeam (rediseño etapa 1)', () => {
     expect(from).not.toHaveBeenCalled();
   });
 
-  it('un F5 con 3 jugadores está incompleto: 3 de 5', async () => {
-    mockTables([{ team_id: 't1' }, { team_id: 't1' }, { team_id: 't1' }], [fila('t1', 'FUTBOL_5')]);
+  // Embudo 10/12: la meta es la que pide el servidor para confirmar un partido
+  // (3 en F5), no el F5 completo. Con 3 ya pueden jugar: Inicio pasa a «Buscá rival».
+  it('un F5 con 2 jugadores está incompleto: 2 de 3 para jugar', async () => {
+    mockTables([{ team_id: 't1' }, { team_id: 't1' }], [fila('t1', 'FUTBOL_5', { zone: 'Palermo' })]);
     expect(await fetchIncompleteCaptainTeam('p1', ['t1'])).toEqual({
-      id: 't1', name: 'Equipo t1', inviteCode: 'AB12CD34', shieldUrl: null, members: 3, needed: 5, format: 'FUTBOL_5',
+      id: 't1', name: 'Equipo t1', inviteCode: 'AB12CD34', shieldUrl: null, members: 2, needed: 3, format: 'FUTBOL_5',
+      zone: 'Palermo', playersLookingInZone: 4,
     });
   });
 
-  it('con 5 o más en un F5, no está incompleto', async () => {
-    mockTables(Array.from({ length: 6 }, () => ({ team_id: 't1' })), [fila('t1', 'FUTBOL_5')]);
+  it('sin zona no cuenta jugadores libres', async () => {
+    mockTables([{ team_id: 't1' }], [fila('t1', 'FUTBOL_5')]);
+    expect(await fetchIncompleteCaptainTeam('p1', ['t1'])).toMatchObject({ zone: null, playersLookingInZone: 0 });
+  });
+
+  it('con 3 en un F5 ya pueden jugar: no está incompleto', async () => {
+    mockTables(Array.from({ length: 3 }, () => ({ team_id: 't1' })), [fila('t1', 'FUTBOL_5')]);
     expect(await fetchIncompleteCaptainTeam('p1', ['t1'])).toBeNull();
   });
 
@@ -144,7 +161,7 @@ describe('fetchIncompleteCaptainTeam (rediseño etapa 1)', () => {
 
   it('con varios incompletos, el que tiene menos lugares por llenar', async () => {
     mockTables(
-      [{ team_id: 't1' }, ...Array.from({ length: 6 }, () => ({ team_id: 't2' }))],
+      [{ team_id: 't1' }, ...Array.from({ length: 4 }, () => ({ team_id: 't2' }))],
       [fila('t1', 'FUTBOL_5'), fila('t2', 'FUTBOL_7')],
     );
     expect((await fetchIncompleteCaptainTeam('p1', ['t1', 't2']))?.id).toBe('t2');

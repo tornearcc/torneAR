@@ -5,7 +5,7 @@ import { TeamShield } from '@/components/ui/TeamShield';
 import type { HomeNextStep } from '@/lib/home-next-step';
 
 /** A dónde lleva cada botón de la tarjeta. La pantalla resuelve la navegación. */
-export type NextStepTarget = 'join_code' | 'team_create' | 'invite' | 'copy_code' | 'pending' | 'match' | 'find_rival';
+export type NextStepTarget = 'join_code' | 'team_create' | 'invite' | 'copy_code' | 'find_players' | 'pending' | 'match' | 'find_rival';
 
 interface Props {
   next: HomeNextStep;
@@ -31,6 +31,11 @@ export function NextStepCard({ next, onAction, matchDateLabel }: Props) {
       <Body next={next} onAction={onAction} matchDateLabel={matchDateLabel} />
     </View>
   );
+}
+
+/** «FUTBOL_7» → «F7». Sin formato, el de un F5 (mismo default que la meta). */
+function formatShort(format: string | null): string {
+  return format ? format.replace('FUTBOL_', 'F') : 'F5';
 }
 
 function Title({ children }: { children: React.ReactNode }) {
@@ -73,7 +78,7 @@ function Body({ next, onAction, matchDateLabel }: Props) {
       return (
         <View>
           <Title>Completá {team.name}</Title>
-          <Detail>{`Son ${team.members} de ${team.needed}. Un F${team.needed} necesita ${team.needed} para jugar.`}</Detail>
+          <Detail>{`Te ${free === 1 ? 'falta 1' : `faltan ${free}`} para poder jugar un ${formatShort(team.format)}. El día del partido podés sumar un invitado.`}</Detail>
           <View className="mt-4 flex-row flex-wrap gap-2" accessibilityLabel={`${team.members} de ${team.needed} jugadores`}>
             {Array.from({ length: team.members }, (_, i) => (
               <View key={`m${i}`} className="h-11 w-11 rounded-full bg-brand-primary" />
@@ -85,6 +90,15 @@ function Body({ next, onAction, matchDateLabel }: Props) {
             ))}
           </View>
           <PrimaryButton label="Invitar a mis amigos" onPress={() => onAction('invite')} />
+          {!!team.playersLookingInZone && !!team.zone && (
+            <TouchableOpacity onPress={() => onAction('find_players')} activeOpacity={0.85} className="mt-2.5 h-12 items-center justify-center rounded-xl bg-surface-high px-3">
+              <Text className="font-uiBold text-center text-sm text-neutral-on-surface" numberOfLines={1}>
+                {team.playersLookingInZone === 1
+                  ? `Ver al jugador de ${team.zone} que busca equipo`
+                  : `Ver ${team.playersLookingInZone} jugadores de ${team.zone} que buscan equipo`}
+              </Text>
+            </TouchableOpacity>
+          )}
           <View className="mt-3 flex-row items-center justify-between rounded-xl bg-surface-base px-3.5 py-2.5">
             <Text className="font-ui text-[13px] text-neutral-on-surface-variant">
               Código <Text className="font-displayBlack text-xl tracking-widest text-neutral-on-surface">{team.inviteCode}</Text>

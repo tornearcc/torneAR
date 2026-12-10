@@ -171,6 +171,11 @@ export default function HomeScreen() {
       case 'join_code':
         router.push('/team-join');
         break;
+      case 'find_players': {
+        const zone = viewData?.incompleteTeam?.zone;
+        router.navigate({ pathname: '/(tabs)/market', params: { tab: 'jugadores', ts: String(Date.now()), ...(zone ? { zone } : {}) } });
+        break;
+      }
       case 'team_create':
         router.push('/team-create');
         break;
