@@ -9,7 +9,8 @@ import { useAuth } from '@/context/AuthContext';
 import { getGenericSupabaseErrorMessage } from '@/lib/auth-error-messages';
 import { getTeamCategoryLabel, getTeamFormatLabel } from '@/lib/team-options';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
-import { findTeamByCode, sendJoinRequest, TeamPreview } from '@/lib/team-join-data';
+import { fetchTeamsMissingPlayers, findTeamByCode, sendJoinRequest, TeamPreview } from '@/lib/team-join-data';
+import type { TeamMissingPlayers } from '@/lib/team-join-missing';
 import { Logger } from '@/lib/logger';
 import { normalizeTeamInviteCode } from '@/lib/team-invite-link';
 import { fetchTeamPosts, type MarketTeamPost } from '@/lib/market-api';
@@ -33,6 +34,33 @@ export default function TeamJoinScreen() {
   // Rediseño, etapa 2: debajo del código, los equipos de tu zona a los que les falta uno.
   const [teamPosts, setTeamPosts] = useState<MarketTeamPost[]>([]);
   const zone = profile?.zone ?? null;
+  const profileId = profile?.id ?? null;
+  const [teamsMissing, setTeamsMissing] = useState<TeamMissingPlayers[]>([]);
+  const scrollRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    if (!zone || !profileId) return;
+    let cancelled = false;
+    fetchTeamsMissingPlayers(zone, profileId)
+      .then((teams) => {
+        if (!cancelled) setTeamsMissing(teams);
+      })
+      .catch((error: unknown) => {
+        Logger.warn('No se pudieron cargar los equipos de la zona que necesitan jugadores', { scope: 'team-join.loadTeamsMissing', zone, error });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [zone, profileId]);
+
+  // Tocar un equipo de la lista lo deja elegido como si se hubiera buscado por
+  // código: misma tarjeta y mismo «Enviar solicitud», que avisa al capitán.
+  const handlePickTeam = (picked: TeamMissingPlayers) => {
+    const { members: _members, missing: _missing, ...preview } = picked;
+    Logger.info('Equipo elegido de la lista de la zona', { scope: 'team-join.handlePickTeam', teamId: picked.id, members: picked.members });
+    setTeam(preview);
+    scrollRef.current?.scrollTo({ y: 0, animated: true });
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -159,7 +187,7 @@ export default function TeamJoinScreen() {
         subtitle="Con el código de un amigo o buscando uno en tu zona."
       />
 
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 18, paddingBottom: 36 }}>
+      <ScrollView ref={scrollRef} className="px-4" contentContainerStyle={{ paddingTop: 18, paddingBottom: 36 }}>
         <View className="gap-4">
           <View>
             <Text className="font-uiBold mb-2 text-[15px] text-neutral-on-surface">¿Te pasaron un código?</Text>
@@ -198,6 +226,8 @@ export default function TeamJoinScreen() {
             posts={teamPosts}
             onOpenPost={() => router.navigate({ pathname: '/(tabs)/market', params: { tab: 'equipos', ts: String(Date.now()) } })}
             onPublish={() => router.push({ pathname: '/(modals)/market-create', params: { type: 'PLAYER' } })}
+            teamsMissing={teamsMissing}
+            onPickTeam={handlePickTeam}
           />
         )}
 

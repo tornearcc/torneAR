@@ -52,8 +52,11 @@ export function resolveHomeNextStep(data: NextStepInput): HomeNextStep {
   const matchAction = data.pendingActions.find((a) => MATCH_ACTIONS.includes(a.type));
   if (matchAction) return { kind: 'MATCH_ACTION', action: matchAction };
 
+  // Embudo 10/12: un PENDIENTE de un equipo que no llega al mínimo no se puede
+  // confirmar; el paso real es sumar gente (cae en COMPLETE_TEAM más abajo).
   const match = nextOpenMatch(data);
-  if (match) return { kind: 'NEXT_MATCH', match };
+  const blockedBySquad = match?.status === 'PENDIENTE' && data.incompleteTeam?.id === match.myTeamId;
+  if (match && !blockedBySquad) return { kind: 'NEXT_MATCH', match };
 
   const request = data.pendingActions.find((a) => a.type === 'TEAM_REQUEST');
   if (request) return { kind: 'TEAM_REQUEST', action: request };

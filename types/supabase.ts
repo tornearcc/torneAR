@@ -545,6 +545,7 @@ export type Database = {
           from_team_id: string
           id: string
           match_type: Database["public"]["Enums"]["match_type"] | null
+          reminder_sent_at: string | null
           status: Database["public"]["Enums"]["challenge_status"]
           to_team_id: string
           updated_at: string
@@ -555,6 +556,7 @@ export type Database = {
           from_team_id: string
           id?: string
           match_type?: Database["public"]["Enums"]["match_type"] | null
+          reminder_sent_at?: string | null
           status?: Database["public"]["Enums"]["challenge_status"]
           to_team_id: string
           updated_at?: string
@@ -565,6 +567,7 @@ export type Database = {
           from_team_id?: string
           id?: string
           match_type?: Database["public"]["Enums"]["match_type"] | null
+          reminder_sent_at?: string | null
           status?: Database["public"]["Enums"]["challenge_status"]
           to_team_id?: string
           updated_at?: string
@@ -4623,6 +4626,7 @@ export type Database = {
         Returns: Json
       }
       recalculate_team_fps: { Args: { p_team_id: string }; Returns: undefined }
+      remind_pending_challenges: { Args: never; Returns: number }
       remove_team_member: {
         Args: { p_profile_id: string; p_team_id: string }
         Returns: Json

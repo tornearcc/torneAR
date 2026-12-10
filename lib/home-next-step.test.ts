@@ -46,9 +46,28 @@ describe('resolveHomeNextStep', () => {
     },
   );
 
-  it.each(['PENDIENTE', 'CONFIRMADO', 'EN_VIVO'] as const)('sin acciones, el próximo partido (%s)', (status) => {
+  it.each(['CONFIRMADO', 'EN_VIVO'] as const)('sin acciones, el próximo partido (%s)', (status) => {
     const m = match(status);
     expect(resolveHomeNextStep(data({ upcomingMatches: [m], incompleteTeam: incomplete(2) }))).toEqual({ kind: 'NEXT_MATCH', match: m });
+  });
+
+  it('un partido PENDIENTE con el plantel completo es el próximo paso', () => {
+    const m = match('PENDIENTE');
+    expect(resolveHomeNextStep(data({ upcomingMatches: [m] }))).toEqual({ kind: 'NEXT_MATCH', match: m });
+  });
+
+  // Embudo 10/12: sin el plantel mínimo el partido no se puede confirmar; mostrar
+  // «tu próximo partido» escondía lo único que lo destraba.
+  it('un partido PENDIENTE de un equipo que no llega al mínimo → completar el equipo', () => {
+    const t = incomplete(2, 3);
+    expect(resolveHomeNextStep(data({ upcomingMatches: [match('PENDIENTE')], incompleteTeam: t })))
+      .toEqual({ kind: 'COMPLETE_TEAM', team: t });
+  });
+
+  it('si el incompleto es otro equipo, el partido PENDIENTE sigue primero', () => {
+    const m = match('PENDIENTE');
+    const otro = { ...incomplete(1, 3), id: 'otro' };
+    expect(resolveHomeNextStep(data({ upcomingMatches: [m], incompleteTeam: otro }))).toEqual({ kind: 'NEXT_MATCH', match: m });
   });
 
   it('un partido terminado no es el próximo', () => {

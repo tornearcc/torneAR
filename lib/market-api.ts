@@ -124,12 +124,19 @@ export async function fetchTeamPosts(positionFilter?: string, zoneFilter?: strin
 /**
  * Obtiene las publicaciones activas de jugadores que buscan equipo o partido.
  */
-export async function fetchPlayerPosts(positionFilter?: string, typeFilter?: string): Promise<MarketPlayerPost[]> {
+export async function fetchPlayerPosts(
+  positionFilter?: string,
+  typeFilter?: string,
+  zoneFilter?: string | null,
+): Promise<MarketPlayerPost[]> {
+  // Con zona, `!inner` para poder filtrar por la zona del perfil: el aviso no
+  // tiene columna propia (embudo 10/12: el capitán veía jugadores de todo el país).
+  const byZone = !!zoneFilter && zoneFilter !== 'CUALQUIERA';
   let query = supabase
     .from('market_player_posts')
     .select(`
       *,
-      profiles (
+      profiles${byZone ? '!inner' : ''} (
         id,
         full_name,
         avatar_url,
@@ -147,7 +154,9 @@ export async function fetchPlayerPosts(positionFilter?: string, typeFilter?: str
     query = query.eq('post_type', typeFilter as MarketPostType);
   }
 
-  // Note: market_player_posts has no zone column — zone filtering applies to team posts only.
+  if (byZone) {
+    query = query.eq('profiles.zone', zoneFilter);
+  }
 
   const { data, error } = await query;
   if (error) throw error;

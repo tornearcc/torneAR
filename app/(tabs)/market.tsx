@@ -53,10 +53,14 @@ export default function MarketScreen() {
   const [suggestedRivals, setSuggestedRivals] = useState<SuggestedRival[]>([]);
   const [suggestedLoading, setSuggestedLoading] = useState(true);
 
+  const [filterZone, setFilterZone] = useState<string | null>(null);
+
   // `?tab=rivales&ts=…` (Inicio › Buscar rival) abre la pestaña nueva. Se
   // ajusta durante el render, una vez por nonce: los params quedan pegados a
   // la tab, y sin `ts` una segunda entrada desde el Inicio no la reabriría.
-  const { tab: tabParam, ts: tabNonce } = useLocalSearchParams<{ tab?: string; ts?: string }>();
+  // `zone` (embudo 10/12): Inicio › «Ver jugadores de tu zona» abre la pestaña
+  // de jugadores ya filtrada por la zona del equipo.
+  const { tab: tabParam, ts: tabNonce, zone: zoneParam } = useLocalSearchParams<{ tab?: string; ts?: string; zone?: string }>();
   const tabParamKey = tabParam ? `${tabParam}:${tabNonce ?? ''}` : undefined;
   const [appliedTabParam, setAppliedTabParam] = useState<string | undefined>(undefined);
   if (tabParamKey !== appliedTabParam) {
@@ -64,12 +68,12 @@ export default function MarketScreen() {
     if (tabParam === 'rivales') setActiveTab('RIVALS_LOOKING');
     else if (tabParam === 'equipos') setActiveTab('TEAMS_LOOKING');
     else if (tabParam === 'jugadores') setActiveTab('PLAYERS_LOOKING');
+    if (zoneParam) setFilterZone(zoneParam);
   }
 
   const [rivalPosts, setRivalPosts] = useState<RivalPost[]>([]);
   const [rivalLoading, setRivalLoading] = useState(true);
 
-  const [filterZone, setFilterZone] = useState<string | null>(null);
   const [filterDays, setFilterDays] = useState<string[]>([]);
   const [filterSort, setFilterSort] = useState<'nearest' | 'recent'>('recent');
   const [showFilterModal, setShowFilterModal] = useState(false);

@@ -15,6 +15,12 @@ interface Props {
   onReject: () => void;
   onCounterPropose?: () => void;
   onCancelProposal?: () => void;
+  /**
+   * Embudo 10/12: por qué todavía no se puede aceptar (algún plantel no llega
+   * al mínimo). Con motivo, «Aceptar» queda apagado y el motivo a la vista, en
+   * vez de dejar tocar y rebotar con SQUAD_TOO_SMALL.
+   */
+  blockedReason?: string | null;
 }
 
 // Mismo criterio que el Tile de MatchDetailsSection: el valor de "Lugar" es
@@ -50,7 +56,7 @@ function formatFormat(fmt: string): string {
   return fmt.replace('FUTBOL_', 'F').replace('_', ' ');
 }
 
-export function ProposalSection({ proposal, myTeamId, canManage, onAccept, onReject, onCounterPropose, onCancelProposal }: Props) {
+export function ProposalSection({ proposal, myTeamId, canManage, onAccept, onReject, onCounterPropose, onCancelProposal, blockedReason }: Props) {
   const isFromMe = proposal.fromTeamId === myTeamId;
 
   return (
@@ -128,6 +134,10 @@ export function ProposalSection({ proposal, myTeamId, canManage, onAccept, onRej
           )}
         </View>
       ) : (
+        <View>
+        {blockedReason && (
+          <Text className="font-ui mb-2 text-center text-[13px] leading-5 text-warning-tertiary">{blockedReason}</Text>
+        )}
         <View className="flex-row gap-2">
           <TouchableOpacity
             onPress={onReject}
@@ -150,11 +160,13 @@ export function ProposalSection({ proposal, myTeamId, canManage, onAccept, onRej
 
           <TouchableOpacity
             onPress={onAccept}
+            disabled={!!blockedReason}
             activeOpacity={0.8}
-            className="flex-1 rounded-xl bg-brand-primary py-3"
+            className={`flex-1 rounded-xl py-3 ${blockedReason ? 'bg-brand-primary/30' : 'bg-brand-primary'}`}
           >
             <Text className="font-uiBold text-center text-sm text-[#003914]">Aceptar</Text>
           </TouchableOpacity>
+        </View>
         </View>
       )}
     </View>

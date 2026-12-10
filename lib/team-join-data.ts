@@ -2,6 +2,7 @@ import { supabase } from '@/lib/supabase';
 import { Logger } from '@/lib/logger';
 import { resolveShieldUrl } from '@/lib/supabase-storage';
 import { TeamCategory, TeamFormat, TeamRole } from '@/lib/team-options';
+import { pickTeamsMissingPlayers, type TeamMissingPlayers, type TeamRowForJoin } from '@/lib/team-join-missing';
 
 export type TeamPreview = {
   id: string;
@@ -108,4 +109,32 @@ export async function sendJoinRequest(
       error: notificationError,
     });
   }
+}
+
+/**
+ * Equipos de la zona a los que les faltan jugadores (embudo 10/12). Se miran
+ * los 200 más nuevos de la zona: alcanza para llenar la lista y evita traer
+ * todo el padrón en las zonas grandes. Ver `pickTeamsMissingPlayers`.
+ */
+export async function fetchTeamsMissingPlayers(zone: string, myProfileId: string, limit = 8): Promise<TeamMissingPlayers[]> {
+  const { data: teams, error } = await supabase
+    .from('teams')
+    .select('id, name, zone, category, preferred_format, elo_rating, shield_url, created_at')
+    .eq('zone', zone)
+    .eq('is_active', true)
+    .order('created_at', { ascending: false })
+    .limit(200);
+  if (error) throw error;
+  if (!teams || teams.length === 0) return [];
+
+  const { data: members, error: membersError } = await supabase
+    .from('team_members')
+    .select('team_id, profile_id')
+    .in('team_id', teams.map((t) => t.id));
+  if (membersError) throw membersError;
+
+  return pickTeamsMissingPlayers(teams as TeamRowForJoin[], members ?? [], myProfileId, limit).map((t) => ({
+    ...t,
+    shieldUrl: resolveShieldUrl(t.shieldUrl),
+  }));
 }
