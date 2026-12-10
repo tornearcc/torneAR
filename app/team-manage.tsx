@@ -12,6 +12,7 @@ import { TeamManageSkeleton } from '@/components/team-manage/TeamManageSkeleton'
 import { useAuth } from '@/context/AuthContext';
 import { useTeamStore } from '@/stores/teamStore';
 import { getGenericSupabaseErrorMessage } from '@/lib/auth-error-messages';
+import { resizeForUpload } from '@/lib/image-resize';
 import { Logger } from '@/lib/logger';
 import { shareTeamInvite } from '@/lib/share-team-invite';
 import { supabase } from '@/lib/supabase';
@@ -270,17 +271,16 @@ export default function TeamManageScreen() {
         mediaTypes: ['images'],
         allowsEditing: true,
         aspect: [1, 1],
-        // Igual que el avatar (useAvatarUpload): 0.5 para bajar el peso sin módulo nativo.
-        quality: 0.5,
+        // Igual que el avatar: el peso lo baja resizeForUpload (512 px, JPEG 0,8).
+        quality: 0.9,
       });
 
       if (result.canceled || !result.assets[0]) return;
 
-      const asset = result.assets[0];
-      const mimeType = asset.mimeType ?? 'image/jpeg';
+      const { uri, mimeType } = await resizeForUpload(result.assets[0]);
 
       setUploadingShield(true);
-      const base64 = await FileSystem.readAsStringAsync(asset.uri, { encoding: FileSystem.EncodingType.Base64 });
+      const base64 = await FileSystem.readAsStringAsync(uri, { encoding: FileSystem.EncodingType.Base64 });
       
       await uploadTeamShield(teamId, base64, mimeType);
 
