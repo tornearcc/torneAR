@@ -11,15 +11,20 @@ import {
 } from '@/components/place-request/CourtRequestForm';
 import { MyRequestsList } from '@/components/place-request/MyRequestsList';
 import { HeroButton } from '@/components/ui/HeroButton';
+import { OptionPickerDialog } from '@/components/ui/OptionPickerDialog';
 import { SecondaryHeader } from '@/components/ui/SecondaryHeader';
 import { useAuth } from '@/context/AuthContext';
 import { useUI } from '@/context/UIContext';
 import { getCheckinLocation } from '@/lib/checkin-location';
 import { Logger } from '@/lib/logger';
-import { type Province, venueRequestSchema } from '@/lib/schemas/venueRequestSchema';
+import { PROVINCES, type Province, venueRequestSchema } from '@/lib/schemas/venueRequestSchema';
 import { createVenueRequest, fetchMyVenueRequests, type MyVenueRequest } from '@/lib/venue-requests-api';
 
 type Kind = 'CANCHA' | 'CIUDAD';
+
+function isProvince(value: string): value is Province {
+  return (PROVINCES as readonly string[]).includes(value);
+}
 
 /**
  * «Sumar una cancha o ciudad» (10/12). Llega desde `MissingPlaceLink` con
@@ -42,6 +47,7 @@ export default function PlaceRequestModal() {
   const [gpsLoading, setGpsLoading] = useState(false);
   const [mapsUrl, setMapsUrl] = useState('');
   const [province, setProvince] = useState<Province | null>(null);
+  const [provincePickerOpen, setProvincePickerOpen] = useState(false);
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [myRequests, setMyRequests] = useState<MyVenueRequest[]>([]);
@@ -196,7 +202,7 @@ export default function PlaceRequestModal() {
               name={cityName}
               onNameChange={setCityName}
               province={province}
-              onProvinceChange={setProvince}
+              onOpenProvincePicker={() => setProvincePickerOpen(true)}
               notes={notes}
               onNotesChange={setNotes}
             />
@@ -209,6 +215,20 @@ export default function PlaceRequestModal() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <OptionPickerDialog
+        visible={provincePickerOpen}
+        title="Provincia"
+        options={PROVINCES}
+        searchable
+        searchPlaceholder="Buscá la provincia"
+        selected={province ?? undefined}
+        onClose={() => setProvincePickerOpen(false)}
+        onSelect={(value) => {
+          if (isProvince(value)) setProvince(value);
+          setProvincePickerOpen(false);
+        }}
+      />
     </SafeAreaView>
   );
 }
