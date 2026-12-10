@@ -73,6 +73,27 @@ describe('fetchPlayerPosts', () => {
     expect(builder.eq).toHaveBeenCalledWith('position', 'DELANTERO');
     expect(builder.eq).toHaveBeenCalledWith('post_type', 'BUSCA_EQUIPO');
   });
+
+  // Embudo 10/12: la zona es la del perfil de quien publica (el aviso no tiene columna zone).
+  it('con zona, filtra por la zona del perfil del jugador', async () => {
+    const builder = createQueryBuilder({ data: [], error: null });
+    supabaseMock.from.mockReturnValueOnce(builder);
+
+    await fetchPlayerPosts(undefined, undefined, 'Palermo');
+
+    expect(builder.select).toHaveBeenCalledWith(expect.stringContaining('profiles!inner'));
+    expect(builder.eq).toHaveBeenCalledWith('profiles.zone', 'Palermo');
+  });
+
+  it('sin zona, no exige perfil ni filtra', async () => {
+    const builder = createQueryBuilder({ data: [], error: null });
+    supabaseMock.from.mockReturnValueOnce(builder);
+
+    await fetchPlayerPosts();
+
+    expect(builder.select).toHaveBeenCalledWith(expect.not.stringContaining('!inner'));
+    expect(builder.eq).not.toHaveBeenCalledWith('profiles.zone', expect.anything());
+  });
 });
 
 describe('createTeamPost', () => {

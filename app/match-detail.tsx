@@ -59,6 +59,14 @@ import { ReportModal } from '@/components/reports/ReportModal';
 import type { MatchDetailViewData, MatchProposalFormData } from '@/components/matches/types';
 import { MatchStepper } from '@/components/matches/MatchStepper';
 import { MatchStatusBadge } from '@/components/matches/MatchStatusBadge';
+import { SquadShortBanner } from '@/components/matches/SquadShortBanner';
+import {
+  fetchMatchSquadStatus,
+  fetchTeamInviteCode,
+  proposalBlockedReason,
+  type MatchSquadStatus,
+} from '@/lib/match-squad-status';
+import { shareTeamInvite } from '@/lib/share-team-invite';
 
 export default function MatchDetailScreen() {
   const { matchId, myTeamId: paramTeamId, openProposalModal, openResultModal } = useLocalSearchParams<{
@@ -226,6 +234,55 @@ export default function MatchDetailScreen() {
     });
     return () => { cancelled = true; };
   }, [needsMixedRule, myTeamId, format]);
+
+  // Embudo 10/12: en PENDIENTE, ¿llegan los dos planteles al mínimo para
+  // confirmar? Con el formato de la propuesta activa (o el del partido). Se
+  // recalcula en cada carga (loadedAtTs) porque alguien pudo sumarse mientras.
+  const [squad, setSquad] = useState<{ key: string; status: MatchSquadStatus | null } | null>(null);
+  const [invitingSquad, setInvitingSquad] = useState(false);
+  const squadFormat = match?.activeProposal?.format ?? match?.format ?? null;
+  const squadTeams = match && myTeamId
+    ? match.teamA.id === myTeamId
+      ? { mine: match.teamA, rival: match.teamB }
+      : { mine: match.teamB, rival: match.teamA }
+    : null;
+  const squadKey = `${matchId}|${squadFormat}|${loadedAtTs}`;
+  const needsSquad = matchStatus === 'PENDIENTE' && !!squadFormat && !!squadTeams;
+  const squadStatus = squad?.key === squadKey ? squad.status : null;
+
+  useEffect(() => {
+    if (!needsSquad || !squadTeams || !squadFormat) return;
+    let cancelled = false;
+    void fetchMatchSquadStatus(squadTeams.mine, squadTeams.rival, squadFormat).then((status) => {
+      if (!cancelled) setSquad({ key: squadKey, status });
+    });
+    return () => { cancelled = true; };
+    // squadTeams se deriva de match y myTeamId; con la clave alcanza.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [needsSquad, squadKey]);
+
+  const handleInviteFromMatch = async () => {
+    if (!squadTeams || invitingSquad) return;
+    try {
+      setInvitingSquad(true);
+      const inviteCode = await fetchTeamInviteCode(squadTeams.mine.id);
+      if (!inviteCode) throw new Error('Sin código de invitación');
+      await shareTeamInvite({
+        team: { id: squadTeams.mine.id, name: squadTeams.mine.name, inviteCode },
+        profile: profile ?? null,
+        surface: 'match_squad_short',
+      });
+    } catch (error) {
+      Logger.error('No se pudo compartir la invitación desde el partido', {
+        scope: 'match-detail.handleInviteFromMatch',
+        matchId,
+        error,
+      });
+      showAlert('No se pudo compartir', getGenericSupabaseErrorMessage(error, 'Intenta nuevamente en unos segundos.'));
+    } finally {
+      setInvitingSquad(false);
+    }
+  };
 
   // Realtime: cuando el rival carga su resultado, el partido pasa a FINALIZADO
   // o EN_DISPUTA y esta pantalla se entera sin salir y volver a entrar.
@@ -576,6 +633,19 @@ export default function MatchDetailScreen() {
         {/* ─── PENDIENTE ─── */}
         {status === 'PENDIENTE' && (
           <>
+            {squadStatus && squadFormat && (
+              <SquadShortBanner
+                status={squadStatus}
+                formatLabel={squadFormat.replace('FUTBOL_', 'F')}
+                onInvite={() => void handleInviteFromMatch()}
+                inviting={invitingSquad}
+                onOpenChat={
+                  match.conversationId
+                    ? () => router.push({ pathname: '/(modals)/chat' as never, params: { conversationId: match.conversationId!, myTeamId } })
+                    : undefined
+                }
+              />
+            )}
             <MatchStepper step={2}>
             {match.activeProposal ? (
               <ProposalSection
@@ -586,6 +656,7 @@ export default function MatchDetailScreen() {
                 onReject={() => void handleRejectProposal()}
                 onCounterPropose={() => setShowProposalModal(true)}
                 onCancelProposal={() => void handleCancelProposal()}
+                blockedReason={squadStatus ? proposalBlockedReason(squadStatus, match.activeProposal.format) : null}
               />
             ) : (
               <View className="mt-4 rounded-2xl bg-surface-container p-4">

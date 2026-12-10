@@ -1,5 +1,5 @@
 // tornear/app/onboarding.tsx
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import {
   BackHandler,
   View,
@@ -177,6 +177,15 @@ export default function OnboardingScreen() {
     }, [step, loading]),
   );
 
+  // Paso 3: el botón «Comenzar» queda debajo de la cancha y del consentimiento,
+  // fuera de la pantalla en teléfonos chicos. Al elegir posición la gente
+  // esperaba que pasara algo y se quedaba trabada (DM del 03/12): bajamos solos.
+  const scrollRef = useRef<ScrollView>(null);
+  const choosePosition = (val: UserProfileFormData['position']) => {
+    setValue('position', val, { shouldValidate: true });
+    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 150);
+  };
+
   const handleNextStep = async () => {
     if (step === 1) {
       const valid = await trigger(['fullName', 'username', 'zone']);
@@ -277,6 +286,7 @@ export default function OnboardingScreen() {
       )}
 
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={{
           padding: 24,
           paddingBottom: 60,
@@ -430,13 +440,13 @@ export default function OnboardingScreen() {
 
             <PitchSelector
               value={selectedPosition}
-              onChange={(val) => setValue('position', val, { shouldValidate: true })}
+              onChange={choosePosition}
             />
 
             <View className="flex-row items-center justify-center mb-8">
               <TouchableOpacity
                 activeOpacity={0.9}
-                onPress={() => setValue('position', 'CUALQUIERA', { shouldValidate: true })}
+                onPress={() => choosePosition('CUALQUIERA')}
                 className={`px-8 py-3.5 rounded-full border ${
                   selectedPosition === 'CUALQUIERA'
                     ? 'bg-brand-primary border-[#003914]'

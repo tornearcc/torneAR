@@ -3,7 +3,7 @@ import { Logger } from '@/lib/logger';
 import { getSupabaseStorageUrl } from '@/lib/supabase-storage';
 import { fetchGuestMatchSides } from '@/lib/guest-matches-data';
 import { resolveBestFormatRanking, type FormatRankingRow } from '@/lib/team-ranking-format';
-import { playersNeeded } from '@/lib/home-next-step';
+import { fetchMembersToConfirm } from '@/lib/squad-requirements';
 import type { Database } from '@/types/supabase';
 import type {
   HomeViewData,
@@ -605,9 +605,24 @@ export async function fetchHomeViewData(profileId: string): Promise<HomeViewData
 }
 
 /**
- * De los equipos que la persona capitanea o subcapitanea, el que tiene menos
- * jugadores que los que pide su formato (rediseño, etapa 1: «Completá tu
- * equipo · n de N»). Si hay varios, el que está más cerca de completarse.
+ * Jugadores con un «busco equipo» activo cuya zona de perfil es `zone`. Embudo
+ * 10/12: 419 equipos incompletos tenían a alguien libre en su zona y nadie se
+ * los mostraba. Un error cuenta 0: es un extra de Inicio.
+ */
+async function countPlayersLookingInZone(zone: string): Promise<number> {
+  const { count, error } = await supabase
+    .from('market_player_posts')
+    .select('id, profiles!inner(zone)', { count: 'exact', head: true })
+    .eq('is_active', true)
+    .eq('post_type', 'BUSCA_EQUIPO')
+    .eq('profiles.zone', zone);
+  return error ? 0 : count ?? 0;
+}
+
+/**
+ * De los equipos que la persona capitanea o subcapitanea, el que no llega a los
+ * miembros que hacen falta para confirmar un partido en su formato (embudo
+ * 10/12; antes se pedía el equipo completo). Si hay varios, el que está más cerca de completarse.
  * Generaliza el «equipo de un solo integrante» de la Tanda 7. Un fallo acá
  * devuelve `null` y queda registrado: es un extra, no puede tirar abajo la Home.
  *
@@ -633,17 +648,24 @@ export async function fetchIncompleteCaptainTeam(
 
     const { data: teams, error: teamsError } = await supabase
       .from('teams')
-      .select('id, name, invite_code, is_active, preferred_format, shield_url')
+      .select('id, name, invite_code, is_active, preferred_format, shield_url, zone')
       .in('id', captainTeamIds);
     if (teamsError) throw teamsError;
 
+    // Embudo 10/12: la meta es poder JUGAR (lo que exige confirm_match_proposal),
+    // no el F5 completo. «1 de 5» espantaba; con 3 ya se confirma un partido.
+    const toPlay = await fetchMembersToConfirm();
+
     const incompletos = (teams ?? [])
       .filter((t) => t.is_active)
-      .map((t) => ({ t, members: countByTeam.get(t.id) ?? 0, needed: playersNeeded(t.preferred_format) }))
+      .map((t) => ({ t, members: countByTeam.get(t.id) ?? 0, needed: toPlay[t.preferred_format ?? 'FUTBOL_5'] }))
       .filter((x) => x.members < x.needed)
       .sort((x, y) => (x.needed - x.members) - (y.needed - y.members));
     const elegido = incompletos[0];
     if (!elegido) return null;
+
+    const zone = elegido.t.zone ?? null;
+    const playersLookingInZone = zone ? await countPlayersLookingInZone(zone) : 0;
 
     return {
       id: elegido.t.id,
@@ -653,6 +675,8 @@ export async function fetchIncompleteCaptainTeam(
       members: elegido.members,
       needed: elegido.needed,
       format: elegido.t.preferred_format,
+      zone,
+      playersLookingInZone,
     };
   } catch (error) {
     Logger.warn('No se pudo calcular el equipo incompleto para la Home', {
