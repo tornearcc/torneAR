@@ -4,7 +4,8 @@
 -- Cubre 20261210170000. Fixtures de seed_testing:
 --   · Beta United (…b0): capitán …0003.
 --   · Gamma Nuevo (…c0): capitán …0008.
---   · Alfa (…a0).
+--   · Alfa FC (…a0): capitán …0002.
+-- Un par de equipos solo puede tener un desafío ENVIADA (uq_challenges_active_pair).
 -- Al arrancar, los desafíos ENVIADA del seed pasan a «recién mandados» para
 -- que no entren en la corrida.
 --
@@ -24,12 +25,13 @@ update challenges set created_at = now() where status = 'ENVIADA';
 insert into challenges (id, from_team_id, to_team_id, created_by, status, match_type, created_at) values
   ('0f700000-0000-0000-0000-000000000001', '0c000000-0000-0000-0000-0000000000b0', '0c000000-0000-0000-0000-0000000000c0',
    '0b000000-0000-0000-0000-000000000003', 'ENVIADA', 'RANKING', now() - interval '3 days'),
-  ('0f700000-0000-0000-0000-000000000002', '0c000000-0000-0000-0000-0000000000c0', '0c000000-0000-0000-0000-0000000000b0',
-   '0b000000-0000-0000-0000-000000000008', 'ENVIADA', 'RANKING', now() - interval '1 day'),
+  ('0f700000-0000-0000-0000-000000000002', '0c000000-0000-0000-0000-0000000000a0', '0c000000-0000-0000-0000-0000000000c0',
+   '0b000000-0000-0000-0000-000000000002', 'ENVIADA', 'RANKING', now() - interval '1 day'),
   ('0f700000-0000-0000-0000-000000000003', '0c000000-0000-0000-0000-0000000000a0', '0c000000-0000-0000-0000-0000000000b0',
-   '0b000000-0000-0000-0000-000000000003', 'ENVIADA', 'AMISTOSO', now() - interval '9 days'),
-  ('0f700000-0000-0000-0000-000000000004', '0c000000-0000-0000-0000-0000000000a0', '0c000000-0000-0000-0000-0000000000c0',
-   '0b000000-0000-0000-0000-000000000003', 'ACEPTADA', 'AMISTOSO', now() - interval '3 days');
+   '0b000000-0000-0000-0000-000000000002', 'ENVIADA', 'AMISTOSO', now() - interval '9 days'),
+  -- Mismo par que el primero: uq_challenges_active_pair solo mira los ENVIADA.
+  ('0f700000-0000-0000-0000-000000000004', '0c000000-0000-0000-0000-0000000000c0', '0c000000-0000-0000-0000-0000000000b0',
+   '0b000000-0000-0000-0000-000000000008', 'ACEPTADA', 'AMISTOSO', now() - interval '3 days');
 
 select is(public.remind_pending_challenges(), 1, 'R-1 recuerda un solo desafío');
 
