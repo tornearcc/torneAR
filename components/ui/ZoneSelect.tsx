@@ -162,6 +162,11 @@ export interface ZoneSelectSheetProps {
    * formulario de pedido de ciudad: el `<Modal>` que contiene un sheet `inline`.
    */
   onBeforePlaceRequest?: () => void;
+  /**
+   * Oculta «¿No está tu ciudad?». Lo usa el propio formulario de pedido: desde
+   * ahí el atajo abría el mismo formulario encima de sí mismo.
+   */
+  hidePlaceRequest?: boolean;
 }
 
 export function ZoneSelectSheet({
@@ -179,6 +184,7 @@ export function ZoneSelectSheet({
   inline = false,
   autoFocus = false,
   onBeforePlaceRequest,
+  hidePlaceRequest = false,
 }: ZoneSelectSheetProps) {
   const closeForPlaceRequest = () => {
     onClose();
@@ -406,17 +412,19 @@ export function ZoneSelectSheet({
               </Text>
               {/* Antes, el que no encontraba su ciudad (sobre todo en el
                   registro) abandonaba sin que nos enteráramos. */}
-              <MissingPlaceLink
-                kind="zona"
-                surface="zone_select"
-                query={query}
-                variant="card"
-                onBeforeNavigate={closeForPlaceRequest}
-              />
+              {hidePlaceRequest ? null : (
+                <MissingPlaceLink
+                  kind="zona"
+                  surface="zone_select"
+                  query={query}
+                  variant="card"
+                  onBeforeNavigate={closeForPlaceRequest}
+                />
+              )}
             </View>
           }
           ListFooterComponent={
-            rows.length > 0 ? (
+            rows.length > 0 && !hidePlaceRequest ? (
               <View className="px-5 pb-2 pt-1">
                 <MissingPlaceLink
                   kind="zona"
@@ -586,6 +594,8 @@ export interface ZoneSelectFieldProps {
   suggestedValue?: string | null;
   /** Habilita la fila que limpia la selección. Para filtros. */
   clearLabel?: string;
+  /** Ver `ZoneSelectSheetProps.hidePlaceRequest`. */
+  hidePlaceRequest?: boolean;
 }
 
 /**
@@ -605,6 +615,7 @@ export function ZoneSelectField({
   title,
   suggestedValue,
   clearLabel,
+  hidePlaceRequest,
 }: ZoneSelectFieldProps) {
   const [open, setOpen] = useState(false);
 
@@ -627,6 +638,7 @@ export function ZoneSelectField({
         suggestedValue={suggestedValue}
         clearLabel={clearLabel}
         onClear={() => onChange(null)}
+        hidePlaceRequest={hidePlaceRequest}
       />
     </>
   );
