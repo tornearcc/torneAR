@@ -15,7 +15,7 @@
 -- ~14 pedidos por día hacían ruidoso un aviso por pedido).
 --
 -- Errores (el panel los traduce): NOT_AUTHORIZED, NOT_FOUND, NOT_PENDING,
--- WRONG_KIND, LOCATION_REQUIRED, OUT_OF_RANGE, REASON_REQUIRED, NAME_INVALID,
+-- WRONG_KIND, LOCATION_REQUIRED, OUT_OF_RANGE, INVALID_SOURCE, REASON_REQUIRED, NAME_INVALID,
 -- ZONE_REQUIRED, FORMATS_REQUIRED, VENUE_NOT_FOUND.
 -- ============================================================
 
@@ -173,23 +173,37 @@ BEGIN
 END;
 $function$;
 
--- ─── Ubicación desde el link de Maps ─────────────────────────────────────────
-CREATE OR REPLACE FUNCTION public.admin_set_venue_request_location(p_id uuid, p_lat numeric, p_lng numeric)
+-- ─── Ubicación: desde el link de Maps o corregida por el admin ───────────────
+-- p_source: 'MAPS_LINK' cuando el panel la sacó del link que pegó la persona;
+-- 'ADMIN' (default) cuando el admin la cargó o la corrigió a mano. Así el panel
+-- puede decir de dónde salen las coordenadas antes de aprobar.
+CREATE OR REPLACE FUNCTION public.admin_set_venue_request_location(
+  p_id uuid, p_lat numeric, p_lng numeric, p_source text DEFAULT 'ADMIN'
+)
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path TO ''
 AS $function$
+DECLARE
+  v_req public.venue_requests;
 BEGIN
   PERFORM public.venue_request_require_admin();
-  PERFORM public.venue_request_lock_pending(p_id, 'CANCHA');
+  v_req := public.venue_request_lock_pending(p_id, 'CANCHA');
+
+  IF p_source IS NULL OR p_source NOT IN ('ADMIN', 'MAPS_LINK')
+     OR (p_source = 'MAPS_LINK' AND v_req.maps_url IS NULL) THEN
+    RAISE EXCEPTION 'INVALID_SOURCE: origen de coordenadas inválido';
+  END IF;
 
   IF p_lat IS NULL OR p_lng IS NULL
      OR p_lat NOT BETWEEN -56 AND -21 OR p_lng NOT BETWEEN -74 AND -53 THEN
     RAISE EXCEPTION 'OUT_OF_RANGE: las coordenadas no caen en Argentina';
   END IF;
 
-  UPDATE public.venue_requests SET lat = p_lat, lng = p_lng WHERE id = p_id;
+  UPDATE public.venue_requests
+     SET lat = p_lat, lng = p_lng, location_source = p_source
+   WHERE id = p_id;
 END;
 $function$;
 
@@ -342,7 +356,7 @@ $function$;
 
 REVOKE ALL ON FUNCTION public.admin_list_venue_requests(text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.admin_count_pending_venue_requests() FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.admin_set_venue_request_location(uuid, numeric, numeric) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.admin_set_venue_request_location(uuid, numeric, numeric, text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.admin_approve_venue_request(uuid, text, text, uuid, public.team_format[]) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.admin_link_venue_request(uuid, uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.admin_reject_venue_request(uuid, text) FROM PUBLIC, anon;
@@ -350,7 +364,7 @@ REVOKE ALL ON FUNCTION public.admin_resolve_city_request(uuid, uuid) FROM PUBLIC
 
 GRANT EXECUTE ON FUNCTION public.admin_list_venue_requests(text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_count_pending_venue_requests() TO authenticated;
-GRANT EXECUTE ON FUNCTION public.admin_set_venue_request_location(uuid, numeric, numeric) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_set_venue_request_location(uuid, numeric, numeric, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_approve_venue_request(uuid, text, text, uuid, public.team_format[]) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_link_venue_request(uuid, uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_reject_venue_request(uuid, text) TO authenticated;

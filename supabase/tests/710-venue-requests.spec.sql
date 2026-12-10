@@ -17,7 +17,7 @@
 -- ============================================================
 
 begin;
-select plan(13);
+select plan(18);
 
 create temp table _z on commit drop as select id from zones order by name limit 1;
 grant select on _z to authenticated;
@@ -66,6 +66,31 @@ select lives_ok(
 select throws_ok(
   $$ insert into venue_requests (kind, name, province, status) values ('CIUDAD', 'Recreo', 'Catamarca', 'APROBADO') $$,
   '42501', null, 'V-5 no se inserta un pedido ya resuelto');
+
+-- V-9..V-12 (revisión final): el origen de las coordenadas no se puede falsear.
+-- Van antes de V-6 porque el trigger del límite corre antes que los checks.
+select throws_ok(
+  $$ insert into venue_requests (kind, name, zone_id, formats, lat, lng, maps_url, location_source)
+     values ('CANCHA', 'Spoof', (select id from _z), '{FUTBOL_5}', -34.6, -58.4,
+             'https://maps.app.goo.gl/abc', 'MAPS_LINK') $$,
+  '42501', null, 'V-9 un pedido con link no puede traer coordenadas propias');
+select throws_ok(
+  $$ insert into venue_requests (kind, name, zone_id, formats, lat, lng, maps_url, location_source)
+     values ('CANCHA', 'GPS con link', (select id from _z), '{FUTBOL_5}', -34.6, -58.4,
+             'https://maps.app.goo.gl/abc', 'GPS') $$,
+  '23514', null, 'V-10 GPS no lleva link');
+select throws_ok(
+  $$ insert into venue_requests (kind, name, zone_id, formats, lat, lng, location_source)
+     values ('CANCHA', 'Fuera', (select id from _z), '{FUTBOL_5}', -10, -58.4, 'GPS') $$,
+  '23514', null, 'V-11 coordenadas fuera de Argentina');
+select throws_ok(
+  $$ insert into venue_requests (kind, name, zone_id, formats, lat, lng)
+     values ('CANCHA', 'Sin origen', (select id from _z), '{FUTBOL_5}', -34.6, -58.4) $$,
+  '23514', null, 'V-12 cancha sin origen de la ubicación');
+select throws_ok(
+  $$ insert into venue_requests (kind, name, zone_id, formats, lat, lng, location_source)
+     values ('CANCHA', 'Admin falso', (select id from _z), '{FUTBOL_5}', -34.6, -58.4, 'ADMIN') $$,
+  '42501', null, 'V-13 el usuario no puede marcar coordenadas como cargadas por un admin');
 
 -- V-6: ya hay 2 pendientes; 3 más llegan a 5 y el 6.º se rechaza.
 select lives_ok(

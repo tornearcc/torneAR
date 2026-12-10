@@ -23,7 +23,7 @@
 -- ============================================================
 
 begin;
-select plan(31);
+select plan(34);
 
 create temp table _z on commit drop as
   select (select id from zones order by name limit 1) as z1,
@@ -107,7 +107,7 @@ select throws_like(
   $$ select public.admin_set_venue_request_location((select r2 from _ids), -10, -58) $$,
   '%OUT_OF_RANGE%', 'A-5 fuera de Argentina no se guarda');
 select lives_ok(
-  $$ select public.admin_set_venue_request_location((select r2 from _ids), -34.61, -58.41);
+  $$ select public.admin_set_venue_request_location((select r2 from _ids), -34.61, -58.41, 'MAPS_LINK');
      select public.admin_approve_venue_request((select r2 from _ids), 'cancha r2', null, (select z1 from _z), '{FUTBOL_5}') $$,
   'A-5 con coordenadas del link se aprueba');
 
@@ -183,6 +183,26 @@ select ok(
   not has_function_privilege('authenticated', 'public.notify_admins_venue_requests()', 'execute')
   and exists (select 1 from cron.job where jobname = 'notify-admins-venue-requests' and schedule = '0 14 * * *'),
   'A-9 resumen solo por cron, a las 14 UTC');
+
+-- A-10 / A-11 (revisión final): el admin corrige coordenadas antes de aprobar,
+-- y el pedido dice de dónde salieron.
+insert into venue_requests (id, profile_id, kind, name, zone_id, formats, lat, lng, location_source) values
+  ('0f710000-0000-0000-0000-000000000006', '0b000000-0000-0000-0000-000000000002', 'CANCHA', 'cancha r6',
+   (select z1 from _z), '{FUTBOL_5}', -34.6000, -58.4000, 'GPS');
+set local role authenticated;
+select lives_ok(
+  $$ select public.admin_set_venue_request_location('0f710000-0000-0000-0000-000000000006', -34.65, -58.45);
+     select public.admin_approve_venue_request('0f710000-0000-0000-0000-000000000006', 'cancha r6', null,
+                                               (select z1 from _z), '{FUTBOL_5}') $$,
+  'A-10 el admin corrige las coordenadas de un pedido con GPS y lo aprueba');
+reset role;
+select results_eq(
+  $$ select r.location_source, v.lat, v.lng from venue_requests r join venues v on v.id = r.venue_id
+      where r.id = '0f710000-0000-0000-0000-000000000006' $$,
+  $$ values ('ADMIN'::text, -34.6500000::numeric, -58.4500000::numeric) $$,
+  'A-10 la cancha queda donde la puso el admin y el pedido lo dice');
+select is((select location_source from venue_requests where id = (select r2 from _ids)), 'MAPS_LINK',
+  'A-11 las coordenadas resueltas desde el link quedan como MAPS_LINK');
 
 select * from finish();
 rollback;

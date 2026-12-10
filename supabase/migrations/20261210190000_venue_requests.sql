@@ -24,7 +24,10 @@ CREATE TABLE public.venue_requests (
   formats         public.team_format[] NOT NULL DEFAULT '{}',
   lat             numeric(10,7),
   lng             numeric(10,7),
-  location_source text CHECK (location_source IN ('GPS', 'MAPS_LINK')),
+  -- De dónde salieron lat/lng: GPS de quien pidió, el link de Maps (lo resuelve
+  -- el panel) o cargadas/corregidas por un admin. ADMIN y las coordenadas de
+  -- MAPS_LINK solo las escribe admin_set_venue_request_location.
+  location_source text CHECK (location_source IN ('GPS', 'MAPS_LINK', 'ADMIN')),
   maps_url        text CHECK (
                     maps_url IS NULL OR (
                       char_length(maps_url) <= 2000
@@ -44,13 +47,24 @@ CREATE TABLE public.venue_requests (
     kind <> 'CANCHA' OR (
       zone_id IS NOT NULL
       AND cardinality(formats) >= 1
+      AND location_source IS NOT NULL
       AND ((lat IS NOT NULL AND lng IS NOT NULL) OR maps_url IS NOT NULL)
     )
   ),
   CONSTRAINT venue_requests_ciudad_complete CHECK (
     kind <> 'CIUDAD' OR province IS NOT NULL
   ),
-  CONSTRAINT venue_requests_latlng_pair CHECK ((lat IS NULL) = (lng IS NULL))
+  CONSTRAINT venue_requests_latlng_pair CHECK ((lat IS NULL) = (lng IS NULL)),
+  -- Mismo rango que admin_set_venue_request_location: nada fuera de Argentina.
+  CONSTRAINT venue_requests_latlng_argentina CHECK (
+    lat IS NULL OR (lat BETWEEN -56 AND -21 AND lng BETWEEN -74 AND -53)
+  ),
+  CONSTRAINT venue_requests_location_source_consistent CHECK (
+    location_source IS NULL
+    OR (location_source = 'GPS' AND lat IS NOT NULL AND maps_url IS NULL)
+    OR (location_source = 'MAPS_LINK' AND maps_url IS NOT NULL)
+    OR (location_source = 'ADMIN' AND lat IS NOT NULL)
+  )
 );
 
 COMMENT ON TABLE public.venue_requests IS
@@ -98,6 +112,10 @@ CREATE POLICY venue_requests_insert_own ON public.venue_requests
     AND reject_reason IS NULL
     AND resolved_by IS NULL
     AND resolved_at IS NULL
+    -- El panel muestra el origen de las coordenadas: un pedido con link llega
+    -- sin coordenadas (las saca el panel) y nadie se marca como admin.
+    AND (location_source IS DISTINCT FROM 'MAPS_LINK' OR lat IS NULL)
+    AND location_source IS DISTINCT FROM 'ADMIN'
   );
 
 CREATE POLICY venue_requests_select_own ON public.venue_requests

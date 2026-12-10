@@ -3905,7 +3905,7 @@ export type Database = {
         Returns: Json
       }
       admin_set_venue_request_location: {
-        Args: { p_id: string; p_lat: number; p_lng: number }
+        Args: { p_id: string; p_lat: number; p_lng: number; p_source?: string }
         Returns: undefined
       }
       admin_suspend_user: {
