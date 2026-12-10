@@ -12,7 +12,7 @@ El objetivo es que el pedido llegue **completo y ordenado**, que se resuelva **r
 
 - Formulario en la app para pedir una **cancha** (nombre, formatos, zona, ubicación actual o link de Google Maps) o una **ciudad** (ciudad y provincia).
 - Cola en el panel web (`dashboard/`) con tres salidas por pedido de cancha: **Aprobar** (crea la cancha), **Ya existe** (la vincula a una cargada) y **Rechazar** (con motivo).
-- Push automático a quien la pidió con el resultado, y push a los admins cuando entra un pedido.
+- Push automático a quien la pidió con el resultado, y un resumen diario a los admins con los pedidos pendientes.
 - Quien pidió ve sus pedidos y su estado en la app.
 
 ## No objetivos
@@ -86,7 +86,7 @@ Checks: cancha exige `zone_id`, ≥1 formato y (`lat`/`lng` o `maps_url`); ciuda
   - Ya existía: «La cancha ya estaba como «{nombre}» en {zona}.»
   - Rechazado: «No pudimos sumar «{nombre}»: {motivo}.»
   - Ciudad aprobada: «Ya está {ciudad} en TorneAR con {n} canchas.»
-- A los admins (`is_admin = true`) cuando entra un pedido, trigger AFTER INSERT: `ANUNCIO` «Nuevo pedido de {cancha|ciudad}: {nombre}» con `data.kind = 'venue_request_new'`. Sin `url` (el tap abre la lista de avisos de la app; la revisión se hace en el panel).
+- A los admins (`is_admin = true`): **resumen diario a las 11 h (Argentina, 14:00 UTC)** por pg_cron, función `notify_admins_venue_requests()` (SECURITY DEFINER, sin execute para public/anon/authenticated). Si hay pedidos PENDIENTE, manda `ANUNCIO` «Tenés {n} pedidos de canchas para revisar» con `data.kind = 'venue_requests_digest'`. Si no hay ninguno, no manda nada. Sin `url` (la revisión se hace en el panel). Decidido por Agustín el 10/12 (≈14 pedidos/día haría un push por pedido demasiado ruidoso).
 
 ### App (`tornear/`, OTA)
 
@@ -111,7 +111,7 @@ Checks: cancha exige `zone_id`, ≥1 formato y (`lat`/`lng` o `maps_url`); ciuda
 
 ## Pruebas
 
-- **pgTAP:** insert propio ok / ajeno rechazado; límite de 5; sin update/delete del usuario; cada RPC exige admin; aprobar crea la cancha y manda el aviso; vincular y rechazar mandan su aviso; cercanas a 300 m; aviso a admins al insertar.
+- **pgTAP:** insert propio ok / ajeno rechazado; límite de 5; sin update/delete del usuario; cada RPC exige admin; aprobar crea la cancha y manda el aviso; vincular y rechazar mandan su aviso; cercanas a 300 m; el resumen diario avisa a los admins solo si hay pendientes.
 - **Vitest (app):** schema (cancha/ciudad, link de Maps válido e inválido), `MissingPlaceLink` navega a la pantalla, armado del insert.
 - **Panel:** parser de links de Maps con los formatos reales de los DMs (los 3 de Alejo, el de nazareno) y el allowlist de hosts.
 
@@ -127,4 +127,4 @@ Checks: cancha exige `zone_id`, ≥1 formato y (`lat`/`lng` o `maps_url`); ciuda
 - Límite de 5 pedidos pendientes por persona.
 - 300 m para «canchas cercanas».
 - Ciudades en la misma tabla y la misma pantalla, con la carga real todavía manual.
-- Los admins reciben un push por cada pedido. Si molesta, se cambia a un resumen diario.
+- (Resuelto con Agustín) Los admins reciben un resumen diario a las 11 h, no un push por pedido.
