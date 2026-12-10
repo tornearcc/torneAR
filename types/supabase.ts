@@ -3326,6 +3326,140 @@ export type Database = {
           },
         ]
       }
+      venue_requests: {
+        Row: {
+          created_at: string
+          formats: Database["public"]["Enums"]["team_format"][]
+          id: string
+          kind: string
+          lat: number | null
+          lng: number | null
+          location_source: string | null
+          maps_url: string | null
+          name: string
+          notes: string | null
+          profile_id: string
+          province: string | null
+          reject_reason: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          status: string
+          venue_id: string | null
+          zone_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          formats?: Database["public"]["Enums"]["team_format"][]
+          id?: string
+          kind: string
+          lat?: number | null
+          lng?: number | null
+          location_source?: string | null
+          maps_url?: string | null
+          name: string
+          notes?: string | null
+          profile_id?: string
+          province?: string | null
+          reject_reason?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: string
+          venue_id?: string | null
+          zone_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          formats?: Database["public"]["Enums"]["team_format"][]
+          id?: string
+          kind?: string
+          lat?: number | null
+          lng?: number | null
+          location_source?: string | null
+          maps_url?: string | null
+          name?: string
+          notes?: string | null
+          profile_id?: string
+          province?: string | null
+          reject_reason?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: string
+          venue_id?: string | null
+          zone_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "venue_requests_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "venue_requests_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "venue_requests_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "v_player_stats"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "venue_requests_resolved_by_fkey"
+            columns: ["resolved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "venue_requests_resolved_by_fkey"
+            columns: ["resolved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "venue_requests_resolved_by_fkey"
+            columns: ["resolved_by"]
+            isOneToOne: false
+            referencedRelation: "v_player_stats"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "venue_requests_venue_id_fkey"
+            columns: ["venue_id"]
+            isOneToOne: false
+            referencedRelation: "v_venues"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "venue_requests_venue_id_fkey"
+            columns: ["venue_id"]
+            isOneToOne: false
+            referencedRelation: "venues"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "venue_requests_zone_id_fkey"
+            columns: ["zone_id"]
+            isOneToOne: false
+            referencedRelation: "v_venues"
+            referencedColumns: ["zone_id"]
+          },
+          {
+            foreignKeyName: "venue_requests_zone_id_fkey"
+            columns: ["zone_id"]
+            isOneToOne: false
+            referencedRelation: "zones"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       venues: {
         Row: {
           address: string | null
@@ -3684,6 +3818,16 @@ export type Database = {
     Functions: {
       accept_ambassador_terms: { Args: never; Returns: string }
       accept_challenge: { Args: { p_challenge_id: string }; Returns: Json }
+      admin_approve_venue_request: {
+        Args: {
+          p_address: string
+          p_formats: Database["public"]["Enums"]["team_format"][]
+          p_id: string
+          p_name: string
+          p_zone_id: string
+        }
+        Returns: string
+      }
       admin_connect_instagram_account: {
         Args: {
           p_access_token: string
@@ -3694,6 +3838,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_count_pending_venue_requests: { Args: never; Returns: number }
       admin_delete_account: {
         Args: { p_profile_id: string; p_reason: string }
         Returns: undefined
@@ -3714,8 +3859,21 @@ export type Database = {
           profile_id: string
         }[]
       }
+      admin_link_venue_request: {
+        Args: { p_id: string; p_venue_id: string }
+        Returns: undefined
+      }
+      admin_list_venue_requests: { Args: { p_status?: string }; Returns: Json }
+      admin_reject_venue_request: {
+        Args: { p_id: string; p_reason: string }
+        Returns: undefined
+      }
       admin_remove_reported_content: {
         Args: { p_report_id: string }
+        Returns: undefined
+      }
+      admin_resolve_city_request: {
+        Args: { p_id: string; p_zone_id: string }
         Returns: undefined
       }
       admin_resolve_dispute: {
@@ -3745,6 +3903,10 @@ export type Database = {
       admin_set_team_zone: {
         Args: { p_reason: string; p_team_id: string; p_zone: string }
         Returns: Json
+      }
+      admin_set_venue_request_location: {
+        Args: { p_id: string; p_lat: number; p_lng: number; p_source?: string }
+        Returns: undefined
       }
       admin_suspend_user: {
         Args: { p_profile_id: string; p_reason?: string }
@@ -4607,6 +4769,7 @@ export type Database = {
         Returns: string
       }
       normalize_for_filter: { Args: { p_text: string }; Returns: string }
+      notify_admins_venue_requests: { Args: never; Returns: number }
       nudge_new_profiles: { Args: never; Returns: number }
       nudge_solo_team_captains: { Args: never; Returns: number }
       public_ambassador_board: { Args: { p_limit?: number }; Returns: Json }

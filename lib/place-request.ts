@@ -3,9 +3,12 @@ import { Linking } from 'react-native';
 import { Logger } from '@/lib/logger';
 
 /**
- * «¿No está tu ciudad / tu cancha?» — pedido de zona o cancha por Instagram.
+ * «¿No está tu ciudad / tu cancha?» — pedido de zona o cancha.
  *
- * Por qué Instagram y no un formulario: el equipo ya contesta los mensajes de
+ * Desde el 10/12 el camino normal es el formulario (`openPlaceRequest`, abajo).
+ * El DM de Instagram queda solo para el registro, cuando todavía no hay perfil.
+ *
+ * Por qué era Instagram y no un formulario (D-75): el equipo ya contesta los mensajes de
  * @tornear.app, la conversación sirve para que esa persona arme su equipo y no
  * suma otra bandeja para mirar. Las zonas y canchas se cargan a mano con lo
  * que manden (D-75).
@@ -96,4 +99,70 @@ export async function requestMissingPlace(input: PlaceRequestInput): Promise<boo
   }
 
   return copied;
+}
+
+// ─── Formulario «Sumar una cancha» (10/12) ───────────────────────────────────
+// Con el perfil completo, el atajo abre `app/(modals)/place-request.tsx`, que
+// guarda el pedido en `venue_requests` para revisarlo desde el panel. En el
+// registro (perfil incompleto) sigue el DM de Instagram: el guard de rutas
+// devolvería a la persona al onboarding y todavía no hay perfil para guardar
+// el pedido.
+
+export interface PlaceRequestRoute {
+  pathname: '/(modals)/place-request';
+  params: Record<string, string>;
+}
+
+/** Ruta del formulario con lo que la persona ya eligió o buscó. */
+export function buildPlaceRequestRoute({ kind, query, zone, surface }: PlaceRequestInput): PlaceRequestRoute {
+  const params: Record<string, string> = { kind, surface };
+  const z = zone?.trim();
+  const q = query?.trim();
+  if (z) params.zone = z;
+  if (q) params.query = q;
+  return { pathname: '/(modals)/place-request', params };
+}
+
+/**
+ * Lo que tarda en cerrarse un `<Modal>` nativo. Navegar antes deja la pantalla
+ * nueva tapada por el modal que se está yendo.
+ */
+export const PLACE_REQUEST_MODAL_CLOSE_DELAY_MS = 350;
+
+export type OpenPlaceRequestResult = 'form' | 'instagram_copied' | 'instagram';
+
+export async function openPlaceRequest({
+  input,
+  profileComplete,
+  push,
+  onBeforeNavigate,
+}: {
+  input: PlaceRequestInput;
+  profileComplete: boolean;
+  push: (route: PlaceRequestRoute) => void;
+  /** Cierra el modal o sheet desde donde se tocó, si lo hay. */
+  onBeforeNavigate?: () => void;
+}): Promise<OpenPlaceRequestResult> {
+  if (!profileComplete) {
+    const copied = await requestMissingPlace(input);
+    return copied ? 'instagram_copied' : 'instagram';
+  }
+
+  Logger.info('Pedido de zona o cancha', {
+    event: 'place_request',
+    kind: input.kind,
+    query: input.query?.trim() || null,
+    zone: input.zone?.trim() || null,
+    surface: input.surface,
+    channel: 'form',
+  });
+
+  const route = buildPlaceRequestRoute(input);
+  if (onBeforeNavigate) {
+    onBeforeNavigate();
+    setTimeout(() => push(route), PLACE_REQUEST_MODAL_CLOSE_DELAY_MS);
+  } else {
+    push(route);
+  }
+  return 'form';
 }

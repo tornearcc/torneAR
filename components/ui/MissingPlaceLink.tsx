@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
+import { router } from 'expo-router';
 import { AppIcon } from '@/components/ui/AppIcon';
+import { useAuth } from '@/context/AuthContext';
+import { isProfileComplete } from '@/lib/auth-utils';
 import {
-  requestMissingPlace,
+  openPlaceRequest,
   type PlaceKind,
   type PlaceRequestSurface,
 } from '@/lib/place-request';
@@ -19,25 +22,56 @@ interface Props {
   /** Reemplaza el título y la bajada (p. ej. el Perfil, que pide ciudad o cancha). */
   title?: string;
   detail?: string;
+  /**
+   * Cierra el modal o sheet que contiene el atajo antes de abrir el formulario.
+   * Hace falta adentro de un `<Modal>` nativo: si no, la pantalla nueva queda abajo.
+   */
+  onBeforeNavigate?: () => void;
 }
 
+/** Con perfil completo: formulario («Sumar una cancha», 10/12). */
 const COPY: Record<PlaceKind, { title: string; detail: string }> = {
+  zona: { title: '¿No está tu ciudad?', detail: 'Pedila y te avisamos cuando esté.' },
+  cancha: { title: '¿Falta tu cancha?', detail: 'Pedila y la sumamos.' },
+};
+
+/** En el registro (sin perfil todavía) sigue el DM de Instagram. */
+const COPY_INSTAGRAM: Record<PlaceKind, { title: string; detail: string }> = {
   zona: { title: '¿No está tu ciudad?', detail: 'Escribinos por Instagram y la sumamos.' },
   cancha: { title: '¿Falta tu cancha?', detail: 'Avisanos por Instagram y la cargamos.' },
 };
 
 /**
- * Botón «¿No está tu ciudad / tu cancha?». Copia un mensaje armado y abre el
- * chat de @tornear.app (ver `lib/place-request.ts`). Después del toque deja el
- * aviso «pegalo en el chat» para cuando la persona vuelve a la app.
+ * Botón «¿No está tu ciudad / tu cancha?». Abre el formulario de pedido
+ * (`app/(modals)/place-request.tsx`). En el registro, sin perfil, copia un
+ * mensaje y abre el chat de @tornear.app, y deja el aviso «pegalo en el chat».
+ * Ver `lib/place-request.ts`.
  */
-export function MissingPlaceLink({ kind, surface, query, zone, variant = 'inline', title, detail }: Props) {
+export function MissingPlaceLink({
+  kind,
+  surface,
+  query,
+  zone,
+  variant = 'inline',
+  title,
+  detail,
+  onBeforeNavigate,
+}: Props) {
+  const { profile } = useAuth();
+  const profileComplete = isProfileComplete(profile);
   const [copied, setCopied] = useState(false);
-  const text = { title: title ?? COPY[kind].title, detail: detail ?? COPY[kind].detail };
+  const copy = profileComplete ? COPY[kind] : COPY_INSTAGRAM[kind];
+  const text = { title: title ?? copy.title, detail: detail ?? copy.detail };
+  const trailingIcon = profileComplete ? 'chevron-right' : 'instagram';
 
   const handlePress = async () => {
-    const ok = await requestMissingPlace({ kind, surface, query, zone });
-    setCopied(ok);
+    const result = await openPlaceRequest({
+      input: { kind, surface, query, zone },
+      profileComplete,
+      push: (route) => router.push(route),
+      onBeforeNavigate,
+    });
+    setCopied(result === 'instagram_copied');
   };
 
   const hint = copied ? 'Copiamos el mensaje: pegalo en el chat.' : text.detail;
@@ -63,7 +97,7 @@ export function MissingPlaceLink({ kind, surface, query, zone, variant = 'inline
           <Text className="font-uiBold text-sm text-neutral-on-surface">{text.title}</Text>
           <Text className="mt-0.5 font-ui text-xs text-neutral-on-surface-variant">{hint}</Text>
         </View>
-        <AppIcon family="material-community" name="instagram" size={20} color="#53E076" />
+        <AppIcon family="material-community" name={trailingIcon} size={20} color="#53E076" />
       </TouchableOpacity>
     );
   }
@@ -77,7 +111,12 @@ export function MissingPlaceLink({ kind, surface, query, zone, variant = 'inline
       hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
       className="flex-row items-center gap-2 py-2"
     >
-      <AppIcon family="material-community" name="instagram" size={16} color="#53E076" />
+      <AppIcon
+        family="material-community"
+        name={profileComplete ? 'plus-circle-outline' : 'instagram'}
+        size={16}
+        color="#53E076"
+      />
       <Text className="flex-1 font-ui text-xs text-neutral-on-surface-variant">
         <Text className="font-uiBold text-brand-primary">{text.title} </Text>
         {hint}
