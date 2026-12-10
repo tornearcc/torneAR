@@ -1,29 +1,23 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 import { SectionLabel } from '@/components/place-request/FormParts';
 import { AppIcon } from '@/components/ui/AppIcon';
-import { OptionPickerDialog } from '@/components/ui/OptionPickerDialog';
-import { PROVINCES, type Province, VENUE_REQUEST_NOTES_MAX } from '@/lib/schemas/venueRequestSchema';
+import { type Province, VENUE_REQUEST_NOTES_MAX } from '@/lib/schemas/venueRequestSchema';
 
 interface Props {
   name: string;
   onNameChange: (value: string) => void;
   province: Province | null;
-  onProvinceChange: (value: Province) => void;
+  /** Abre el selector de provincia, que la pantalla monta en su raíz (fuera del scroll) para que tape toda la pantalla. */
+  onOpenProvincePicker: () => void;
   notes: string;
   onNotesChange: (value: string) => void;
 }
 
 const inputClass = 'rounded-xl bg-surface-low p-3 font-ui text-neutral-on-surface';
 
-function isProvince(value: string): value is Province {
-  return (PROVINCES as readonly string[]).includes(value);
-}
-
 export function CityRequestForm(props: Props) {
-  const [pickerOpen, setPickerOpen] = useState(false);
-
   return (
     <>
       <View className="mb-6">
@@ -41,7 +35,7 @@ export function CityRequestForm(props: Props) {
       <View className="mb-6">
         <SectionLabel>Provincia</SectionLabel>
         <TouchableOpacity
-          onPress={() => setPickerOpen(true)}
+          onPress={props.onOpenProvincePicker}
           activeOpacity={0.7}
           accessibilityRole="button"
           className="flex-row items-center justify-between rounded-xl bg-surface-low p-3"
@@ -66,20 +60,6 @@ export function CityRequestForm(props: Props) {
           textAlignVertical="top"
         />
       </View>
-
-      <OptionPickerDialog
-        visible={pickerOpen}
-        title="Provincia"
-        options={PROVINCES}
-        searchable
-        searchPlaceholder="Buscá la provincia"
-        selected={props.province ?? undefined}
-        onClose={() => setPickerOpen(false)}
-        onSelect={(value) => {
-          if (isProvince(value)) props.onProvinceChange(value);
-          setPickerOpen(false);
-        }}
-      />
     </>
   );
 }
