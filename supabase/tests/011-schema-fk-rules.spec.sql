@@ -57,6 +57,8 @@ select set_eq(
       -- práctica no se borra; si se borrara, sus premios no tienen sentido.
       ('ambassador_rewards_team_id_fkey => CASCADE'),
       ('elo_history_team_id_fkey => CASCADE'),
+      -- Torneos (20261211162000): la inscripción no tiene sentido sin el equipo.
+      ('tournament_entries_team_id_fkey => CASCADE'),
       ('market_player_post_applications_team_id_fkey => CASCADE'),
       ('market_team_posts_team_id_fkey => CASCADE'),
       ('match_dispute_votes_voted_team_id_fkey => CASCADE'),
