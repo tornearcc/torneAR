@@ -276,6 +276,15 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
           { label: 'Limpieza automática', value: 'Cada hora' },
         ],
       },
+      {
+        question: '¿Por qué se ocultó mi aviso de equipo?',
+        answer:
+          'Porque tenía jugadores esperando respuesta hace más de 3 días. Un aviso al que la gente se postula y nadie contesta hace que el Mercado parezca muerto, así que lo sacamos de la lista y te avisamos.\n\nTus postulados siguen ahí: respondeles desde el aviso y volvé a publicarlo cuando quieras. Mientras vayas respondiendo, aunque sea para rechazar, el aviso no se oculta.',
+        facts: [
+          { label: 'Se oculta si', value: 'Hay postulados sin respuesta hace más de 3 días' },
+          { label: 'Revisión', value: 'Una vez por día' },
+        ],
+      },
     ],
   },
 
@@ -343,7 +352,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
           { label: 'Pendiente sin coordinar', value: 'Se cancela a los 14 días' },
           { label: 'En vivo sin resultado', value: 'Se cierra a las 24 h' },
           { label: 'En vivo con un solo resultado', value: 'Pasa a disputa a las 24 h' },
-          { label: 'Desafío sin respuesta', value: 'Se rechaza a los 14 días' },
+          { label: 'Desafío sin respuesta', value: 'Vence a los 3 días' },
         ],
       },
       {

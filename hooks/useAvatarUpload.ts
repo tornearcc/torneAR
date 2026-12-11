@@ -3,6 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from '@/context/AuthContext';
 import { uploadProfileAvatar } from '@/lib/profile-edit-data';
 import { getGenericSupabaseErrorMessage } from '@/lib/auth-error-messages';
+import { resizeForUpload } from '@/lib/image-resize';
 import { Logger } from '@/lib/logger';
 
 interface Options {
@@ -67,16 +68,13 @@ export function useAvatarUpload({ profileId, authUserId, showAlert, onUploaded, 
         mediaTypes: ['images'],
         allowsEditing: true,
         aspect: [1, 1], // Cuadrado
-        // 0.5 y no 0.8: el picker no achica la resolución, así que la calidad es
-        // lo único que baja el peso sin un módulo nativo. Al 24/11 los avatares
-        // promediaban 441 KB (p90 1,3 MB) para mostrarse a 40-100 px. El achique
-        // real (512 px con expo-image-manipulator) necesita build nueva.
-        quality: 0.5,
+        // Calidad alta acá: el peso lo baja resizeForUpload (512 px, JPEG 0,8).
+        quality: 0.9,
       });
 
       if (!result.canceled && result.assets[0]) {
-        const asset = result.assets[0];
-        await upload(asset.uri, asset.mimeType ?? 'image/jpeg');
+        const resized = await resizeForUpload(result.assets[0]);
+        await upload(resized.uri, resized.mimeType);
       }
     } catch (error) {
       Logger.error('Fallo el selector de imagen del avatar', {
