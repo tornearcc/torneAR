@@ -35,3 +35,12 @@ export const CATEGORY_LABEL: Record<string, string> = {
   MUJERES: 'Femenino',
   MIXTO: 'Mixto',
 };
+
+/** Plantillas de división, para elegir al crear (las mismas que `upsert_tournament_division`). */
+export const DIVISION_TEMPLATE_OPTIONS = [
+  { value: 'LIGA', label: 'Liga' },
+  { value: 'ZONAS_LLAVE', label: 'Zonas y llave' },
+  { value: 'LIGA_PLAYOFFS', label: 'Liga y playoffs' },
+  { value: 'ELIMINACION', label: 'Eliminación' },
+  { value: 'ORO_PLATA', label: 'Oro y Plata' },
+] as const;

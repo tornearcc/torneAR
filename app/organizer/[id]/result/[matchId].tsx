@@ -19,6 +19,7 @@ import {
   formatMatchDay,
   formatMatchTime,
   isMatchClosed,
+  needsPenalties,
   resultFormFromEvents,
   teamGoalSum,
   type MatchStatus,
@@ -42,6 +43,8 @@ export default function OrganizerResultScreen() {
   const [loading, setLoading] = useState(true);
   const [goalsA, setGoalsA] = useState(0);
   const [goalsB, setGoalsB] = useState(0);
+  const [penA, setPenA] = useState(0);
+  const [penB, setPenB] = useState(0);
   const [form, setForm] = useState<ResultForm>({ played: [], goals: {}, yellows: {}, reds: {}, mvpId: null });
   const [side, setSide] = useState<'A' | 'B'>('A');
   const [woWinner, setWoWinner] = useState<'A' | 'B' | null>(null);
@@ -60,6 +63,8 @@ export default function OrganizerResultScreen() {
     setDetail(r.data);
     setGoalsA(r.data.match.goals_a ?? 0);
     setGoalsB(r.data.match.goals_b ?? 0);
+    setPenA(r.data.match.penalties_a ?? 0);
+    setPenB(r.data.match.penalties_b ?? 0);
     setForm(resultFormFromEvents(r.data.events));
   }, [matchId, showAlert]);
 
@@ -88,6 +93,8 @@ export default function OrganizerResultScreen() {
   const shownA = Math.max(goalsA, teamGoalSum(form.goals, idsA));
   const shownB = Math.max(goalsB, teamGoalSum(form.goals, idsB));
   const current = side === 'A' ? teamA : teamB;
+  const withPenalties = needsPenalties(detail.match.stage_kind, shownA, shownB, null);
+  const penaltiesMissing = withPenalties && penA === penB;
 
   const save = async (wo: 'A' | 'B' | null) => {
     if (!matchId) return;
@@ -99,6 +106,8 @@ export default function OrganizerResultScreen() {
       goalsB: wo ? 0 : shownB,
       events: wo ? [] : eventsPayload(form),
       wo,
+      penaltiesA: !wo && withPenalties ? penA : null,
+      penaltiesB: !wo && withPenalties ? penB : null,
     };
     const r = closed ? await correctTournamentResult(input) : await submitTournamentResult(input);
     setSaving(false);
@@ -139,6 +148,25 @@ export default function OrganizerResultScreen() {
           ))}
         </View>
 
+        {withPenalties ? (
+          <View className="gap-3 rounded-3xl border border-warning-tertiary/40 bg-surface-container px-2 py-4">
+            <Text className="text-center font-uiBold text-[12px] uppercase tracking-wider text-warning-tertiary">Penales</Text>
+            <View className="flex-row justify-between">
+              {[
+                { team: teamA, value: penA, set: setPenA },
+                { team: teamB, value: penB, set: setPenB },
+              ].map(({ team, value, set }, i) => (
+                <View key={team?.team_id ?? i} className="flex-1 items-center">
+                  <ScoreStepper size="sm" value={value} onChange={set} label={`Penales de ${team?.name ?? ''}`} />
+                </View>
+              ))}
+            </View>
+            <Text className="px-2 text-center font-ui text-[12px] text-neutral-on-surface-variant">
+              En la llave, un empate se define por penales.
+            </Text>
+          </View>
+        ) : null}
+
         <ScrollTabs
           variant="underline"
           tabs={[
@@ -166,6 +194,7 @@ export default function OrganizerResultScreen() {
           <PrimaryButton
             label={failed ? 'Reintentar' : closed ? 'Guardar corrección' : 'Guardar oficial'}
             loading={saving}
+            disabled={penaltiesMissing}
             onPress={() => (closed ? setConfirm('correct') : void save(null))}
           />
         </View>

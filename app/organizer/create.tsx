@@ -19,8 +19,8 @@ const TEMPLATES: { value: DivisionTemplate; title: string; subtitle: string; soo
   { value: 'LIGA', title: 'Liga', subtitle: 'Todos contra todos' },
   { value: 'LIGA_PLAYOFFS', title: 'Liga con playoffs', subtitle: 'Los primeros pasan a una llave' },
   { value: 'ZONAS_LLAVE', title: 'Zonas con llave', subtitle: 'Grupos y después eliminación' },
-  { value: 'ELIMINACION', title: 'Eliminación directa', subtitle: 'Llega en la próxima etapa', soon: true },
-  { value: 'ORO_PLATA', title: 'Copa de Oro y Plata', subtitle: 'Llega en la próxima etapa', soon: true },
+  { value: 'ELIMINACION', title: 'Eliminación directa', subtitle: 'Llave desde el primer partido' },
+  { value: 'ORO_PLATA', title: 'Copa de Oro y Plata', subtitle: 'Zonas y llave: los que pierden siguen en la Plata' },
 ];
 
 const STEP_TITLES = ['Perfil', 'División', 'Reglas'];

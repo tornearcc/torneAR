@@ -169,6 +169,9 @@ export const bracketProposalSchema = z.object({
   size: z.number(),
   slots: z.array(proposalSlotSchema),
   plata: z.array(proposalSlotSchema).optional(),
+  third_place: z.boolean(),
+  split: z.boolean(),
+  split_after_round: z.number(),
 });
 
 export type DivisionBracket = NonNullable<z.infer<typeof divisionBracketSchema>>;

@@ -166,6 +166,15 @@ export function swapBracketSlots<T>(slots: readonly T[], i: number, j: number): 
   return next;
 }
 
+/** Igual que `bracket_round_name` en la base: el nombre de una ronda con N partidos. */
+export function bracketRoundName(matches: number): string {
+  if (matches === 1) return 'Final';
+  if (matches === 2) return 'Semifinal';
+  if (matches === 4) return 'Cuartos';
+  if (matches === 8) return 'Octavos';
+  return `${matches * 2}avos`;
+}
+
 export function bracketLabel(bracket: BracketName): string {
   if (bracket === 'ORO') return 'Copa de Oro';
   if (bracket === 'PLATA') return 'Copa de Plata';
@@ -175,6 +184,7 @@ export function bracketLabel(bracket: BracketName): string {
 export const TOURNAMENT_ERROR_MESSAGES: Record<string, string> = {
   ALREADY_ENTERED: 'Ese equipo ya está anotado en esta división.',
   BRACKET_HAS_RESULTS: 'La llave ya tiene resultados cargados: no se puede volver a armar.',
+  BRACKET_MATCH: 'Los partidos de la llave no se borran sueltos: si hay que rehacerla, volvé a armar la llave.',
   BRACKET_LOCKED: 'El partido siguiente de la llave ya se jugó: corregí primero ese resultado.',
   ALREADY_FINISHED: 'Ese partido ya tiene resultado. Si hay que cambiarlo, usá «Corregir».',
   CATEGORY_MISMATCH: 'El equipo no es de la categoría de esta división.',

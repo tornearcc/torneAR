@@ -4,6 +4,7 @@ import { TeamShield } from '@/components/ui/TeamShield';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { resolveShieldUrl } from '@/lib/supabase-storage';
 import {
+  bracketLabel,
   formatMatchDay,
   formatMatchTime,
   formatScore,
@@ -89,7 +90,12 @@ function FixtureMatchCard({ row, onPress, highlight }: { row: DivisionFixtureRow
   const closed = isMatchClosed(row.status);
   const cancelled = row.status === 'CANCELADO';
   const center = cancelled ? 'Anulado' : closed ? formatScore(row) : formatMatchTime(row.scheduled_at);
-  const caption = [row.venue_name, row.group_label ? `Zona ${row.group_label}` : null].filter(Boolean).join(' · ');
+  const group = !row.group_label
+    ? null
+    : row.stage_kind === 'LLAVE'
+      ? bracketLabel(row.group_label === 'ORO' || row.group_label === 'PLATA' ? row.group_label : 'PRINCIPAL')
+      : `Zona ${row.group_label}`;
+  const caption = [row.venue_name, group].filter(Boolean).join(' · ');
 
   return (
     <TouchableOpacity

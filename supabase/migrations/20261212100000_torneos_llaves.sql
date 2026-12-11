@@ -89,7 +89,8 @@ as $$ select p_n >= 1 and (p_n & (p_n - 1)) = 0 $$;
 -- ── Proponer ────────────────────────────────────────────────────────────────
 
 -- Devuelve la llave sugerida en orden de cuadro:
---   {"size": n, "slots": [{team_id, team_name, label} | null, ...], "plata": [...]?}
+--   {"size": n, "slots": [{team_id, team_name, label} | null, ...], "plata": [...]?,
+--    "third_place": bool, "split": bool, "split_after_round": n}
 -- Funciona aunque la fase anterior no haya terminado (propuesta provisoria).
 create or replace function public.propose_bracket(p_stage_id uuid)
 returns jsonb
@@ -155,6 +156,9 @@ begin
   if jsonb_array_length(v_seeds) < 2 then raise exception 'NOT_ENOUGH_TEAMS'; end if;
 
   return jsonb_strip_nulls(jsonb_build_object(
+    'third_place', coalesce((v_stage.config ->> 'third_place')::boolean, false),
+    'split', v_split,
+    'split_after_round', v_split_after,
     'size', public.bracket_layout_size(jsonb_array_length(v_seeds)),
     'slots', public.bracket_layout(v_seeds),
     'plata', case when jsonb_array_length(v_plata_seeds) >= 2 then public.bracket_layout(v_plata_seeds) end));

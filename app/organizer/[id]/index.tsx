@@ -149,9 +149,17 @@ export default function OrganizerPanelScreen() {
           />
         ) : activeTab === 'fixture' && division ? (
           <View className="gap-4">
+            {division.stages.some((s) => s.kind === 'LLAVE') ? (
+              <PrimaryButton
+                icon="tournament"
+                label="Llave"
+                onPress={() => router.push({ pathname: `/organizer/${t.id}/bracket` as never, params: { divisionId: division.id } })}
+              />
+            ) : null}
             <PrimaryButton
+              variant={division.stages.some((s) => s.kind === 'LLAVE') ? 'outline' : 'solid'}
               icon="calendar-edit"
-              label={rounds.length > 0 ? 'Editar fixture' : 'Armar fixture'}
+              label={division.stages.some((s) => s.kind === 'LIGA') ? (rounds.length > 0 ? 'Editar fixture' : 'Armar fixture') : 'Horarios y canchas'}
               onPress={() => router.push({ pathname: `/organizer/${t.id}/fixture` as never, params: { divisionId: division.id } })}
             />
             <FixtureList rounds={rounds} initialRoundIndex={currentRoundIndex(rounds)} onPressMatch={openMatch} />

@@ -17,6 +17,7 @@ import {
   needsPenalties,
   swapBracketSlots,
   bracketLabel,
+  bracketRoundName,
   type DivisionFixtureRow,
 } from './tournament-helpers';
 
@@ -302,5 +303,15 @@ describe('llave', () => {
   it('traduce los errores nuevos de la llave', () => {
     expect(getTournamentErrorMessage({ message: 'PENALTIES_REQUIRED' })).toMatch(/penales/i);
     expect(getTournamentErrorMessage({ message: 'BRACKET_LOCKED' })).toMatch(/siguiente/i);
+  });
+});
+
+describe('bracketRoundName', () => {
+  it('nombra la ronda por la cantidad de partidos', () => {
+    expect(bracketRoundName(1)).toBe('Final');
+    expect(bracketRoundName(2)).toBe('Semifinal');
+    expect(bracketRoundName(4)).toBe('Cuartos');
+    expect(bracketRoundName(8)).toBe('Octavos');
+    expect(bracketRoundName(16)).toBe('32avos');
   });
 });

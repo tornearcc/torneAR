@@ -6,7 +6,7 @@ import { setTournamentStatus, updateTournament, upsertTournamentDivision, type D
 import type { TournamentDetail } from '@/lib/schemas/tournament';
 import { Badge } from '../Badge';
 import { ChipGroup, PrimaryButton, SectionLabel, TextField } from '../form';
-import { CATEGORY_LABEL, TOURNAMENT_STATUS_LABEL } from '../types';
+import { CATEGORY_LABEL, DIVISION_TEMPLATE_OPTIONS, TOURNAMENT_STATUS_LABEL } from '../types';
 
 interface Props {
   detail: TournamentDetail;
@@ -29,7 +29,7 @@ export function SettingsTab({ detail, matchCount, acceptedCount, onChanged, onVi
   const [contact, setContact] = useState(t.contact ?? '');
   const [saving, setSaving] = useState(false);
   const [statusBusy, setStatusBusy] = useState(false);
-  const [newDiv, setNewDiv] = useState<{ category: TeamCategory; format: TeamFormat } | null>(null);
+  const [newDiv, setNewDiv] = useState<{ category: TeamCategory; format: TeamFormat; template: DivisionTemplate } | null>(null);
 
   const status = TOURNAMENT_STATUS_LABEL[t.status];
   const checks = [
@@ -67,7 +67,7 @@ export function SettingsTab({ detail, matchCount, acceptedCount, onChanged, onVi
     const r = await upsertTournamentDivision(
       t.id,
       { name: CATEGORY_LABEL[newDiv.category], category: newDiv.category, format: newDiv.format },
-      'LIGA' as DivisionTemplate
+      newDiv.template
     );
     if (r.error !== null) return showError(r.error);
     setNewDiv(null);
@@ -135,10 +135,11 @@ export function SettingsTab({ detail, matchCount, acceptedCount, onChanged, onVi
                 value={newDiv.format}
                 onChange={(format) => setNewDiv({ ...newDiv, format })}
               />
-              <PrimaryButton label="Agregar división (liga)" onPress={() => void addDivision()} />
+              <ChipGroup options={[...DIVISION_TEMPLATE_OPTIONS]} value={newDiv.template} onChange={(template) => setNewDiv({ ...newDiv, template })} />
+              <PrimaryButton label="Agregar división" onPress={() => void addDivision()} />
             </View>
           ) : (
-            <PrimaryButton variant="outline" icon="plus" label="Sumar otra división" onPress={() => setNewDiv({ category: 'MUJERES', format: 'FUTBOL_5' })} />
+            <PrimaryButton variant="outline" icon="plus" label="Sumar otra división" onPress={() => setNewDiv({ category: 'MUJERES', format: 'FUTBOL_5', template: 'LIGA' })} />
           )}
         </View>
       ) : null}
