@@ -9,6 +9,8 @@ import { AppIcon } from '@/components/ui/AppIcon';
 import { useBottomInset } from '@/hooks/useBottomInset';
 import { resolveShieldUrl } from '@/lib/supabase-storage';
 import { getTournamentMatch } from '@/lib/tournaments-api';
+import { resultShareContent } from '@/lib/tournament-share';
+import { ShareTournamentButton } from '@/components/tournaments/ShareTournamentButton';
 import { formatMatchDay, formatMatchTime, formatScore, isMatchClosed, type MatchStatus } from '@/lib/tournament-helpers';
 import type { TournamentMatchDetail, TournamentMatchTeam } from '@/lib/schemas/tournament';
 
@@ -58,12 +60,29 @@ export default function TournamentMatchScreen() {
 
   return (
     <View className="flex-1 bg-surface-base">
-      <SecondaryHeader title="Partido" subtitle={[formatMatchDay(m.scheduled_at), m.venue_name].filter(Boolean).join(' · ')} />
+      <SecondaryHeader
+        title="Partido"
+        subtitle={[m.round_name, formatMatchDay(m.scheduled_at), m.venue_name].filter(Boolean).join(' · ')}
+        rightSlot={
+          closed && status !== 'CANCELADO' ? (
+            <ShareTournamentButton
+              label="Compartir resultado"
+              tournamentName={m.tournament_name ?? 'Torneo'}
+              tournamentShield={m.tournament_shield ?? null}
+              subtitle={m.division_name ?? ''}
+              getContent={() => resultShareContent(detail)}
+            />
+          ) : undefined
+        }
+      />
       <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset, gap: 16 }}>
         <View className="flex-row items-center rounded-2xl bg-surface-container px-3 py-4">
           <TeamSide team={teamA} />
           <View className="w-[88px] items-center">
             <Text className={`font-displayBlack ${closed ? 'text-[34px] text-neutral-on-surface' : 'text-[26px] text-brand-primary'}`}>{center}</Text>
+            {status === 'FINALIZADO' && m.penalties_a != null && m.penalties_b != null ? (
+              <Text className="font-uiBold text-[11px] text-warning-tertiary">{`Penales ${m.penalties_a} – ${m.penalties_b}`}</Text>
+            ) : null}
             {status === 'WO_A' || status === 'WO_B' ? (
               <Text className="font-ui text-[11px] text-neutral-on-surface-variant">
                 Ganó {status === 'WO_A' ? teamA?.name : teamB?.name}

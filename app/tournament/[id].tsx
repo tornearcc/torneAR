@@ -27,6 +27,8 @@ import { DivisionSelector } from '@/components/tournaments/DivisionSelector';
 import { ScrollTabs } from '@/components/tournaments/ScrollTabs';
 import { FixtureList } from '@/components/tournaments/FixtureList';
 import { BracketView } from '@/components/tournaments/BracketView';
+import { ShareTournamentButton } from '@/components/tournaments/ShareTournamentButton';
+import { bracketShareContent, fixtureRoundShareContent, standingsShareContent } from '@/lib/tournament-share';
 import { StandingsTable } from '@/components/tournaments/StandingsTable';
 import { ScorersList } from '@/components/tournaments/ScorersList';
 import { TournamentInfo } from '@/components/tournaments/TournamentInfo';
@@ -179,7 +181,27 @@ export default function TournamentScreen() {
 
   return (
     <View className="flex-1 bg-surface-base">
-      <SecondaryHeader title={t.name} subtitle={subtitle} />
+      <SecondaryHeader
+        title={t.name}
+        subtitle={subtitle}
+        rightSlot={
+          <ShareTournamentButton
+            label="Compartir placa"
+            tournamentName={t.name}
+            tournamentShield={t.shield_url}
+            subtitle={division ? `${shortFormat(division.format)} · ${division.name || CATEGORY_LABEL[division.category]}` : ''}
+            getContent={() =>
+              !data
+                ? null
+                : shownTab === 'llave'
+                  ? bracketShareContent(data.bracket, 'ORO')
+                  : shownTab === 'tabla'
+                    ? standingsShareContent(data.standings, activeZone, league?.qualify_per_group ?? null)
+                    : fixtureRoundShareContent(data.rounds[roundIndex])
+            }
+          />
+        }
+      />
       <ScrollView
         className="px-4"
         contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset, gap: 16 }}

@@ -57,7 +57,11 @@ begin
       'goals_a', (select goals_scored from public.match_results where match_id = v_m.id and team_id = v_m.team_a_id),
       'goals_b', (select goals_scored from public.match_results where match_id = v_m.id and team_id = v_m.team_b_id),
       'penalties_a', v_m.penalties_a, 'penalties_b', v_m.penalties_b,
-      'stage_kind', (select s.kind from public.tournament_rounds r join public.tournament_stages s on s.id = r.stage_id where r.id = v_m.round_id)),
+      'stage_kind', (select s.kind from public.tournament_rounds r join public.tournament_stages s on s.id = r.stage_id where r.id = v_m.round_id),
+      'round_name', (select r.name from public.tournament_rounds r where r.id = v_m.round_id),
+      'tournament_name', (select t.name from public.tournaments t where t.id = v_m.tournament_id),
+      'tournament_shield', (select t.shield_url from public.tournaments t where t.id = v_m.tournament_id),
+      'division_name', (select d.name from public.tournament_divisions d where d.id = v_m.division_id)),
     'teams', (select jsonb_agg(jsonb_build_object(
                 'side', x.side, 'team_id', t.id, 'name', t.name, 'shield_url', t.shield_url,
                 'players', coalesce((select jsonb_agg(jsonb_build_object(
