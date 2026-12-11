@@ -141,6 +141,7 @@ export default function NotificationsScreen() {
         kind?: unknown;
         url?: unknown;
         conversation_id?: unknown;
+        tournament_id?: unknown;
       };
       const teamId = typeof maybeData.team_id === 'string' ? maybeData.team_id : null;
       const matchId = typeof maybeData.match_id === 'string' ? maybeData.match_id : null;
@@ -228,6 +229,10 @@ export default function NotificationsScreen() {
           // «Ocultamos tu aviso del Mercado» (`kind: 'market_post_hidden'`,
           // hide_unanswered_team_posts, P3-37) abre los postulados del aviso.
           if (maybeData.kind === 'ambassador_reward') router.push('/ambassador');
+          // Invitación a un torneo (`kind: 'tournament_invite'`, P3-20): abre «Anotar mi equipo»
+          // con la invitación para aceptar o rechazar (la ficha puede estar en borrador).
+          else if (maybeData.kind === 'tournament_invite' && typeof maybeData.tournament_id === 'string')
+            router.push({ pathname: '/tournament-join', params: { tournamentId: maybeData.tournament_id } } as never);
           else if (
             maybeData.kind === 'new_profile_nudge' ||
             maybeData.kind === 'rival_post' ||

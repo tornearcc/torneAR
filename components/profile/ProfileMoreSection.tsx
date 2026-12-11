@@ -8,6 +8,8 @@ interface Props {
   onMessages: () => void;
   onCensus: () => void;
   onAmbassador: () => void;
+  /** Mis torneos (P3-20): solo para organizadores habilitados. */
+  onTournaments?: () => void;
 }
 
 function Row({ icon, color, title, badge, first, onPress }: { icon: string; color: string; title: string; badge?: number; first?: boolean; onPress: () => void }) {
@@ -30,12 +32,13 @@ function Row({ icon, color, title, badge, first, onPress }: { icon: string; colo
  * (antes, ícono suelto del header), el censo y el programa de embajadores
  * (antes, una opción de la bienvenida).
  */
-export function ProfileMoreSection({ unreadMessages, onMessages, onCensus, onAmbassador }: Props) {
+export function ProfileMoreSection({ unreadMessages, onMessages, onCensus, onAmbassador, onTournaments }: Props) {
   return (
     <View className="mt-5">
       <Text className="font-uiBold mb-2.5 text-xs uppercase tracking-wider text-neutral-on-surface-variant">Más</Text>
       <View className="rounded-2xl bg-surface-container">
-        <Row first icon="message-text-outline" color="#53E076" title="Mensajes" badge={unreadMessages} onPress={onMessages} />
+        {onTournaments ? <Row first icon="trophy-outline" color="#FABD32" title="Mis torneos" onPress={onTournaments} /> : null}
+        <Row first={!onTournaments} icon="message-text-outline" color="#53E076" title="Mensajes" badge={unreadMessages} onPress={onMessages} />
         <Row icon="chart-line" color="#8CCDFF" title="Censo de hinchas" onPress={onCensus} />
         <Row icon="cash-multiple" color="#FABD32" title="Invitá equipos y ganá (embajadores)" onPress={onAmbassador} />
       </View>

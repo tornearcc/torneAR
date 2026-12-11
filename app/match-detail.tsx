@@ -5,7 +5,7 @@ import { useTeamStore } from '@/stores/teamStore';
 import { useAuth } from '@/context/AuthContext';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { getGenericSupabaseErrorMessage } from '@/lib/auth-error-messages';
-import { fetchMatchDetailViewData, fetchDisputeState, resolveMyTeamIdForMatch } from '@/lib/match-detail-data';
+import { fetchMatchDetailViewData, fetchDisputeState, fetchMatchTournamentId, resolveMyTeamIdForMatch } from '@/lib/match-detail-data';
 import type { DisputeState } from '@/lib/match-detail-data';
 // El check-in simple comparte los códigos de error de la RPC de convocatoria
 // (GEOFENCE_FAILED, LOCATION_REQUIRED): con el mapper el usuario lee el motivo
@@ -86,6 +86,18 @@ export default function MatchDetailScreen() {
   // (ver resolveMyTeamIdForMatch); hasta entonces la pantalla no consulta nada.
   const [myTeamId, setMyTeamId] = useState<string>('');
   const [teamResolved, setTeamResolved] = useState(false);
+
+  // Partido de torneo (desde Inicio, un aviso o un link viejo): a su ficha.
+  useEffect(() => {
+    if (!matchId) return;
+    let active = true;
+    void fetchMatchTournamentId(matchId).then((tournamentId) => {
+      if (active && tournamentId) router.replace(`/tournament/match/${matchId}` as never);
+    });
+    return () => {
+      active = false;
+    };
+  }, [matchId]);
 
   const [loading, setLoading] = useState(true);
   const [match, setMatch] = useState<MatchDetailViewData | null>(null);

@@ -270,6 +270,18 @@ export function pickMyTeamId(
  * Resuelve contra la base el equipo del usuario en un partido. Corta con una
  * sola query cuando el `myTeamId` de los params ya es uno de los dos equipos.
  */
+/**
+ * Torneo del partido, o null. Los partidos de torneo (P3-20) no usan esta
+ * pantalla: los coordina y carga el organizador, así que la ficha redirige a
+ * la del torneo. Un error se trata como «no es de torneo» para no trabar la
+ * pantalla de siempre.
+ */
+export async function fetchMatchTournamentId(matchId: string): Promise<string | null> {
+  const { data, error } = await supabase.from('matches').select('tournament_id').eq('id', matchId).maybeSingle();
+  if (error || !data) return null;
+  return data.tournament_id ?? null;
+}
+
 export async function resolveMyTeamIdForMatch(
   matchId: string,
   profileId: string,
