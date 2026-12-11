@@ -180,3 +180,34 @@ export function formatMatchTime(iso: string | null): string {
   const d = new Date(iso);
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
+
+type DivisionEntry = Database['public']['Functions']['get_division_entries']['Returns'][number];
+
+export interface OrganizerSummary {
+  /** Partidos que ya se jugaron (por horario) y no tienen resultado. */
+  toLoad: DivisionFixtureRow[];
+  /** Pedidos de inscripción por responder. */
+  requests: DivisionEntry[];
+  /** Equipos aceptados que no llegan al plantel mínimo. */
+  shortRosters: DivisionEntry[];
+  /** Los próximos 3 partidos por jugar. */
+  upcoming: DivisionFixtureRow[];
+}
+
+/** Lo urgente del panel del organizador (lámina 6, «Resumen»). */
+export function organizerSummary(
+  rows: DivisionFixtureRow[],
+  entries: DivisionEntry[],
+  minRoster: number | null,
+  now: Date
+): OrganizerSummary {
+  const t = now.getTime();
+  const open = rows.filter((m) => !isMatchClosed(m.status) && m.scheduled_at);
+  const byTime = (a: DivisionFixtureRow, b: DivisionFixtureRow) => scheduleKey(a.scheduled_at) - scheduleKey(b.scheduled_at);
+  return {
+    toLoad: open.filter((m) => scheduleKey(m.scheduled_at) <= t).sort(byTime),
+    requests: entries.filter((e) => e.status === 'SOLICITADO'),
+    shortRosters: minRoster ? entries.filter((e) => e.status === 'ACEPTADO' && e.player_count < minRoster) : [],
+    upcoming: open.filter((m) => scheduleKey(m.scheduled_at) > t).sort(byTime).slice(0, 3),
+  };
+}

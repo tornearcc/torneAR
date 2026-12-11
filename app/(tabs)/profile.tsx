@@ -25,6 +25,7 @@ import { useUnreadChatsCount } from '@/hooks/useBadgeCounts';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { useTabBarInset } from '@/hooks/useTabBarInset';
+import { useTournamentsAccess } from '@/hooks/useTournamentsAccess';
 import { Logger } from '@/lib/logger';
 
 export default function ProfileScreen() {
@@ -32,6 +33,7 @@ export default function ProfileScreen() {
   // Perfil › Mensajes (rediseño, etapa 5): el contador que antes estaba en el header del Mercado.
   const unreadMessages = useUnreadChatsCount(profile?.id ?? null);
   const tabBarInset = useTabBarInset();
+  const tournamentsAccess = useTournamentsAccess();
   const { fetchMyTeams, activeTeamId, setActiveTeam } = useTeamStore();
   const [loading, setLoading] = useState(true);
   const [viewData, setViewData] = useState<ProfileViewData | null>(null);
@@ -177,6 +179,7 @@ export default function ProfileScreen() {
           onMessages={() => router.push('/market-chats')}
           onCensus={() => router.push('/censo')}
           onAmbassador={() => router.push('/ambassador')}
+          onTournaments={tournamentsAccess.isOrganizer ? () => router.push('/organizer' as never) : undefined}
         />
         <ProfileBadgesSection badges={viewData.badges} />
         <ProfileInviteCard

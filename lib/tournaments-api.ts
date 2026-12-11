@@ -295,3 +295,12 @@ export const getMyTournaments = () => run<MyTournamentRow[]>('get_my_tournaments
 
 export const getTeamTournaments = (teamId: string) =>
   run<TeamTournamentRow[]>('get_team_tournaments', supabase.rpc('get_team_tournaments', { p_team_id: teamId }));
+
+export type InviteCandidateRow = Fns['search_teams']['Returns'][number];
+
+/** Equipos de la app para invitar (search_teams ya excluye los «solo torneo»). */
+export const searchTeamsToInvite = (search: string, category: Enums['team_category'], format?: Enums['team_format']) =>
+  run<InviteCandidateRow[]>(
+    'search_teams',
+    supabase.rpc('search_teams', { p_search: search.trim() || undefined, p_category: category, p_format: format })
+  );

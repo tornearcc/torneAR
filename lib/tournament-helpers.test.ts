@@ -9,6 +9,7 @@ import {
   getTournamentErrorMessage,
   formatMatchDay,
   formatMatchTime,
+  organizerSummary,
   type DivisionFixtureRow,
 } from './tournament-helpers';
 
@@ -157,5 +158,33 @@ describe('formatMatchDay / formatMatchTime', () => {
   it("sin horario dice «Sin fecha» y «A conf.»", () => {
     expect(formatMatchDay(null)).toBe('Sin fecha');
     expect(formatMatchTime(null)).toBe('A conf.');
+  });
+});
+
+describe('organizerSummary', () => {
+  const now = new Date('2026-12-12T20:00:00Z');
+  const entry = (id: string, status: string, players: number) => ({
+    entry_id: id, team_id: id, team_name: id, shield_url: '', group_label: 'A',
+    status: status as 'ACEPTADO', player_count: players, players_with_account: 0, tournament_only: true,
+  });
+
+  it('junta lo urgente: resultados por cargar, pedidos, planteles cortos y próximos', () => {
+    const rows = [
+      row({ match_id: 'jugado', status: 'FINALIZADO', scheduled_at: '2026-12-05T17:00:00Z' }),
+      row({ match_id: 'cargar', status: 'PENDIENTE', scheduled_at: '2026-12-12T17:00:00Z' }),
+      row({ match_id: 'prox2', status: 'PENDIENTE', scheduled_at: '2026-12-19T19:00:00Z' }),
+      row({ match_id: 'prox1', status: 'CONFIRMADO', scheduled_at: '2026-12-19T17:00:00Z' }),
+      row({ match_id: 'anulado', status: 'CANCELADO', scheduled_at: '2026-12-01T17:00:00Z' }),
+    ];
+    const entries = [entry('a', 'ACEPTADO', 7), entry('b', 'ACEPTADO', 4), entry('c', 'SOLICITADO', 9)];
+    const s = organizerSummary(rows, entries, 7, now);
+    expect(s.toLoad.map((m) => m.match_id)).toEqual(['cargar']);
+    expect(s.requests.map((e) => e.entry_id)).toEqual(['c']);
+    expect(s.shortRosters.map((e) => e.entry_id)).toEqual(['b']);
+    expect(s.upcoming.map((m) => m.match_id)).toEqual(['prox1', 'prox2']);
+  });
+
+  it('sin plantel mínimo no marca planteles cortos', () => {
+    expect(organizerSummary([], [entry('b', 'ACEPTADO', 1)], null, now).shortRosters).toEqual([]);
   });
 });
