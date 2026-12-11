@@ -3,8 +3,8 @@
 -- Plan: docs/superpowers/plans/2026-12-11-torneos-etapa-3.md
 --
 -- Si la división lo pide, el capitán, el subcapitán o el DT avisa que su equipo
--- llegó: de 60 minutos antes a 30 después del horario, y a 300 m o menos de la
--- cancha si la cancha tiene coordenadas. No cierra nada solo: el staff lo ve y
+-- llegó: de 60 minutos antes a 30 después del horario, y dentro del radio de
+-- siempre (app_settings.checkin_geofence_radius_m) si la cancha tiene coordenadas. No cierra nada solo: el staff lo ve y
 -- decide (por ejemplo, marcar WO).
 -- ============================================================================
 
@@ -63,7 +63,9 @@ begin
   if v_v.lat is not null and v_v.lng is not null then
     if p_lat is null or p_lng is null then raise exception 'LOCATION_REQUIRED'; end if;
     v_dist := public.geo_distance_m(p_lat, p_lng, v_v.lat, v_v.lng);
-    if v_dist > 300 then raise exception 'TOO_FAR'; end if;
+    if v_dist > coalesce((select value from public.app_settings where key = 'checkin_geofence_radius_m'), 500) then
+      raise exception 'TOO_FAR';
+    end if;
   end if;
 
   insert into public.tournament_checkins (match_id, team_id, profile_id, lat, lng, distance_m)

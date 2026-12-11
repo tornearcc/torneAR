@@ -44,3 +44,9 @@ export const DIVISION_TEMPLATE_OPTIONS = [
   { value: 'ELIMINACION', label: 'Eliminación' },
   { value: 'ORO_PLATA', label: 'Oro y Plata' },
 ] as const;
+
+export const STAFF_ROLE_LABEL: Record<string, string> = {
+  ORGANIZADOR: 'Organizador',
+  ADMINISTRADOR: 'Administrador',
+  ARBITRO: 'Árbitro',
+};

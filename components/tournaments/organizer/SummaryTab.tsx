@@ -11,6 +11,12 @@ interface Props {
   onOpenResults: () => void;
   onOpenTeams: () => void;
   onOpenMatch: (matchId: string) => void;
+  /** Partidos con cargas de los capitanes para validar (modo CAPITANES). */
+  toValidate: DivisionFixtureRow[];
+  onOpenValidate: (matchId: string) => void;
+  /** Jugadores con una suspensión sin cumplir. */
+  suspendedCount: number;
+  onOpenSanctions: () => void;
 }
 
 function Alert({ icon, color, title, detail, onPress }: { icon: string; color: string; title: string; detail: string; onPress: () => void }) {
@@ -55,9 +61,10 @@ function MiniMatch({ m, onPress }: { m: DivisionFixtureRow; onPress: () => void 
 }
 
 /** Panel › Resumen (lámina 6): lo urgente primero. */
-export function SummaryTab({ summary, minRoster, onOpenResults, onOpenTeams, onOpenMatch }: Props) {
-  const { toLoad, requests, shortRosters, upcoming } = summary;
-  const nothing = toLoad.length === 0 && requests.length === 0 && shortRosters.length === 0;
+export function SummaryTab({ summary, minRoster, onOpenResults, onOpenTeams, onOpenMatch, toValidate, onOpenValidate, suspendedCount, onOpenSanctions }: Props) {
+  const { requests, shortRosters, upcoming } = summary;
+  const toLoad = summary.toLoad.filter((m) => !toValidate.some((v) => v.match_id === m.match_id));
+  const nothing = toLoad.length === 0 && requests.length === 0 && shortRosters.length === 0 && toValidate.length === 0;
   return (
     <View className="gap-4">
       <View className="flex-row gap-2">
@@ -69,6 +76,15 @@ export function SummaryTab({ summary, minRoster, onOpenResults, onOpenTeams, onO
       <View>
         <SectionLabel>Para resolver</SectionLabel>
         <View className="gap-2">
+          {toValidate.length > 0 ? (
+            <Alert
+              icon="clipboard-check-outline"
+              color="#8CCDFF"
+              title={`${toValidate.length} ${toValidate.length === 1 ? 'resultado' : 'resultados'} para validar`}
+              detail={`Cargados por los capitanes: ${toValidate[0].team_a_name} vs ${toValidate[0].team_b_name}${toValidate.length > 1 ? ' y más' : ''}`}
+              onPress={() => (toValidate.length === 1 ? onOpenValidate(toValidate[0].match_id) : onOpenResults())}
+            />
+          ) : null}
           {toLoad.length > 0 ? (
             <Alert
               icon="clock-outline"
@@ -94,6 +110,15 @@ export function SummaryTab({ summary, minRoster, onOpenResults, onOpenTeams, onO
               title={`${shortRosters.length} ${shortRosters.length === 1 ? 'equipo incompleto' : 'equipos incompletos'}`}
               detail={`No llegan a ${minRoster} jugadores: ${shortRosters.map((r) => r.team_name).join(', ')}`}
               onPress={onOpenTeams}
+            />
+          ) : null}
+          {suspendedCount > 0 ? (
+            <Alert
+              icon="account-cancel-outline"
+              color="#FFB4AB"
+              title={`${suspendedCount} ${suspendedCount === 1 ? 'jugador suspendido' : 'jugadores suspendidos'}`}
+              detail="Figuran marcados al cargar el resultado de su próximo partido."
+              onPress={onOpenSanctions}
             />
           ) : null}
           {nothing ? (

@@ -242,7 +242,7 @@ export const TOURNAMENT_ERROR_MESSAGES: Record<string, string> = {
   REPLACEMENT_HAS_MATCHES: 'El equipo de reemplazo ya tiene partidos en esta división.',
   REPLACEMENT_INVALID: 'Elegí un equipo anotado en esta división para reemplazarlo.',
   REPLACEMENT_REQUIRED: 'Elegí el equipo que lo reemplaza.',
-  TOO_FAR: 'Estás lejos de la cancha: el check-in se hace a 300 m o menos.',
+  TOO_FAR: 'Estás lejos de la cancha: el check-in se hace desde la cancha.',
   USER_NOT_FOUND: 'No encontramos un usuario con ese nombre.',
   BRACKET_HAS_RESULTS: 'La llave ya tiene resultados cargados: no se puede volver a armar.',
   BRACKET_MATCH: 'Los partidos de la llave no se borran sueltos: si hay que rehacerla, volvé a armar la llave.',

@@ -100,7 +100,29 @@ export const tournamentMatchEventSchema = z.object({
   quantity: z.number(),
 });
 
+/** Lo que la ficha del partido le habilita a quien la mira (etapa 3). */
+export const matchControlSchema = z.object({
+  result_mode: z.enum(['STAFF', 'CAPITANES']),
+  checkin_required: z.boolean(),
+  my_captain_side: z.enum(['A', 'B']).nullable(),
+  my_checkin_side: z.enum(['A', 'B']).nullable(),
+  proposal_count: z.number(),
+  my_proposal: z.boolean(),
+  checkins: z.array(z.enum(['A', 'B'])),
+});
+export type MatchControl = z.infer<typeof matchControlSchema>;
+export const NO_MATCH_CONTROL: MatchControl = {
+  result_mode: 'STAFF',
+  checkin_required: false,
+  my_captain_side: null,
+  my_checkin_side: null,
+  proposal_count: 0,
+  my_proposal: false,
+  checkins: [],
+};
+
 export const tournamentMatchDetailSchema = z.object({
+  control: matchControlSchema.optional(),
   match: z.object({
     id: z.string(),
     tournament_id: z.string(),

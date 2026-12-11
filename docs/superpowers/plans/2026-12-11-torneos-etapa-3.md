@@ -84,7 +84,7 @@ Tests: 5 amarillas en dos partidos → 1 suspensión; corregir el partido → no
 
 **Interfaces — Produces:**
 - Tabla `tournament_checkins(match_id, team_id, profile_id, lat, lng, distance_m, created_at, pk(match_id, team_id))`.
-- `tournament_checkin(p_match_id, p_team_id, p_lat numeric, p_lng numeric)`: capitán, subcapitán o DT; división con `checkin_required` (`CHECKIN_DISABLED`); ventana de 60 min antes a 30 min después de `scheduled_at` (`CHECKIN_WINDOW`); si la cancha tiene coordenadas, a 300 m o menos (`TOO_FAR`). Idempotente.
+- `tournament_checkin(p_match_id, p_team_id, p_lat numeric, p_lng numeric)`: capitán, subcapitán o DT; división con `checkin_required` (`CHECKIN_DISABLED`); ventana de 60 min antes a 30 min después de `scheduled_at` (`CHECKIN_WINDOW`); si la cancha tiene coordenadas, dentro de `app_settings.checkin_geofence_radius_m` (500 m, el de siempre; `TOO_FAR`). Idempotente.
 - `get_match_checkins(p_match_id)` → team_id, created_at, distance_m.
 
 Tests: fuera de ventana; lejos; ok; deshabilitado; jugador común → `NOT_TEAM_ADMIN`.

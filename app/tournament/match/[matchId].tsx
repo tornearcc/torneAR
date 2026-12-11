@@ -11,6 +11,8 @@ import { resolveShieldUrl } from '@/lib/supabase-storage';
 import { getTournamentMatch } from '@/lib/tournaments-api';
 import { resultShareContent } from '@/lib/tournament-share';
 import { ShareTournamentButton } from '@/components/tournaments/ShareTournamentButton';
+import { MatchControlPanel } from '@/components/tournaments/MatchControlPanel';
+import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { formatMatchDay, formatMatchTime, formatScore, isMatchClosed, type MatchStatus } from '@/lib/tournament-helpers';
 import type { TournamentMatchDetail, TournamentMatchTeam } from '@/lib/schemas/tournament';
 
@@ -28,17 +30,18 @@ export default function TournamentMatchScreen() {
   const [detail, setDetail] = useState<TournamentMatchDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const { showAlert, AlertComponent } = useCustomAlert();
 
-  useFocusEffect(
-    useCallback(() => {
-      if (!matchId) return;
-      void getTournamentMatch(matchId).then((r) => {
-        setDetail(r.data);
-        setError(r.error);
-        setLoading(false);
-      });
-    }, [matchId])
-  );
+  const load = useCallback(() => {
+    if (!matchId) return;
+    void getTournamentMatch(matchId).then((r) => {
+      setDetail(r.data);
+      setError(r.error);
+      setLoading(false);
+    });
+  }, [matchId]);
+
+  useFocusEffect(load);
 
   if (loading) return <GlobalLoader label="Cargando el partido" />;
   if (!detail) {
@@ -132,6 +135,13 @@ export default function TournamentMatchScreen() {
           </View>
         ) : null}
 
+        <MatchControlPanel
+          detail={detail}
+          closed={closed}
+          onChanged={load}
+          showError={(msg) => showAlert('No se pudo', msg, undefined, 'error')}
+        />
+
         {detail.can_load && status !== 'CANCELADO' ? (
           <TouchableOpacity
             onPress={() => router.push(`/organizer/${m.tournament_id}/result/${m.id}`)}
@@ -144,6 +154,7 @@ export default function TournamentMatchScreen() {
           </TouchableOpacity>
         ) : null}
       </ScrollView>
+      {AlertComponent}
     </View>
   );
 }

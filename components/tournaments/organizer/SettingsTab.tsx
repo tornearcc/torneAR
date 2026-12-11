@@ -3,13 +3,18 @@ import { Text, View } from 'react-native';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { TEAM_CATEGORY_OPTIONS, TEAM_FORMAT_OPTIONS, type TeamCategory, type TeamFormat } from '@/lib/team-options';
 import { setTournamentStatus, updateTournament, upsertTournamentDivision, type DivisionTemplate } from '@/lib/tournaments-api';
-import type { TournamentDetail } from '@/lib/schemas/tournament';
+import type { TournamentDetail, TournamentDivision } from '@/lib/schemas/tournament';
 import { Badge } from '../Badge';
 import { ChipGroup, PrimaryButton, SectionLabel, TextField } from '../form';
+import { ControlRulesCard } from './ControlRulesCard';
 import { CATEGORY_LABEL, DIVISION_TEMPLATE_OPTIONS, TOURNAMENT_STATUS_LABEL } from '../types';
 
 interface Props {
   detail: TournamentDetail;
+  /** División elegida arriba: sus reglas de control. */
+  division?: TournamentDivision;
+  onOpenStaff: () => void;
+  onOpenSanctions: () => void;
   matchCount: number;
   acceptedCount: number;
   onChanged: () => void;
@@ -19,7 +24,7 @@ interface Props {
 }
 
 /** Panel › Torneo: estado y publicación (lámina 5, «Publicar»), datos y divisiones. */
-export function SettingsTab({ detail, matchCount, acceptedCount, onChanged, onViewPublic, showError, confirm }: Props) {
+export function SettingsTab({ detail, division, onOpenStaff, onOpenSanctions, matchCount, acceptedCount, onChanged, onViewPublic, showError, confirm }: Props) {
   const t = detail.tournament;
   const isOwner = detail.my_role === 'ORGANIZADOR';
   const [description, setDescription] = useState(t.description ?? '');
@@ -113,6 +118,23 @@ export function SettingsTab({ detail, matchCount, acceptedCount, onChanged, onVi
         ) : null}
         <PrimaryButton variant="outline" icon="eye-outline" label="Ver como lo ven los jugadores" onPress={onViewPublic} />
       </View>
+
+      <View className="gap-3">
+        <SectionLabel>Control</SectionLabel>
+        <PrimaryButton variant="outline" icon="account-tie-outline" label="Equipo de trabajo" onPress={onOpenStaff} />
+        <PrimaryButton variant="outline" icon="card-account-details-star-outline" label="Sanciones" onPress={onOpenSanctions} />
+      </View>
+
+      {division ? (
+        <ControlRulesCard
+          key={division.id}
+          tournamentId={t.id}
+          division={division}
+          editable={isOwner && t.status !== 'FINALIZADO' && t.status !== 'CANCELADO'}
+          onChanged={onChanged}
+          showError={showError}
+        />
+      ) : null}
 
       <View className="gap-3">
         <SectionLabel>Datos del torneo</SectionLabel>
