@@ -18,6 +18,8 @@ import {
   swapBracketSlots,
   bracketLabel,
   bracketRoundName,
+  checkinWindow,
+  sanctionText,
   type DivisionFixtureRow,
 } from './tournament-helpers';
 
@@ -325,5 +327,38 @@ describe('groupFixtureByRound con llave', () => {
       row({ match_id: 'p1', round_id: 'p1', round_number: 1, round_name: 'Semifinal', stage_name: 'Llave', group_label: 'PLATA', stage_kind: 'LLAVE' }),
     ]);
     expect(rounds.map((r) => r.name)).toEqual(['Fecha 1', 'Fecha 2', 'Cuartos · Oro', 'Semifinal · Plata']);
+  });
+});
+
+describe('checkinWindow', () => {
+  const at = '2026-12-12T20:00:00.000Z';
+  it('sin horario no hay check-in', () => {
+    expect(checkinWindow(null, new Date(at))).toBe('SIN_HORARIO');
+  });
+  it('abre 60 minutos antes y cierra 30 después', () => {
+    expect(checkinWindow(at, new Date('2026-12-12T18:59:00.000Z'))).toBe('ANTES');
+    expect(checkinWindow(at, new Date('2026-12-12T19:00:00.000Z'))).toBe('ABIERTO');
+    expect(checkinWindow(at, new Date('2026-12-12T20:30:00.000Z'))).toBe('ABIERTO');
+    expect(checkinWindow(at, new Date('2026-12-12T20:31:00.000Z'))).toBe('CERRADO');
+  });
+});
+
+describe('sanctionText', () => {
+  it('describe cada tipo de sanción', () => {
+    expect(sanctionText({ kind: 'SUSPENSION', matches: 2, remaining: 1, points: null })).toBe('Suspendido 2 fechas · le queda 1');
+    expect(sanctionText({ kind: 'SUSPENSION', matches: 1, remaining: 0, points: null })).toBe('Suspendido 1 fecha · cumplida');
+    expect(sanctionText({ kind: 'PUNTOS', matches: null, remaining: null, points: 3 })).toBe('Quita de 3 puntos');
+    expect(sanctionText({ kind: 'PUNTOS', matches: null, remaining: null, points: 1 })).toBe('Quita de 1 punto');
+    expect(sanctionText({ kind: 'EXPULSION', matches: null, remaining: null, points: null })).toBe('Expulsado del torneo');
+  });
+});
+
+describe('errores de la etapa 3', () => {
+  it('traduce los códigos nuevos', () => {
+    expect(getTournamentErrorMessage({ message: 'CAPTAINS_DISABLED' })).toMatch(/organizador/);
+    expect(getTournamentErrorMessage({ message: 'PLAYER_NOT_IN_TEAM' })).toMatch(/tu equipo/);
+    expect(getTournamentErrorMessage({ message: 'TOO_FAR' })).toMatch(/cancha/);
+    expect(getTournamentErrorMessage({ message: 'REPLACEMENT_HAS_MATCHES' })).toMatch(/partidos/);
+    expect(getTournamentErrorMessage({ message: 'USER_NOT_FOUND' })).toMatch(/usuario/);
   });
 });

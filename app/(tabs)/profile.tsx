@@ -179,7 +179,7 @@ export default function ProfileScreen() {
           onMessages={() => router.push('/market-chats')}
           onCensus={() => router.push('/censo')}
           onAmbassador={() => router.push('/ambassador')}
-          onTournaments={tournamentsAccess.isOrganizer ? () => router.push('/organizer' as never) : undefined}
+          onTournaments={tournamentsAccess.isOrganizer || tournamentsAccess.isStaff ? () => router.push('/organizer' as never) : undefined}
         />
         <ProfileBadgesSection badges={viewData.badges} />
         <ProfileInviteCard

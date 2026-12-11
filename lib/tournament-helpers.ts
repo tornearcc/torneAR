@@ -164,6 +164,35 @@ export function teamGoalSum(goals: Record<string, number>, playerIds: readonly s
 }
 
 /** Códigos que levantan las RPC de torneos (migraciones 20261211160000–166000). */
+// ── Control (etapa 3) ────────────────────────────────────────────────────
+
+export type CheckinWindow = 'SIN_HORARIO' | 'ANTES' | 'ABIERTO' | 'CERRADO';
+
+/** Igual que tournament_checkin: de 60 minutos antes a 30 después del horario. */
+export function checkinWindow(scheduledAt: string | null | undefined, now: Date): CheckinWindow {
+  if (!scheduledAt) return 'SIN_HORARIO';
+  const at = new Date(scheduledAt).getTime();
+  const t = now.getTime();
+  if (t < at - 60 * 60_000) return 'ANTES';
+  if (t > at + 30 * 60_000) return 'CERRADO';
+  return 'ABIERTO';
+}
+
+export interface SanctionLike {
+  kind: string;
+  matches: number | null;
+  remaining: number | null;
+  points: number | null;
+}
+
+export function sanctionText(s: SanctionLike): string {
+  if (s.kind === 'PUNTOS') return `Quita de ${s.points ?? 0} ${s.points === 1 ? 'punto' : 'puntos'}`;
+  if (s.kind === 'EXPULSION') return 'Expulsado del torneo';
+  const n = s.matches ?? 0;
+  const base = `Suspendido ${n} ${n === 1 ? 'fecha' : 'fechas'}`;
+  return (s.remaining ?? 0) > 0 ? `${base} · le queda ${s.remaining}` : `${base} · cumplida`;
+}
+
 // ── Llave ────────────────────────────────────────────────────────────────
 
 export type BracketName = 'PRINCIPAL' | 'ORO' | 'PLATA';
@@ -197,6 +226,24 @@ export function bracketLabel(bracket: BracketName): string {
 
 export const TOURNAMENT_ERROR_MESSAGES: Record<string, string> = {
   ALREADY_ENTERED: 'Ese equipo ya está anotado en esta división.',
+  ALREADY_STAFF: 'Esa persona ya está en el equipo de trabajo.',
+  AUTO_SANCTION: 'Las sanciones automáticas no se borran: corregí las tarjetas del partido.',
+  BOTH_TEAMS: 'Sos capitán de los dos equipos: este resultado lo tiene que cargar el organizador.',
+  CANNOT_REMOVE_OWNER: 'Al organizador no se lo puede sacar del torneo.',
+  CAPTAINS_DISABLED: 'En este torneo los resultados los carga el organizador.',
+  CHECKIN_DISABLED: 'Este torneo no usa check-in.',
+  CHECKIN_WINDOW: 'El check-in se hace desde 1 hora antes hasta 30 minutos después del horario del partido.',
+  INVALID_ROLE: 'Elegí administrador o árbitro.',
+  LOCATION_REQUIRED: 'Necesitamos tu ubicación para el check-in.',
+  NOT_TEAM_ADMIN: 'Solo el capitán, el subcapitán o el DT puede hacer el check-in.',
+  PLAYER_NOT_FOUND: 'No encontramos ese jugador en la división.',
+  PLAYER_NOT_IN_TEAM: 'Solo podés cargar goles y tarjetas de jugadores de tu equipo.',
+  PROPOSAL_NOT_FOUND: 'Esa carga ya no está: actualizá la pantalla.',
+  REPLACEMENT_HAS_MATCHES: 'El equipo de reemplazo ya tiene partidos en esta división.',
+  REPLACEMENT_INVALID: 'Elegí un equipo anotado en esta división para reemplazarlo.',
+  REPLACEMENT_REQUIRED: 'Elegí el equipo que lo reemplaza.',
+  TOO_FAR: 'Estás lejos de la cancha: el check-in se hace a 300 m o menos.',
+  USER_NOT_FOUND: 'No encontramos un usuario con ese nombre.',
   BRACKET_HAS_RESULTS: 'La llave ya tiene resultados cargados: no se puede volver a armar.',
   BRACKET_MATCH: 'Los partidos de la llave no se borran sueltos: si hay que rehacerla, volvé a armar la llave.',
   BRACKET_LOCKED: 'El partido siguiente de la llave ya se jugó: corregí primero ese resultado.',

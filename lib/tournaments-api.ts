@@ -7,6 +7,8 @@ import {
   tournamentByCodeSchema,
   divisionBracketSchema,
   bracketProposalSchema,
+  matchProposalSchema,
+  type MatchProposal,
   type BracketProposal,
   type DivisionBracket,
   type TournamentByCode,
@@ -36,6 +38,13 @@ export type TournamentListRow = Fns['list_tournaments']['Returns'][number];
 export type MyTournamentRow = Fns['get_my_tournaments']['Returns'][number];
 export type TournamentInviteRow = Fns['get_my_tournament_invites']['Returns'][number];
 export type TeamTournamentRow = Fns['get_team_tournaments']['Returns'][number];
+export type TournamentStaffRow = Fns['get_tournament_staff']['Returns'][number];
+export type PendingValidationRow = Fns['get_division_pending_validations']['Returns'][number];
+export type DivisionSanctionRow = Fns['get_division_sanctions']['Returns'][number];
+export type SuspendedPlayerRow = Fns['get_match_suspended_players']['Returns'][number];
+export type MatchCheckinRow = Fns['get_match_checkins']['Returns'][number];
+export type WithdrawMode = 'ANULAR' | 'PERDER' | 'REEMPLAZAR';
+export type ProposalOutcome = 'PENDIENTE' | 'OFICIAL' | 'DIFERENTE';
 export type { DivisionFixtureRow } from '@/lib/tournament-helpers';
 
 export type DivisionTemplate = 'LIGA' | 'LIGA_PLAYOFFS' | 'ZONAS_LLAVE' | 'ELIMINACION' | 'ORO_PLATA';
@@ -51,6 +60,11 @@ export interface DivisionInput {
   tiebreakers?: string[];
   counts_for_ranking?: boolean;
   min_roster?: number | null;
+  result_mode?: 'STAFF' | 'CAPITANES';
+  checkin_required?: boolean;
+  /** null = sin suspensión por amarillas. */
+  yellow_limit?: number | null;
+  red_suspension?: number;
 }
 
 /** Campos que acepta `update_tournament` (cualquier otro levanta INVALID_FIELD). */
@@ -186,8 +200,19 @@ export const respondTournamentEntry = (entryId: string, accept: boolean) =>
 export const setEntryGroup = (entryId: string, groupLabel: string) =>
   run<null>('set_entry_group', supabase.rpc('set_entry_group', { p_entry_id: entryId, p_group_label: groupLabel }));
 
-export const withdrawTournamentEntry = (entryId: string) =>
-  run<null>('withdraw_tournament_entry', supabase.rpc('withdraw_tournament_entry', { p_entry_id: entryId }));
+export const withdrawTournamentEntry = (entryId: string, mode: WithdrawMode = 'ANULAR', replacementEntryId?: string, reason?: string) =>
+  run<null>(
+    'withdraw_tournament_entry',
+    supabase.rpc('withdraw_tournament_entry', {
+      p_entry_id: entryId,
+      p_mode: mode,
+      p_replacement_entry_id: replacementEntryId,
+      p_reason: reason,
+    })
+  );
+
+export const expelTournamentTeam = (entryId: string, reason: string) =>
+  run<null>('expel_tournament_team', supabase.rpc('expel_tournament_team', { p_entry_id: entryId, p_reason: reason }));
 
 // ── Fixture ─────────────────────────────────────────────────────────────
 export const generateLeagueFixture = (stageId: string, options: FixtureOptions) =>
@@ -271,6 +296,87 @@ export const correctTournamentResult = (input: ResultInput) =>
 
 export const annulTournamentMatch = (matchId: string, reason?: string) =>
   run<null>('annul_tournament_match', supabase.rpc('annul_tournament_match', { p_match_id: matchId, p_reason: reason }));
+
+// ── Carga de los capitanes y validación ─────────────────────────────────
+export const proposeTournamentResult = (input: ResultInput) =>
+  run<ProposalOutcome>('propose_tournament_result', supabase.rpc('propose_tournament_result', resultArgs(input)));
+
+export const acceptTournamentProposal = (matchId: string, teamId: string) =>
+  run<null>('accept_tournament_proposal', supabase.rpc('accept_tournament_proposal', { p_match_id: matchId, p_team_id: teamId }));
+
+export const rejectTournamentProposals = (matchId: string) =>
+  run<null>('reject_tournament_proposals', supabase.rpc('reject_tournament_proposals', { p_match_id: matchId }));
+
+export const getMatchProposals = (matchId: string) =>
+  runParsed<MatchProposal[]>('get_match_proposals', supabase.rpc('get_match_proposals', { p_match_id: matchId }), (raw) =>
+    matchProposalSchema.array().safeParse(raw)
+  );
+
+export const getDivisionPendingValidations = (divisionId: string) =>
+  run<PendingValidationRow[]>(
+    'get_division_pending_validations',
+    supabase.rpc('get_division_pending_validations', { p_division_id: divisionId })
+  );
+
+// ── Equipo de trabajo ───────────────────────────────────────────────────
+export const isTournamentStaffAnywhere = () =>
+  run<boolean>('is_tournament_staff_anywhere', supabase.rpc('is_tournament_staff_anywhere'));
+
+export const getTournamentStaff = (tournamentId: string) =>
+  run<TournamentStaffRow[]>('get_tournament_staff', supabase.rpc('get_tournament_staff', { p_tournament_id: tournamentId }));
+
+export const addTournamentStaff = (tournamentId: string, username: string, role: 'ADMINISTRADOR' | 'ARBITRO') =>
+  run<string>(
+    'add_tournament_staff',
+    supabase.rpc('add_tournament_staff', { p_tournament_id: tournamentId, p_username: username, p_role: role })
+  );
+
+export const removeTournamentStaff = (tournamentId: string, profileId: string) =>
+  run<null>('remove_tournament_staff', supabase.rpc('remove_tournament_staff', { p_tournament_id: tournamentId, p_profile_id: profileId }));
+
+// ── Sanciones ───────────────────────────────────────────────────────────
+export const getDivisionSanctions = (divisionId: string) =>
+  run<DivisionSanctionRow[]>('get_division_sanctions', supabase.rpc('get_division_sanctions', { p_division_id: divisionId }));
+
+export const getMatchSuspendedPlayers = (matchId: string) =>
+  run<SuspendedPlayerRow[]>('get_match_suspended_players', supabase.rpc('get_match_suspended_players', { p_match_id: matchId }));
+
+export interface SanctionInput {
+  divisionId: string;
+  kind: 'SUSPENSION' | 'PUNTOS';
+  teamId?: string;
+  playerId?: string;
+  matches?: number;
+  points?: number;
+  reason?: string;
+}
+
+export const addTournamentSanction = (input: SanctionInput) =>
+  run<string>(
+    'add_tournament_sanction',
+    supabase.rpc('add_tournament_sanction', {
+      p_division_id: input.divisionId,
+      p_kind: input.kind,
+      p_team_id: input.teamId as string,
+      p_player_id: input.playerId as string,
+      p_matches: input.matches as number,
+      p_points: input.points as number,
+      p_reason: input.reason as string,
+    })
+  );
+
+export const deleteTournamentSanction = (sanctionId: string) =>
+  run<null>('delete_tournament_sanction', supabase.rpc('delete_tournament_sanction', { p_sanction_id: sanctionId }));
+
+// ── Check-in ────────────────────────────────────────────────────────────
+export const tournamentCheckin = (matchId: string, teamId: string, lat: number | null, lng: number | null) =>
+  run<null>(
+    'tournament_checkin',
+    supabase.rpc('tournament_checkin', { p_match_id: matchId, p_team_id: teamId, p_lat: lat as number, p_lng: lng as number })
+  );
+
+export const getMatchCheckins = (matchId: string) =>
+  run<MatchCheckinRow[]>('get_match_checkins', supabase.rpc('get_match_checkins', { p_match_id: matchId }));
 
 // ── Llave ───────────────────────────────────────────────────────────────
 export const proposeBracket = (stageId: string) =>

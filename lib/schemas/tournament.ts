@@ -44,6 +44,11 @@ export const tournamentDivisionSchema = z.object({
   tiebreakers: z.array(z.string()),
   counts_for_ranking: z.boolean(),
   min_roster: z.number().nullable(),
+  result_mode: z.enum(['STAFF', 'CAPITANES']).default('STAFF'),
+  checkin_required: z.boolean().default(false),
+  /** Cada cuántas amarillas se cumple una fecha. null = apagado. */
+  yellow_limit: z.number().nullable().default(5),
+  red_suspension: z.number().default(1),
   team_count: z.number(),
   stages: z.array(tournamentStageSchema),
 });
@@ -201,6 +206,28 @@ export type TournamentByCode = z.infer<typeof tournamentByCodeSchema>;
 export type TournamentDetail = z.infer<typeof tournamentDetailSchema>;
 export type TournamentInfo = z.infer<typeof tournamentInfoSchema>;
 export type TournamentDivision = z.infer<typeof tournamentDivisionSchema>;
+
+/** Una carga de capitán (get_match_proposals). */
+export const matchProposalSchema = z.object({
+  team_id: z.string(),
+  team_name: z.string(),
+  submitted_by_name: z.string().nullable(),
+  goals_a: z.number(),
+  goals_b: z.number(),
+  wo: z.enum(['A', 'B']).nullable(),
+  penalties_a: z.number().nullable(),
+  penalties_b: z.number().nullable(),
+  events: z.array(
+    z.object({
+      player_id: z.string(),
+      player_name: z.string(),
+      kind: z.enum(['JUGO', 'GOL', 'AMARILLA', 'ROJA', 'MVP']),
+      quantity: z.number(),
+    })
+  ),
+  created_at: z.string(),
+});
+export type MatchProposal = z.infer<typeof matchProposalSchema>;
 export type TournamentStage = z.infer<typeof tournamentStageSchema>;
 export type TournamentMatchDetail = z.infer<typeof tournamentMatchDetailSchema>;
 export type TournamentMatchTeam = z.infer<typeof tournamentMatchTeamSchema>;
