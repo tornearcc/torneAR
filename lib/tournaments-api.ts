@@ -4,6 +4,8 @@ import { getTournamentErrorMessage } from '@/lib/tournament-helpers';
 import {
   tournamentDetailSchema,
   tournamentMatchDetailSchema,
+  tournamentByCodeSchema,
+  type TournamentByCode,
   type TournamentDetail,
   type TournamentMatchDetail,
 } from '@/lib/schemas/tournament';
@@ -28,6 +30,7 @@ export type DivisionEntryRow = Fns['get_division_entries']['Returns'][number];
 export type EntryPlayerRow = Fns['get_entry_players']['Returns'][number];
 export type TournamentListRow = Fns['list_tournaments']['Returns'][number];
 export type MyTournamentRow = Fns['get_my_tournaments']['Returns'][number];
+export type TournamentInviteRow = Fns['get_my_tournament_invites']['Returns'][number];
 export type TeamTournamentRow = Fns['get_team_tournaments']['Returns'][number];
 export type { DivisionFixtureRow } from '@/lib/tournament-helpers';
 
@@ -266,6 +269,18 @@ export const getTournament = (tournamentId: string) =>
     tournamentDetailSchema.safeParse(raw)
   );
 
+export const findTournamentByCode = (code: string) =>
+  runParsed<TournamentByCode>('find_tournament_by_code', supabase.rpc('find_tournament_by_code', { p_code: code }), (raw) =>
+    tournamentByCodeSchema.safeParse(raw)
+  );
+
+/** Invitaciones pendientes de los equipos que capitaneo (todas, o las de un torneo). */
+export const getMyTournamentInvites = (tournamentId?: string) =>
+  run<TournamentInviteRow[]>(
+    'get_my_tournament_invites',
+    supabase.rpc('get_my_tournament_invites', tournamentId ? { p_tournament_id: tournamentId } : {})
+  );
+
 export const getTournamentMatch = (matchId: string) =>
   runParsed<TournamentMatchDetail>(
     'get_tournament_match',
@@ -304,3 +319,29 @@ export const searchTeamsToInvite = (search: string, category: Enums['team_catego
     'search_teams',
     supabase.rpc('search_teams', { p_search: search.trim() || undefined, p_category: category, p_format: format })
   );
+
+export interface CaptainTeam {
+  id: string;
+  name: string;
+  category: Enums['team_category'];
+  format: Enums['team_format'];
+  shield_url: string | null;
+}
+
+/** Equipos activos que el perfil capitanea o subcapitanea: los que puede anotar en un torneo. */
+export async function getMyCaptainTeams(profileId: string): Promise<TournamentResult<CaptainTeam[]>> {
+  const result = await run<{ teams: CaptainTeam & { is_active: boolean } | null }[]>(
+    'mis equipos como capitán',
+    supabase
+      .from('team_members')
+      .select('teams:team_id (id, name, category, format, shield_url, is_active)')
+      .eq('profile_id', profileId)
+      .in('role', ['CAPITAN', 'SUBCAPITAN'])
+  );
+  if (result.error !== null) return result;
+  const teams = result.data
+    .map((row) => row.teams)
+    .filter((t): t is CaptainTeam & { is_active: boolean } => t !== null && t.is_active)
+    .map(({ id, name, category, format, shield_url }) => ({ id, name, category, format, shield_url }));
+  return { data: teams, error: null };
+}

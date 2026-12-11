@@ -113,6 +113,20 @@ export const tournamentMatchDetailSchema = z.object({
   can_load: z.boolean(),
 });
 
+/** Lo que devuelve `find_tournament_by_code` (anotarse con código). */
+export const tournamentByCodeSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  shield_url: z.string().nullable(),
+  zone: z.string().nullable(),
+  status: z.string(),
+  owner_name: z.string().nullable(),
+  divisions: z.array(
+    z.object({ id: z.string(), name: z.string(), category: z.string(), format: z.string(), min_roster: z.number().nullable() })
+  ),
+});
+
+export type TournamentByCode = z.infer<typeof tournamentByCodeSchema>;
 export type TournamentDetail = z.infer<typeof tournamentDetailSchema>;
 export type TournamentInfo = z.infer<typeof tournamentInfoSchema>;
 export type TournamentDivision = z.infer<typeof tournamentDivisionSchema>;

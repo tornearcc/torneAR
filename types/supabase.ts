@@ -5195,6 +5195,7 @@ export type Database = {
       }
       entry_tournament: { Args: { p_entry_id: string }; Returns: string }
       fair_play_absence_penalty: { Args: { p_reason: string }; Returns: number }
+      find_tournament_by_code: { Args: { p_code: string }; Returns: Json }
       format_gap: {
         Args: {
           p_a: Database["public"]["Enums"]["team_format"]
@@ -5404,6 +5405,18 @@ export type Database = {
           unique_code: string
           venue_id: string
           venue_name: string
+        }[]
+      }
+      get_my_tournament_invites: {
+        Args: { p_tournament_id?: string }
+        Returns: {
+          division_id: string
+          division_name: string
+          entry_id: string
+          team_id: string
+          team_name: string
+          tournament_id: string
+          tournament_name: string
         }[]
       }
       get_my_tournaments: {
