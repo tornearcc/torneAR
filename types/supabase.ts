@@ -3451,9 +3451,83 @@ export type Database = {
           },
         ]
       }
+      tournament_checkins: {
+        Row: {
+          created_at: string
+          distance_m: number | null
+          lat: number | null
+          lng: number | null
+          match_id: string
+          profile_id: string | null
+          team_id: string
+        }
+        Insert: {
+          created_at?: string
+          distance_m?: number | null
+          lat?: number | null
+          lng?: number | null
+          match_id: string
+          profile_id?: string | null
+          team_id: string
+        }
+        Update: {
+          created_at?: string
+          distance_m?: number | null
+          lat?: number | null
+          lng?: number | null
+          match_id?: string
+          profile_id?: string | null
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tournament_checkins_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_checkins_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_checkins_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_checkins_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "v_player_stats"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "tournament_checkins_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_checkins_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "v_team_ranking"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tournament_divisions: {
         Row: {
           category: Database["public"]["Enums"]["team_category"]
+          checkin_required: boolean
           counts_for_ranking: boolean
           created_at: string
           format: Database["public"]["Enums"]["team_format"]
@@ -3464,11 +3538,15 @@ export type Database = {
           points_loss: number
           points_win: number
           position: number
+          red_suspension: number
+          result_mode: string
           tiebreakers: string[]
           tournament_id: string
+          yellow_limit: number | null
         }
         Insert: {
           category: Database["public"]["Enums"]["team_category"]
+          checkin_required?: boolean
           counts_for_ranking?: boolean
           created_at?: string
           format: Database["public"]["Enums"]["team_format"]
@@ -3479,11 +3557,15 @@ export type Database = {
           points_loss?: number
           points_win?: number
           position?: number
+          red_suspension?: number
+          result_mode?: string
           tiebreakers?: string[]
           tournament_id: string
+          yellow_limit?: number | null
         }
         Update: {
           category?: Database["public"]["Enums"]["team_category"]
+          checkin_required?: boolean
           counts_for_ranking?: boolean
           created_at?: string
           format?: Database["public"]["Enums"]["team_format"]
@@ -3494,8 +3576,11 @@ export type Database = {
           points_loss?: number
           points_win?: number
           position?: number
+          red_suspension?: number
+          result_mode?: string
           tiebreakers?: string[]
           tournament_id?: string
+          yellow_limit?: number | null
         }
         Relationships: [
           {
@@ -3513,33 +3598,39 @@ export type Database = {
           division_id: string
           group_label: string | null
           id: string
+          replaced_by: string | null
           requested_by: string | null
           seed: number | null
           status: Database["public"]["Enums"]["tournament_entry_status"]
           team_id: string
           updated_at: string
+          withdraw_reason: string | null
         }
         Insert: {
           created_at?: string
           division_id: string
           group_label?: string | null
           id?: string
+          replaced_by?: string | null
           requested_by?: string | null
           seed?: number | null
           status: Database["public"]["Enums"]["tournament_entry_status"]
           team_id: string
           updated_at?: string
+          withdraw_reason?: string | null
         }
         Update: {
           created_at?: string
           division_id?: string
           group_label?: string | null
           id?: string
+          replaced_by?: string | null
           requested_by?: string | null
           seed?: number | null
           status?: Database["public"]["Enums"]["tournament_entry_status"]
           team_id?: string
           updated_at?: string
+          withdraw_reason?: string | null
         }
         Relationships: [
           {
@@ -3547,6 +3638,13 @@ export type Database = {
             columns: ["division_id"]
             isOneToOne: false
             referencedRelation: "tournament_divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_entries_replaced_by_fkey"
+            columns: ["replaced_by"]
+            isOneToOne: false
+            referencedRelation: "tournament_entries"
             referencedColumns: ["id"]
           },
           {
@@ -3909,6 +4007,88 @@ export type Database = {
           },
         ]
       }
+      tournament_result_proposals: {
+        Row: {
+          created_at: string
+          events: Json
+          goals_a: number
+          goals_b: number
+          match_id: string
+          penalties_a: number | null
+          penalties_b: number | null
+          submitted_by: string | null
+          team_id: string
+          wo: string | null
+        }
+        Insert: {
+          created_at?: string
+          events?: Json
+          goals_a: number
+          goals_b: number
+          match_id: string
+          penalties_a?: number | null
+          penalties_b?: number | null
+          submitted_by?: string | null
+          team_id: string
+          wo?: string | null
+        }
+        Update: {
+          created_at?: string
+          events?: Json
+          goals_a?: number
+          goals_b?: number
+          match_id?: string
+          penalties_a?: number | null
+          penalties_b?: number | null
+          submitted_by?: string | null
+          team_id?: string
+          wo?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tournament_result_proposals_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_result_proposals_submitted_by_fkey"
+            columns: ["submitted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_result_proposals_submitted_by_fkey"
+            columns: ["submitted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_result_proposals_submitted_by_fkey"
+            columns: ["submitted_by"]
+            isOneToOne: false
+            referencedRelation: "v_player_stats"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "tournament_result_proposals_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_result_proposals_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "v_team_ranking"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tournament_rounds: {
         Row: {
           created_at: string
@@ -3940,6 +4120,111 @@ export type Database = {
             columns: ["stage_id"]
             isOneToOne: false
             referencedRelation: "tournament_stages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tournament_sanctions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          division_id: string
+          id: string
+          kind: string
+          matches: number | null
+          player_id: string | null
+          points: number | null
+          reason: string | null
+          source: string
+          source_match_id: string | null
+          starts_at: string
+          team_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          division_id: string
+          id?: string
+          kind: string
+          matches?: number | null
+          player_id?: string | null
+          points?: number | null
+          reason?: string | null
+          source?: string
+          source_match_id?: string | null
+          starts_at?: string
+          team_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          division_id?: string
+          id?: string
+          kind?: string
+          matches?: number | null
+          player_id?: string | null
+          points?: number | null
+          reason?: string | null
+          source?: string
+          source_match_id?: string | null
+          starts_at?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tournament_sanctions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_sanctions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_sanctions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "v_player_stats"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "tournament_sanctions_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "tournament_divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_sanctions_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "tournament_players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_sanctions_source_match_id_fkey"
+            columns: ["source_match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_sanctions_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_sanctions_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "v_team_ranking"
             referencedColumns: ["id"]
           },
         ]
@@ -4679,11 +4964,35 @@ export type Database = {
     Functions: {
       accept_ambassador_terms: { Args: never; Returns: string }
       accept_challenge: { Args: { p_challenge_id: string }; Returns: Json }
+      accept_tournament_proposal: {
+        Args: { p_match_id: string; p_team_id: string }
+        Returns: undefined
+      }
       add_tournament_player: {
         Args: {
           p_display_name: string
           p_entry_id: string
           p_shirt_number?: number
+        }
+        Returns: string
+      }
+      add_tournament_sanction: {
+        Args: {
+          p_division_id: string
+          p_kind: string
+          p_matches: number
+          p_player_id: string
+          p_points: number
+          p_reason: string
+          p_team_id: string
+        }
+        Returns: string
+      }
+      add_tournament_staff: {
+        Args: {
+          p_role: Database["public"]["Enums"]["tournament_staff_role"]
+          p_tournament_id: string
+          p_username: string
         }
         Returns: string
       }
@@ -5326,6 +5635,10 @@ export type Database = {
         Args: { p_match_id: string }
         Returns: undefined
       }
+      delete_tournament_sanction: {
+        Args: { p_sanction_id: string }
+        Returns: undefined
+      }
       division_tournament: { Args: { p_division_id: string }; Returns: string }
       elo_delta: {
         Args: { p_elo_rival: number; p_elo_self: number; p_score: number }
@@ -5342,6 +5655,10 @@ export type Database = {
         Returns: undefined
       }
       entry_tournament: { Args: { p_entry_id: string }; Returns: string }
+      expel_tournament_team: {
+        Args: { p_entry_id: string; p_reason: string }
+        Returns: undefined
+      }
       fair_play_absence_penalty: { Args: { p_reason: string }; Returns: number }
       find_tournament_by_code: { Args: { p_code: string }; Returns: Json }
       format_gap: {
@@ -5356,6 +5673,10 @@ export type Database = {
         Returns: number
       }
       geo_distance_km: {
+        Args: { p_lat1: number; p_lat2: number; p_lng1: number; p_lng2: number }
+        Returns: number
+      }
+      geo_distance_m: {
         Args: { p_lat1: number; p_lat2: number; p_lng1: number; p_lng2: number }
         Returns: number
       }
@@ -5419,6 +5740,34 @@ export type Database = {
           team_b_name: string
           team_b_shield: string
           venue_name: string
+        }[]
+      }
+      get_division_pending_validations: {
+        Args: { p_division_id: string }
+        Returns: {
+          differs: boolean
+          last_at: string
+          match_id: string
+          proposals: number
+        }[]
+      }
+      get_division_sanctions: {
+        Args: { p_division_id: string }
+        Returns: {
+          created_at: string
+          id: string
+          kind: string
+          matches: number
+          player_id: string
+          player_name: string
+          points: number
+          reason: string
+          remaining: number
+          served: number
+          source: string
+          source_match_id: string
+          team_id: string
+          team_name: string
         }[]
       }
       get_division_scorers: {
@@ -5500,9 +5849,32 @@ export type Database = {
           type: string
         }[]
       }
+      get_match_checkins: {
+        Args: { p_match_id: string }
+        Returns: {
+          created_at: string
+          distance_m: number
+          team_id: string
+        }[]
+      }
       get_match_detail: {
         Args: { p_match_id: string; p_team_id: string }
         Returns: Json
+      }
+      get_match_proposals: {
+        Args: { p_match_id: string }
+        Returns: {
+          created_at: string
+          events: Json
+          goals_a: number
+          goals_b: number
+          penalties_a: number
+          penalties_b: number
+          submitted_by_name: string
+          team_id: string
+          team_name: string
+          wo: string
+        }[]
       }
       get_match_scorers: {
         Args: { p_match_id: string; p_team_id: string }
@@ -5510,6 +5882,14 @@ export type Database = {
           full_name: string
           goals_count: number
           player_id: string
+        }[]
+      }
+      get_match_suspended_players: {
+        Args: { p_match_id: string }
+        Returns: {
+          player_id: string
+          remaining: number
+          team_id: string
         }[]
       }
       get_mixed_composition_status: {
@@ -5822,6 +6202,16 @@ export type Database = {
       }
       get_tournament: { Args: { p_tournament_id: string }; Returns: Json }
       get_tournament_match: { Args: { p_match_id: string }; Returns: Json }
+      get_tournament_staff: {
+        Args: { p_tournament_id: string }
+        Returns: {
+          avatar_url: string
+          full_name: string
+          profile_id: string
+          role: Database["public"]["Enums"]["tournament_staff_role"]
+          username: string
+        }[]
+      }
       get_unread_market_chat_count: {
         Args: { p_profile_id: string }
         Returns: number
@@ -5844,6 +6234,7 @@ export type Database = {
       }
       is_team_captain: { Args: { p_team_id: string }; Returns: boolean }
       is_tournament_organizer: { Args: never; Returns: boolean }
+      is_tournament_staff_anywhere: { Args: never; Returns: boolean }
       join_match_as_guest: {
         Args: { p_team_side: string; p_unique_code: string }
         Returns: Json
@@ -5873,6 +6264,21 @@ export type Database = {
         }[]
       }
       lista_nombres: { Args: { p_nombres: string[] }; Returns: string }
+      load_tournament_result: {
+        Args: {
+          p_action: string
+          p_actor: string
+          p_events: Json
+          p_goals_a: number
+          p_goals_b: number
+          p_match_id: string
+          p_payload: Json
+          p_penalties_a: number
+          p_penalties_b: number
+          p_wo: string
+        }
+        Returns: undefined
+      }
       log_checkin_distance: {
         Args: {
           p_distance_m: number
@@ -5926,7 +6332,20 @@ export type Database = {
       notify_admins_venue_requests: { Args: never; Returns: number }
       nudge_new_profiles: { Args: never; Returns: number }
       nudge_solo_team_captains: { Args: never; Returns: number }
+      proposals_payload: { Args: { p_match_id: string }; Returns: Json }
       propose_bracket: { Args: { p_stage_id: string }; Returns: Json }
+      propose_tournament_result: {
+        Args: {
+          p_events?: Json
+          p_goals_a: number
+          p_goals_b: number
+          p_match_id: string
+          p_penalties_a?: number
+          p_penalties_b?: number
+          p_wo?: string
+        }
+        Returns: string
+      }
       public_ambassador_board: { Args: { p_limit?: number }; Returns: Json }
       publish_rival_post: {
         Args: {
@@ -5944,6 +6363,10 @@ export type Database = {
         Returns: Json
       }
       recalculate_team_fps: { Args: { p_team_id: string }; Returns: undefined }
+      reject_tournament_proposals: {
+        Args: { p_match_id: string }
+        Returns: undefined
+      }
       remind_pending_challenges: { Args: never; Returns: number }
       remove_team_member: {
         Args: { p_profile_id: string; p_team_id: string }
@@ -5951,6 +6374,10 @@ export type Database = {
       }
       remove_tournament_player: {
         Args: { p_player_id: string }
+        Returns: undefined
+      }
+      remove_tournament_staff: {
+        Args: { p_profile_id: string; p_tournament_id: string }
         Returns: undefined
       }
       request_avatar_file_deletion: {
@@ -6008,6 +6435,13 @@ export type Database = {
           p_slots: string[]
         }
         Returns: string
+      }
+      sanction_served: {
+        Args: {
+          p_before?: string
+          p_s: Database["public"]["Tables"]["tournament_sanctions"]["Row"]
+        }
+        Returns: number
       }
       save_own_profile: {
         Args: {
@@ -6188,9 +6622,26 @@ export type Database = {
       }
       sweep_stale_matches: { Args: never; Returns: Json }
       sync_entry_roster: { Args: { p_entry_id: string }; Returns: undefined }
+      sync_player_auto_sanctions: {
+        Args: { p_division_id: string; p_player_id: string }
+        Returns: undefined
+      }
+      tournament_checkin: {
+        Args: {
+          p_lat: number
+          p_lng: number
+          p_match_id: string
+          p_team_id: string
+        }
+        Returns: undefined
+      }
       tournament_join_code: { Args: never; Returns: string }
       tournament_local_time: {
         Args: { p_date: string; p_time: string }
+        Returns: string
+      }
+      tournament_match_moment: {
+        Args: { p_m: Database["public"]["Tables"]["matches"]["Row"] }
         Returns: string
       }
       tournament_role: {
@@ -6327,7 +6778,12 @@ export type Database = {
         Returns: boolean
       }
       withdraw_tournament_entry: {
-        Args: { p_entry_id: string }
+        Args: {
+          p_entry_id: string
+          p_mode?: string
+          p_reason?: string
+          p_replacement_entry_id?: string
+        }
         Returns: undefined
       }
       zone_centroids: {
@@ -6421,6 +6877,7 @@ export type Database = {
         | "ACEPTADO"
         | "RECHAZADO"
         | "RETIRADO"
+        | "REEMPLAZADO"
       tournament_event_kind: "JUGO" | "GOL" | "AMARILLA" | "ROJA" | "MVP"
       tournament_staff_role: "ORGANIZADOR" | "ADMINISTRADOR" | "ARBITRO"
       tournament_stage_kind: "LIGA" | "LLAVE"
@@ -6648,6 +7105,7 @@ export const Constants = {
         "ACEPTADO",
         "RECHAZADO",
         "RETIRADO",
+        "REEMPLAZADO",
       ],
       tournament_event_kind: ["JUGO", "GOL", "AMARILLA", "ROJA", "MVP"],
       tournament_staff_role: ["ORGANIZADOR", "ADMINISTRADOR", "ARBITRO"],

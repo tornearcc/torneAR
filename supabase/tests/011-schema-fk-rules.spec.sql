@@ -64,6 +64,10 @@ select set_eq(
       ('tournament_entries_team_id_fkey => CASCADE'),
       ('tournament_match_events_team_id_fkey => CASCADE'),
       ('tournament_match_ledger_team_id_fkey => CASCADE'),
+      -- Etapa 3: cargas de los capitanes, sanciones y check-in no sirven sin el equipo.
+      ('tournament_result_proposals_team_id_fkey => CASCADE'),
+      ('tournament_sanctions_team_id_fkey => CASCADE'),
+      ('tournament_checkins_team_id_fkey => CASCADE'),
       ('market_player_post_applications_team_id_fkey => CASCADE'),
       ('market_team_posts_team_id_fkey => CASCADE'),
       ('match_dispute_votes_voted_team_id_fkey => CASCADE'),
