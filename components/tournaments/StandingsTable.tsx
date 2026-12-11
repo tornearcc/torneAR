@@ -13,7 +13,9 @@ interface Props {
 const COL = 36;
 const ROW_H = 44;
 const FIXED_W = 156;
+// Pts primero: en 360 dp es la que tiene que verse sin deslizar.
 const COLUMNS: { key: keyof StandingRow; label: string; a11y: string }[] = [
+  { key: 'points', label: 'Pts', a11y: 'puntos' },
   { key: 'played', label: 'PJ', a11y: 'jugados' },
   { key: 'won', label: 'G', a11y: 'ganados' },
   { key: 'drawn', label: 'E', a11y: 'empatados' },
@@ -21,7 +23,6 @@ const COLUMNS: { key: keyof StandingRow; label: string; a11y: string }[] = [
   { key: 'goals_for', label: 'GF', a11y: 'goles a favor' },
   { key: 'goals_against', label: 'GC', a11y: 'goles en contra' },
   { key: 'goal_diff', label: 'DG', a11y: 'diferencia de gol' },
-  { key: 'points', label: 'Pts', a11y: 'puntos' },
 ];
 
 function fmt(key: keyof StandingRow, value: StandingRow[keyof StandingRow]): string {
@@ -56,7 +57,7 @@ export function StandingsTable({ rows, highlightTeamIds = [], qualifyCount }: Pr
               <View className={`h-full w-[3px] ${qualifies(row) ? 'bg-brand-primary' : 'bg-transparent'}`} />
               <Text className="w-5 text-center font-uiBold text-[12px] text-neutral-on-surface-variant">{row.position}</Text>
               <TeamShield shieldUrl={resolveShieldUrl(row.shield_url)} size={24} name={row.team_name} />
-              <Text className="flex-1 font-uiBold text-[13px] text-neutral-on-surface" numberOfLines={1}>
+              <Text className="flex-1 font-uiBold text-[12px] leading-[14px] text-neutral-on-surface" numberOfLines={2}>
                 {row.team_name}
               </Text>
             </View>

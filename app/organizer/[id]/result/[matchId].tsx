@@ -134,7 +134,7 @@ export default function OrganizerResultScreen() {
               <Text className="min-h-[36px] text-center font-uiBold text-[13px] text-neutral-on-surface" numberOfLines={2}>
                 {team?.name ?? '—'}
               </Text>
-              <ScoreStepper value={value} min={min} onChange={set} label={`Goles de ${team?.name ?? ''}`} />
+              <ScoreStepper size="sm" value={value} min={min} onChange={set} label={`Goles de ${team?.name ?? ''}`} />
             </View>
           ))}
         </View>

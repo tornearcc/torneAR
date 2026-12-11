@@ -68,6 +68,24 @@ describe('groupFixtureByRound', () => {
     expect(rounds[0].matches.map((m) => m.match_id)).toEqual(['m1', 'm2']);
   });
 
+  it('junta en una sola fecha las rondas de cada zona con el mismo número', () => {
+    const rounds = groupFixtureByRound([
+      row({ match_id: 'mA', round_id: 'r1a', group_label: 'A', scheduled_at: '2026-12-12T17:00:00+00:00' }),
+      row({ match_id: 'mB', round_id: 'r1b', group_label: 'B', scheduled_at: '2026-12-12T18:00:00+00:00' }),
+      row({ match_id: 'm2', round_id: 'r2a', round_number: 2, round_name: 'Fecha 2' }),
+    ]);
+    expect(rounds).toHaveLength(2);
+    expect(rounds[0].matches.map((m) => m.match_id)).toEqual(['mA', 'mB']);
+  });
+
+  it('no junta fechas de fases distintas', () => {
+    const rounds = groupFixtureByRound([
+      row({ match_id: 'z', round_id: 'r1', stage_name: 'Zonas' }),
+      row({ match_id: 'p', round_id: 'p1', stage_name: 'Llave' }),
+    ]);
+    expect(rounds).toHaveLength(2);
+  });
+
   it('deja al final los partidos sin horario', () => {
     const [round] = groupFixtureByRound([
       row({ match_id: 'sin', scheduled_at: null as unknown as string }),
@@ -216,6 +234,15 @@ describe('combineDateAndTime', () => {
 });
 
 describe('resultFormFromEvents', () => {
+  it('cuenta como presente a quien tiene un gol o una tarjeta aunque falte JUGO', () => {
+    const form = resultFormFromEvents([
+      { player_id: 'p1', kind: 'GOL', quantity: 1 },
+      { player_id: 'p2', kind: 'MVP', quantity: 1 },
+    ]);
+    expect(form.played).toEqual(['p1', 'p2']);
+  });
+
+
   it('arma el formulario a partir de los eventos guardados', () => {
     const form = resultFormFromEvents([
       { player_id: 'p1', kind: 'JUGO', quantity: 1 },

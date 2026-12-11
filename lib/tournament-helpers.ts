@@ -37,13 +37,19 @@ function scheduleKey(value: string | null): number {
 }
 
 /** Agrupa el fixture por fecha: fechas por número, partidos por horario (sin horario al final). */
+/**
+ * Agrupa por fecha. El fixture por zonas guarda una ronda por zona con el mismo número
+ * («Fecha 1» de la A y de la B): se muestran juntas como una sola fecha de la fase.
+ * `roundId` queda como el de la primera ronda encontrada (sumar un partido va ahí).
+ */
 export function groupFixtureByRound(rows: DivisionFixtureRow[]): FixtureRound[] {
   const byRound = new Map<string, FixtureRound>();
   for (const r of rows) {
-    let round = byRound.get(r.round_id);
+    const key = `${r.stage_name}|${r.round_number}`;
+    let round = byRound.get(key);
     if (!round) {
       round = { roundId: r.round_id, number: r.round_number, name: r.round_name, stageName: r.stage_name, matches: [] };
-      byRound.set(r.round_id, round);
+      byRound.set(key, round);
     }
     round.matches.push(r);
   }
@@ -121,8 +127,10 @@ export function resultFormFromEvents(events: readonly { player_id: string; kind:
   const form: ResultForm = { played: [], goals: {}, yellows: {}, reds: {}, mvpId: null };
   const maps: Partial<Record<TournamentEventKind, Record<string, number>>> = { GOL: form.goals, AMARILLA: form.yellows, ROJA: form.reds };
   for (const e of events) {
-    if (e.kind === 'JUGO') form.played.push(e.player_id);
-    else if (e.kind === 'MVP') form.mvpId = e.player_id;
+    // Quien tiene un gol, una tarjeta o el MVP estuvo en el partido aunque falte el JUGO.
+    if (!form.played.includes(e.player_id)) form.played.push(e.player_id);
+    if (e.kind === 'JUGO') continue;
+    if (e.kind === 'MVP') form.mvpId = e.player_id;
     else {
       const map = maps[e.kind];
       if (map) map[e.player_id] = (map[e.player_id] ?? 0) + e.quantity;

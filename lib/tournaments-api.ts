@@ -324,7 +324,6 @@ export interface CaptainTeam {
   id: string;
   name: string;
   category: Enums['team_category'];
-  format: Enums['team_format'];
   shield_url: string | null;
 }
 
@@ -334,7 +333,7 @@ export async function getMyCaptainTeams(profileId: string): Promise<TournamentRe
     'mis equipos como capitán',
     supabase
       .from('team_members')
-      .select('teams:team_id (id, name, category, format, shield_url, is_active)')
+      .select('teams:team_id (id, name, category, shield_url, is_active)')
       .eq('profile_id', profileId)
       .in('role', ['CAPITAN', 'SUBCAPITAN'])
   );
@@ -342,6 +341,6 @@ export async function getMyCaptainTeams(profileId: string): Promise<TournamentRe
   const teams = result.data
     .map((row) => row.teams)
     .filter((t): t is CaptainTeam & { is_active: boolean } => t !== null && t.is_active)
-    .map(({ id, name, category, format, shield_url }) => ({ id, name, category, format, shield_url }));
+    .map(({ id, name, category, shield_url }) => ({ id, name, category, shield_url }));
   return { data: teams, error: null };
 }

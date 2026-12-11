@@ -60,7 +60,7 @@ export function RosterEditor({ players, minRoster, onAdd, onUpdate, onRemove }: 
             onSubmitEditing={() => shirtRef.current?.focus()}
             maxLength={40}
             accessibilityLabel="Nombre del jugador"
-            className="min-h-[48px] flex-1 rounded-xl border border-neutral-outline-variant/15 bg-surface-low px-4 font-ui text-[15px] text-neutral-on-surface"
+            className="min-h-[48px] min-w-0 flex-1 rounded-xl border border-neutral-outline-variant/15 bg-surface-low px-4 font-ui text-[15px] text-neutral-on-surface"
           />
           <TextInput
             ref={shirtRef}

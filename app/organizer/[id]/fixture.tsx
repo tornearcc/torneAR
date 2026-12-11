@@ -30,7 +30,6 @@ import {
 } from '@/lib/tournament-helpers';
 import type { TournamentDetail } from '@/lib/schemas/tournament';
 import { ChipGroup, PrimaryButton, SectionLabel } from '@/components/tournaments/form';
-import { ScoreStepper } from '@/components/tournaments/ScoreStepper';
 import { ScrollTabs } from '@/components/tournaments/ScrollTabs';
 
 const WEEKDAYS = [
@@ -205,7 +204,7 @@ export default function OrganizerFixtureScreen() {
             </View>
             <View>
               <SectionLabel>Días que se juega</SectionLabel>
-              <View className="flex-row flex-wrap gap-2">
+              <View className="flex-row gap-1.5">
                 {WEEKDAYS.map((d) => {
                   const on = weekdays.includes(d.value);
                   return (
@@ -214,7 +213,7 @@ export default function OrganizerFixtureScreen() {
                       onPress={() => setWeekdays((w) => (on ? w.filter((x) => x !== d.value) : [...w, d.value]))}
                       accessibilityRole="checkbox"
                       accessibilityState={{ checked: on }}
-                      className={`h-11 w-11 items-center justify-center rounded-full border ${on ? 'border-brand-primary bg-brand-primary/15' : 'border-neutral-outline/30'}`}
+                      className={`h-11 max-w-[48px] flex-1 items-center justify-center rounded-full border ${on ? 'border-brand-primary bg-brand-primary/15' : 'border-neutral-outline/30'}`}
                     >
                       <Text className={`font-uiBold ${on ? 'text-brand-primary' : 'text-neutral-on-surface'}`}>{d.label}</Text>
                     </TouchableOpacity>
@@ -226,12 +225,16 @@ export default function OrganizerFixtureScreen() {
               <FieldButton label="Primer día" value={formatMatchDay(startDate.toISOString())} onPress={() => setPicker('start')} />
               <FieldButton label="Desde" value={formatMatchTime(startTime.toISOString())} onPress={() => setPicker('time')} />
             </View>
-            <View className="flex-row items-center justify-between rounded-2xl bg-surface-container px-3 py-2">
-              <View>
+            <View className="flex-row items-center gap-2 rounded-2xl bg-surface-container px-3 py-2">
+              <View className="min-w-0 flex-1">
                 <Text className="font-ui text-[14px] text-neutral-on-surface">Duración del turno</Text>
-                <Text className="font-ui text-[12px] text-neutral-on-surface-variant">{minutes} minutos entre partidos</Text>
+                <Text className="font-ui text-[12px] text-neutral-on-surface-variant">Entre un partido y el siguiente</Text>
               </View>
-              <ScoreStepper size="sm" value={minutes / 10} onChange={(v) => setMinutes(Math.min(240, Math.max(20, v * 10)))} label="Duración en decenas de minutos" min={2} max={24} />
+              <View className="flex-row items-center gap-2">
+                <StepButton icon="minus" label="Diez minutos menos" disabled={minutes <= 20} onPress={() => setMinutes((m) => Math.max(20, m - 10))} />
+                <Text className="w-[56px] text-center font-displayBlack text-[18px] text-neutral-on-surface">{minutes} min</Text>
+                <StepButton icon="plus" label="Diez minutos más" disabled={minutes >= 240} onPress={() => setMinutes((m) => Math.min(240, m + 10))} />
+              </View>
             </View>
             <View>
               <SectionLabel>Canchas</SectionLabel>
@@ -423,6 +426,20 @@ export default function OrganizerFixtureScreen() {
       />
       {AlertComponent}
     </View>
+  );
+}
+
+function StepButton({ icon, label, disabled, onPress }: { icon: string; label: string; disabled: boolean; onPress: () => void }) {
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      className={`h-10 w-10 items-center justify-center rounded-xl ${disabled ? 'bg-surface-high/40' : 'bg-brand-primary/20'}`}
+    >
+      <AppIcon name={icon} size={18} color={disabled ? '#5E5A58' : '#53E076'} />
+    </TouchableOpacity>
   );
 }
 
