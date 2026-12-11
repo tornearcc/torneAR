@@ -225,8 +225,14 @@ export default function NotificationsScreen() {
           // nudge_new_profiles) traen su destino en `url`.
           // «Buscan rival» (`kind: 'rival_post'`, alert_rival_post) abre la
           // ficha del equipo que publicó, con la `url` que arma el servidor.
+          // «Ocultamos tu aviso del Mercado» (`kind: 'market_post_hidden'`,
+          // hide_unanswered_team_posts, P3-37) abre los postulados del aviso.
           if (maybeData.kind === 'ambassador_reward') router.push('/ambassador');
-          else if (maybeData.kind === 'new_profile_nudge' || maybeData.kind === 'rival_post') {
+          else if (
+            maybeData.kind === 'new_profile_nudge' ||
+            maybeData.kind === 'rival_post' ||
+            maybeData.kind === 'market_post_hidden'
+          ) {
             const href = typeof maybeData.url === 'string' ? deepLinkToHref(maybeData.url) : null;
             if (href) router.push(href);
           } else if (teamId) router.push({ pathname: '/team-manage', params: { teamId } });
