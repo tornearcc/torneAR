@@ -79,12 +79,17 @@ interface ScoreLike {
   status: MatchStatus;
   goals_a: number | null;
   goals_b: number | null;
+  penalties_a?: number | null;
+  penalties_b?: number | null;
 }
 
-/** «2 – 1», «WO» o «–» si todavía no hay resultado. */
+/** «2 – 1», «2 (4) – 2 (3)» con penales, «WO» o «–» si todavía no hay resultado. */
 export function formatScore(row: ScoreLike): string {
   if (row.status === 'WO_A' || row.status === 'WO_B') return 'WO';
   if (row.status === 'FINALIZADO' && row.goals_a !== null && row.goals_b !== null) {
+    if (row.penalties_a != null && row.penalties_b != null) {
+      return `${row.goals_a} (${row.penalties_a}) – ${row.goals_b} (${row.penalties_b})`;
+    }
     return `${row.goals_a} – ${row.goals_b}`;
   }
   return '–';
@@ -145,17 +150,44 @@ export function teamGoalSum(goals: Record<string, number>, playerIds: readonly s
 }
 
 /** Códigos que levantan las RPC de torneos (migraciones 20261211160000–166000). */
+// ── Llave ────────────────────────────────────────────────────────────────
+
+export type BracketName = 'PRINCIPAL' | 'ORO' | 'PLATA';
+
+/** En la llave un empate sin WO se define por penales. */
+export function needsPenalties(stageKind: string | null | undefined, goalsA: number, goalsB: number, wo: 'A' | 'B' | null | undefined): boolean {
+  return stageKind === 'LLAVE' && !wo && goalsA === goalsB;
+}
+
+/** Intercambia dos casilleros de la propuesta (devuelve una copia). */
+export function swapBracketSlots<T>(slots: readonly T[], i: number, j: number): T[] {
+  const next = [...slots];
+  [next[i], next[j]] = [next[j], next[i]];
+  return next;
+}
+
+export function bracketLabel(bracket: BracketName): string {
+  if (bracket === 'ORO') return 'Copa de Oro';
+  if (bracket === 'PLATA') return 'Copa de Plata';
+  return 'Llave';
+}
+
 export const TOURNAMENT_ERROR_MESSAGES: Record<string, string> = {
   ALREADY_ENTERED: 'Ese equipo ya está anotado en esta división.',
+  BRACKET_HAS_RESULTS: 'La llave ya tiene resultados cargados: no se puede volver a armar.',
+  BRACKET_LOCKED: 'El partido siguiente de la llave ya se jugó: corregí primero ese resultado.',
   ALREADY_FINISHED: 'Ese partido ya tiene resultado. Si hay que cambiarlo, usá «Corregir».',
   CATEGORY_MISMATCH: 'El equipo no es de la categoría de esta división.',
   DIVISION_NOT_FOUND: 'No encontramos esa división.',
   ENTRY_NOT_FOUND: 'No encontramos esa inscripción.',
   ENTRY_NOT_PENDING: 'Esa inscripción ya se respondió.',
+  DUPLICATE_TEAM: 'Un equipo aparece dos veces en la llave.',
   FIXTURE_HAS_RESULTS: 'El fixture ya tiene resultados cargados: no se puede volver a generar.',
   GOALS_MISMATCH: 'Los goles de los jugadores suman más que el resultado.',
   INVALID_LEGS: 'Elegí una o dos ruedas.',
   INVALID_MINUTES: 'La duración del partido tiene que estar entre 20 y 240 minutos.',
+  INVALID_BRACKET_SIZE: 'La llave tiene que ser de 2, 4, 8, 16 o 32 lugares.',
+  INVALID_SPLIT_ROUND: 'Elegí una ronda anterior a la final para partir en Oro y Plata.',
   INVALID_CODE: 'Ese código no corresponde a ningún torneo.',
   INVALID_SCORE: 'El resultado no es válido.',
   INVALID_TRANSITION: 'El torneo no puede pasar a ese estado.',
@@ -172,9 +204,15 @@ export const TOURNAMENT_ERROR_MESSAGES: Record<string, string> = {
   NO_WEEKDAYS: 'Elegí al menos un día de la semana.',
   ONE_MVP: 'Elegí un solo jugador del partido.',
   OWN_TEAM_MATCH: 'No podés cargar resultados de un partido de tu propio equipo.',
+  PENALTIES_REQUIRED: 'En la llave un empate se define por penales: cargá los penales de cada equipo (no pueden empatar).',
+  PLATA_REQUIRED: 'Elegí los equipos de la Copa de Plata.',
   PLAYER_HAS_EVENTS: 'Ese jugador ya tiene goles o tarjetas cargados: no se puede quitar.',
   PLAYER_NOT_IN_MATCH: 'Uno de los jugadores no es de los equipos del partido.',
+  QUALIFY_NOT_SET: 'Definí cuántos equipos clasifican por zona antes de armar la llave.',
   SAME_TEAM: 'Un equipo no puede jugar contra sí mismo.',
+  SPLIT_NEEDS_FULL_BRACKET: 'Para partir en Oro y Plata la llave tiene que estar completa (sin pases directos).',
+  STAGE_NOT_FINISHED: 'Todavía hay partidos de la fase anterior sin resultado.',
+  STAGE_NOT_FOUND: 'No encontramos esa fase.',
   STAGE_NOT_LEAGUE: 'Esta fase no es de liga.',
   TEAM_NOT_IN_DIVISION: 'El equipo no está anotado en esta división.',
   VENUE_REQUIRED: 'Elegí al menos una cancha.',

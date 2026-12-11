@@ -5,6 +5,10 @@ import {
   tournamentDetailSchema,
   tournamentMatchDetailSchema,
   tournamentByCodeSchema,
+  divisionBracketSchema,
+  bracketProposalSchema,
+  type BracketProposal,
+  type DivisionBracket,
   type TournamentByCode,
   type TournamentDetail,
   type TournamentMatchDetail,
@@ -242,6 +246,9 @@ export interface ResultInput {
   goalsB: number;
   events: TournamentEventInput[];
   wo?: 'A' | 'B' | null;
+  /** Solo en un empate de llave. */
+  penaltiesA?: number | null;
+  penaltiesB?: number | null;
 }
 
 function resultArgs(input: ResultInput) {
@@ -251,6 +258,8 @@ function resultArgs(input: ResultInput) {
     p_goals_b: input.goalsB,
     p_events: input.events as unknown as Json,
     p_wo: input.wo ?? undefined,
+    p_penalties_a: input.penaltiesA ?? undefined,
+    p_penalties_b: input.penaltiesB ?? undefined,
   };
 }
 
@@ -262,6 +271,38 @@ export const correctTournamentResult = (input: ResultInput) =>
 
 export const annulTournamentMatch = (matchId: string, reason?: string) =>
   run<null>('annul_tournament_match', supabase.rpc('annul_tournament_match', { p_match_id: matchId, p_reason: reason }));
+
+// ── Llave ───────────────────────────────────────────────────────────────
+export const proposeBracket = (stageId: string) =>
+  runParsed<BracketProposal>('propose_bracket', supabase.rpc('propose_bracket', { p_stage_id: stageId }), (raw) =>
+    bracketProposalSchema.safeParse(raw)
+  );
+
+/** Arma la llave en el orden del cuadro (null = pasa directo). Devuelve los partidos creados. */
+export const createBracket = (stageId: string, slots: (string | null)[], plata?: (string | null)[]) =>
+  run<number>(
+    'create_bracket',
+    supabase.rpc('create_bracket', {
+      p_stage_id: stageId,
+      p_slots: slots as string[],
+      p_plata: plata ? (plata as string[]) : undefined,
+    })
+  );
+
+export const updateBracketOptions = (stageId: string, thirdPlace: boolean, splitAfterRound?: number | null) =>
+  run<null>(
+    'update_bracket_options',
+    supabase.rpc('update_bracket_options', {
+      p_stage_id: stageId,
+      p_third_place: thirdPlace,
+      p_split_after_round: splitAfterRound ?? undefined,
+    })
+  );
+
+export const getDivisionBracket = (divisionId: string) =>
+  runParsed<DivisionBracket | null>('get_division_bracket', supabase.rpc('get_division_bracket', { p_division_id: divisionId }), (raw) =>
+    divisionBracketSchema.safeParse(raw)
+  );
 
 // ── Lecturas ────────────────────────────────────────────────────────────
 export const getTournament = (tournamentId: string) =>

@@ -107,11 +107,75 @@ export const tournamentMatchDetailSchema = z.object({
     venue_name: z.string().nullable(),
     goals_a: z.number().nullable(),
     goals_b: z.number().nullable(),
+    penalties_a: z.number().nullable().optional(),
+    penalties_b: z.number().nullable().optional(),
+    stage_kind: z.enum(STAGE_KINDS).nullable().optional(),
   }),
   teams: z.array(tournamentMatchTeamSchema),
   events: z.array(tournamentMatchEventSchema).nullable().transform((v) => v ?? []),
   can_load: z.boolean(),
 });
+
+// ── Llave ────────────────────────────────────────────────────────────────
+
+export const BRACKET_NAMES = ['PRINCIPAL', 'ORO', 'PLATA'] as const;
+
+const bracketTeamSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  shield_url: z.string().nullable(),
+  label: z.string().nullable(),
+});
+
+export const bracketSlotSchema = z.object({
+  slot: z.number(),
+  match_id: z.string().nullable(),
+  status: z.string().nullable(),
+  scheduled_at: z.string().nullable(),
+  team_a: bracketTeamSchema.nullable(),
+  team_b: bracketTeamSchema.nullable(),
+  goals_a: z.number().nullable(),
+  goals_b: z.number().nullable(),
+  penalties_a: z.number().nullable(),
+  penalties_b: z.number().nullable(),
+  winner: z.enum(['A', 'B']).nullable(),
+});
+
+export const bracketRoundSchema = z.object({
+  number: z.number(),
+  name: z.string(),
+  is_third_place: z.boolean(),
+  slots: z.array(bracketSlotSchema).nullable().transform((v) => v ?? []),
+});
+
+export const divisionBracketSchema = z
+  .object({
+    stage_id: z.string(),
+    third_place: z.boolean(),
+    split_after_round: z.number().nullable(),
+    brackets: z.array(
+      z.object({
+        bracket: z.enum(BRACKET_NAMES),
+        champion: z.object({ team_id: z.string(), name: z.string(), shield_url: z.string().nullable() }).nullable(),
+        rounds: z.array(bracketRoundSchema).nullable().transform((v) => v ?? []),
+      })
+    ),
+  })
+  .nullable();
+
+const proposalSlotSchema = z.object({ team_id: z.string(), team_name: z.string(), label: z.string() }).nullable();
+
+export const bracketProposalSchema = z.object({
+  size: z.number(),
+  slots: z.array(proposalSlotSchema),
+  plata: z.array(proposalSlotSchema).optional(),
+});
+
+export type DivisionBracket = NonNullable<z.infer<typeof divisionBracketSchema>>;
+export type BracketRound = z.infer<typeof bracketRoundSchema>;
+export type BracketSlot = z.infer<typeof bracketSlotSchema>;
+export type BracketProposal = z.infer<typeof bracketProposalSchema>;
+export type BracketProposalSlot = z.infer<typeof proposalSlotSchema>;
 
 /** Lo que devuelve `find_tournament_by_code` (anotarse con código). */
 export const tournamentByCodeSchema = z.object({

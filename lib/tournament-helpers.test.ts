@@ -14,6 +14,9 @@ import {
   combineDateAndTime,
   resultFormFromEvents,
   teamGoalSum,
+  needsPenalties,
+  swapBracketSlots,
+  bracketLabel,
   type DivisionFixtureRow,
 } from './tournament-helpers';
 
@@ -266,5 +269,38 @@ describe('teamGoalSum', () => {
   it('suma los goles de los jugadores de un equipo', () => {
     expect(teamGoalSum({ p1: 2, p2: 1, x: 5 }, ['p1', 'p2'])).toBe(3);
     expect(teamGoalSum({}, ['p1'])).toBe(0);
+  });
+});
+
+describe('llave', () => {
+  it('needsPenalties solo en un empate de llave sin WO', () => {
+    expect(needsPenalties('LLAVE', 2, 2, null)).toBe(true);
+    expect(needsPenalties('LIGA', 2, 2, null)).toBe(false);
+    expect(needsPenalties('LLAVE', 2, 2, 'A')).toBe(false);
+    expect(needsPenalties('LLAVE', 2, 1, null)).toBe(false);
+    expect(needsPenalties(null, 1, 1, null)).toBe(false);
+  });
+
+  it('formatScore muestra los penales cuando los hay', () => {
+    expect(formatScore({ status: 'FINALIZADO', goals_a: 2, goals_b: 2, penalties_a: 4, penalties_b: 3 })).toBe('2 (4) – 2 (3)');
+    expect(formatScore({ status: 'FINALIZADO', goals_a: 2, goals_b: 1, penalties_a: null, penalties_b: null })).toBe('2 – 1');
+  });
+
+  it('swapBracketSlots intercambia dos casilleros sin mutar el original', () => {
+    const slots = ['a', 'b', null, 'd'];
+    const swapped = swapBracketSlots(slots, 0, 2);
+    expect(swapped).toEqual([null, 'b', 'a', 'd']);
+    expect(slots).toEqual(['a', 'b', null, 'd']);
+  });
+
+  it('bracketLabel nombra cada copa', () => {
+    expect(bracketLabel('ORO')).toBe('Copa de Oro');
+    expect(bracketLabel('PLATA')).toBe('Copa de Plata');
+    expect(bracketLabel('PRINCIPAL')).toBe('Llave');
+  });
+
+  it('traduce los errores nuevos de la llave', () => {
+    expect(getTournamentErrorMessage({ message: 'PENALTIES_REQUIRED' })).toMatch(/penales/i);
+    expect(getTournamentErrorMessage({ message: 'BRACKET_LOCKED' })).toMatch(/siguiente/i);
   });
 });
