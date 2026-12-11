@@ -116,6 +116,26 @@ export function eventsPayload(form: ResultForm): TournamentEventInput[] {
   return events;
 }
 
+/** El formulario de carga a partir de los eventos ya guardados (para corregir). */
+export function resultFormFromEvents(events: readonly { player_id: string; kind: TournamentEventKind; quantity: number }[]): ResultForm {
+  const form: ResultForm = { played: [], goals: {}, yellows: {}, reds: {}, mvpId: null };
+  const maps: Partial<Record<TournamentEventKind, Record<string, number>>> = { GOL: form.goals, AMARILLA: form.yellows, ROJA: form.reds };
+  for (const e of events) {
+    if (e.kind === 'JUGO') form.played.push(e.player_id);
+    else if (e.kind === 'MVP') form.mvpId = e.player_id;
+    else {
+      const map = maps[e.kind];
+      if (map) map[e.player_id] = (map[e.player_id] ?? 0) + e.quantity;
+    }
+  }
+  return form;
+}
+
+/** Goles cargados a jugadores de un equipo: el marcador no puede ser menor. */
+export function teamGoalSum(goals: Record<string, number>, playerIds: readonly string[]): number {
+  return playerIds.reduce((sum, id) => sum + (goals[id] ?? 0), 0);
+}
+
 /** Códigos que levantan las RPC de torneos (migraciones 20261211160000–166000). */
 export const TOURNAMENT_ERROR_MESSAGES: Record<string, string> = {
   ALREADY_ENTERED: 'Ese equipo ya está anotado en esta división.',
@@ -125,7 +145,9 @@ export const TOURNAMENT_ERROR_MESSAGES: Record<string, string> = {
   ENTRY_NOT_FOUND: 'No encontramos esa inscripción.',
   ENTRY_NOT_PENDING: 'Esa inscripción ya se respondió.',
   FIXTURE_HAS_RESULTS: 'El fixture ya tiene resultados cargados: no se puede volver a generar.',
-  GOALS_MISMATCH: 'Los goles de los jugadores no suman el resultado.',
+  GOALS_MISMATCH: 'Los goles de los jugadores suman más que el resultado.',
+  INVALID_LEGS: 'Elegí una o dos ruedas.',
+  INVALID_MINUTES: 'La duración del partido tiene que estar entre 20 y 240 minutos.',
   INVALID_CODE: 'Ese código no corresponde a ningún torneo.',
   INVALID_SCORE: 'El resultado no es válido.',
   INVALID_TRANSITION: 'El torneo no puede pasar a ese estado.',
@@ -210,4 +232,36 @@ export function organizerSummary(
     shortRosters: minRoster ? entries.filter((e) => e.status === 'ACEPTADO' && e.player_count < minRoster) : [],
     upcoming: open.filter((m) => scheduleKey(m.scheduled_at) > t).sort(byTime).slice(0, 3),
   };
+}
+
+/**
+ * Vista previa del fixture automático: las fechas las marca la zona más
+ * grande (igual que `generate_league_fixture`) y los partidos son la suma de
+ * cada zona. Solo cuentan los equipos aceptados.
+ */
+export function fixturePreview(
+  entries: { group_label: string | null; status: string }[],
+  legs: 1 | 2
+): { rounds: number; matches: number; teams: number } {
+  const sizes = new Map<string, number>();
+  for (const e of entries) {
+    if (e.status !== 'ACEPTADO') continue;
+    const key = e.group_label ?? '';
+    sizes.set(key, (sizes.get(key) ?? 0) + 1);
+  }
+  let rounds = 0;
+  let matches = 0;
+  let teams = 0;
+  for (const n of sizes.values()) {
+    rounds = Math.max(rounds, leagueRoundCount(n, legs));
+    matches += leagueMatchCount(n, legs);
+    teams += n;
+  }
+  return { rounds, matches, teams };
+}
+
+/** El día de `date` con la hora de `time`, como ISO (hora del teléfono). */
+export function combineDateAndTime(date: Date, time: Date): string {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate(), time.getHours(), time.getMinutes());
+  return d.toISOString();
 }

@@ -10,6 +10,10 @@ import {
   formatMatchDay,
   formatMatchTime,
   organizerSummary,
+  fixturePreview,
+  combineDateAndTime,
+  resultFormFromEvents,
+  teamGoalSum,
   type DivisionFixtureRow,
 } from './tournament-helpers';
 
@@ -186,5 +190,51 @@ describe('organizerSummary', () => {
 
   it('sin plantel mínimo no marca planteles cortos', () => {
     expect(organizerSummary([], [entry('b', 'ACEPTADO', 1)], null, now).shortRosters).toEqual([]);
+  });
+});
+
+describe('fixturePreview', () => {
+  const e = (group: string | null, status = 'ACEPTADO') => ({ group_label: group, status: status as 'ACEPTADO' });
+
+  it('cuenta fechas por la zona más grande y suma los partidos de todas', () => {
+    const entries = [e('A'), e('A'), e('A'), e('A'), e('B'), e('B'), e('B'), e('B'), e('B'), e('B', 'SOLICITADO')];
+    expect(fixturePreview(entries, 1)).toEqual({ rounds: 5, matches: 6 + 10, teams: 9 });
+    expect(fixturePreview(entries, 2)).toEqual({ rounds: 10, matches: 32, teams: 9 });
+  });
+
+  it('sin zonas, una sola tabla', () => {
+    expect(fixturePreview([e(null), e(null), e(null), e(null), e(null), e(null)], 1)).toEqual({ rounds: 5, matches: 15, teams: 6 });
+  });
+});
+
+describe('combineDateAndTime', () => {
+  it('junta el día de una fecha con la hora de otra', () => {
+    const iso = combineDateAndTime(new Date(2026, 11, 19, 0, 0), new Date(2000, 0, 1, 15, 30));
+    const d = new Date(iso);
+    expect([d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()]).toEqual([2026, 11, 19, 15, 30]);
+  });
+});
+
+describe('resultFormFromEvents', () => {
+  it('arma el formulario a partir de los eventos guardados', () => {
+    const form = resultFormFromEvents([
+      { player_id: 'p1', kind: 'JUGO', quantity: 1 },
+      { player_id: 'p2', kind: 'JUGO', quantity: 1 },
+      { player_id: 'p1', kind: 'GOL', quantity: 2 },
+      { player_id: 'p2', kind: 'AMARILLA', quantity: 1 },
+      { player_id: 'p2', kind: 'MVP', quantity: 1 },
+    ]);
+    expect(form).toEqual({ played: ['p1', 'p2'], goals: { p1: 2 }, yellows: { p2: 1 }, reds: {}, mvpId: 'p2' });
+  });
+
+  it('sin eventos queda vacío', () => {
+    expect(resultFormFromEvents([])).toEqual({ played: [], goals: {}, yellows: {}, reds: {}, mvpId: null });
+  });
+});
+
+describe('teamGoalSum', () => {
+  it('suma los goles de los jugadores de un equipo', () => {
+    expect(teamGoalSum({ p1: 2, p2: 1, x: 5 }, ['p1', 'p2'])).toBe(3);
+    expect(teamGoalSum({}, ['p1'])).toBe(0);
   });
 });
