@@ -167,7 +167,7 @@ export default function TournamentScreen() {
   const roundsCount = data?.rounds.length ?? 0;
   const subtitle = [
     division ? `${shortFormat(division.format)} · ${division.name || CATEGORY_LABEL[division.category]}` : null,
-    roundsCount > 0 ? `Fecha ${roundIndex + 1} de ${roundsCount}` : null,
+    roundsCount > 0 && division?.stages.some((st) => st.kind === 'LIGA') ? `Fecha ${roundIndex + 1} de ${roundsCount}` : null,
   ]
     .filter(Boolean)
     .join(' · ');

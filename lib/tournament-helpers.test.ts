@@ -315,3 +315,15 @@ describe('bracketRoundName', () => {
     expect(bracketRoundName(16)).toBe('32avos');
   });
 });
+
+describe('groupFixtureByRound con llave', () => {
+  it('pone la llave después de las zonas y separa Oro de Plata', () => {
+    const rounds = groupFixtureByRound([
+      row({ match_id: 'z1', round_id: 'r1', round_number: 1, round_name: 'Fecha 1', stage_name: 'Zonas', group_label: 'A', stage_kind: 'LIGA' }),
+      row({ match_id: 'z2', round_id: 'r2', round_number: 2, round_name: 'Fecha 2', stage_name: 'Zonas', group_label: 'A', stage_kind: 'LIGA' }),
+      row({ match_id: 'o1', round_id: 'o1', round_number: 1, round_name: 'Cuartos', stage_name: 'Llave', group_label: 'ORO', stage_kind: 'LLAVE' }),
+      row({ match_id: 'p1', round_id: 'p1', round_number: 1, round_name: 'Semifinal', stage_name: 'Llave', group_label: 'PLATA', stage_kind: 'LLAVE' }),
+    ]);
+    expect(rounds.map((r) => r.name)).toEqual(['Fecha 1', 'Fecha 2', 'Cuartos · Oro', 'Semifinal · Plata']);
+  });
+});

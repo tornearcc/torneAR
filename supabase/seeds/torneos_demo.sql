@@ -13,6 +13,8 @@
 -- Copa del Oeste: F7 masculino, 2 zonas de 4, dos ruedas (6 fechas, 24
 -- partidos) los sábados. Las 3 primeras fechas ya se jugaron (cargadas en
 -- silencio, como las fechas viejas de un torneo que ya arrancó).
+-- Relámpago de Verano (etapa 2): eliminación directa F5 de 8, cuartos
+-- jugados y una semifinal definida por penales.
 -- ⚠️ NUNCA correr esto contra producción.
 -- ============================================================
 
@@ -141,6 +143,92 @@ begin
       v_events := v_events || jsonb_build_object('player_id', v_pa[5], 'kind', 'ROJA', 'quantity', 1);
     end if;
     perform public.submit_tournament_result(m.id, v_ga, v_gb, v_events);
+  end loop;
+
+  perform set_config('request.jwt.claims', null, true);
+end;
+$$;
+
+-- ── Relámpago de Verano (etapa 2): eliminación directa F5 de 8 ─────────────
+-- Cuartos jugados hace dos sábados, semifinal 1 el sábado pasado (empatada,
+-- definida por penales), semifinal 2 el próximo sábado. La final, a definir.
+do $$
+declare
+  v_t uuid;
+  v_d uuid;
+  v_stage uuid;
+  v_slots uuid[];
+  v_names text[] := array['Los Halcones','Barrio Norte','La 12 FC','Juventud Unida','El Fortín','Villa Sur','Defensores','Club Ribera'];
+  v_first text[] := array['Nico','Mati','Fran','Leo','Tomi','Juan','Seba','Lucho','Gonza','Facu','Pablo','Rodri'];
+  v_last  text[] := array['Gómez','Ruiz','López','Sosa','Díaz','Pérez','Romero','Acosta','Benítez','Medina'];
+  v_team uuid;
+  v_entry uuid;
+  v_sat date := current_date - ((extract(dow from current_date)::int + 1) % 7);
+  m record;
+  i int := 0;
+  v_pa uuid;
+  v_pb uuid;
+begin
+  perform set_config('request.jwt.claims', '{"sub":"0a7d0000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+  v_t := public.create_tournament('Relámpago de Verano', 'Palermo',
+    'Torneo relámpago de fútbol 5: 8 equipos, eliminación directa en tres sábados.');
+  update tournaments set is_demo = true where id = v_t;
+  perform public.update_tournament(v_t, jsonb_build_object(
+    'instagram', '@relampagodeverano',
+    'prizes', 'Campeón: camisetas para todo el equipo.',
+    'rules_text', 'Partidos de 2 tiempos de 20 minutos. Si empatan, penales (3 por equipo y después uno y uno).',
+    'venue_ids', jsonb_build_array('0e000000-0000-0000-0000-0000000000d1')));
+  v_d := public.upsert_tournament_division(v_t,
+    '{"name":"Libre","category":"HOMBRES","format":"FUTBOL_5","counts_for_ranking":false}'::jsonb, 'ELIMINACION');
+  select id into v_stage from tournament_stages where division_id = v_d and kind = 'LLAVE';
+
+  for k in 1..8 loop
+    v_team := public.create_tournament_team(v_d, v_names[k]);
+    select id into v_entry from tournament_entries where team_id = v_team;
+    for j in 1..6 loop
+      perform public.add_tournament_player(v_entry,
+        v_first[1 + ((k * 3 + j) % 12)] || ' ' || v_last[1 + ((k * 5 + j * 2) % 10)], (j + 1)::smallint);
+    end loop;
+  end loop;
+
+  select array_agg(nullif(s ->> 'team_id', '')::uuid order by o) into v_slots
+    from jsonb_array_elements(public.propose_bracket(v_stage) -> 'slots') with ordinality x(s, o);
+  perform public.create_bracket(v_stage, v_slots);
+  perform public.set_tournament_status(v_t, 'EN_CURSO');
+
+  -- Cuartos: hace dos sábados; gana el local salvo en el 3.º.
+  for m in
+    select s.match_id id, s.slot, s.team_a_id, s.team_b_id from tournament_bracket_slots s
+     where s.stage_id = v_stage and s.round_number = 1 order by s.slot
+  loop
+    perform public.update_tournament_match(m.id, (v_sat - 7) + time '15:00' + (m.slot - 1) * interval '1 hour',
+      '0e000000-0000-0000-0000-0000000000d1', 'AMISTOSO');
+    select p.id into v_pa from tournament_players p join tournament_entries e on e.id = p.entry_id
+     where e.division_id = v_d and e.team_id = m.team_a_id order by p.shirt_number limit 1;
+    select p.id into v_pb from tournament_players p join tournament_entries e on e.id = p.entry_id
+     where e.division_id = v_d and e.team_id = m.team_b_id order by p.shirt_number limit 1;
+    if m.slot = 3 then
+      perform public.submit_tournament_result(m.id, 1, 2, jsonb_build_array(
+        jsonb_build_object('player_id', v_pa, 'kind', 'GOL', 'quantity', 1),
+        jsonb_build_object('player_id', v_pb, 'kind', 'GOL', 'quantity', 2)));
+    else
+      perform public.submit_tournament_result(m.id, 3, m.slot % 2, jsonb_build_array(
+        jsonb_build_object('player_id', v_pa, 'kind', 'GOL', 'quantity', 3)));
+    end if;
+  end loop;
+
+  -- Semifinales: la 1 el sábado pasado (2 a 2, penales 4 a 3); la 2 el próximo sábado.
+  for m in
+    select s.match_id id, s.slot from tournament_bracket_slots s
+     where s.stage_id = v_stage and s.round_number = 2 order by s.slot
+  loop
+    i := i + 1;
+    if i = 1 then
+      perform public.update_tournament_match(m.id, v_sat + time '15:00', '0e000000-0000-0000-0000-0000000000d1', 'AMISTOSO');
+      perform public.submit_tournament_result(m.id, 2, 2, '[]'::jsonb, null, 4, 3);
+    else
+      perform public.update_tournament_match(m.id, v_sat + 7 + time '16:00', '0e000000-0000-0000-0000-0000000000d1', 'AMISTOSO');
+    end if;
   end loop;
 
   perform set_config('request.jwt.claims', null, true);

@@ -312,7 +312,7 @@ export default function OrganizerFixtureScreen() {
             {rounds.length > 0 ? (
               <ScrollTabs
                 variant="pill"
-                tabs={rounds.map((r) => ({ key: r.roundId, label: `F${r.number}` }))}
+                tabs={rounds.map((r) => ({ key: r.roundId, label: r.matches[0]?.stage_kind === 'LLAVE' ? r.name : `F${r.number}` }))}
                 active={round?.roundId ?? ''}
                 onChange={setRoundId}
               />

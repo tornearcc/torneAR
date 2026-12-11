@@ -129,17 +129,25 @@ function StandingsBody({ rows, qualify }: { rows: ShareStandingRow[]; qualify: n
 
 function RoundBody({ matches }: { matches: ShareMatchRow[] }) {
   const shown = matches.slice(0, 8);
+  // Con pocos partidos (semifinal, final) las filas son más grandes y van centradas.
+  const big = shown.length <= 4;
   return (
-    <View className="gap-1.5">
+    <View className={`flex-1 gap-2 ${big ? 'justify-center' : ''}`}>
       {shown.map((m, i) => (
-        <View key={i} className="h-[30px] flex-row items-center rounded-lg bg-surface-container/80 px-2">
-          <Text className="flex-1 font-uiBold text-[12px] text-neutral-on-surface" numberOfLines={1}>
+        <View
+          key={i}
+          className={`flex-row items-center rounded-xl bg-surface-container/80 px-3 ${big ? 'h-[64px]' : 'h-[30px] rounded-lg px-2'}`}
+        >
+          <Text className={`flex-1 font-uiBold text-neutral-on-surface ${big ? 'text-[15px] leading-5' : 'text-[12px]'}`} numberOfLines={2}>
             {m.teamA}
           </Text>
-          <Text className="w-[76px] text-center font-displayBlack text-[15px] text-brand-primary" numberOfLines={1}>
+          <Text
+            className={`text-center font-displayBlack text-brand-primary ${big ? 'w-[104px] text-[22px]' : 'w-[76px] text-[15px]'}`}
+            numberOfLines={1}
+          >
             {m.score}
           </Text>
-          <Text className="flex-1 text-right font-uiBold text-[12px] text-neutral-on-surface" numberOfLines={1}>
+          <Text className={`flex-1 text-right font-uiBold text-neutral-on-surface ${big ? 'text-[15px] leading-5' : 'text-[12px]'}`} numberOfLines={2}>
             {m.teamB}
           </Text>
         </View>

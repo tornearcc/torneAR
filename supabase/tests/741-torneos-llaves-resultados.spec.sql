@@ -8,7 +8,7 @@
 -- ============================================================
 
 begin;
-select plan(16);
+select plan(18);
 
 select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000001');
 select public.admin_set_tournament_organizer('0b000000-0000-0000-0000-000000000010', true);
@@ -78,6 +78,18 @@ select is((select penalties_a from matches where id = (select id from t_ids wher
   'C-3 sin empate no quedan penales');
 select is((select count(*)::int from matches m where m.division_id = (select id from t_ids where k = 'd')), 4,
   'C-4 no quedan partidos sueltos de la llave vieja');
+
+-- ── Corregir sin cambiar quién pasa no toca la final (ni su horario) ──────
+select tests.clear_auth();
+insert into t_ids select 'final', match_id from tournament_bracket_slots
+  where stage_id = (select id from t_ids where k = 'llave') and round_number = 2 and not is_third_place;
+update matches set scheduled_at = '2030-01-05 15:00+00' where id = (select id from t_ids where k = 'final');
+select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000010');
+select public.correct_tournament_result((select id from t_ids where k = 'sf1'), 1, 3);
+select is((select match_id from tournament_bracket_slots where stage_id = (select id from t_ids where k = 'llave') and round_number = 2 and not is_third_place),
+  (select id from t_ids where k = 'final'), 'C-6 la final es el mismo partido');
+select is((select scheduled_at from matches where id = (select id from t_ids where k = 'final')), '2030-01-05 15:00+00'::timestamptz,
+  'C-7 y conserva su horario');
 
 -- ── Con la final jugada, la semi ya no se corrige ─────────────────────────
 select public.submit_tournament_result(

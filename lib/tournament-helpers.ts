@@ -40,26 +40,40 @@ function scheduleKey(value: string | null): number {
 /**
  * Agrupa por fecha. El fixture por zonas guarda una ronda por zona con el mismo número
  * («Fecha 1» de la A y de la B): se muestran juntas como una sola fecha de la fase.
+ * En la llave con Oro y Plata cada copa tiene sus rondas: van separadas («Semifinal · Plata»).
+ * Las fases van en el orden en que llegan (la base las ordena) y, dentro de cada una, por número.
  * `roundId` queda como el de la primera ronda encontrada (sumar un partido va ahí).
  */
 export function groupFixtureByRound(rows: DivisionFixtureRow[]): FixtureRound[] {
-  const byRound = new Map<string, FixtureRound>();
+  const byRound = new Map<string, FixtureRound & { stageOrder: number }>();
+  const stageOrder = new Map<string, number>();
   for (const r of rows) {
-    const key = `${r.stage_name}|${r.round_number}`;
+    if (!stageOrder.has(r.stage_name)) stageOrder.set(r.stage_name, stageOrder.size);
+    const cup = r.stage_kind === 'LLAVE' && (r.group_label === 'ORO' || r.group_label === 'PLATA') ? r.group_label : null;
+    const key = `${r.stage_name}|${r.round_number}|${cup ?? ''}`;
     let round = byRound.get(key);
     if (!round) {
-      round = { roundId: r.round_id, number: r.round_number, name: r.round_name, stageName: r.stage_name, matches: [] };
+      round = {
+        roundId: r.round_id,
+        number: r.round_number,
+        name: cup ? `${r.round_name} · ${cup === 'ORO' ? 'Oro' : 'Plata'}` : r.round_name,
+        stageName: r.stage_name,
+        matches: [],
+        stageOrder: stageOrder.get(r.stage_name) ?? 0,
+      };
       byRound.set(key, round);
     }
     round.matches.push(r);
   }
-  const rounds = [...byRound.values()].sort((a, b) => a.number - b.number || a.name.localeCompare(b.name));
+  const rounds = [...byRound.values()].sort(
+    (a, b) => a.stageOrder - b.stageOrder || a.number - b.number || a.name.localeCompare(b.name)
+  );
   for (const round of rounds) {
     round.matches.sort(
       (a, b) => scheduleKey(a.scheduled_at) - scheduleKey(b.scheduled_at) || a.match_id.localeCompare(b.match_id)
     );
   }
-  return rounds;
+  return rounds.map(({ stageOrder: _order, ...round }) => round);
 }
 
 const CLOSED_STATUSES: readonly MatchStatus[] = ['FINALIZADO', 'WO_A', 'WO_B', 'CANCELADO'];

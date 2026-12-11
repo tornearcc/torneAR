@@ -12,8 +12,10 @@
 --     la ronda 1 de la Copa de Plata con la misma regla;
 --   · si es la semifinal y hay tercer puesto, el perdedor va a ese casillero.
 -- Cuando un casillero tiene los dos equipos se crea su partido.
--- Corregir o anular saca primero a los equipos que había hecho avanzar; si el
--- partido siguiente ya tiene resultado → BRACKET_LOCKED.
+-- Corregir vuelve a ubicar a los equipos: si el que pasa es el mismo no se toca
+-- nada; si cambia, se cambia en el partido siguiente (conserva horario y cancha)
+-- o, si ese partido ya se jugó → BRACKET_LOCKED. Anular saca a los equipos que
+-- había hecho avanzar (y borra el partido siguiente si no se jugó).
 -- ============================================================
 
 -- ── Dónde va cada uno ──────────────────────────────────────────────────────
@@ -58,6 +60,9 @@ begin
 end;
 $$;
 
+-- Ubica al ganador (y al perdedor, si va a Plata o al tercer puesto). Si el
+-- partido siguiente ya existe y no se jugó, le cambia el equipo ahí mismo (así
+-- conserva horario y cancha); si ya se jugó y el equipo cambia → BRACKET_LOCKED.
 create or replace function public.advance_bracket(p_match_id uuid, p_winner uuid, p_loser uuid)
 returns void
 language plpgsql security definer
@@ -65,16 +70,27 @@ set search_path = ''
 as $$
 declare
   t record;
+  v_slot public.tournament_bracket_slots%rowtype;
+  v_team uuid;
 begin
   for t in select * from public.bracket_targets(p_match_id) loop
+    v_team := case t.who when 'W' then p_winner else p_loser end;
+    select * into v_slot from public.tournament_bracket_slots where id = t.slot_id for update;
+    if (case when t.side_a then v_slot.team_a_id else v_slot.team_b_id end) is not distinct from v_team then
+      continue;
+    end if;
+    if v_slot.match_id is not null then
+      if public.match_has_result(v_slot.match_id) then raise exception 'BRACKET_LOCKED'; end if;
+      if t.side_a then
+        update public.matches set team_a_id = v_team where id = v_slot.match_id;
+      else
+        update public.matches set team_b_id = v_team where id = v_slot.match_id;
+      end if;
+    end if;
     if t.side_a then
-      update public.tournament_bracket_slots
-         set team_a_id = case t.who when 'W' then p_winner else p_loser end
-       where id = t.slot_id;
+      update public.tournament_bracket_slots set team_a_id = v_team where id = t.slot_id;
     else
-      update public.tournament_bracket_slots
-         set team_b_id = case t.who when 'W' then p_winner else p_loser end
-       where id = t.slot_id;
+      update public.tournament_bracket_slots set team_b_id = v_team where id = t.slot_id;
     end if;
     perform public.bracket_make_match(t.slot_id);
   end loop;
@@ -216,7 +232,8 @@ begin
   v_bracket := public.check_bracket_penalties(p_match_id, p_goals_a, p_goals_b, p_wo, p_penalties_a, p_penalties_b);
 
   perform set_config('tornear.silent_match_notifications', 'on', true);
-  if v_bracket then perform public.revert_bracket_advance(p_match_id); end if;
+  -- La llave no se deshace: close_bracket_match vuelve a ubicar a los equipos y
+  -- solo cambia lo que cambió (BRACKET_LOCKED si la ronda siguiente ya se jugó).
   perform public.revert_tournament_match(p_match_id);
   perform public.apply_tournament_result(p_match_id, p_goals_a, p_goals_b, p_events, p_wo);
   if v_bracket then
