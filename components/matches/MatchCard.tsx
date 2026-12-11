@@ -1,3 +1,4 @@
+import { AppIcon } from '@/components/ui/AppIcon';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Animated, { FadeInUp } from 'react-native-reanimated';
 import type { MatchCardEntry } from './types';
@@ -77,6 +78,14 @@ export function MatchCard({
             </Text>
           </View>
         )}
+        {entry.tournamentName ? (
+          <View className="shrink flex-row items-center gap-1 rounded bg-warning-tertiary/15 px-2 py-0.5" style={{ maxWidth: 170 }}>
+            <AppIcon name="trophy-outline" size={11} color="#FABD32" />
+            <Text className="font-uiBold text-[10px] text-warning-tertiary" numberOfLines={1}>
+              {entry.tournamentName}
+            </Text>
+          </View>
+        ) : null}
         <Text className="font-uiBold shrink-0 text-[11px] text-neutral-on-surface-variant">
           {MATCH_TYPE_LABEL[entry.matchType] ?? entry.matchType}
           {entry.format ? ` · ${FORMAT_SHORT[entry.format] ?? entry.format}` : ''}
@@ -138,8 +147,9 @@ export function MatchCard({
         </View>
       </View>
 
-      {/* Footer (contextual actions) */}
-      <MatchCardFooter
+      {/* Footer (contextual actions). Los partidos de torneo los coordina y
+          carga el organizador: sin propuestas ni carga de los capitanes. */}
+      {entry.tournamentId ? null : <MatchCardFooter
         entry={entry}
         myTeamId={myTeamId}
         canManage={canManage}
@@ -149,7 +159,7 @@ export function MatchCard({
         onRejectProposal={onRejectProposal}
         onCancelProposal={onCancelProposal}
         onLoadResult={onLoadResult}
-      />
+      />}
     </TouchableOpacity>
     </Animated.View>
   );

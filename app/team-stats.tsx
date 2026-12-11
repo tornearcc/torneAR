@@ -23,6 +23,7 @@ import { getActiveChallengeWithTeam } from '@/lib/challenge-actions';
 import { Logger } from '@/lib/logger';
 import { fetchTeamRivalPost, type RivalPost } from '@/lib/rival-posts-api';
 import { RivalPostBanner } from '@/components/rival/RivalPostBanner';
+import { TeamTournamentsSection } from '@/components/tournaments/TeamTournamentsSection';
 
 export default function TeamStatsScreen() {
   const router = useRouter();
@@ -207,6 +208,7 @@ export default function TeamStatsScreen() {
         <TeamEloChart history={viewData.eloHistory} currentElo={viewData.header.prRating} />
         <TeamFormAndSeason form={viewData.form} season={viewData.season} />
         <TeamRecentMatches matches={viewData.recentMatches} />
+        <TeamTournamentsSection teamId={teamId} />
 
         {isRival && (
           <TeamH2HSection

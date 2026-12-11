@@ -35,6 +35,8 @@ interface MatchRow {
   proposal_location: string | null;
   proposal_status: ProposalStatus | null;
   has_pending_cancellation: boolean | null;
+  tournament_id: string | null;
+  tournament_name: string | null;
 }
 
 const HISTORY_STATUSES: MatchStatus[] = ['FINALIZADO', 'EN_DISPUTA', 'WO_A', 'WO_B', 'CANCELADO'];
@@ -53,6 +55,8 @@ export async function fetchMatchesViewData(teamId: string): Promise<MatchesViewD
 
   const entries: MatchCardEntry[] = rows.map((r) => ({
     id: r.id,
+    tournamentId: r.tournament_id ?? null,
+    tournamentName: r.tournament_name ?? null,
     status: r.status,
     matchType: r.match_type,
     scheduledAt: r.scheduled_at,

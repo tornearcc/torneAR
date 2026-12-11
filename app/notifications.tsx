@@ -231,7 +231,9 @@ export default function NotificationsScreen() {
           else if (
             maybeData.kind === 'new_profile_nudge' ||
             maybeData.kind === 'rival_post' ||
-            maybeData.kind === 'market_post_hidden'
+            maybeData.kind === 'market_post_hidden' ||
+            // Invitación a un torneo (`kind: 'tournament_invite'`, P3-20): abre la ficha del torneo.
+            maybeData.kind === 'tournament_invite'
           ) {
             const href = typeof maybeData.url === 'string' ? deepLinkToHref(maybeData.url) : null;
             if (href) router.push(href);

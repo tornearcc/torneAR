@@ -1,0 +1,293 @@
+import { useCallback, useMemo, useState } from 'react';
+import { RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { GlobalLoader } from '@/components/GlobalLoader';
+import { SecondaryHeader } from '@/components/ui/SecondaryHeader';
+import { AppIcon } from '@/components/ui/AppIcon';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { TeamShield } from '@/components/ui/TeamShield';
+import { useCustomAlert } from '@/hooks/useCustomAlert';
+import { useBottomInset } from '@/hooks/useBottomInset';
+import { resolveShieldUrl } from '@/lib/supabase-storage';
+import {
+  getDivisionEntries,
+  getDivisionFixture,
+  getDivisionScorers,
+  getDivisionStandings,
+  getTournament,
+  type DivisionEntryRow,
+  type DivisionScorerRow,
+  type DivisionStandingRow,
+} from '@/lib/tournaments-api';
+import { currentRoundIndex, groupFixtureByRound, type FixtureRound } from '@/lib/tournament-helpers';
+import type { TournamentDetail } from '@/lib/schemas/tournament';
+import { TournamentHeader } from '@/components/tournaments/TournamentHeader';
+import { DivisionSelector } from '@/components/tournaments/DivisionSelector';
+import { ScrollTabs } from '@/components/tournaments/ScrollTabs';
+import { FixtureList } from '@/components/tournaments/FixtureList';
+import { StandingsTable } from '@/components/tournaments/StandingsTable';
+import { ScorersList } from '@/components/tournaments/ScorersList';
+import { TournamentInfo } from '@/components/tournaments/TournamentInfo';
+import { CATEGORY_LABEL, TOURNAMENT_STATUS_LABEL, shortFormat, type BadgeTone } from '@/components/tournaments/types';
+
+type TabKey = 'fixture' | 'tabla' | 'goleadores' | 'equipos' | 'info';
+
+const TABS: { key: TabKey; label: string }[] = [
+  { key: 'fixture', label: 'Fixture' },
+  { key: 'tabla', label: 'Tabla' },
+  { key: 'goleadores', label: 'Goleadores' },
+  { key: 'equipos', label: 'Equipos' },
+  { key: 'info', label: 'Info' },
+];
+
+interface DivisionData {
+  rounds: FixtureRound[];
+  standings: DivisionStandingRow[];
+  scorers: DivisionScorerRow[];
+  entries: DivisionEntryRow[];
+}
+
+/** Ficha pública del torneo (láminas 1 y 2): fixture, tabla, goleadores, equipos e info. */
+export default function TournamentScreen() {
+  const { id, tab } = useLocalSearchParams<{ id: string; tab?: string }>();
+  const { showAlert, AlertComponent } = useCustomAlert();
+  const bottomInset = useBottomInset({ gap: 24 });
+
+  const [detail, setDetail] = useState<TournamentDetail | null>(null);
+  const [divisionId, setDivisionId] = useState<string | null>(null);
+  const [data, setData] = useState<DivisionData | null>(null);
+  const [activeTab, setActiveTab] = useState<TabKey>(TABS.some((t) => t.key === tab) ? (tab as TabKey) : 'fixture');
+  const [zone, setZone] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+
+  const load = useCallback(
+    async (pickedDivision: string | null) => {
+      if (!id) return;
+      const t = await getTournament(id);
+      if (t.error !== null) {
+        setFailed(t.error);
+        setLoading(false);
+        return;
+      }
+      setDetail(t.data);
+      const div = t.data.divisions.find((d) => d.id === pickedDivision) ?? t.data.divisions[0] ?? null;
+      setDivisionId(div?.id ?? null);
+      if (!div) {
+        setData({ rounds: [], standings: [], scorers: [], entries: [] });
+        setLoading(false);
+        return;
+      }
+      const [fixture, standings, scorers, entries] = await Promise.all([
+        getDivisionFixture(div.id),
+        getDivisionStandings(div.id),
+        getDivisionScorers(div.id, 20),
+        getDivisionEntries(div.id),
+      ]);
+      const firstError = [fixture, standings, scorers, entries].find((r) => r.error !== null);
+      if (firstError?.error) showAlert('No se pudo cargar todo', firstError.error, undefined, 'error');
+      setData({
+        rounds: groupFixtureByRound(fixture.data ?? []),
+        standings: standings.data ?? [],
+        scorers: scorers.data ?? [],
+        entries: entries.data ?? [],
+      });
+      setFailed(null);
+      setLoading(false);
+    },
+    [id, showAlert]
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      void load(divisionId);
+      // Al volver a la pantalla se recarga la división que estaba elegida.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [load])
+  );
+
+  const onChangeDivision = (next: string) => {
+    setDivisionId(next);
+    setZone(null);
+    setData(null);
+    void load(next);
+  };
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await load(divisionId);
+    setRefreshing(false);
+  };
+
+  const division = detail?.divisions.find((d) => d.id === divisionId);
+  const roundIndex = useMemo(() => currentRoundIndex(data?.rounds ?? []), [data]);
+  const zones = useMemo(
+    () => [...new Set((data?.standings ?? []).map((r) => r.group_label).filter((g): g is string => !!g))].sort(),
+    [data]
+  );
+  const activeZone = zone && zones.includes(zone) ? zone : zones[0] ?? null;
+
+  if (loading) return <GlobalLoader label="Cargando el torneo" />;
+
+  if (!detail || failed) {
+    return (
+      <View className="flex-1 bg-surface-base">
+        <SecondaryHeader title="Torneo" />
+        <EmptyState
+          icon="trophy-broken"
+          title="NO PUDIMOS ABRIR EL TORNEO"
+          description={failed ?? 'Puede que el torneo ya no esté disponible.'}
+          actionLabel="Reintentar"
+          onAction={() => {
+            setLoading(true);
+            void load(divisionId);
+          }}
+        />
+        {AlertComponent}
+      </View>
+    );
+  }
+
+  const t = detail.tournament;
+  const status = TOURNAMENT_STATUS_LABEL[t.status];
+  const badges: { label: string; tone: BadgeTone }[] = [{ label: status.label, tone: status.tone }];
+  if (division?.counts_for_ranking) badges.push({ label: 'Suma al ranking', tone: 'warning' });
+  if (t.is_demo) badges.push({ label: 'Demo', tone: 'muted' });
+
+  const roundsCount = data?.rounds.length ?? 0;
+  const subtitle = [
+    division ? `${shortFormat(division.format)} · ${division.name || CATEGORY_LABEL[division.category]}` : null,
+    roundsCount > 0 ? `Fecha ${roundIndex + 1} de ${roundsCount}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const league = division?.stages.find((s) => s.kind === 'LIGA');
+  const isStaff = detail.my_role !== null;
+  const canJoin = t.status === 'INSCRIPCION' && !isStaff;
+
+  return (
+    <View className="flex-1 bg-surface-base">
+      <SecondaryHeader title={t.name} subtitle={subtitle} />
+      <ScrollView
+        className="px-4"
+        contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset, gap: 16 }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor="#53E076" />}
+      >
+        <TournamentHeader
+          name={t.name}
+          subtitle={[t.owner_name ? `Organiza ${t.owner_name}` : null, t.zone].filter(Boolean).join(' · ')}
+          shieldUrl={t.shield_url}
+          badges={badges}
+        />
+
+        {isStaff || canJoin ? (
+          <View className="flex-row gap-2">
+            {canJoin ? (
+              <TouchableOpacity
+                onPress={() => router.push({ pathname: '/tournament-join', params: { tournamentId: t.id } })}
+                activeOpacity={0.85}
+                accessibilityRole="button"
+                className="min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-brand-primary px-3"
+              >
+                <AppIcon name="plus" size={18} color="#003914" />
+                <Text className="font-displayBlack text-[15px] uppercase text-[#003914]">Anotar mi equipo</Text>
+              </TouchableOpacity>
+            ) : null}
+            {isStaff ? (
+              <TouchableOpacity
+                onPress={() => router.push(`/organizer/${t.id}`)}
+                activeOpacity={0.85}
+                accessibilityRole="button"
+                className="min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-brand-primary/50 px-3"
+              >
+                <AppIcon name="clipboard-edit-outline" size={18} color="#53E076" />
+                <Text className="font-displayBlack text-[15px] uppercase text-brand-primary">Panel del organizador</Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
+        ) : null}
+
+        <DivisionSelector divisions={detail.divisions} active={divisionId ?? ''} onChange={onChangeDivision} />
+        <ScrollTabs tabs={TABS} active={activeTab} onChange={(k) => setActiveTab(k as TabKey)} />
+
+        {!data ? (
+          <GlobalLoader label="Cargando la división" />
+        ) : activeTab === 'fixture' ? (
+          <FixtureList
+            rounds={data.rounds}
+            initialRoundIndex={roundIndex}
+            highlightTeamIds={detail.my_team_ids}
+            onPressMatch={(matchId) => router.push(`/tournament/match/${matchId}`)}
+          />
+        ) : activeTab === 'tabla' ? (
+          data.standings.length === 0 ? (
+            <EmptyState compact icon="table-large" title="TODAVÍA NO HAY TABLA" description="La tabla se arma sola con los equipos anotados y los resultados." />
+          ) : (
+            <View className="gap-3">
+              {zones.length > 1 ? (
+                <ScrollTabs
+                  variant="pill"
+                  tabs={zones.map((z) => ({ key: z, label: `Zona ${z}` }))}
+                  active={activeZone ?? ''}
+                  onChange={setZone}
+                />
+              ) : null}
+              <StandingsTable
+                rows={data.standings.filter((r) => !activeZone || r.group_label === activeZone)}
+                highlightTeamIds={detail.my_team_ids}
+                qualifyCount={league?.qualify_per_group ?? null}
+              />
+            </View>
+          )
+        ) : activeTab === 'goleadores' ? (
+          <ScorersList rows={data.scorers} />
+        ) : activeTab === 'equipos' ? (
+          <EntriesList entries={data.entries} />
+        ) : (
+          <TournamentInfo tournament={t} division={division} />
+        )}
+      </ScrollView>
+      {AlertComponent}
+    </View>
+  );
+}
+
+function EntriesList({ entries }: { entries: DivisionEntryRow[] }) {
+  const accepted = entries.filter((e) => e.status === 'ACEPTADO');
+  if (accepted.length === 0) {
+    return (
+      <EmptyState compact icon="shield-outline" title="TODAVÍA NO HAY EQUIPOS" description="Cuando el organizador acepte equipos, aparecen acá." />
+    );
+  }
+  return (
+    <View className="overflow-hidden rounded-2xl bg-surface-container">
+      {accepted.map((e, i) => {
+        const canOpen = !e.tournament_only;
+        return (
+          <TouchableOpacity
+            key={e.entry_id}
+            disabled={!canOpen}
+            onPress={() => router.push({ pathname: '/team-stats', params: { teamId: e.team_id } })}
+            activeOpacity={0.85}
+            accessibilityRole={canOpen ? 'button' : undefined}
+            className={`min-h-[56px] flex-row items-center gap-3 px-3 py-2 ${i > 0 ? 'border-t border-neutral-outline/10' : ''}`}
+          >
+            <TeamShield shieldUrl={resolveShieldUrl(e.shield_url)} size={36} name={e.team_name} />
+            <View className="flex-1">
+              <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={1}>
+                {e.team_name}
+              </Text>
+              <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={1}>
+                {[e.group_label ? `Zona ${e.group_label}` : null, `${e.player_count} jugadores`, canOpen ? 'En TorneAR' : null]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </Text>
+            </View>
+            {canOpen ? <AppIcon family="material-icons" name="chevron-right" size={20} color="#869585" /> : null}
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+}

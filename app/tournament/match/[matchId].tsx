@@ -1,0 +1,141 @@
+import { useCallback, useState } from 'react';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { GlobalLoader } from '@/components/GlobalLoader';
+import { SecondaryHeader } from '@/components/ui/SecondaryHeader';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { TeamShield } from '@/components/ui/TeamShield';
+import { AppIcon } from '@/components/ui/AppIcon';
+import { useBottomInset } from '@/hooks/useBottomInset';
+import { resolveShieldUrl } from '@/lib/supabase-storage';
+import { getTournamentMatch } from '@/lib/tournaments-api';
+import { formatMatchDay, formatMatchTime, formatScore, isMatchClosed, type MatchStatus } from '@/lib/tournament-helpers';
+import type { TournamentMatchDetail, TournamentMatchTeam } from '@/lib/schemas/tournament';
+
+const EVENT_LINES: { kind: 'GOL' | 'AMARILLA' | 'ROJA' | 'MVP'; icon: string; color: string; label: string }[] = [
+  { kind: 'GOL', icon: 'soccer', color: '#53E076', label: 'Goles' },
+  { kind: 'AMARILLA', icon: 'card', color: '#FABD32', label: 'Amarillas' },
+  { kind: 'ROJA', icon: 'card', color: '#FF5449', label: 'Rojas' },
+  { kind: 'MVP', icon: 'star-circle', color: '#8CCDFF', label: 'Figura' },
+];
+
+/** Ficha de un partido de torneo, de solo lectura. El organizador ve el botón para cargar o corregir. */
+export default function TournamentMatchScreen() {
+  const { matchId } = useLocalSearchParams<{ matchId: string }>();
+  const bottomInset = useBottomInset({ gap: 24 });
+  const [detail, setDetail] = useState<TournamentMatchDetail | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!matchId) return;
+      void getTournamentMatch(matchId).then((r) => {
+        setDetail(r.data);
+        setError(r.error);
+        setLoading(false);
+      });
+    }, [matchId])
+  );
+
+  if (loading) return <GlobalLoader label="Cargando el partido" />;
+  if (!detail) {
+    return (
+      <View className="flex-1 bg-surface-base">
+        <SecondaryHeader title="Partido" />
+        <EmptyState icon="soccer-field" title="NO PUDIMOS ABRIR EL PARTIDO" description={error ?? 'Probá de nuevo en un rato.'} />
+      </View>
+    );
+  }
+
+  const m = detail.match;
+  const status = m.status as MatchStatus;
+  const closed = isMatchClosed(status);
+  const teamA = detail.teams.find((t) => t.side === 'A');
+  const teamB = detail.teams.find((t) => t.side === 'B');
+  const center =
+    status === 'CANCELADO' ? 'Anulado' : closed ? formatScore({ status, goals_a: m.goals_a, goals_b: m.goals_b }) : formatMatchTime(m.scheduled_at);
+
+  return (
+    <View className="flex-1 bg-surface-base">
+      <SecondaryHeader title="Partido" subtitle={[formatMatchDay(m.scheduled_at), m.venue_name].filter(Boolean).join(' · ')} />
+      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset, gap: 16 }}>
+        <View className="flex-row items-center rounded-2xl bg-surface-container px-3 py-4">
+          <TeamSide team={teamA} />
+          <View className="w-[88px] items-center">
+            <Text className={`font-displayBlack ${closed ? 'text-[34px] text-neutral-on-surface' : 'text-[26px] text-brand-primary'}`}>{center}</Text>
+            {status === 'WO_A' || status === 'WO_B' ? (
+              <Text className="font-ui text-[11px] text-neutral-on-surface-variant">
+                Ganó {status === 'WO_A' ? teamA?.name : teamB?.name}
+              </Text>
+            ) : null}
+          </View>
+          <TeamSide team={teamB} />
+        </View>
+
+        {m.match_type === 'RANKING' ? (
+          <View className="flex-row items-center gap-2 rounded-xl bg-warning-tertiary/10 px-3 py-2">
+            <AppIcon name="trophy-outline" size={16} color="#FABD32" />
+            <Text className="flex-1 font-ui text-[12px] text-neutral-on-surface">Este partido suma al puntaje del ranking.</Text>
+          </View>
+        ) : null}
+
+        {closed && detail.events.length > 0 ? (
+          <View className="gap-3">
+            {EVENT_LINES.map((line) => {
+              const rows = detail.teams.map((team) => ({
+                team,
+                items: detail.events
+                  .filter((e) => e.kind === line.kind && e.team_id === team.team_id)
+                  .map((e) => {
+                    const p = team.players.find((x) => x.player_id === e.player_id);
+                    const name = p?.display_name ?? 'Jugador';
+                    return e.quantity > 1 && line.kind === 'GOL' ? `${name} (${e.quantity})` : name;
+                  }),
+              }));
+              if (rows.every((r) => r.items.length === 0)) return null;
+              return (
+                <View key={line.kind} className="rounded-2xl bg-surface-container p-3">
+                  <View className="mb-2 flex-row items-center gap-2">
+                    <AppIcon name={line.icon} size={16} color={line.color} />
+                    <Text className="font-uiBold text-[12px] uppercase tracking-wider text-neutral-on-surface-variant">{line.label}</Text>
+                  </View>
+                  <View className="flex-row gap-3">
+                    {rows.map((r) => (
+                      <Text key={r.team.team_id} className={`flex-1 font-ui text-[13px] leading-5 text-neutral-on-surface ${r.team.side === 'B' ? 'text-right' : ''}`}>
+                        {r.items.join('\n') || '—'}
+                      </Text>
+                    ))}
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        ) : null}
+
+        {detail.can_load && status !== 'CANCELADO' ? (
+          <TouchableOpacity
+            onPress={() => router.push(`/organizer/${m.tournament_id}/result/${m.id}`)}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            className="min-h-[52px] flex-row items-center justify-center gap-2 rounded-xl bg-brand-primary"
+          >
+            <AppIcon name={closed ? 'pencil' : 'scoreboard-outline'} size={18} color="#003914" />
+            <Text className="font-displayBlack text-[16px] uppercase text-[#003914]">{closed ? 'Corregir resultado' : 'Cargar resultado'}</Text>
+          </TouchableOpacity>
+        ) : null}
+      </ScrollView>
+    </View>
+  );
+}
+
+function TeamSide({ team }: { team?: TournamentMatchTeam }) {
+  return (
+    <View className="flex-1 items-center gap-2">
+      <TeamShield shieldUrl={resolveShieldUrl(team?.shield_url ?? null)} size={52} name={team?.name ?? '?'} />
+      <Text className="text-center font-uiBold text-[13px] leading-4 text-neutral-on-surface" numberOfLines={2}>
+        {team?.name ?? 'A definir'}
+      </Text>
+    </View>
+  );
+}

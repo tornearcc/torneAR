@@ -5,6 +5,8 @@ import type { TabType } from './types';
 interface MarketTabsProps {
   activeTab: TabType;
   onTabChange: (tab: TabType) => void;
+  /** Torneos (P3-20): solo para las cuentas con la función habilitada. */
+  showTournaments?: boolean;
 }
 
 const TABS: { value: TabType; label: string }[] = [
@@ -14,10 +16,11 @@ const TABS: { value: TabType; label: string }[] = [
   { value: 'TEAMS_LOOKING', label: 'Equipo' },
 ];
 
-export function MarketTabs({ activeTab, onTabChange }: MarketTabsProps) {
+export function MarketTabs({ activeTab, onTabChange, showTournaments = false }: MarketTabsProps) {
+  const tabs = showTournaments ? [...TABS, { value: 'TOURNAMENTS' as TabType, label: 'Torneos' }] : TABS;
   return (
     <View className="flex-row gap-1 p-1 bg-surface-low rounded-xl">
-      {TABS.map((tab) => {
+      {tabs.map((tab) => {
         const active = activeTab === tab.value;
         return (
           <TouchableOpacity

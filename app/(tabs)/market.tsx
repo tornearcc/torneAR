@@ -21,6 +21,8 @@ import { togglePostStatus } from '@/lib/market-api';
 import { captainOnlyNotice, filterPostsByDay, resolveApplicantTeam } from '@/lib/market-utils';
 import { useDistanceResolver } from '@/hooks/useDistanceResolver';
 import { useTabBarInset } from '@/hooks/useTabBarInset';
+import { useTournamentsAccess } from '@/hooks/useTournamentsAccess';
+import { TournamentsMarketSection } from '@/components/tournaments/TournamentsMarketSection';
 import { MarketViewData, TabType, type MarketModerationTarget } from '@/components/market/types';
 import { getOrCreateMarketChat } from '@/lib/chat-api';
 import { Logger } from '@/lib/logger';
@@ -35,6 +37,7 @@ import {
 /** Bajo las pestañas: qué hay en la lista activa y qué hacer con ella. */
 const TAB_HINTS: Record<TabType, { title: string; detail: string }> = {
   // Un nombre por cosa (rediseño, glosario de la spec §7).
+  TOURNAMENTS: { title: 'Torneos', detail: 'Torneos de tu zona: mirá el fixture y la tabla, o anotá a tu equipo.' },
   RIVALS_LOOKING: { title: 'Buscan rival', detail: 'Equipos que quieren jugar. Desafialos o publicá que ustedes también buscan.' },
   PLAYERS_LOOKING: { title: 'Buscan equipo', detail: 'Jugadores sin equipo. Sumalos al tuyo.' },
   TEAMS_LOOKING: { title: 'Les falta uno', detail: 'Equipos que buscan jugadores. Postulate y jugá.' },
@@ -50,6 +53,10 @@ export default function MarketScreen() {
 
   // Con equipo se arranca en «Rival»; sin equipo, en «Equipo» (les falta uno).
   const [activeTab, setActiveTab] = useState<TabType>(() => (activeTeamId ? 'RIVALS_LOOKING' : 'TEAMS_LOOKING'));
+  // Torneos (P3-20) solo para las cuentas habilitadas: sin acceso, la pestaña
+  // no existe y un `?tab=torneos` cae en Rival.
+  const tournamentsAccess = useTournamentsAccess();
+  const visibleTab: TabType = activeTab === 'TOURNAMENTS' && !tournamentsAccess.canSee ? 'RIVALS_LOOKING' : activeTab;
   const [suggestedRivals, setSuggestedRivals] = useState<SuggestedRival[]>([]);
   const [suggestedLoading, setSuggestedLoading] = useState(true);
 
@@ -68,6 +75,7 @@ export default function MarketScreen() {
     if (tabParam === 'rivales') setActiveTab('RIVALS_LOOKING');
     else if (tabParam === 'equipos') setActiveTab('TEAMS_LOOKING');
     else if (tabParam === 'jugadores') setActiveTab('PLAYERS_LOOKING');
+    else if (tabParam === 'torneos') setActiveTab('TOURNAMENTS');
     if (zoneParam) setFilterZone(zoneParam);
   }
 
@@ -484,17 +492,17 @@ export default function MarketScreen() {
         {/* Con tres pestañas, compartir la fila con los botones cortaba
             «Buscan jugador» y «Buscan equipo»: las pestañas van solas y los
             botones bajan a la línea que explica la lista activa. */}
-        <MarketTabs activeTab={activeTab} onTabChange={setActiveTab} />
+        <MarketTabs activeTab={visibleTab} onTabChange={setActiveTab} showTournaments={tournamentsAccess.canSee} />
         <View className="mb-4 mt-3 flex-row items-center gap-2">
           <View className="flex-1">
             <View className="flex-row items-center gap-1.5">
               <View className="h-2 w-2 rounded-full bg-brand-primary" />
               <Text className="font-displayBlack text-xl uppercase leading-6 text-neutral-on-surface" numberOfLines={1}>
-                {TAB_HINTS[activeTab].title}
+                {TAB_HINTS[visibleTab].title}
               </Text>
             </View>
             <Text className="font-ui text-xs text-neutral-on-surface-variant" numberOfLines={2}>
-              {TAB_HINTS[activeTab].detail}
+              {TAB_HINTS[visibleTab].detail}
             </Text>
           </View>
           {/* M4 — Entrada a "Mis postulaciones". El postulante no tenía dónde
@@ -522,7 +530,9 @@ export default function MarketScreen() {
       </View>
 
       <View className="flex-1 px-4 z-0">
-        {activeTab === 'RIVALS_LOOKING' ? (
+        {visibleTab === 'TOURNAMENTS' ? (
+          <TournamentsMarketSection zone={filterZone} />
+        ) : activeTab === 'RIVALS_LOOKING' ? (
           <RivalPostsSection
             posts={visibleRivalPosts}
             isLoading={rivalLoading && !isRefreshing}
@@ -563,7 +573,7 @@ export default function MarketScreen() {
         )}
       </View>
 
-      {showCreateButton ? (
+      {showCreateButton && visibleTab !== 'TOURNAMENTS' ? (
         <TouchableOpacity
           onPress={handleCreatePost}
           activeOpacity={0.9}

@@ -5399,6 +5399,8 @@ export type Database = {
           team_b_name: string
           team_b_shield_url: string
           total_cost: number
+          tournament_id: string
+          tournament_name: string
           unique_code: string
           venue_id: string
           venue_name: string

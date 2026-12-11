@@ -130,7 +130,7 @@ export function FilterModal({
         </View>
 
         {/* Day Section — publicaciones de equipo y Buscan rival */}
-        {activeTab !== 'PLAYERS_LOOKING' && (
+        {activeTab !== 'PLAYERS_LOOKING' && activeTab !== 'TOURNAMENTS' && (
           <View className="px-5 mb-6">
             <Text className="text-neutral-on-surface-variant text-sm font-medium mb-3 uppercase tracking-wider">
               Día del partido
@@ -163,7 +163,8 @@ export function FilterModal({
           </View>
         )}
 
-        {/* Sort Section */}
+        {/* Sort Section — los torneos se filtran solo por zona */}
+        {activeTab !== 'TOURNAMENTS' && (
         <View className="px-5 mb-6">
           <Text className="text-neutral-on-surface-variant text-sm font-medium mb-3 uppercase tracking-wider">
             Ordenar por
@@ -219,6 +220,7 @@ export function FilterModal({
             </TouchableOpacity>
           </View>
         </View>
+        )}
 
         {/* Apply Button */}
         <View className="px-5">
