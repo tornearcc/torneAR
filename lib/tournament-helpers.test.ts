@@ -7,6 +7,8 @@ import {
   formatScore,
   eventsPayload,
   getTournamentErrorMessage,
+  formatMatchDay,
+  formatMatchTime,
   type DivisionFixtureRow,
 } from './tournament-helpers';
 
@@ -142,5 +144,18 @@ describe('getTournamentErrorMessage', () => {
 
   it('cae en el mensaje genérico para el resto', () => {
     expect(getTournamentErrorMessage({ message: 'algo raro' })).toMatch(/No se pudo completar/);
+  });
+});
+
+describe('formatMatchDay / formatMatchTime', () => {
+  it('muestra el día y la hora locales del partido', () => {
+    const d = new Date(2026, 11, 12, 14, 5);
+    expect(formatMatchDay(d.toISOString())).toBe('Sábado 12/12');
+    expect(formatMatchTime(d.toISOString())).toBe('14:05');
+  });
+
+  it("sin horario dice «Sin fecha» y «A conf.»", () => {
+    expect(formatMatchDay(null)).toBe('Sin fecha');
+    expect(formatMatchTime(null)).toBe('A conf.');
   });
 });

@@ -164,3 +164,19 @@ export function getTournamentErrorMessage(error: unknown, fallback?: string): st
   const code = Object.keys(TOURNAMENT_ERROR_MESSAGES).find((c) => new RegExp(`\\b${c}\\b`).test(text));
   return code ? TOURNAMENT_ERROR_MESSAGES[code] : getGenericSupabaseErrorMessage(error, fallback);
 }
+
+const DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+
+/** «Sábado 12/12», en la hora del teléfono. */
+export function formatMatchDay(iso: string | null): string {
+  if (!iso) return 'Sin fecha';
+  const d = new Date(iso);
+  return `${DAY_NAMES[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`;
+}
+
+/** «14:05», en la hora del teléfono. */
+export function formatMatchTime(iso: string | null): string {
+  if (!iso) return 'A conf.';
+  const d = new Date(iso);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
