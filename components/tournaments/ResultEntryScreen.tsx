@@ -13,6 +13,7 @@ import { resolveShieldUrl } from '@/lib/supabase-storage';
 import {
   annulTournamentMatch,
   correctTournamentResult,
+  getMatchProposals,
   getMatchSuspendedPlayers,
   getTournamentMatch,
   proposeTournamentResult,
@@ -89,7 +90,22 @@ export function ResultEntryScreen({ mode }: Props) {
     setPenB(r.data.match.penalties_b ?? 0);
     setForm(resultFormFromEvents(r.data.events));
     const ownSide = r.data.control?.my_captain_side;
-    if (captain && ownSide) setSide(ownSide);
+    if (captain && ownSide) {
+      setSide(ownSide);
+      // Si ya cargó, arranca desde su carga.
+      const ownTeam = r.data.teams.find((t) => t.side === ownSide)?.team_id;
+      if (r.data.control?.my_proposal && ownTeam) {
+        const p = await getMatchProposals(matchId);
+        const mine = p.data?.find((x) => x.team_id === ownTeam);
+        if (mine) {
+          setGoalsA(mine.goals_a);
+          setGoalsB(mine.goals_b);
+          setPenA(mine.penalties_a ?? 0);
+          setPenB(mine.penalties_b ?? 0);
+          setForm(resultFormFromEvents(mine.events));
+        }
+      }
+    }
     const s = await getMatchSuspendedPlayers(matchId);
     setSuspendedIds((s.data ?? []).map((x) => x.player_id));
   }, [matchId, showAlert, captain]);

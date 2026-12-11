@@ -234,3 +234,32 @@ begin
   perform set_config('request.jwt.claims', null, true);
 end;
 $$;
+
+-- ── Copa del Oeste · control (etapa 3) ──────────────────────────────────────
+-- Cargan los capitanes y valida el organizador, con check-in. Galácticos ya
+-- cargó su partido de la fecha 4 (queda «para validar») y Real Asado tiene una
+-- quita de 1 punto.
+do $$
+declare
+  v_t uuid;
+  v_d uuid;
+  v_m uuid;
+  v_team uuid;
+begin
+  select id into v_t from tournaments where name = 'Copa del Oeste';
+  select id into v_d from tournament_divisions where tournament_id = v_t;
+
+  perform set_config('request.jwt.claims', '{"sub":"0a7d0000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+  perform public.upsert_tournament_division(v_t, jsonb_build_object('id', v_d, 'result_mode', 'CAPITANES', 'checkin_required', true));
+  select id into v_team from teams where name = 'Real Asado' and tournament_only;
+  perform public.add_tournament_sanction(v_d, 'PUNTOS', v_team, null, null, 1, 'Incidentes en la fecha 3');
+
+  select mt.id into v_m
+    from matches mt join tournament_rounds r on r.id = mt.round_id
+   where mt.division_id = v_d and r.number = 4
+     and '0c7d0000-0000-0000-0000-000000000001' in (mt.team_a_id, mt.team_b_id);
+  perform set_config('request.jwt.claims', '{"sub":"0a7d0000-0000-0000-0000-000000000002","role":"authenticated"}', true);
+  perform public.propose_tournament_result(v_m, 2, 1);
+  perform set_config('request.jwt.claims', null, true);
+end;
+$$;

@@ -7,7 +7,7 @@
 -- ============================================================
 
 begin;
-select plan(19);
+select plan(20);
 
 select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000001');
 select public.admin_set_tournament_organizer('0b000000-0000-0000-0000-000000000010', true);
@@ -91,6 +91,13 @@ select public.accept_tournament_proposal((select id from t_ids where k = 'm2'), 
 select is((select status::text from matches where id = (select id from t_ids where k = 'm2')), 'FINALIZADO', 'V-15 el árbitro acepta la carga de Alfa');
 select is((select actor from tournament_result_log where match_id = (select id from t_ids where k = 'm2')),
   '0b000000-0000-0000-0000-000000000008'::uuid, 'V-16 y queda registrado quién validó');
+
+-- ── Antes de jugarse no se carga ───────────────────────────────────────────
+select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000010');
+insert into t_ids values ('m4', public.create_tournament_match((select id from t_ids where k = 'r'), '0c000000-0000-0000-0000-0000000000a0', '0c000000-0000-0000-0000-0000000000b0', now() + interval '1 day'));
+select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000002');
+select throws_ok(format($$select public.propose_tournament_result(%L, 1, 0)$$, (select id from t_ids where k = 'm4')),
+  'P0001', 'MATCH_NOT_STARTED', 'V-20 el capitán carga recién cuando empieza el partido');
 
 -- ── Rechazar y cargar directo ──────────────────────────────────────────────
 select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000002');

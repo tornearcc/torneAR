@@ -26,7 +26,9 @@ type Kind = 'SUSPENSION' | 'PUNTOS';
 
 /** Panel › Torneo › Sanciones: automáticas (tarjetas) y manuales. */
 export default function SanctionsScreen() {
-  const { divisionId } = useLocalSearchParams<{ id: string; divisionId: string }>();
+  const { divisionId, role } = useLocalSearchParams<{ id: string; divisionId: string; role?: string }>();
+  // El árbitro ve las sanciones; las cargan el organizador y los administradores.
+  const canEdit = role !== 'ARBITRO';
   const { showAlert, AlertComponent } = useCustomAlert();
   const bottomInset = useBottomInset({ gap: 24 });
   const [rows, setRows] = useState<DivisionSanctionRow[] | null>(null);
@@ -103,7 +105,7 @@ export default function SanctionsScreen() {
     <KeyboardAvoidingView className="flex-1 bg-surface-base" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <SecondaryHeader title="Sanciones" subtitle={`${active.length} ${active.length === 1 ? 'jugador suspendido' : 'jugadores suspendidos'}`} />
       <ScrollView className="px-4" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset, gap: 20 }}>
-        {adding ? (
+        {!canEdit ? null : adding ? (
           <View className="gap-3 rounded-2xl bg-surface-container p-3">
             <SectionLabel>{adding === 'SUSPENSION' ? 'Nueva suspensión' : 'Nueva quita de puntos'}</SectionLabel>
             <Text className="font-uiBold text-[13px] text-neutral-on-surface">Equipo</Text>
@@ -156,7 +158,7 @@ export default function SanctionsScreen() {
                   {r.reason ? <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={2}>{r.reason}</Text> : null}
                 </View>
                 <Badge label={r.source === 'AUTO' ? 'Automática' : 'Manual'} tone={r.source === 'AUTO' ? 'info' : 'muted'} />
-                {r.source === 'MANUAL' && r.kind !== 'EXPULSION' ? (
+                {canEdit && r.source === 'MANUAL' && r.kind !== 'EXPULSION' ? (
                   <TouchableOpacity
                     onPress={() => setRemoving(r)}
                     accessibilityRole="button"

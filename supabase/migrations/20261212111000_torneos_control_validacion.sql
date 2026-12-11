@@ -123,6 +123,7 @@ begin
   if v_mode is distinct from 'CAPITANES' then raise exception 'CAPTAINS_DISABLED'; end if;
   if v_m.status in ('FINALIZADO','WO_A','WO_B','EN_DISPUTA') then raise exception 'ALREADY_FINISHED'; end if;
   if v_m.status = 'CANCELADO' then raise exception 'MATCH_CANCELLED'; end if;
+  if v_m.scheduled_at > now() then raise exception 'MATCH_NOT_STARTED'; end if;
 
   v_cap_a := public.is_team_captain(v_m.team_a_id);
   v_cap_b := public.is_team_captain(v_m.team_b_id);

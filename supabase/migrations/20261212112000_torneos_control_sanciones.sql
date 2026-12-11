@@ -207,7 +207,8 @@ $$;
 
 -- ── Manuales ─────────────────────────────────────────────────────────────────
 create or replace function public.add_tournament_sanction(
-  p_division_id uuid, p_kind text, p_team_id uuid, p_player_id uuid, p_matches int, p_points int, p_reason text)
+  p_division_id uuid, p_kind text, p_team_id uuid default null, p_player_id uuid default null,
+  p_matches int default null, p_points int default null, p_reason text default null)
 returns uuid
 language plpgsql security definer
 set search_path = ''

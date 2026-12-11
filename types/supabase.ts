@@ -4980,11 +4980,11 @@ export type Database = {
         Args: {
           p_division_id: string
           p_kind: string
-          p_matches: number
-          p_player_id: string
-          p_points: number
-          p_reason: string
-          p_team_id: string
+          p_matches?: number
+          p_player_id?: string
+          p_points?: number
+          p_reason?: string
+          p_team_id?: string
         }
         Returns: string
       }

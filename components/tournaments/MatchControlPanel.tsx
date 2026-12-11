@@ -23,12 +23,15 @@ interface Props {
 export function MatchControlPanel({ detail, closed, onChanged, showError }: Props) {
   const control = detail.control ?? NO_MATCH_CONTROL;
   const [busy, setBusy] = useState(false);
+  // Hora de cuando se abrió la ficha (se refresca al volver a la pantalla).
+  const [now] = useState(() => Date.now());
   if (closed) return null;
 
   const m = detail.match;
   const mySide = control.my_checkin_side;
-  const ckWindow = checkinWindow(m.scheduled_at, new Date());
+  const ckWindow = checkinWindow(m.scheduled_at, new Date(now));
   const canLoad = control.result_mode === 'CAPITANES' && control.my_captain_side !== null;
+  const started = !m.scheduled_at || new Date(m.scheduled_at).getTime() <= now;
   if (!control.checkin_required && !canLoad) return null;
 
   const doCheckin = async () => {
@@ -96,12 +99,18 @@ export function MatchControlPanel({ detail, closed, onChanged, showError }: Prop
               </Text>
             </View>
           ) : null}
-          <PrimaryButton
-            variant={control.my_proposal ? 'outline' : 'solid'}
-            icon="scoreboard-outline"
-            label={control.my_proposal ? 'Cambiar mi carga' : 'Cargar resultado'}
-            onPress={() => router.push(`/tournament/result/${m.id}` as never)}
-          />
+          {started ? (
+            <PrimaryButton
+              variant={control.my_proposal ? 'outline' : 'solid'}
+              icon="scoreboard-outline"
+              label={control.my_proposal ? 'Cambiar mi carga' : 'Cargar resultado'}
+              onPress={() => router.push(`/tournament/result/${m.id}` as never)}
+            />
+          ) : (
+            <Text className="font-ui text-[12px] text-neutral-on-surface-variant">
+              Cuando empiece el partido, vas a poder cargar el resultado desde acá.
+            </Text>
+          )}
         </View>
       ) : null}
     </View>

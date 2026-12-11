@@ -266,6 +266,7 @@ export const TOURNAMENT_ERROR_MESSAGES: Record<string, string> = {
   MATCH_CANCELLED: 'Ese partido está anulado.',
   MATCH_HAS_RESULT: 'Ese partido ya tiene resultado.',
   MATCH_NOT_FOUND: 'No encontramos ese partido.',
+  MATCH_NOT_STARTED: 'El resultado se carga cuando empieza el partido.',
   NOT_ALLOWED: 'Este torneo no está disponible.',
   NOT_CAPTAIN: 'Solo el capitán puede hacer esto.',
   NOT_ENOUGH_TEAMS: 'Hacen falta al menos 2 equipos por zona para armar el fixture.',

@@ -120,9 +120,9 @@ export default function OrganizerPanelScreen() {
   const t = detail.tournament;
   const openMatch = (matchId: string) => router.push(`/organizer/${t.id}/result/${matchId}` as never);
   const openValidate = (matchId: string) => router.push(`/organizer/${t.id}/validate/${matchId}` as never);
-  const openSanctions = () => router.push({ pathname: `/organizer/${t.id}/sanctions` as never, params: { divisionId: division?.id ?? '' } });
+  const openSanctions = () => router.push({ pathname: `/organizer/${t.id}/sanctions` as never, params: { divisionId: division?.id ?? '', role: detail.my_role ?? '' } });
   const tabs = [
-    { key: 'resumen', label: 'Resumen', badge: summary.toLoad.length + summary.requests.length + toValidate.length || undefined },
+    { key: 'resumen', label: 'Resumen', badge: summary.toLoad.filter((m) => !pendingIds.includes(m.match_id)).length + summary.requests.length + toValidate.length || undefined },
     { key: 'fixture', label: 'Fixture' },
     { key: 'resultados', label: 'Resultados', badge: toValidate.length || undefined },
     { key: 'equipos', label: 'Equipos', badge: summary.requests.length || undefined },
