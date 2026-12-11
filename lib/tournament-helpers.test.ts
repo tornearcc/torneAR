@@ -1,0 +1,267 @@
+import { describe, it, expect } from 'vitest';
+import {
+  leagueRoundCount,
+  leagueMatchCount,
+  groupFixtureByRound,
+  currentRoundIndex,
+  formatScore,
+  eventsPayload,
+  getTournamentErrorMessage,
+  formatMatchDay,
+  formatMatchTime,
+  organizerSummary,
+  fixturePreview,
+  combineDateAndTime,
+  resultFormFromEvents,
+  teamGoalSum,
+  type DivisionFixtureRow,
+} from './tournament-helpers';
+
+function row(partial: Partial<DivisionFixtureRow>): DivisionFixtureRow {
+  return {
+    match_id: 'm',
+    round_id: 'r1',
+    round_name: 'Fecha 1',
+    round_number: 1,
+    stage_name: 'Zonas',
+    group_label: 'A',
+    scheduled_at: '2026-12-12T17:00:00+00:00',
+    status: 'PENDIENTE',
+    match_type: 'RANKING',
+    goals_a: 0,
+    goals_b: 0,
+    team_a_id: 'a',
+    team_a_name: 'A',
+    team_a_shield: '',
+    team_b_id: 'b',
+    team_b_name: 'B',
+    team_b_shield: '',
+    venue_name: 'Cancha',
+    ...partial,
+  };
+}
+
+describe('leagueRoundCount / leagueMatchCount', () => {
+  it('cuenta fechas de un todos contra todos', () => {
+    expect(leagueRoundCount(6, 1)).toBe(5);
+    expect(leagueRoundCount(5, 1)).toBe(5);
+    expect(leagueRoundCount(6, 2)).toBe(10);
+    expect(leagueRoundCount(1, 1)).toBe(0);
+  });
+
+  it('cuenta partidos de un todos contra todos', () => {
+    expect(leagueMatchCount(5, 1)).toBe(10);
+    expect(leagueMatchCount(4, 2)).toBe(12);
+    expect(leagueMatchCount(0, 1)).toBe(0);
+  });
+});
+
+describe('groupFixtureByRound', () => {
+  it('agrupa por fecha y ordena por número y horario', () => {
+    const rounds = groupFixtureByRound([
+      row({ match_id: 'm3', round_id: 'r2', round_number: 2, round_name: 'Fecha 2' }),
+      row({ match_id: 'm2', round_id: 'r1', scheduled_at: '2026-12-12T19:00:00+00:00' }),
+      row({ match_id: 'm1', round_id: 'r1', scheduled_at: '2026-12-12T17:00:00+00:00' }),
+    ]);
+    expect(rounds.map((r) => r.roundId)).toEqual(['r1', 'r2']);
+    expect(rounds[0].name).toBe('Fecha 1');
+    expect(rounds[0].matches.map((m) => m.match_id)).toEqual(['m1', 'm2']);
+  });
+
+  it('junta en una sola fecha las rondas de cada zona con el mismo número', () => {
+    const rounds = groupFixtureByRound([
+      row({ match_id: 'mA', round_id: 'r1a', group_label: 'A', scheduled_at: '2026-12-12T17:00:00+00:00' }),
+      row({ match_id: 'mB', round_id: 'r1b', group_label: 'B', scheduled_at: '2026-12-12T18:00:00+00:00' }),
+      row({ match_id: 'm2', round_id: 'r2a', round_number: 2, round_name: 'Fecha 2' }),
+    ]);
+    expect(rounds).toHaveLength(2);
+    expect(rounds[0].matches.map((m) => m.match_id)).toEqual(['mA', 'mB']);
+  });
+
+  it('no junta fechas de fases distintas', () => {
+    const rounds = groupFixtureByRound([
+      row({ match_id: 'z', round_id: 'r1', stage_name: 'Zonas' }),
+      row({ match_id: 'p', round_id: 'p1', stage_name: 'Llave' }),
+    ]);
+    expect(rounds).toHaveLength(2);
+  });
+
+  it('deja al final los partidos sin horario', () => {
+    const [round] = groupFixtureByRound([
+      row({ match_id: 'sin', scheduled_at: null as unknown as string }),
+      row({ match_id: 'con' }),
+    ]);
+    expect(round.matches.map((m) => m.match_id)).toEqual(['con', 'sin']);
+  });
+});
+
+describe('currentRoundIndex', () => {
+  it('devuelve la primera fecha con partidos sin terminar', () => {
+    const rounds = groupFixtureByRound([
+      row({ match_id: '1', round_id: 'r1', status: 'FINALIZADO' }),
+      row({ match_id: '2', round_id: 'r2', round_number: 2, status: 'WO_A' }),
+      row({ match_id: '3', round_id: 'r3', round_number: 3, status: 'FINALIZADO' }),
+      row({ match_id: '4', round_id: 'r3', round_number: 3, status: 'PENDIENTE' }),
+      row({ match_id: '5', round_id: 'r4', round_number: 4 }),
+    ]);
+    expect(currentRoundIndex(rounds)).toBe(2);
+  });
+
+  it('ignora los partidos anulados', () => {
+    const rounds = groupFixtureByRound([
+      row({ match_id: '1', round_id: 'r1', status: 'CANCELADO' }),
+      row({ match_id: '2', round_id: 'r2', round_number: 2 }),
+    ]);
+    expect(currentRoundIndex(rounds)).toBe(1);
+  });
+
+  it('con todo jugado devuelve la última; sin fechas, 0', () => {
+    const rounds = groupFixtureByRound([
+      row({ match_id: '1', round_id: 'r1', status: 'FINALIZADO' }),
+      row({ match_id: '2', round_id: 'r2', round_number: 2, status: 'FINALIZADO' }),
+    ]);
+    expect(currentRoundIndex(rounds)).toBe(1);
+    expect(currentRoundIndex([])).toBe(0);
+  });
+});
+
+describe('formatScore', () => {
+  it('muestra el resultado, WO o un guion', () => {
+    expect(formatScore({ status: 'FINALIZADO', goals_a: 2, goals_b: 1 })).toBe('2 – 1');
+    expect(formatScore({ status: 'WO_B', goals_a: 0, goals_b: 3 })).toBe('WO');
+    expect(formatScore({ status: 'PENDIENTE', goals_a: null, goals_b: null })).toBe('–');
+    expect(formatScore({ status: 'CONFIRMADO', goals_a: 0, goals_b: 0 })).toBe('–');
+  });
+});
+
+describe('eventsPayload', () => {
+  it('arma los eventos y omite cantidades en 0', () => {
+    const events = eventsPayload({
+      played: ['p1', 'p2'],
+      goals: { p1: 2, p2: 0 },
+      yellows: { p2: 1 },
+      reds: { p1: 0 },
+      mvpId: 'p1',
+    });
+    expect(events).toEqual([
+      { player_id: 'p1', kind: 'JUGO', quantity: 1 },
+      { player_id: 'p2', kind: 'JUGO', quantity: 1 },
+      { player_id: 'p1', kind: 'GOL', quantity: 2 },
+      { player_id: 'p2', kind: 'AMARILLA', quantity: 1 },
+      { player_id: 'p1', kind: 'MVP', quantity: 1 },
+    ]);
+  });
+
+  it('sin MVP no manda evento de MVP', () => {
+    expect(eventsPayload({ played: [], goals: {}, yellows: {}, reds: {}, mvpId: null })).toEqual([]);
+  });
+});
+
+describe('getTournamentErrorMessage', () => {
+  it('traduce los códigos de las RPC de torneos', () => {
+    expect(getTournamentErrorMessage({ message: 'OWN_TEAM_MATCH' })).toBe(
+      'No podés cargar resultados de un partido de tu propio equipo.'
+    );
+    expect(getTournamentErrorMessage({ message: 'INVALID_CODE' })).toBe('Ese código no corresponde a ningún torneo.');
+  });
+
+  it('cae en el mensaje genérico para el resto', () => {
+    expect(getTournamentErrorMessage({ message: 'algo raro' })).toMatch(/No se pudo completar/);
+  });
+});
+
+describe('formatMatchDay / formatMatchTime', () => {
+  it('muestra el día y la hora locales del partido', () => {
+    const d = new Date(2026, 11, 12, 14, 5);
+    expect(formatMatchDay(d.toISOString())).toBe('Sábado 12/12');
+    expect(formatMatchTime(d.toISOString())).toBe('14:05');
+  });
+
+  it("sin horario dice «Sin fecha» y «A conf.»", () => {
+    expect(formatMatchDay(null)).toBe('Sin fecha');
+    expect(formatMatchTime(null)).toBe('A conf.');
+  });
+});
+
+describe('organizerSummary', () => {
+  const now = new Date('2026-12-12T20:00:00Z');
+  const entry = (id: string, status: string, players: number) => ({
+    entry_id: id, team_id: id, team_name: id, shield_url: '', group_label: 'A',
+    status: status as 'ACEPTADO', player_count: players, players_with_account: 0, tournament_only: true,
+  });
+
+  it('junta lo urgente: resultados por cargar, pedidos, planteles cortos y próximos', () => {
+    const rows = [
+      row({ match_id: 'jugado', status: 'FINALIZADO', scheduled_at: '2026-12-05T17:00:00Z' }),
+      row({ match_id: 'cargar', status: 'PENDIENTE', scheduled_at: '2026-12-12T17:00:00Z' }),
+      row({ match_id: 'prox2', status: 'PENDIENTE', scheduled_at: '2026-12-19T19:00:00Z' }),
+      row({ match_id: 'prox1', status: 'CONFIRMADO', scheduled_at: '2026-12-19T17:00:00Z' }),
+      row({ match_id: 'anulado', status: 'CANCELADO', scheduled_at: '2026-12-01T17:00:00Z' }),
+    ];
+    const entries = [entry('a', 'ACEPTADO', 7), entry('b', 'ACEPTADO', 4), entry('c', 'SOLICITADO', 9)];
+    const s = organizerSummary(rows, entries, 7, now);
+    expect(s.toLoad.map((m) => m.match_id)).toEqual(['cargar']);
+    expect(s.requests.map((e) => e.entry_id)).toEqual(['c']);
+    expect(s.shortRosters.map((e) => e.entry_id)).toEqual(['b']);
+    expect(s.upcoming.map((m) => m.match_id)).toEqual(['prox1', 'prox2']);
+  });
+
+  it('sin plantel mínimo no marca planteles cortos', () => {
+    expect(organizerSummary([], [entry('b', 'ACEPTADO', 1)], null, now).shortRosters).toEqual([]);
+  });
+});
+
+describe('fixturePreview', () => {
+  const e = (group: string | null, status = 'ACEPTADO') => ({ group_label: group, status: status as 'ACEPTADO' });
+
+  it('cuenta fechas por la zona más grande y suma los partidos de todas', () => {
+    const entries = [e('A'), e('A'), e('A'), e('A'), e('B'), e('B'), e('B'), e('B'), e('B'), e('B', 'SOLICITADO')];
+    expect(fixturePreview(entries, 1)).toEqual({ rounds: 5, matches: 6 + 10, teams: 9 });
+    expect(fixturePreview(entries, 2)).toEqual({ rounds: 10, matches: 32, teams: 9 });
+  });
+
+  it('sin zonas, una sola tabla', () => {
+    expect(fixturePreview([e(null), e(null), e(null), e(null), e(null), e(null)], 1)).toEqual({ rounds: 5, matches: 15, teams: 6 });
+  });
+});
+
+describe('combineDateAndTime', () => {
+  it('junta el día de una fecha con la hora de otra', () => {
+    const iso = combineDateAndTime(new Date(2026, 11, 19, 0, 0), new Date(2000, 0, 1, 15, 30));
+    const d = new Date(iso);
+    expect([d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()]).toEqual([2026, 11, 19, 15, 30]);
+  });
+});
+
+describe('resultFormFromEvents', () => {
+  it('cuenta como presente a quien tiene un gol o una tarjeta aunque falte JUGO', () => {
+    const form = resultFormFromEvents([
+      { player_id: 'p1', kind: 'GOL', quantity: 1 },
+      { player_id: 'p2', kind: 'MVP', quantity: 1 },
+    ]);
+    expect(form.played).toEqual(['p1', 'p2']);
+  });
+
+
+  it('arma el formulario a partir de los eventos guardados', () => {
+    const form = resultFormFromEvents([
+      { player_id: 'p1', kind: 'JUGO', quantity: 1 },
+      { player_id: 'p2', kind: 'JUGO', quantity: 1 },
+      { player_id: 'p1', kind: 'GOL', quantity: 2 },
+      { player_id: 'p2', kind: 'AMARILLA', quantity: 1 },
+      { player_id: 'p2', kind: 'MVP', quantity: 1 },
+    ]);
+    expect(form).toEqual({ played: ['p1', 'p2'], goals: { p1: 2 }, yellows: { p2: 1 }, reds: {}, mvpId: 'p2' });
+  });
+
+  it('sin eventos queda vacío', () => {
+    expect(resultFormFromEvents([])).toEqual({ played: [], goals: {}, yellows: {}, reds: {}, mvpId: null });
+  });
+});
+
+describe('teamGoalSum', () => {
+  it('suma los goles de los jugadores de un equipo', () => {
+    expect(teamGoalSum({ p1: 2, p2: 1, x: 5 }, ['p1', 'p2'])).toBe(3);
+    expect(teamGoalSum({}, ['p1'])).toBe(0);
+  });
+});

@@ -26,6 +26,9 @@ export interface ProfileSnippet {
 
 export interface MatchCardEntry {
     id: string;
+    /** Partido de torneo (P3-20): se etiqueta con el torneo y abre su ficha. */
+    tournamentId?: string | null;
+    tournamentName?: string | null;
     status: MatchStatus;
     matchType: MatchType;
     scheduledAt: string | null;

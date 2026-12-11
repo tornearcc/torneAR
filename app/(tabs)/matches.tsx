@@ -110,6 +110,12 @@ export default function MatchesScreen() {
   const challenges = useReceivedChallenges(activeTeamId ?? null, showAlert);
 
   function handleCardPress(matchId: string) {
+    // Partido de torneo: la ficha del torneo, no el flujo de desafío.
+    const all = [viewData?.liveMatch, ...(viewData?.upcomingMatches ?? []), ...(viewData?.historyMatches ?? [])];
+    if (all.some((m) => m?.id === matchId && m.tournamentId)) {
+      router.push(`/tournament/match/${matchId}` as never);
+      return;
+    }
     router.push({ pathname: '/match-detail' as never, params: { matchId } });
   }
 

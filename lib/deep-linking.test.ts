@@ -500,3 +500,24 @@ describe('isReferralLinkSystemPath · lo que app/+native-intent le saca a expo-r
     expect(isReferralLinkSystemPath('https://otro.com/i/agussala')).toBe(false);
   });
 });
+
+describe('Torneos · links de invitación y de código', () => {
+  it('tornear://tournament/<id> (aviso de invitación) navega a la ficha del torneo', () => {
+    expect(resolveDeepLink('tornear://tournament/abc-123', true)).toEqual({
+      kind: 'navigate',
+      href: { pathname: '/tournament/abc-123', params: {} },
+    });
+  });
+
+  it('tornear://tournament-join?code=… es protegida: sin sesión queda pendiente', () => {
+    expect(isProtectedDeepLink('tornear://tournament-join?code=EQR84G')).toBe(true);
+    expect(resolveDeepLink('tornear://tournament-join?code=EQR84G', false)).toEqual({
+      kind: 'defer',
+      url: 'tornear://tournament-join?code=EQR84G',
+    });
+    expect(resolveDeepLink('tornear://tournament-join?code=EQR84G', true)).toEqual({
+      kind: 'navigate',
+      href: { pathname: '/tournament-join', params: { code: 'EQR84G' } },
+    });
+  });
+});
