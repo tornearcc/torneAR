@@ -64,7 +64,8 @@ export default function OrganizerFixtureScreen() {
   const [fixture, setFixture] = useState<DivisionFixtureRow[]>([]);
   const [entries, setEntries] = useState<DivisionEntryRow[]>([]);
   const [loading, setLoading] = useState(true);
-  const [mode, setMode] = useState<'auto' | 'edit'>('auto');
+  // null = todavía no eligió: abre en «Editar» si ya hay fixture, si no en «Automático».
+  const [chosenMode, setMode] = useState<'auto' | 'edit' | null>(null);
 
   // Automático
   const [legs, setLegs] = useState<'1' | '2'>('1');
@@ -99,7 +100,6 @@ export default function OrganizerFixtureScreen() {
     setFixture(f.data ?? []);
     setEntries(e.data ?? []);
     setLoading(false);
-    if ((f.data ?? []).length > 0) setMode((m) => (m === 'auto' ? 'edit' : m));
   }, [id, divisionId, showError]);
 
   useFocusEffect(
@@ -117,6 +117,7 @@ export default function OrganizerFixtureScreen() {
   const round = rounds.find((r) => r.roundId === roundId) ?? rounds[0];
   const hasResults = fixture.some((m) => isMatchClosed(m.status) && m.status !== 'CANCELADO');
   const accepted = entries.filter((e) => e.status === 'ACEPTADO');
+  const mode = chosenMode ?? (fixture.length > 0 ? 'edit' : 'auto');
 
   if (loading) return <GlobalLoader label="Cargando el fixture" />;
   if (!division || !stage) {
