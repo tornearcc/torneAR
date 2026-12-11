@@ -1,0 +1,166 @@
+import { getGenericSupabaseErrorMessage } from '@/lib/auth-error-messages';
+import type { Database } from '@/types/supabase';
+
+/**
+ * Cálculos puros del módulo de torneos: fixture, marcador, carga de
+ * resultados y mensajes de error. Sin Supabase, para poder testearlos con
+ * Vitest (ver `tournament-helpers.test.ts`).
+ */
+
+export type DivisionFixtureRow = Database['public']['Functions']['get_division_fixture']['Returns'][number];
+export type MatchStatus = Database['public']['Enums']['match_status'];
+export type TournamentEventKind = Database['public']['Enums']['tournament_event_kind'];
+
+export interface FixtureRound {
+  roundId: string;
+  number: number;
+  name: string;
+  stageName: string;
+  matches: DivisionFixtureRow[];
+}
+
+/** Fechas de un todos contra todos: con cantidad impar, una fecha más (uno libre). */
+export function leagueRoundCount(teamCount: number, legs: 1 | 2): number {
+  if (teamCount < 2) return 0;
+  const perLeg = teamCount % 2 === 0 ? teamCount - 1 : teamCount;
+  return perLeg * legs;
+}
+
+/** Partidos de un todos contra todos: n·(n−1)/2 por rueda. */
+export function leagueMatchCount(teamCount: number, legs: 1 | 2): number {
+  if (teamCount < 2) return 0;
+  return ((teamCount * (teamCount - 1)) / 2) * legs;
+}
+
+function scheduleKey(value: string | null): number {
+  return value ? new Date(value).getTime() : Number.POSITIVE_INFINITY;
+}
+
+/** Agrupa el fixture por fecha: fechas por número, partidos por horario (sin horario al final). */
+export function groupFixtureByRound(rows: DivisionFixtureRow[]): FixtureRound[] {
+  const byRound = new Map<string, FixtureRound>();
+  for (const r of rows) {
+    let round = byRound.get(r.round_id);
+    if (!round) {
+      round = { roundId: r.round_id, number: r.round_number, name: r.round_name, stageName: r.stage_name, matches: [] };
+      byRound.set(r.round_id, round);
+    }
+    round.matches.push(r);
+  }
+  const rounds = [...byRound.values()].sort((a, b) => a.number - b.number || a.name.localeCompare(b.name));
+  for (const round of rounds) {
+    round.matches.sort(
+      (a, b) => scheduleKey(a.scheduled_at) - scheduleKey(b.scheduled_at) || a.match_id.localeCompare(b.match_id)
+    );
+  }
+  return rounds;
+}
+
+const CLOSED_STATUSES: readonly MatchStatus[] = ['FINALIZADO', 'WO_A', 'WO_B', 'CANCELADO'];
+
+export function isMatchClosed(status: MatchStatus): boolean {
+  return CLOSED_STATUSES.includes(status);
+}
+
+/** La fecha que se muestra al abrir el fixture: la primera con algo por jugar; si está todo jugado, la última. */
+export function currentRoundIndex(rounds: FixtureRound[]): number {
+  if (rounds.length === 0) return 0;
+  const index = rounds.findIndex((r) => r.matches.some((m) => !isMatchClosed(m.status)));
+  return index === -1 ? rounds.length - 1 : index;
+}
+
+interface ScoreLike {
+  status: MatchStatus;
+  goals_a: number | null;
+  goals_b: number | null;
+}
+
+/** «2 – 1», «WO» o «–» si todavía no hay resultado. */
+export function formatScore(row: ScoreLike): string {
+  if (row.status === 'WO_A' || row.status === 'WO_B') return 'WO';
+  if (row.status === 'FINALIZADO' && row.goals_a !== null && row.goals_b !== null) {
+    return `${row.goals_a} – ${row.goals_b}`;
+  }
+  return '–';
+}
+
+export interface ResultForm {
+  /** Jugadores que estuvieron en el partido (de los dos equipos). */
+  played: string[];
+  goals: Record<string, number>;
+  yellows: Record<string, number>;
+  reds: Record<string, number>;
+  mvpId: string | null;
+}
+
+export interface TournamentEventInput {
+  player_id: string;
+  kind: TournamentEventKind;
+  quantity: number;
+}
+
+/** El arreglo `p_events` de `submit_tournament_result`: omite cantidades en 0. */
+export function eventsPayload(form: ResultForm): TournamentEventInput[] {
+  const events: TournamentEventInput[] = form.played.map((id) => ({ player_id: id, kind: 'JUGO', quantity: 1 }));
+  const counted: [TournamentEventKind, Record<string, number>][] = [
+    ['GOL', form.goals],
+    ['AMARILLA', form.yellows],
+    ['ROJA', form.reds],
+  ];
+  for (const [kind, map] of counted) {
+    for (const [id, quantity] of Object.entries(map)) {
+      if (quantity > 0) events.push({ player_id: id, kind, quantity });
+    }
+  }
+  if (form.mvpId) events.push({ player_id: form.mvpId, kind: 'MVP', quantity: 1 });
+  return events;
+}
+
+/** Códigos que levantan las RPC de torneos (migraciones 20261211160000–166000). */
+export const TOURNAMENT_ERROR_MESSAGES: Record<string, string> = {
+  ALREADY_ENTERED: 'Ese equipo ya está anotado en esta división.',
+  ALREADY_FINISHED: 'Ese partido ya tiene resultado. Si hay que cambiarlo, usá «Corregir».',
+  CATEGORY_MISMATCH: 'El equipo no es de la categoría de esta división.',
+  DIVISION_NOT_FOUND: 'No encontramos esa división.',
+  ENTRY_NOT_FOUND: 'No encontramos esa inscripción.',
+  ENTRY_NOT_PENDING: 'Esa inscripción ya se respondió.',
+  FIXTURE_HAS_RESULTS: 'El fixture ya tiene resultados cargados: no se puede volver a generar.',
+  GOALS_MISMATCH: 'Los goles de los jugadores no suman el resultado.',
+  INVALID_CODE: 'Ese código no corresponde a ningún torneo.',
+  INVALID_SCORE: 'El resultado no es válido.',
+  INVALID_TRANSITION: 'El torneo no puede pasar a ese estado.',
+  INVALID_ZONE: 'Elegí una zona de la lista.',
+  MATCH_CANCELLED: 'Ese partido está anulado.',
+  MATCH_HAS_RESULT: 'Ese partido ya tiene resultado.',
+  MATCH_NOT_FOUND: 'No encontramos ese partido.',
+  NOT_ALLOWED: 'Este torneo no está disponible.',
+  NOT_CAPTAIN: 'Solo el capitán puede hacer esto.',
+  NOT_ENOUGH_TEAMS: 'Hacen falta al menos 2 equipos por zona para armar el fixture.',
+  NOT_FINISHED: 'Ese partido todavía no tiene resultado.',
+  NOT_ORGANIZER: 'Tu cuenta todavía no está habilitada para organizar torneos.',
+  NOT_STAFF: 'No tenés permiso para administrar este torneo.',
+  NO_WEEKDAYS: 'Elegí al menos un día de la semana.',
+  ONE_MVP: 'Elegí un solo jugador del partido.',
+  OWN_TEAM_MATCH: 'No podés cargar resultados de un partido de tu propio equipo.',
+  PLAYER_HAS_EVENTS: 'Ese jugador ya tiene goles o tarjetas cargados: no se puede quitar.',
+  PLAYER_NOT_IN_MATCH: 'Uno de los jugadores no es de los equipos del partido.',
+  SAME_TEAM: 'Un equipo no puede jugar contra sí mismo.',
+  STAGE_NOT_LEAGUE: 'Esta fase no es de liga.',
+  TEAM_NOT_IN_DIVISION: 'El equipo no está anotado en esta división.',
+  VENUE_REQUIRED: 'Elegí al menos una cancha.',
+};
+
+function errorText(error: unknown): string {
+  if (typeof error === 'string') return error;
+  if (error && typeof error === 'object' && 'message' in error) {
+    const message = (error as { message: unknown }).message;
+    if (typeof message === 'string') return message;
+  }
+  return '';
+}
+
+export function getTournamentErrorMessage(error: unknown, fallback?: string): string {
+  const text = errorText(error);
+  const code = Object.keys(TOURNAMENT_ERROR_MESSAGES).find((c) => new RegExp(`\\b${c}\\b`).test(text));
+  return code ? TOURNAMENT_ERROR_MESSAGES[code] : getGenericSupabaseErrorMessage(error, fallback);
+}

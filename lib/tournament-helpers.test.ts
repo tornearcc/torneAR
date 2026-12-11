@@ -1,0 +1,146 @@
+import { describe, it, expect } from 'vitest';
+import {
+  leagueRoundCount,
+  leagueMatchCount,
+  groupFixtureByRound,
+  currentRoundIndex,
+  formatScore,
+  eventsPayload,
+  getTournamentErrorMessage,
+  type DivisionFixtureRow,
+} from './tournament-helpers';
+
+function row(partial: Partial<DivisionFixtureRow>): DivisionFixtureRow {
+  return {
+    match_id: 'm',
+    round_id: 'r1',
+    round_name: 'Fecha 1',
+    round_number: 1,
+    stage_name: 'Zonas',
+    group_label: 'A',
+    scheduled_at: '2026-12-12T17:00:00+00:00',
+    status: 'PENDIENTE',
+    match_type: 'RANKING',
+    goals_a: 0,
+    goals_b: 0,
+    team_a_id: 'a',
+    team_a_name: 'A',
+    team_a_shield: '',
+    team_b_id: 'b',
+    team_b_name: 'B',
+    team_b_shield: '',
+    venue_name: 'Cancha',
+    ...partial,
+  };
+}
+
+describe('leagueRoundCount / leagueMatchCount', () => {
+  it('cuenta fechas de un todos contra todos', () => {
+    expect(leagueRoundCount(6, 1)).toBe(5);
+    expect(leagueRoundCount(5, 1)).toBe(5);
+    expect(leagueRoundCount(6, 2)).toBe(10);
+    expect(leagueRoundCount(1, 1)).toBe(0);
+  });
+
+  it('cuenta partidos de un todos contra todos', () => {
+    expect(leagueMatchCount(5, 1)).toBe(10);
+    expect(leagueMatchCount(4, 2)).toBe(12);
+    expect(leagueMatchCount(0, 1)).toBe(0);
+  });
+});
+
+describe('groupFixtureByRound', () => {
+  it('agrupa por fecha y ordena por número y horario', () => {
+    const rounds = groupFixtureByRound([
+      row({ match_id: 'm3', round_id: 'r2', round_number: 2, round_name: 'Fecha 2' }),
+      row({ match_id: 'm2', round_id: 'r1', scheduled_at: '2026-12-12T19:00:00+00:00' }),
+      row({ match_id: 'm1', round_id: 'r1', scheduled_at: '2026-12-12T17:00:00+00:00' }),
+    ]);
+    expect(rounds.map((r) => r.roundId)).toEqual(['r1', 'r2']);
+    expect(rounds[0].name).toBe('Fecha 1');
+    expect(rounds[0].matches.map((m) => m.match_id)).toEqual(['m1', 'm2']);
+  });
+
+  it('deja al final los partidos sin horario', () => {
+    const [round] = groupFixtureByRound([
+      row({ match_id: 'sin', scheduled_at: null as unknown as string }),
+      row({ match_id: 'con' }),
+    ]);
+    expect(round.matches.map((m) => m.match_id)).toEqual(['con', 'sin']);
+  });
+});
+
+describe('currentRoundIndex', () => {
+  it('devuelve la primera fecha con partidos sin terminar', () => {
+    const rounds = groupFixtureByRound([
+      row({ match_id: '1', round_id: 'r1', status: 'FINALIZADO' }),
+      row({ match_id: '2', round_id: 'r2', round_number: 2, status: 'WO_A' }),
+      row({ match_id: '3', round_id: 'r3', round_number: 3, status: 'FINALIZADO' }),
+      row({ match_id: '4', round_id: 'r3', round_number: 3, status: 'PENDIENTE' }),
+      row({ match_id: '5', round_id: 'r4', round_number: 4 }),
+    ]);
+    expect(currentRoundIndex(rounds)).toBe(2);
+  });
+
+  it('ignora los partidos anulados', () => {
+    const rounds = groupFixtureByRound([
+      row({ match_id: '1', round_id: 'r1', status: 'CANCELADO' }),
+      row({ match_id: '2', round_id: 'r2', round_number: 2 }),
+    ]);
+    expect(currentRoundIndex(rounds)).toBe(1);
+  });
+
+  it('con todo jugado devuelve la última; sin fechas, 0', () => {
+    const rounds = groupFixtureByRound([
+      row({ match_id: '1', round_id: 'r1', status: 'FINALIZADO' }),
+      row({ match_id: '2', round_id: 'r2', round_number: 2, status: 'FINALIZADO' }),
+    ]);
+    expect(currentRoundIndex(rounds)).toBe(1);
+    expect(currentRoundIndex([])).toBe(0);
+  });
+});
+
+describe('formatScore', () => {
+  it('muestra el resultado, WO o un guion', () => {
+    expect(formatScore({ status: 'FINALIZADO', goals_a: 2, goals_b: 1 })).toBe('2 – 1');
+    expect(formatScore({ status: 'WO_B', goals_a: 0, goals_b: 3 })).toBe('WO');
+    expect(formatScore({ status: 'PENDIENTE', goals_a: null, goals_b: null })).toBe('–');
+    expect(formatScore({ status: 'CONFIRMADO', goals_a: 0, goals_b: 0 })).toBe('–');
+  });
+});
+
+describe('eventsPayload', () => {
+  it('arma los eventos y omite cantidades en 0', () => {
+    const events = eventsPayload({
+      played: ['p1', 'p2'],
+      goals: { p1: 2, p2: 0 },
+      yellows: { p2: 1 },
+      reds: { p1: 0 },
+      mvpId: 'p1',
+    });
+    expect(events).toEqual([
+      { player_id: 'p1', kind: 'JUGO', quantity: 1 },
+      { player_id: 'p2', kind: 'JUGO', quantity: 1 },
+      { player_id: 'p1', kind: 'GOL', quantity: 2 },
+      { player_id: 'p2', kind: 'AMARILLA', quantity: 1 },
+      { player_id: 'p1', kind: 'MVP', quantity: 1 },
+    ]);
+  });
+
+  it('sin MVP no manda evento de MVP', () => {
+    expect(eventsPayload({ played: [], goals: {}, yellows: {}, reds: {}, mvpId: null })).toEqual([]);
+  });
+});
+
+describe('getTournamentErrorMessage', () => {
+  it('traduce los códigos de las RPC de torneos', () => {
+    expect(getTournamentErrorMessage({ message: 'OWN_TEAM_MATCH' })).toBe(
+      'No podés cargar resultados de un partido de tu propio equipo.'
+    );
+    expect(getTournamentErrorMessage({ message: 'INVALID_CODE' })).toBe('Ese código no corresponde a ningún torneo.');
+  });
+
+  it('cae en el mensaje genérico para el resto', () => {
+    expect(getTournamentErrorMessage({ message: 'algo raro' })).toMatch(/No se pudo completar/);
+  });
+});
