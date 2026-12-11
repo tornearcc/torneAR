@@ -37,6 +37,9 @@ function row(partial: Partial<DivisionFixtureRow>): DivisionFixtureRow {
     team_b_name: 'B',
     team_b_shield: '',
     venue_name: 'Cancha',
+    penalties_a: 0,
+    penalties_b: 0,
+    stage_kind: 'LIGA',
     ...partial,
   };
 }

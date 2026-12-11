@@ -7,11 +7,6 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "14.5"
-  }
   graphql_public: {
     Tables: {
       [_ in never]: never
@@ -1734,6 +1729,8 @@ export type Database = {
           location_lat: number | null
           location_lng: number | null
           match_type: Database["public"]["Enums"]["match_type"]
+          penalties_a: number | null
+          penalties_b: number | null
           reminder_24h_sent_at: string | null
           round_id: string | null
           scheduled_at: string | null
@@ -1764,6 +1761,8 @@ export type Database = {
           location_lat?: number | null
           location_lng?: number | null
           match_type?: Database["public"]["Enums"]["match_type"]
+          penalties_a?: number | null
+          penalties_b?: number | null
           reminder_24h_sent_at?: string | null
           round_id?: string | null
           scheduled_at?: string | null
@@ -1794,6 +1793,8 @@ export type Database = {
           location_lat?: number | null
           location_lng?: number | null
           match_type?: Database["public"]["Enums"]["match_type"]
+          penalties_a?: number | null
+          penalties_b?: number | null
           reminder_24h_sent_at?: string | null
           round_id?: string | null
           scheduled_at?: string | null
@@ -3362,6 +3363,94 @@ export type Database = {
           },
         ]
       }
+      tournament_bracket_slots: {
+        Row: {
+          bracket: string
+          created_at: string
+          id: string
+          is_third_place: boolean
+          label_a: string | null
+          label_b: string | null
+          match_id: string | null
+          round_number: number
+          slot: number
+          stage_id: string
+          team_a_id: string | null
+          team_b_id: string | null
+        }
+        Insert: {
+          bracket?: string
+          created_at?: string
+          id?: string
+          is_third_place?: boolean
+          label_a?: string | null
+          label_b?: string | null
+          match_id?: string | null
+          round_number: number
+          slot: number
+          stage_id: string
+          team_a_id?: string | null
+          team_b_id?: string | null
+        }
+        Update: {
+          bracket?: string
+          created_at?: string
+          id?: string
+          is_third_place?: boolean
+          label_a?: string | null
+          label_b?: string | null
+          match_id?: string | null
+          round_number?: number
+          slot?: number
+          stage_id?: string
+          team_a_id?: string | null
+          team_b_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tournament_bracket_slots_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_bracket_slots_stage_id_fkey"
+            columns: ["stage_id"]
+            isOneToOne: false
+            referencedRelation: "tournament_stages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_bracket_slots_team_a_id_fkey"
+            columns: ["team_a_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_bracket_slots_team_a_id_fkey"
+            columns: ["team_a_id"]
+            isOneToOne: false
+            referencedRelation: "v_team_ranking"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_bracket_slots_team_b_id_fkey"
+            columns: ["team_b_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_bracket_slots_team_b_id_fkey"
+            columns: ["team_b_id"]
+            isOneToOne: false
+            referencedRelation: "v_team_ranking"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tournament_divisions: {
         Row: {
           category: Database["public"]["Enums"]["team_category"]
@@ -4704,6 +4793,10 @@ export type Database = {
         Args: { p_profile_id: string; p_verified: boolean }
         Returns: undefined
       }
+      advance_bracket: {
+        Args: { p_loser: string; p_match_id: string; p_winner: string }
+        Returns: undefined
+      }
       alert_rival_post: { Args: { p_team_id: string }; Returns: number }
       ambassador_bonus_allowed: {
         Args: { p_kind: string; p_profile_id: string }
@@ -4797,6 +4890,33 @@ export type Database = {
         Args: { p_a: string; p_b: string }
         Returns: boolean
       }
+      bracket_build_skeleton: {
+        Args: {
+          p_bracket: string
+          p_size: number
+          p_stage_id: string
+          p_third: boolean
+        }
+        Returns: undefined
+      }
+      bracket_layout: { Args: { p_seeds: Json }; Returns: Json }
+      bracket_layout_size: { Args: { p_n: number }; Returns: number }
+      bracket_make_match: { Args: { p_slot_id: string }; Returns: string }
+      bracket_match_winner: { Args: { p_match_id: string }; Returns: string }
+      bracket_round_name: { Args: { p_matches: number }; Returns: string }
+      bracket_seed_first_round: {
+        Args: { p_bracket: string; p_stage_id: string; p_teams: string[] }
+        Returns: number
+      }
+      bracket_seed_positions: { Args: { p_size: number }; Returns: number[] }
+      bracket_targets: {
+        Args: { p_match_id: string }
+        Returns: {
+          side_a: boolean
+          slot_id: string
+          who: string
+        }[]
+      }
       calculate_elo_delta: {
         Args: { loser_elo: number; winner_elo: number }
         Returns: number
@@ -4804,6 +4924,17 @@ export type Database = {
       can_see_tournaments: { Args: never; Returns: boolean }
       can_view_tournament: {
         Args: { p_tournament_id: string }
+        Returns: boolean
+      }
+      check_bracket_penalties: {
+        Args: {
+          p_goals_a: number
+          p_goals_b: number
+          p_match_id: string
+          p_pen_a: number
+          p_pen_b: number
+          p_wo: string
+        }
         Returns: boolean
       }
       checkin_geofence_radius_m: { Args: never; Returns: number }
@@ -4835,6 +4966,17 @@ export type Database = {
         }
         Returns: string
       }
+      close_bracket_match: {
+        Args: {
+          p_goals_a: number
+          p_goals_b: number
+          p_match_id: string
+          p_pen_a: number
+          p_pen_b: number
+          p_wo: string
+        }
+        Returns: undefined
+      }
       close_rival_post: { Args: { p_team_id: string }; Returns: undefined }
       compute_stint_stats: {
         Args: {
@@ -4860,9 +5002,15 @@ export type Database = {
           p_goals_a: number
           p_goals_b: number
           p_match_id: string
+          p_penalties_a?: number
+          p_penalties_b?: number
           p_wo?: string
         }
         Returns: undefined
+      }
+      create_bracket: {
+        Args: { p_plata?: string[]; p_slots: string[]; p_stage_id: string }
+        Returns: number
       }
       create_tournament: {
         Args: { p_description?: string; p_name: string; p_zone: string }
@@ -5232,6 +5380,7 @@ export type Database = {
           team_b_votes: number
         }[]
       }
+      get_division_bracket: { Args: { p_division_id: string }; Returns: Json }
       get_division_entries: {
         Args: { p_division_id: string }
         Returns: {
@@ -5254,10 +5403,13 @@ export type Database = {
           group_label: string
           match_id: string
           match_type: Database["public"]["Enums"]["match_type"]
+          penalties_a: number
+          penalties_b: number
           round_id: string
           round_name: string
           round_number: number
           scheduled_at: string
+          stage_kind: string
           stage_name: string
           status: Database["public"]["Enums"]["match_status"]
           team_a_id: string
@@ -5685,6 +5837,7 @@ export type Database = {
         Args: { p_division_id: string; p_team_id: string }
         Returns: string
       }
+      is_power_of_two: { Args: { p_n: number }; Returns: boolean }
       is_ranking_match_allowed: {
         Args: { p_season_id: string; p_team_a_id: string; p_team_b_id: string }
         Returns: boolean
@@ -5773,6 +5926,7 @@ export type Database = {
       notify_admins_venue_requests: { Args: never; Returns: number }
       nudge_new_profiles: { Args: never; Returns: number }
       nudge_solo_team_captains: { Args: never; Returns: number }
+      propose_bracket: { Args: { p_stage_id: string }; Returns: Json }
       public_ambassador_board: { Args: { p_limit?: number }; Returns: Json }
       publish_rival_post: {
         Args: {
@@ -5838,6 +5992,10 @@ export type Database = {
         Returns: undefined
       }
       retry_pending_pushes: { Args: { p_limit?: number }; Returns: number }
+      revert_bracket_advance: {
+        Args: { p_match_id: string }
+        Returns: undefined
+      }
       revert_tournament_match: {
         Args: { p_match_id: string }
         Returns: undefined
@@ -5996,6 +6154,8 @@ export type Database = {
           p_goals_a: number
           p_goals_b: number
           p_match_id: string
+          p_penalties_a?: number
+          p_penalties_b?: number
           p_wo?: string
         }
         Returns: undefined
@@ -6058,6 +6218,14 @@ export type Database = {
       }
       unblock_user: {
         Args: { p_blocked_profile_id: string }
+        Returns: undefined
+      }
+      update_bracket_options: {
+        Args: {
+          p_split_after_round?: number
+          p_stage_id: string
+          p_third_place: boolean
+        }
         Returns: undefined
       }
       update_instagram_token: {
