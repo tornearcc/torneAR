@@ -11,7 +11,7 @@ import { fetchVenuesByZoneName, type VenueEntry } from '@/lib/venue-data';
 import { TEAM_CATEGORY_OPTIONS, TEAM_FORMAT_OPTIONS, type TeamCategory, type TeamFormat } from '@/lib/team-options';
 import { createTournament, updateTournament, upsertTournamentDivision, type DivisionTemplate } from '@/lib/tournaments-api';
 import { ChipGroup, PrimaryButton, RadioCard, SectionLabel, StepBar, TextField, ToggleRow } from '@/components/tournaments/form';
-import { ShieldPresetPicker } from '@/components/tournaments/ShieldPresetPicker';
+import { ShieldEditor } from '@/components/tournaments/ShieldEditor';
 import { ScoreStepper } from '@/components/tournaments/ScoreStepper';
 import { CATEGORY_LABEL } from '@/components/tournaments/types';
 
@@ -141,8 +141,13 @@ export default function CreateTournamentScreen() {
           <>
             <TextField label="Nombre" value={name} onChangeText={setName} placeholder="Ej: Copa del Oeste" maxLength={60} />
             <View>
-              <SectionLabel>Escudo</SectionLabel>
-              <ShieldPresetPicker value={shield} onChange={setShield} />
+              <SectionLabel>Logo</SectionLabel>
+              <ShieldEditor
+                value={shield}
+                onChange={setShield}
+                name={name}
+                showError={(m) => showAlert('No se pudo', m, undefined, 'error')}
+              />
             </View>
             <ZoneSelectField label="Zona" value={zone} onChange={setZone} suggestedValue={profile?.zone ?? null} hidePlaceRequest />
             <View>

@@ -52,6 +52,12 @@ export default function EntryRosterScreen() {
     <KeyboardAvoidingView className="flex-1 bg-surface-base" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <SecondaryHeader title={teamName ?? 'Plantel'} subtitle="Plantel del torneo" />
       <ScrollView className="px-4" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset, gap: 24 }}>
+        <PrimaryButton
+          variant="outline"
+          icon="shield-key-outline"
+          label="Escudo, código y pedidos «Soy yo»"
+          onPress={() => router.push(`/tournament/team/${entryId}` as never)}
+        />
         <RosterEditor
           players={players}
           minRoster={min}

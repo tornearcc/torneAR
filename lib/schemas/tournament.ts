@@ -257,3 +257,50 @@ export type TournamentMatchTeam = z.infer<typeof tournamentMatchTeamSchema>;
 export type TournamentMatchPlayer = z.infer<typeof tournamentMatchPlayerSchema>;
 export type TournamentStatus = (typeof TOURNAMENT_STATUSES)[number];
 export type StaffRole = (typeof STAFF_ROLES)[number];
+
+// ── Etapa 4: ficha del equipo en el torneo y reclamos ──────────────────────
+export const tournamentEntryPlayerSchema = z.object({
+  player_id: z.string(),
+  display_name: z.string(),
+  shirt_number: z.number().nullable(),
+  linked: z.boolean(),
+  username: z.string().nullable(),
+  goals: z.number(),
+  mvps: z.number(),
+});
+
+export const tournamentPlayerClaimSchema = z.object({
+  claim_id: z.string(),
+  player_id: z.string(),
+  player_name: z.string(),
+  profile_id: z.string(),
+  username: z.string().nullable(),
+  full_name: z.string().nullable(),
+  avatar_url: z.string().nullable(),
+  created_at: z.string(),
+});
+
+export const tournamentEntryDetailSchema = z.object({
+  entry_id: z.string(),
+  tournament_id: z.string(),
+  division_id: z.string(),
+  group_label: z.string().nullable(),
+  status: z.string(),
+  team: z.object({ id: z.string(), name: z.string(), shield_url: z.string().nullable(), tournament_only: z.boolean() }),
+  claim_code: z.string().nullable(),
+  can_manage: z.boolean(),
+  is_member: z.boolean(),
+  my_player_id: z.string().nullable(),
+  my_pending_player_id: z.string().nullable(),
+  players: z.array(tournamentEntryPlayerSchema),
+  claims: z.array(tournamentPlayerClaimSchema),
+});
+export type TournamentEntryDetail = z.infer<typeof tournamentEntryDetailSchema>;
+export type TournamentPlayerClaim = z.infer<typeof tournamentPlayerClaimSchema>;
+
+export const teamByClaimCodeSchema = z.object({
+  team: z.object({ id: z.string(), name: z.string(), shield_url: z.string().nullable() }),
+  tournaments: z.array(z.object({ id: z.string(), name: z.string(), shield_url: z.string().nullable(), division: z.string() })),
+  players: z.array(z.object({ player_id: z.string(), display_name: z.string(), shirt_number: z.number().nullable() })),
+});
+export type TeamByClaimCode = z.infer<typeof teamByClaimCodeSchema>;

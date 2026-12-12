@@ -6,18 +6,23 @@ import { TeamShield } from '@/components/ui/TeamShield';
 import { useTournamentsAccess } from '@/hooks/useTournamentsAccess';
 import { resolveShieldUrl } from '@/lib/supabase-storage';
 import { formatMatchDay, formatMatchTime } from '@/lib/tournament-helpers';
-import { getTeamTournaments, type TeamTournamentRow } from '@/lib/tournaments-api';
+import { getTeamTournamentHonors, getTeamTournaments, type TeamHonorRow, type TeamTournamentRow } from '@/lib/tournaments-api';
+import { HONOR_LABEL } from './types';
 
 /** Ficha del equipo › Torneos que juega. No se muestra sin acceso a torneos o sin torneos. */
 export function TeamTournamentsSection({ teamId }: { teamId: string }) {
   const { canSee } = useTournamentsAccess();
   const [rows, setRows] = useState<TeamTournamentRow[]>([]);
+  const [honors, setHonors] = useState<TeamHonorRow[]>([]);
 
   useEffect(() => {
     if (!canSee || !teamId) return;
     let active = true;
     void getTeamTournaments(teamId).then((r) => {
       if (active) setRows(r.data ?? []);
+    });
+    void getTeamTournamentHonors(teamId).then((r) => {
+      if (active) setHonors(r.data ?? []);
     });
     return () => {
       active = false;
@@ -29,6 +34,20 @@ export function TeamTournamentsSection({ teamId }: { teamId: string }) {
   return (
     <View className="mt-6 gap-2">
       <Text className="font-uiBold text-[12px] uppercase tracking-wider text-neutral-on-surface-variant">Torneos</Text>
+      {honors.length > 0 ? (
+        <View className="flex-row flex-wrap gap-2">
+          {honors.map((h) => {
+            const honor = HONOR_LABEL[h.kind];
+            if (!honor) return null;
+            return (
+              <View key={`${h.tournament_id}-${h.division_name}-${h.kind}`} className="flex-row items-center gap-1.5 rounded-full bg-surface-high px-3 py-1.5">
+                <AppIcon name={honor.icon} size={15} color={honor.color} />
+                <Text className="font-uiBold text-[12px] text-neutral-on-surface">{`${honor.label} · ${h.tournament_name}`}</Text>
+              </View>
+            );
+          })}
+        </View>
+      ) : null}
       {rows.map((r) => (
         <TouchableOpacity
           key={r.division_id}

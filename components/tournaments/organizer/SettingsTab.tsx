@@ -7,6 +7,7 @@ import type { TournamentDetail, TournamentDivision } from '@/lib/schemas/tournam
 import { Badge } from '../Badge';
 import { ChipGroup, PrimaryButton, SectionLabel, TextField } from '../form';
 import { ControlRulesCard } from './ControlRulesCard';
+import { ShieldEditor } from '../ShieldEditor';
 import { CATEGORY_LABEL, DIVISION_TEMPLATE_OPTIONS, TOURNAMENT_STATUS_LABEL } from '../types';
 
 interface Props {
@@ -32,6 +33,7 @@ export function SettingsTab({ detail, division, onOpenStaff, onOpenSanctions, ma
   const [prizes, setPrizes] = useState(t.prizes ?? '');
   const [instagram, setInstagram] = useState(t.instagram ?? '');
   const [contact, setContact] = useState(t.contact ?? '');
+  const [shield, setShield] = useState<string | null>(t.shield_url ?? null);
   const [saving, setSaving] = useState(false);
   const [statusBusy, setStatusBusy] = useState(false);
   const [newDiv, setNewDiv] = useState<{ category: TeamCategory; format: TeamFormat; template: DivisionTemplate } | null>(null);
@@ -61,6 +63,7 @@ export function SettingsTab({ detail, division, onOpenStaff, onOpenSanctions, ma
       prizes: prizes.trim() || null,
       instagram: instagram.trim() || null,
       contact: contact.trim() || null,
+      shield_url: shield,
     });
     setSaving(false);
     if (r.error !== null) showError(r.error);
@@ -138,6 +141,8 @@ export function SettingsTab({ detail, division, onOpenStaff, onOpenSanctions, ma
 
       <View className="gap-3">
         <SectionLabel>Datos del torneo</SectionLabel>
+        <Text className="font-uiBold text-[13px] text-neutral-on-surface">Logo</Text>
+        <ShieldEditor value={shield} onChange={setShield} name={t.name} showError={showError} />
         <TextField label="Descripción" value={description} onChangeText={setDescription} multiline maxLength={400} />
         <TextField label="Reglamento" value={rules} onChangeText={setRules} multiline maxLength={2000} />
         <TextField label="Premios" value={prizes} onChangeText={setPrizes} multiline maxLength={500} />

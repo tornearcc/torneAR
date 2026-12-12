@@ -50,3 +50,11 @@ export const STAFF_ROLE_LABEL: Record<string, string> = {
   ADMINISTRADOR: 'Administrador',
   ARBITRO: 'Árbitro',
 };
+
+/** Insignias de torneo (etapa 4). */
+export const HONOR_LABEL: Record<string, { label: string; icon: string; color: string }> = {
+  CAMPEON: { label: 'Campeón', icon: 'trophy', color: '#FABD32' },
+  SUBCAMPEON: { label: 'Subcampeón', icon: 'medal', color: '#BCCBB9' },
+  CAMPEON_PLATA: { label: 'Campeón Copa de Plata', icon: 'trophy-variant', color: '#BCCBB9' },
+  GOLEADOR: { label: 'Goleador', icon: 'soccer', color: '#53E076' },
+};

@@ -55,7 +55,7 @@ interface Props {
 
 /** Cargar o corregir el resultado de un partido de torneo (lámina 6). */
 export function ResultEntryScreen({ mode }: Props) {
-  const { matchId } = useLocalSearchParams<{ id?: string; matchId: string }>();
+  const { matchId, liveA, liveB } = useLocalSearchParams<{ id?: string; matchId: string; liveA?: string; liveB?: string }>();
   const captain = mode === 'CAPTAIN';
   const router = useRouter();
   const { showAlert, AlertComponent } = useCustomAlert();
@@ -84,8 +84,9 @@ export function ResultEntryScreen({ mode }: Props) {
       return;
     }
     setDetail(r.data);
-    setGoalsA(r.data.match.goals_a ?? 0);
-    setGoalsB(r.data.match.goals_b ?? 0);
+    // Si viene del marcador en vivo, arranca con ese resultado.
+    setGoalsA(r.data.match.goals_a ?? (Number(liveA) || 0));
+    setGoalsB(r.data.match.goals_b ?? (Number(liveB) || 0));
     setPenA(r.data.match.penalties_a ?? 0);
     setPenB(r.data.match.penalties_b ?? 0);
     setForm(resultFormFromEvents(r.data.events));
@@ -108,7 +109,7 @@ export function ResultEntryScreen({ mode }: Props) {
     }
     const s = await getMatchSuspendedPlayers(matchId);
     setSuspendedIds((s.data ?? []).map((x) => x.player_id));
-  }, [matchId, showAlert, captain]);
+  }, [matchId, showAlert, captain, liveA, liveB]);
 
   useFocusEffect(
     useCallback(() => {

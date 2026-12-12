@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { GlobalLoader } from '@/components/GlobalLoader';
@@ -16,6 +16,8 @@ import {
   getDivisionScorers,
   getDivisionStandings,
   getTournament,
+  getTournamentLive,
+  type TournamentLiveRow,
   type DivisionEntryRow,
   type DivisionScorerRow,
   type DivisionStandingRow,
@@ -26,6 +28,7 @@ import { TournamentHeader } from '@/components/tournaments/TournamentHeader';
 import { DivisionSelector } from '@/components/tournaments/DivisionSelector';
 import { ScrollTabs } from '@/components/tournaments/ScrollTabs';
 import { FixtureList } from '@/components/tournaments/FixtureList';
+import { LiveStrip } from '@/components/tournaments/LiveStrip';
 import { BracketView } from '@/components/tournaments/BracketView';
 import { ShareTournamentButton } from '@/components/tournaments/ShareTournamentButton';
 import { bracketShareContent, fixtureRoundShareContent, standingsShareContent } from '@/lib/tournament-share';
@@ -67,11 +70,13 @@ export default function TournamentScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
+  const [live, setLive] = useState<TournamentLiveRow[]>([]);
 
   const load = useCallback(
     async (pickedDivision: string | null) => {
       if (!id) return;
-      const t = await getTournament(id);
+      const [t, liveRes] = await Promise.all([getTournament(id), getTournamentLive(id)]);
+      setLive(liveRes.data ?? []);
       if (t.error !== null) {
         setFailed(t.error);
         setLoading(false);
@@ -115,6 +120,23 @@ export default function TournamentScreen() {
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [load])
   );
+
+  // Mientras haya partidos en vivo, el marcador se actualiza cada 30 segundos.
+  // Si alguno terminó, se recarga la división para ver el resultado final.
+  const liveKey = live.map((r) => r.match_id).join(',');
+  useEffect(() => {
+    if (!id || liveKey === '') return;
+    const timer = setInterval(() => {
+      void getTournamentLive(id).then((r) => {
+        if (r.error !== null) return;
+        const next = r.data.map((x) => x.match_id).join(',');
+        setLive(r.data);
+        if (next !== liveKey) void load(divisionId);
+      });
+    }, 30000);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, liveKey]);
 
   const onChangeDivision = (next: string) => {
     setDivisionId(next);
@@ -241,6 +263,8 @@ export default function TournamentScreen() {
           </View>
         ) : null}
 
+        <LiveStrip rows={live} onPressMatch={(matchId) => router.push(`/tournament/match/${matchId}`)} />
+
         <DivisionSelector divisions={detail.divisions} active={divisionId ?? ''} onChange={onChangeDivision} />
         <ScrollTabs tabs={tabs} active={shownTab} onChange={(k) => setActiveTab(k as TabKey)} />
 
@@ -251,6 +275,7 @@ export default function TournamentScreen() {
             rounds={data.rounds}
             initialRoundIndex={roundIndex}
             highlightTeamIds={detail.my_team_ids}
+            live={Object.fromEntries(live.map((r) => [r.match_id, { a: r.goals_a ?? 0, b: r.goals_b ?? 0 }]))}
             onPressMatch={(matchId) => router.push(`/tournament/match/${matchId}`)}
           />
         ) : shownTab === 'llave' ? (
@@ -306,10 +331,9 @@ function EntriesList({ entries }: { entries: DivisionEntryRow[] }) {
         return (
           <TouchableOpacity
             key={e.entry_id}
-            disabled={!canOpen}
-            onPress={() => router.push({ pathname: '/team-stats', params: { teamId: e.team_id } })}
+            onPress={() => router.push(`/tournament/team/${e.entry_id}` as never)}
             activeOpacity={0.85}
-            accessibilityRole={canOpen ? 'button' : undefined}
+            accessibilityRole="button"
             className={`min-h-[56px] flex-row items-center gap-3 px-3 py-2 ${i > 0 ? 'border-t border-neutral-outline/10' : ''}`}
           >
             <TeamShield shieldUrl={resolveShieldUrl(e.shield_url)} size={36} name={e.team_name} />
@@ -323,7 +347,7 @@ function EntriesList({ entries }: { entries: DivisionEntryRow[] }) {
                   .join(' · ')}
               </Text>
             </View>
-            {canOpen ? <AppIcon family="material-icons" name="chevron-right" size={20} color="#869585" /> : null}
+            <AppIcon family="material-icons" name="chevron-right" size={20} color="#869585" />
           </TouchableOpacity>
         );
       })}

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { GlobalLoader } from '@/components/GlobalLoader';
@@ -8,7 +8,9 @@ import { TeamShield } from '@/components/ui/TeamShield';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { useBottomInset } from '@/hooks/useBottomInset';
 import { resolveShieldUrl } from '@/lib/supabase-storage';
-import { getTournamentMatch } from '@/lib/tournaments-api';
+import { getTournamentLive, getTournamentMatch } from '@/lib/tournaments-api';
+import { LiveControlPanel } from '@/components/tournaments/LiveControlPanel';
+import type { LiveScore } from '@/components/tournaments/FixtureList';
 import { resultShareContent } from '@/lib/tournament-share';
 import { ShareTournamentButton } from '@/components/tournaments/ShareTournamentButton';
 import { MatchControlPanel } from '@/components/tournaments/MatchControlPanel';
@@ -31,6 +33,14 @@ export default function TournamentMatchScreen() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const { showAlert, AlertComponent } = useCustomAlert();
+  const [live, setLive] = useState<LiveScore | null>(null);
+
+  const fetchLive = useCallback(async (tournamentId: string) => {
+    if (!matchId) return;
+    const r = await getTournamentLive(tournamentId);
+    const row = r.data?.find((x) => x.match_id === matchId);
+    if (row) setLive({ a: row.goals_a ?? 0, b: row.goals_b ?? 0 });
+  }, [matchId]);
 
   const load = useCallback(() => {
     if (!matchId) return;
@@ -38,10 +48,26 @@ export default function TournamentMatchScreen() {
       setDetail(r.data);
       setError(r.error);
       setLoading(false);
+      if (r.data?.match.status === 'EN_VIVO') void fetchLive(r.data.match.tournament_id);
     });
-  }, [matchId]);
+  }, [matchId, fetchLive]);
 
   useFocusEffect(load);
+
+  // En vivo: el público ve el marcador nuevo cada 30 segundos; el staff lo cambia acá mismo.
+  const isLiveForViewer = detail?.match.status === 'EN_VIVO' && !detail.can_load;
+  const liveTournament = detail?.match.tournament_id ?? null;
+  useEffect(() => {
+    if (!isLiveForViewer || !liveTournament) return;
+    const timer = setInterval(() => {
+      void getTournamentLive(liveTournament).then((r) => {
+        const row = r.data?.find((x) => x.match_id === matchId);
+        if (row) setLive({ a: row.goals_a ?? 0, b: row.goals_b ?? 0 });
+        else load();
+      });
+    }, 30000);
+    return () => clearInterval(timer);
+  }, [isLiveForViewer, liveTournament, matchId, load]);
 
   if (loading) return <GlobalLoader label="Cargando el partido" />;
   if (!detail) {
@@ -58,8 +84,15 @@ export default function TournamentMatchScreen() {
   const closed = isMatchClosed(status);
   const teamA = detail.teams.find((t) => t.side === 'A');
   const teamB = detail.teams.find((t) => t.side === 'B');
+  const isLive = status === 'EN_VIVO';
   const center =
-    status === 'CANCELADO' ? 'Anulado' : closed ? formatScore({ status, goals_a: m.goals_a, goals_b: m.goals_b }) : formatMatchTime(m.scheduled_at);
+    status === 'CANCELADO'
+      ? 'Anulado'
+      : isLive
+        ? `${live?.a ?? 0}-${live?.b ?? 0}`
+        : closed
+          ? formatScore({ status, goals_a: m.goals_a, goals_b: m.goals_b })
+          : formatMatchTime(m.scheduled_at);
 
   return (
     <View className="flex-1 bg-surface-base">
@@ -82,7 +115,8 @@ export default function TournamentMatchScreen() {
         <View className="flex-row items-center rounded-2xl bg-surface-container px-3 py-4">
           <TeamSide team={teamA} />
           <View className="w-[88px] items-center">
-            <Text className={`font-displayBlack ${closed ? 'text-[34px] text-neutral-on-surface' : 'text-[26px] text-brand-primary'}`}>{center}</Text>
+            {isLive ? <Text className="font-uiBold text-[11px] uppercase tracking-wider text-danger-error">● En vivo</Text> : null}
+            <Text className={`font-displayBlack ${isLive ? 'text-[34px] text-danger-error' : closed ? 'text-[34px] text-neutral-on-surface' : 'text-[26px] text-brand-primary'}`}>{center}</Text>
             {status === 'FINALIZADO' && m.penalties_a != null && m.penalties_b != null ? (
               <Text className="font-uiBold text-[11px] text-warning-tertiary">{`Penales ${m.penalties_a} – ${m.penalties_b}`}</Text>
             ) : null}
@@ -135,6 +169,14 @@ export default function TournamentMatchScreen() {
           </View>
         ) : null}
 
+        <LiveControlPanel
+          detail={detail}
+          live={live}
+          onLiveChange={setLive}
+          onChanged={load}
+          showError={(msg) => showAlert('No se pudo', msg, undefined, 'error')}
+        />
+
         <MatchControlPanel
           detail={detail}
           closed={closed}
@@ -144,7 +186,12 @@ export default function TournamentMatchScreen() {
 
         {detail.can_load && status !== 'CANCELADO' ? (
           <TouchableOpacity
-            onPress={() => router.push(`/organizer/${m.tournament_id}/result/${m.id}`)}
+            onPress={() =>
+              router.push({
+                pathname: `/organizer/${m.tournament_id}/result/${m.id}` as never,
+                params: isLive && live ? { liveA: String(live.a), liveB: String(live.b) } : {},
+              })
+            }
             activeOpacity={0.85}
             accessibilityRole="button"
             className="min-h-[52px] flex-row items-center justify-center gap-2 rounded-xl bg-brand-primary"

@@ -8,6 +8,10 @@ import {
   divisionBracketSchema,
   bracketProposalSchema,
   matchProposalSchema,
+  tournamentEntryDetailSchema,
+  teamByClaimCodeSchema,
+  type TournamentEntryDetail,
+  type TeamByClaimCode,
   type MatchProposal,
   type BracketProposal,
   type DivisionBracket,
@@ -17,6 +21,7 @@ import {
 } from '@/lib/schemas/tournament';
 import type { TournamentEventInput } from '@/lib/tournament-helpers';
 import type { Database, Json } from '@/types/supabase';
+import { decode } from 'base64-arraybuffer';
 
 /**
  * Capa de datos del módulo de torneos: una función por RPC de las
@@ -38,6 +43,9 @@ export type TournamentListRow = Fns['list_tournaments']['Returns'][number];
 export type MyTournamentRow = Fns['get_my_tournaments']['Returns'][number];
 export type TournamentInviteRow = Fns['get_my_tournament_invites']['Returns'][number];
 export type TeamTournamentRow = Fns['get_team_tournaments']['Returns'][number];
+export type TournamentLiveRow = Fns['get_tournament_live']['Returns'][number];
+export type TeamHonorRow = Fns['get_team_tournament_honors']['Returns'][number];
+export type ProfileTournamentRow = Fns['get_profile_tournaments']['Returns'][number];
 export type TournamentStaffRow = Fns['get_tournament_staff']['Returns'][number];
 export type PendingValidationRow = Fns['get_division_pending_validations']['Returns'][number];
 export type DivisionSanctionRow = Fns['get_division_sanctions']['Returns'][number];
@@ -496,3 +504,75 @@ export async function getMyCaptainTeams(profileId: string): Promise<TournamentRe
     .map(({ id, name, category, shield_url }) => ({ id, name, category, shield_url }));
   return { data: teams, error: null };
 }
+
+// ── Etapa 4: logos ──────────────────────────────────────────────────────────
+/**
+ * Sube un logo (del torneo o de un equipo sin cuenta) al bucket de escudos, en
+ * la carpeta tournaments/, y devuelve la ruta para guardarla. El barrido de
+ * huérfanos respeta los que usa un torneo o un equipo.
+ */
+export async function uploadTournamentShield(base64: string, mimeType: string): Promise<TournamentResult<string>> {
+  const ext = mimeType.includes('png') ? 'png' : mimeType.includes('webp') ? 'webp' : 'jpg';
+  const path = `tournaments/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
+  const result = await run<unknown>(
+    'subir logo',
+    supabase.storage.from('shields').upload(path, decode(base64), { cacheControl: '3600', upsert: false, contentType: mimeType })
+  );
+  if (result.error !== null) return result;
+  return { data: path, error: null };
+}
+
+export const updateTournamentTeam = (entryId: string, name: string, shieldUrl: string | null) =>
+  run<null>(
+    'update_tournament_team',
+    supabase.rpc('update_tournament_team', { p_entry_id: entryId, p_name: name, p_shield_url: shieldUrl as string })
+  );
+
+// ── Etapa 4: ficha del equipo en el torneo y reclamos ───────────────────────
+export const getTournamentEntry = (entryId: string): Promise<TournamentResult<TournamentEntryDetail>> =>
+  runParsed('get_tournament_entry', supabase.rpc('get_tournament_entry', { p_entry_id: entryId }), (raw) =>
+    tournamentEntryDetailSchema.safeParse(raw)
+  );
+
+export const findTeamByClaimCode = (code: string): Promise<TournamentResult<TeamByClaimCode>> =>
+  runParsed('find_team_by_claim_code', supabase.rpc('find_team_by_claim_code', { p_code: code.trim() }), (raw) =>
+    teamByClaimCodeSchema.safeParse(raw)
+  );
+
+export const claimTournamentTeam = (code: string, playerId: string | null) =>
+  run<string>(
+    'claim_tournament_team',
+    supabase.rpc('claim_tournament_team', { p_code: code.trim(), p_player_id: playerId ?? undefined })
+  );
+
+export const requestTournamentPlayerClaim = (playerId: string) =>
+  run<string>('request_tournament_player_claim', supabase.rpc('request_tournament_player_claim', { p_player_id: playerId }));
+
+export const resolveTournamentPlayerClaim = (claimId: string, approve: boolean) =>
+  run<null>(
+    'resolve_tournament_player_claim',
+    supabase.rpc('resolve_tournament_player_claim', { p_claim_id: claimId, p_approve: approve })
+  );
+
+// ── Etapa 4: en vivo ────────────────────────────────────────────────────────
+export const startTournamentMatchLive = (matchId: string) =>
+  run<null>('start_tournament_match_live', supabase.rpc('start_tournament_match_live', { p_match_id: matchId }));
+
+export const setTournamentLiveScore = (matchId: string, goalsA: number, goalsB: number) =>
+  run<null>(
+    'set_tournament_live_score',
+    supabase.rpc('set_tournament_live_score', { p_match_id: matchId, p_goals_a: goalsA, p_goals_b: goalsB })
+  );
+
+export const cancelTournamentLive = (matchId: string) =>
+  run<null>('cancel_tournament_live', supabase.rpc('cancel_tournament_live', { p_match_id: matchId }));
+
+export const getTournamentLive = (tournamentId: string) =>
+  run<TournamentLiveRow[]>('get_tournament_live', supabase.rpc('get_tournament_live', { p_tournament_id: tournamentId }));
+
+// ── Etapa 4: insignias ──────────────────────────────────────────────────────
+export const getTeamTournamentHonors = (teamId: string) =>
+  run<TeamHonorRow[]>('get_team_tournament_honors', supabase.rpc('get_team_tournament_honors', { p_team_id: teamId }));
+
+export const getProfileTournaments = (profileId: string) =>
+  run<ProfileTournamentRow[]>('get_profile_tournaments', supabase.rpc('get_profile_tournaments', { p_profile_id: profileId }));
