@@ -14,6 +14,7 @@ import { ProfileViewData, TeamItem } from '@/components/profile/types';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { ProfileStatsGrid } from '@/components/profile/ProfileStatsGrid';
 import { ProfileBadgesSection } from '@/components/profile/ProfileBadgesSection';
+import { ProfileTournamentsSection } from '@/components/tournaments/ProfileTournamentsSection';
 import { ProfileInviteCard } from '@/components/profile/ProfileInviteCard';
 import { ProfileTeamsSection } from '@/components/profile/ProfileTeamsSection';
 import { CareerTimeline } from '@/components/profile/CareerTimeline';
@@ -179,9 +180,10 @@ export default function ProfileScreen() {
           onMessages={() => router.push('/market-chats')}
           onCensus={() => router.push('/censo')}
           onAmbassador={() => router.push('/ambassador')}
-          onTournaments={tournamentsAccess.isOrganizer ? () => router.push('/organizer' as never) : undefined}
+          onTournaments={tournamentsAccess.isOrganizer || tournamentsAccess.isStaff ? () => router.push('/organizer' as never) : undefined}
         />
         <ProfileBadgesSection badges={viewData.badges} />
+        <ProfileTournamentsSection profileId={viewData.profile.id} className="" />
         <ProfileInviteCard
           profileId={viewData.profile.id}
           username={viewData.profile.username}

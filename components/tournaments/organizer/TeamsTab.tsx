@@ -39,6 +39,7 @@ export function TeamsTab({ tournamentName, joinCode, division, entries, onChange
   const requests = entries.filter((e) => e.status === 'SOLICITADO');
   const invited = entries.filter((e) => e.status === 'INVITADO');
   const accepted = entries.filter((e) => e.status === 'ACEPTADO');
+  const gone = entries.filter((e) => e.status === 'RETIRADO' || e.status === 'REEMPLAZADO');
 
   const share = () => {
     if (!joinCode) return;
@@ -184,6 +185,15 @@ export function TeamsTab({ tournamentName, joinCode, division, entries, onChange
           </View>
         )}
       </View>
+
+      {gone.length > 0 ? (
+        <View>
+          <SectionLabel>{`Dados de baja (${gone.length})`}</SectionLabel>
+          <Text className="font-ui text-[13px] text-neutral-on-surface-variant">
+            {gone.map((e) => `${e.team_name}${e.status === 'REEMPLAZADO' ? ' (reemplazado)' : ''}`).join(', ')}
+          </Text>
+        </View>
+      ) : null}
 
       <InviteSheet
         visible={inviteOpen}

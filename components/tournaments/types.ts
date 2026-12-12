@@ -35,3 +35,26 @@ export const CATEGORY_LABEL: Record<string, string> = {
   MUJERES: 'Femenino',
   MIXTO: 'Mixto',
 };
+
+/** Plantillas de división, para elegir al crear (las mismas que `upsert_tournament_division`). */
+export const DIVISION_TEMPLATE_OPTIONS = [
+  { value: 'LIGA', label: 'Liga' },
+  { value: 'ZONAS_LLAVE', label: 'Zonas y llave' },
+  { value: 'LIGA_PLAYOFFS', label: 'Liga y playoffs' },
+  { value: 'ELIMINACION', label: 'Eliminación' },
+  { value: 'ORO_PLATA', label: 'Oro y Plata' },
+] as const;
+
+export const STAFF_ROLE_LABEL: Record<string, string> = {
+  ORGANIZADOR: 'Organizador',
+  ADMINISTRADOR: 'Administrador',
+  ARBITRO: 'Árbitro',
+};
+
+/** Insignias de torneo (etapa 4). */
+export const HONOR_LABEL: Record<string, { label: string; icon: string; color: string }> = {
+  CAMPEON: { label: 'Campeón', icon: 'trophy', color: '#FABD32' },
+  SUBCAMPEON: { label: 'Subcampeón', icon: 'medal', color: '#BCCBB9' },
+  CAMPEON_PLATA: { label: 'Campeón Copa de Plata', icon: 'trophy-variant', color: '#BCCBB9' },
+  GOLEADOR: { label: 'Goleador', icon: 'soccer', color: '#53E076' },
+};

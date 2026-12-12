@@ -11,7 +11,7 @@ import { fetchVenuesByZoneName, type VenueEntry } from '@/lib/venue-data';
 import { TEAM_CATEGORY_OPTIONS, TEAM_FORMAT_OPTIONS, type TeamCategory, type TeamFormat } from '@/lib/team-options';
 import { createTournament, updateTournament, upsertTournamentDivision, type DivisionTemplate } from '@/lib/tournaments-api';
 import { ChipGroup, PrimaryButton, RadioCard, SectionLabel, StepBar, TextField, ToggleRow } from '@/components/tournaments/form';
-import { ShieldPresetPicker } from '@/components/tournaments/ShieldPresetPicker';
+import { ShieldEditor } from '@/components/tournaments/ShieldEditor';
 import { ScoreStepper } from '@/components/tournaments/ScoreStepper';
 import { CATEGORY_LABEL } from '@/components/tournaments/types';
 
@@ -19,8 +19,8 @@ const TEMPLATES: { value: DivisionTemplate; title: string; subtitle: string; soo
   { value: 'LIGA', title: 'Liga', subtitle: 'Todos contra todos' },
   { value: 'LIGA_PLAYOFFS', title: 'Liga con playoffs', subtitle: 'Los primeros pasan a una llave' },
   { value: 'ZONAS_LLAVE', title: 'Zonas con llave', subtitle: 'Grupos y después eliminación' },
-  { value: 'ELIMINACION', title: 'Eliminación directa', subtitle: 'Llega en la próxima etapa', soon: true },
-  { value: 'ORO_PLATA', title: 'Copa de Oro y Plata', subtitle: 'Llega en la próxima etapa', soon: true },
+  { value: 'ELIMINACION', title: 'Eliminación directa', subtitle: 'Llave desde el primer partido' },
+  { value: 'ORO_PLATA', title: 'Copa de Oro y Plata', subtitle: 'Zonas y llave: los que pierden siguen en la Plata' },
 ];
 
 const STEP_TITLES = ['Perfil', 'División', 'Reglas'];
@@ -141,8 +141,13 @@ export default function CreateTournamentScreen() {
           <>
             <TextField label="Nombre" value={name} onChangeText={setName} placeholder="Ej: Copa del Oeste" maxLength={60} />
             <View>
-              <SectionLabel>Escudo</SectionLabel>
-              <ShieldPresetPicker value={shield} onChange={setShield} />
+              <SectionLabel>Logo</SectionLabel>
+              <ShieldEditor
+                value={shield}
+                onChange={setShield}
+                name={name}
+                showError={(m) => showAlert('No se pudo', m, undefined, 'error')}
+              />
             </View>
             <ZoneSelectField label="Zona" value={zone} onChange={setZone} suggestedValue={profile?.zone ?? null} hidePlaceRequest />
             <View>

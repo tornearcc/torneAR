@@ -3,13 +3,19 @@ import { Text, View } from 'react-native';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { TEAM_CATEGORY_OPTIONS, TEAM_FORMAT_OPTIONS, type TeamCategory, type TeamFormat } from '@/lib/team-options';
 import { setTournamentStatus, updateTournament, upsertTournamentDivision, type DivisionTemplate } from '@/lib/tournaments-api';
-import type { TournamentDetail } from '@/lib/schemas/tournament';
+import type { TournamentDetail, TournamentDivision } from '@/lib/schemas/tournament';
 import { Badge } from '../Badge';
 import { ChipGroup, PrimaryButton, SectionLabel, TextField } from '../form';
-import { CATEGORY_LABEL, TOURNAMENT_STATUS_LABEL } from '../types';
+import { ControlRulesCard } from './ControlRulesCard';
+import { ShieldEditor } from '../ShieldEditor';
+import { CATEGORY_LABEL, DIVISION_TEMPLATE_OPTIONS, TOURNAMENT_STATUS_LABEL } from '../types';
 
 interface Props {
   detail: TournamentDetail;
+  /** División elegida arriba: sus reglas de control. */
+  division?: TournamentDivision;
+  onOpenStaff: () => void;
+  onOpenSanctions: () => void;
   matchCount: number;
   acceptedCount: number;
   onChanged: () => void;
@@ -19,7 +25,7 @@ interface Props {
 }
 
 /** Panel › Torneo: estado y publicación (lámina 5, «Publicar»), datos y divisiones. */
-export function SettingsTab({ detail, matchCount, acceptedCount, onChanged, onViewPublic, showError, confirm }: Props) {
+export function SettingsTab({ detail, division, onOpenStaff, onOpenSanctions, matchCount, acceptedCount, onChanged, onViewPublic, showError, confirm }: Props) {
   const t = detail.tournament;
   const isOwner = detail.my_role === 'ORGANIZADOR';
   const [description, setDescription] = useState(t.description ?? '');
@@ -27,9 +33,10 @@ export function SettingsTab({ detail, matchCount, acceptedCount, onChanged, onVi
   const [prizes, setPrizes] = useState(t.prizes ?? '');
   const [instagram, setInstagram] = useState(t.instagram ?? '');
   const [contact, setContact] = useState(t.contact ?? '');
+  const [shield, setShield] = useState<string | null>(t.shield_url ?? null);
   const [saving, setSaving] = useState(false);
   const [statusBusy, setStatusBusy] = useState(false);
-  const [newDiv, setNewDiv] = useState<{ category: TeamCategory; format: TeamFormat } | null>(null);
+  const [newDiv, setNewDiv] = useState<{ category: TeamCategory; format: TeamFormat; template: DivisionTemplate } | null>(null);
 
   const status = TOURNAMENT_STATUS_LABEL[t.status];
   const checks = [
@@ -56,6 +63,7 @@ export function SettingsTab({ detail, matchCount, acceptedCount, onChanged, onVi
       prizes: prizes.trim() || null,
       instagram: instagram.trim() || null,
       contact: contact.trim() || null,
+      shield_url: shield,
     });
     setSaving(false);
     if (r.error !== null) showError(r.error);
@@ -67,7 +75,7 @@ export function SettingsTab({ detail, matchCount, acceptedCount, onChanged, onVi
     const r = await upsertTournamentDivision(
       t.id,
       { name: CATEGORY_LABEL[newDiv.category], category: newDiv.category, format: newDiv.format },
-      'LIGA' as DivisionTemplate
+      newDiv.template
     );
     if (r.error !== null) return showError(r.error);
     setNewDiv(null);
@@ -115,7 +123,26 @@ export function SettingsTab({ detail, matchCount, acceptedCount, onChanged, onVi
       </View>
 
       <View className="gap-3">
+        <SectionLabel>Control</SectionLabel>
+        <PrimaryButton variant="outline" icon="account-tie-outline" label="Equipo de trabajo" onPress={onOpenStaff} />
+        <PrimaryButton variant="outline" icon="card-account-details-star-outline" label="Sanciones" onPress={onOpenSanctions} />
+      </View>
+
+      {division ? (
+        <ControlRulesCard
+          key={division.id}
+          tournamentId={t.id}
+          division={division}
+          editable={isOwner && t.status !== 'FINALIZADO' && t.status !== 'CANCELADO'}
+          onChanged={onChanged}
+          showError={showError}
+        />
+      ) : null}
+
+      <View className="gap-3">
         <SectionLabel>Datos del torneo</SectionLabel>
+        <Text className="font-uiBold text-[13px] text-neutral-on-surface">Logo</Text>
+        <ShieldEditor value={shield} onChange={setShield} name={t.name} showError={showError} />
         <TextField label="Descripción" value={description} onChangeText={setDescription} multiline maxLength={400} />
         <TextField label="Reglamento" value={rules} onChangeText={setRules} multiline maxLength={2000} />
         <TextField label="Premios" value={prizes} onChangeText={setPrizes} multiline maxLength={500} />
@@ -135,10 +162,11 @@ export function SettingsTab({ detail, matchCount, acceptedCount, onChanged, onVi
                 value={newDiv.format}
                 onChange={(format) => setNewDiv({ ...newDiv, format })}
               />
-              <PrimaryButton label="Agregar división (liga)" onPress={() => void addDivision()} />
+              <ChipGroup options={[...DIVISION_TEMPLATE_OPTIONS]} value={newDiv.template} onChange={(template) => setNewDiv({ ...newDiv, template })} />
+              <PrimaryButton label="Agregar división" onPress={() => void addDivision()} />
             </View>
           ) : (
-            <PrimaryButton variant="outline" icon="plus" label="Sumar otra división" onPress={() => setNewDiv({ category: 'MUJERES', format: 'FUTBOL_5' })} />
+            <PrimaryButton variant="outline" icon="plus" label="Sumar otra división" onPress={() => setNewDiv({ category: 'MUJERES', format: 'FUTBOL_5', template: 'LIGA' })} />
           )}
         </View>
       ) : null}
