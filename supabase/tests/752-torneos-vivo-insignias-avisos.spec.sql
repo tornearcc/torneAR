@@ -7,7 +7,7 @@
 -- ============================================================
 
 begin;
-select plan(17);
+select plan(16);
 
 select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000001');
 select public.admin_set_tournament_organizer('0b000000-0000-0000-0000-000000000010', true);
