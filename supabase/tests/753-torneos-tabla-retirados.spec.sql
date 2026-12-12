@@ -1,5 +1,5 @@
 begin;
-select plan(2);
+select plan(4);
 
 select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000001');
 select public.admin_set_tournament_organizer('0b000000-0000-0000-0000-000000000010', true);
@@ -38,6 +38,27 @@ select is((select points from v_tab where team_id = (select id from t_ids where 
   'T-1 el partido ganado contra un equipo que se bajó sigue sumando');
 select is((select team_name from v_tab where "position" = 1), 'Equipo B',
   'T-2 «entre ellos» no cuenta partidos contra equipos que se bajaron: A y B empatan y desempata GF');
+
+-- Partido de ranking sin cancha: al cargar el resultado toma la cancha del torneo.
+select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000010');
+insert into t_ids values ('t2', public.create_tournament('Copa Ranking', 'Palermo'));
+select public.update_tournament((select id from t_ids where k = 't2'),
+  jsonb_build_object('venue_ids', jsonb_build_array((select id from venues order by name limit 1))));
+insert into t_ids values ('d2', public.upsert_tournament_division((select id from t_ids where k = 't2'),
+  '{"name":"Libre","category":"HOMBRES","format":"FUTBOL_5","counts_for_ranking":true}'::jsonb, 'LIGA'));
+insert into t_ids values ('X', public.create_tournament_team((select id from t_ids where k = 'd2'), 'Equipo X'));
+insert into t_ids values ('Y', public.create_tournament_team((select id from t_ids where k = 'd2'), 'Equipo Y'));
+select tests.clear_auth();
+insert into t_ids select 'liga2', id from tournament_stages where division_id = (select id from t_ids where k = 'd2');
+select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000010');
+insert into t_ids values ('r2', public.create_tournament_round((select id from t_ids where k = 'liga2'), 'Fecha 1'));
+insert into t_ids values ('m3', public.create_tournament_match((select id from t_ids where k = 'r2'),
+  (select id from t_ids where k = 'X'), (select id from t_ids where k = 'Y')));
+select lives_ok($q$ select public.submit_tournament_result((select id from t_ids where k = 'm3'), 2, 1) $q$,
+  'T-3 un partido de ranking sin cancha se puede cargar si el torneo tiene cancha');
+select tests.clear_auth();
+select is((select venue_id from matches where id = (select id from t_ids where k = 'm3')),
+  (select id from venues order by name limit 1), 'T-4 el partido queda con la cancha del torneo');
 
 select * from finish();
 rollback;
