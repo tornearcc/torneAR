@@ -20,6 +20,8 @@ import {
   bracketRoundName,
   checkinWindow,
   sanctionText,
+  parseShirtNumber,
+  parseDocument,
   type DivisionFixtureRow,
 } from './tournament-helpers';
 
@@ -360,5 +362,29 @@ describe('errores de la etapa 3', () => {
     expect(getTournamentErrorMessage({ message: 'TOO_FAR' })).toMatch(/cancha/);
     expect(getTournamentErrorMessage({ message: 'REPLACEMENT_HAS_MATCHES' })).toMatch(/partidos/);
     expect(getTournamentErrorMessage({ message: 'USER_NOT_FOUND' })).toMatch(/usuario/);
+  });
+});
+
+describe('parseShirtNumber', () => {
+  it('acepta de 0 a 999 (hay equipos con la 100)', () => {
+    expect(parseShirtNumber('10')).toBe(10);
+    expect(parseShirtNumber('100')).toBe(100);
+    expect(parseShirtNumber('')).toBeNull();
+    expect(parseShirtNumber('1000')).toBeNull();
+  });
+});
+
+describe('parseDocument', () => {
+  it('deja solo los números y acepta vacío', () => {
+    expect(parseDocument(' 12.345.678 ')).toBe('12345678');
+    expect(parseDocument('')).toBe('');
+  });
+  it('avisa con null si no tiene entre 6 y 9 números', () => {
+    expect(parseDocument('123')).toBeNull();
+    expect(parseDocument('1234567890')).toBeNull();
+    expect(parseDocument('abc')).toBeNull();
+  });
+  it('traduce el error de la base', () => {
+    expect(getTournamentErrorMessage({ message: 'INVALID_DOCUMENT' })).toMatch(/DNI/);
   });
 });

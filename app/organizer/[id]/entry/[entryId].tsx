@@ -8,11 +8,14 @@ import { useBottomInset } from '@/hooks/useBottomInset';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
 import {
   addTournamentPlayer,
+  getEntryDocuments,
   getEntryPlayers,
   removeTournamentPlayer,
+  setTournamentPlayerDocument,
   updateTournamentPlayer,
   type EntryPlayerRow,
 } from '@/lib/tournaments-api';
+import { getTournamentErrorMessage, parseDocument } from '@/lib/tournament-helpers';
 import { RosterEditor } from '@/components/tournaments/RosterEditor';
 import { PrimaryButton } from '@/components/tournaments/form';
 
@@ -28,14 +31,17 @@ export default function EntryRosterScreen() {
   const { showAlert, AlertComponent } = useCustomAlert();
   const bottomInset = useBottomInset({ gap: 24 });
   const [players, setPlayers] = useState<EntryPlayerRow[] | null>(null);
+  const [documents, setDocuments] = useState<Record<string, string>>({});
   const [confirm, setConfirm] = useState<EntryPlayerRow | null>(null);
 
   const showError = useCallback((m: string) => showAlert('No se pudo', m, undefined, 'error'), [showAlert]);
 
   const load = useCallback(async () => {
     if (!entryId) return;
-    const r = await getEntryPlayers(entryId);
-    if (r.error !== null) showError(r.error);
+    const [r, d] = await Promise.all([getEntryPlayers(entryId), getEntryDocuments(entryId)]);
+    const failed = r.error ?? d.error;
+    if (failed) showError(failed);
+    setDocuments(Object.fromEntries((d.data ?? []).map((x) => [x.player_id, x.document])));
     setPlayers(r.data ?? []);
   }, [entryId, showError]);
 
@@ -44,6 +50,13 @@ export default function EntryRosterScreen() {
       void load();
     }, [load])
   );
+
+  /** Valida el DNI antes de tocar al jugador, para no dejarlo a medias. */
+  const checkDocument = (raw: string): string | null => {
+    const doc = parseDocument(raw);
+    if (doc === null) showError(getTournamentErrorMessage({ message: 'INVALID_DOCUMENT' }));
+    return doc;
+  };
 
   if (players === null) return <GlobalLoader label="Cargando el plantel" />;
   const min = minRoster ? Number.parseInt(minRoster, 10) || null : null;
@@ -60,21 +73,37 @@ export default function EntryRosterScreen() {
         />
         <RosterEditor
           players={players}
+          documents={documents}
           minRoster={min}
-          onAdd={async (name, shirt) => {
+          onAdd={async (name, shirt, rawDoc) => {
+            const doc = checkDocument(rawDoc);
+            if (doc === null) return false;
             const r = await addTournamentPlayer(entryId, name, shirt ?? undefined);
             if (r.error !== null) {
               showError(r.error);
               return false;
             }
+            if (doc) {
+              const d = await setTournamentPlayerDocument(r.data, doc);
+              if (d.error !== null) showError(d.error);
+            }
             await load();
             return true;
           }}
-          onUpdate={async (p, name, shirt) => {
+          onUpdate={async (p, name, shirt, rawDoc) => {
+            const doc = checkDocument(rawDoc);
+            if (doc === null) return false;
             const r = await updateTournamentPlayer(p.player_id, name, shirt);
             if (r.error !== null) {
               showError(r.error);
               return false;
+            }
+            if (doc !== (documents[p.player_id] ?? '')) {
+              const d = await setTournamentPlayerDocument(p.player_id, doc);
+              if (d.error !== null) {
+                showError(d.error);
+                return false;
+              }
             }
             await load();
             return true;

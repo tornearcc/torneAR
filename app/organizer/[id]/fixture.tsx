@@ -28,6 +28,7 @@ import {
   isMatchClosed,
   type DivisionFixtureRow,
 } from '@/lib/tournament-helpers';
+import { shareMatchSheets } from '@/lib/match-sheet-share';
 import type { TournamentDetail } from '@/lib/schemas/tournament';
 import { ChipGroup, PrimaryButton, SectionLabel } from '@/components/tournaments/form';
 import { ScrollTabs } from '@/components/tournaments/ScrollTabs';
@@ -89,6 +90,7 @@ export default function OrganizerFixtureScreen() {
   const [editVenue, setEditVenue] = useState<string | null>(null);
   const [adding, setAdding] = useState<{ a: string | null; b: string | null } | null>(null);
   const [picker, setPicker] = useState<PickerTarget>(null);
+  const [printing, setPrinting] = useState(false);
 
   const showError = useCallback((m: string) => showAlert('No se pudo', m, undefined, 'error'), [showAlert]);
 
@@ -119,6 +121,7 @@ export default function OrganizerFixtureScreen() {
   const accepted = entries.filter((e) => e.status === 'ACEPTADO');
   // Sin fase de liga (eliminación directa) solo se editan horarios y canchas de la llave.
   const mode = !stage ? 'edit' : chosenMode ?? (fixture.length > 0 ? 'edit' : 'auto');
+  const toPrint = round?.matches.filter((m) => !isMatchClosed(m.status)) ?? [];
   const isBracketRound = round?.matches[0]?.stage_kind === 'LLAVE';
 
   if (loading) return <GlobalLoader label="Cargando el fixture" />;
@@ -148,6 +151,13 @@ export default function OrganizerFixtureScreen() {
     showAlert('Fixture armado', `Se armaron ${r.data} partidos. Podés mover cualquiera tocándolo.`);
     setMode('edit');
     await load();
+  };
+
+  const printSheets = async () => {
+    setPrinting(true);
+    const error = await shareMatchSheets(toPrint.map((m) => m.match_id));
+    setPrinting(false);
+    if (error) showError(error);
   };
 
   const openEdit = (m: DivisionFixtureRow) => {
@@ -350,6 +360,15 @@ export default function OrganizerFixtureScreen() {
                 </TouchableOpacity>
               ))}
             </View>
+            {toPrint.length > 0 ? (
+              <PrimaryButton
+                variant="outline"
+                icon="printer-outline"
+                label={toPrint.length === 1 ? 'Imprimir planilla' : `Imprimir ${toPrint.length} planillas`}
+                loading={printing}
+                onPress={() => void printSheets()}
+              />
+            ) : null}
             {stage && !isBracketRound ? (
               <PrimaryButton variant="outline" icon="plus" label="Sumar partido a esta fecha" onPress={() => setAdding({ a: null, b: null })} />
             ) : null}
