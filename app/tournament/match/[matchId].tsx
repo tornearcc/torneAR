@@ -14,6 +14,8 @@ import type { LiveScore } from '@/components/tournaments/FixtureList';
 import { resultShareContent } from '@/lib/tournament-share';
 import { ShareTournamentButton } from '@/components/tournaments/ShareTournamentButton';
 import { MatchControlPanel } from '@/components/tournaments/MatchControlPanel';
+import { shareMatchSheets } from '@/lib/match-sheet-share';
+import { PrimaryButton } from '@/components/tournaments/form';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { formatMatchDay, formatMatchTime, formatScore, isMatchClosed, type MatchStatus } from '@/lib/tournament-helpers';
 import type { TournamentMatchDetail, TournamentMatchTeam } from '@/lib/schemas/tournament';
@@ -33,6 +35,7 @@ export default function TournamentMatchScreen() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const { showAlert, AlertComponent } = useCustomAlert();
+  const [printing, setPrinting] = useState(false);
   const [live, setLive] = useState<LiveScore | null>(null);
 
   const fetchLive = useCallback(async (tournamentId: string) => {
@@ -78,6 +81,13 @@ export default function TournamentMatchScreen() {
       </View>
     );
   }
+
+  const printSheet = async () => {
+    setPrinting(true);
+    const failed = await shareMatchSheets([detail.match.id]);
+    setPrinting(false);
+    if (failed) showAlert('No se pudo', failed, undefined, 'error');
+  };
 
   const m = detail.match;
   const status = m.status as MatchStatus;
@@ -199,6 +209,10 @@ export default function TournamentMatchScreen() {
             <AppIcon name={closed ? 'pencil' : 'scoreboard-outline'} size={18} color="#003914" />
             <Text className="font-displayBlack text-[16px] uppercase text-[#003914]">{closed ? 'Corregir resultado' : 'Cargar resultado'}</Text>
           </TouchableOpacity>
+        ) : null}
+
+        {detail.can_load && status !== 'CANCELADO' ? (
+          <PrimaryButton variant="outline" icon="printer-outline" label="Imprimir planilla" loading={printing} onPress={() => void printSheet()} />
         ) : null}
       </ScrollView>
       {AlertComponent}

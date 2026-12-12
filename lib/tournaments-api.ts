@@ -10,6 +10,8 @@ import {
   matchProposalSchema,
   tournamentEntryDetailSchema,
   teamByClaimCodeSchema,
+  matchSheetSchema,
+  type MatchSheet,
   type TournamentEntryDetail,
   type TeamByClaimCode,
   type MatchProposal,
@@ -20,6 +22,7 @@ import {
   type TournamentMatchDetail,
 } from '@/lib/schemas/tournament';
 import type { TournamentEventInput } from '@/lib/tournament-helpers';
+import * as z from 'zod';
 import type { Database, Json } from '@/types/supabase';
 import { decode } from 'base64-arraybuffer';
 
@@ -189,6 +192,23 @@ export const updateTournamentPlayer = (playerId: string, displayName: string, sh
 
 export const removeTournamentPlayer = (playerId: string) =>
   run<null>('remove_tournament_player', supabase.rpc('remove_tournament_player', { p_player_id: playerId }));
+
+/** DNI de un plantel, por jugador. Solo organizador y administradores del torneo. */
+export const getEntryDocuments = (entryId: string) =>
+  run<Fns['get_entry_documents']['Returns']>('get_entry_documents', supabase.rpc('get_entry_documents', { p_entry_id: entryId }));
+
+/** Guarda el DNI de un jugador; vacío lo borra. */
+export const setTournamentPlayerDocument = (playerId: string, document: string) =>
+  run<null>(
+    'set_tournament_player_document',
+    supabase.rpc('set_tournament_player_document', { p_player_id: playerId, p_document: document })
+  );
+
+/** Datos de las planillas para imprimir. Solo el staff del torneo (trae DNI). */
+export const getMatchSheets = (matchIds: string[]) =>
+  runParsed<MatchSheet[]>('get_match_sheets', supabase.rpc('get_match_sheets', { p_match_ids: matchIds }), (raw) =>
+    z.array(matchSheetSchema).safeParse(raw)
+  );
 
 export const inviteTeamToTournament = (divisionId: string, teamId: string) =>
   run<string>('invite_team_to_tournament', supabase.rpc('invite_team_to_tournament', { p_division_id: divisionId, p_team_id: teamId }));

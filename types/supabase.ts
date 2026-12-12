@@ -3987,6 +3987,56 @@ export type Database = {
           },
         ]
       }
+      tournament_player_documents: {
+        Row: {
+          document: string
+          player_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          document: string
+          player_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          document?: string
+          player_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tournament_player_documents_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: true
+            referencedRelation: "tournament_players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_player_documents_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_player_documents_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_player_documents_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "v_player_stats"
+            referencedColumns: ["profile_id"]
+          },
+        ]
+      }
       tournament_players: {
         Row: {
           created_at: string
@@ -5396,6 +5446,7 @@ export type Database = {
         Returns: number
       }
       can_see_tournaments: { Args: never; Returns: boolean }
+      can_upload_tournament_shield: { Args: never; Returns: boolean }
       can_view_tournament: {
         Args: { p_tournament_id: string }
         Returns: boolean
@@ -5835,6 +5886,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      entry_sheet_players: {
+        Args: { p_entry_id: string; p_match_id: string }
+        Returns: Json
+      }
       entry_tournament: { Args: { p_entry_id: string }; Returns: string }
       expel_tournament_team: {
         Args: { p_entry_id: string; p_reason: string }
@@ -5983,6 +6038,13 @@ export type Database = {
           won: number
         }[]
       }
+      get_entry_documents: {
+        Args: { p_entry_id: string }
+        Returns: {
+          document: string
+          player_id: string
+        }[]
+      }
       get_entry_players: {
         Args: { p_entry_id: string }
         Returns: {
@@ -6066,6 +6128,7 @@ export type Database = {
           player_id: string
         }[]
       }
+      get_match_sheets: { Args: { p_match_ids: string[] }; Returns: Json }
       get_match_suspended_players: {
         Args: { p_match_id: string }
         Returns: {
@@ -6786,6 +6849,10 @@ export type Database = {
       }
       set_tournament_live_score: {
         Args: { p_goals_a: number; p_goals_b: number; p_match_id: string }
+        Returns: undefined
+      }
+      set_tournament_player_document: {
+        Args: { p_document: string; p_player_id: string }
         Returns: undefined
       }
       set_tournament_status: {

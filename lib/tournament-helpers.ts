@@ -231,6 +231,7 @@ export const TOURNAMENT_ERROR_MESSAGES: Record<string, string> = {
   TEAM_HAS_OWNER: 'Ese equipo ya está en TorneAR: lo edita su capitán.',
   INVALID_SHIELD: 'Elegí un escudo de TorneAR o subí una foto.',
   INVALID_NAME: 'El nombre tiene que tener entre 2 y 40 letras.',
+  INVALID_DOCUMENT: 'El DNI tiene que tener entre 6 y 9 números.',
   INVALID_CLAIM_CODE: 'No encontramos un equipo con ese código. Revisalo con el organizador.',
   ALREADY_LINKED: 'Ese jugador ya está unido a una cuenta.',
   ALREADY_IN_TEAM: 'Ya figurás en el plantel de este equipo con otro nombre.',
@@ -330,6 +331,19 @@ export function formatMatchDay(iso: string | null): string {
 }
 
 /** «14:05», en la hora del teléfono. */
+/** Número de camiseta de 0 a 999; null si está vacío o no sirve. */
+export function parseShirtNumber(value: string): number | null {
+  const n = Number.parseInt(value, 10);
+  return Number.isFinite(n) && n >= 0 && n <= 999 ? n : null;
+}
+
+/** DNI solo con números; '' si está vacío, null si está mal. Mismo criterio que `set_tournament_player_document`. */
+export function parseDocument(value: string): string | null {
+  if (value.trim() === '') return '';
+  const digits = value.replace(/\D/g, '');
+  return digits.length >= 6 && digits.length <= 9 ? digits : null;
+}
+
 export function formatMatchTime(iso: string | null): string {
   if (!iso) return 'A conf.';
   const d = new Date(iso);

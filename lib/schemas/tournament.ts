@@ -304,3 +304,32 @@ export const teamByClaimCodeSchema = z.object({
   players: z.array(z.object({ player_id: z.string(), display_name: z.string(), shirt_number: z.number().nullable() })),
 });
 export type TeamByClaimCode = z.infer<typeof teamByClaimCodeSchema>;
+
+/** Planilla de un partido (`get_match_sheets`). Trae DNI: solo la recibe el staff del torneo. */
+export const matchSheetSchema = z.object({
+  match_id: z.string(),
+  tournament_name: z.string(),
+  division_name: z.string(),
+  round_number: z.number(),
+  round_name: z.string(),
+  stage_kind: z.enum(STAGE_KINDS),
+  group_a: z.string().nullable(),
+  group_b: z.string().nullable(),
+  scheduled_at: z.string().nullable(),
+  venue_name: z.string().nullable(),
+  teams: z.array(
+    z.object({
+      side: z.enum(['A', 'B']),
+      name: z.string(),
+      players: z.array(
+        z.object({
+          name: z.string(),
+          shirt_number: z.number().nullable(),
+          document: z.string().nullable(),
+          suspended: z.boolean(),
+        })
+      ),
+    })
+  ),
+});
+export type MatchSheet = z.infer<typeof matchSheetSchema>;
