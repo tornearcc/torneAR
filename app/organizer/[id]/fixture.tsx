@@ -117,19 +117,22 @@ export default function OrganizerFixtureScreen() {
   const round = rounds.find((r) => r.roundId === roundId) ?? rounds[0];
   const hasResults = fixture.some((m) => isMatchClosed(m.status) && m.status !== 'CANCELADO');
   const accepted = entries.filter((e) => e.status === 'ACEPTADO');
-  const mode = chosenMode ?? (fixture.length > 0 ? 'edit' : 'auto');
+  // Sin fase de liga (eliminación directa) solo se editan horarios y canchas de la llave.
+  const mode = !stage ? 'edit' : chosenMode ?? (fixture.length > 0 ? 'edit' : 'auto');
+  const isBracketRound = round?.matches[0]?.stage_kind === 'LLAVE';
 
   if (loading) return <GlobalLoader label="Cargando el fixture" />;
-  if (!division || !stage) {
+  if (!division) {
     return (
       <View className="flex-1 bg-surface-base">
         <SecondaryHeader title="Fixture" />
-        <Text className="p-4 font-ui text-neutral-on-surface-variant">Esta división no tiene una fase de liga.</Text>
+        <Text className="p-4 font-ui text-neutral-on-surface-variant">No encontramos esa división.</Text>
       </View>
     );
   }
 
   const generate = async () => {
+    if (!stage) return;
     setGenerating(true);
     const r = await generateLeagueFixture(stage.id, {
       legs: legs === '2' ? 2 : 1,
@@ -173,6 +176,7 @@ export default function OrganizerFixtureScreen() {
     if (!adding?.a || !adding.b) return;
     let targetRound = round?.roundId;
     if (!targetRound) {
+      if (!stage) return;
       const created = await createTournamentRound(stage.id);
       if (created.error !== null) return showError(created.error);
       targetRound = created.data;
@@ -187,15 +191,17 @@ export default function OrganizerFixtureScreen() {
     <View className="flex-1 bg-surface-base">
       <SecondaryHeader title={mode === 'auto' ? 'Armar fixture' : 'Fixture'} subtitle={`${detail?.tournament.name ?? ''} · ${division.name}`} />
       <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 12, paddingBottom: bottomInset, gap: 18 }}>
-        <ScrollTabs
-          variant="pill"
-          tabs={[
-            { key: 'auto', label: 'Automático' },
-            { key: 'edit', label: `Editar (${fixture.length})` },
-          ]}
-          active={mode}
-          onChange={(k) => setMode(k as 'auto' | 'edit')}
-        />
+        {stage ? (
+          <ScrollTabs
+            variant="pill"
+            tabs={[
+              { key: 'auto', label: 'Automático' },
+              { key: 'edit', label: `Editar (${fixture.length})` },
+            ]}
+            active={mode}
+            onChange={(k) => setMode(k as 'auto' | 'edit')}
+          />
+        ) : null}
 
         {mode === 'auto' ? (
           <>
@@ -306,7 +312,7 @@ export default function OrganizerFixtureScreen() {
             {rounds.length > 0 ? (
               <ScrollTabs
                 variant="pill"
-                tabs={rounds.map((r) => ({ key: r.roundId, label: `F${r.number}` }))}
+                tabs={rounds.map((r) => ({ key: r.roundId, label: r.matches[0]?.stage_kind === 'LLAVE' ? r.name : `F${r.number}` }))}
                 active={round?.roundId ?? ''}
                 onChange={setRoundId}
               />
@@ -344,7 +350,9 @@ export default function OrganizerFixtureScreen() {
                 </TouchableOpacity>
               ))}
             </View>
-            <PrimaryButton variant="outline" icon="plus" label="Sumar partido a esta fecha" onPress={() => setAdding({ a: null, b: null })} />
+            {stage && !isBracketRound ? (
+              <PrimaryButton variant="outline" icon="plus" label="Sumar partido a esta fecha" onPress={() => setAdding({ a: null, b: null })} />
+            ) : null}
           </>
         )}
       </ScrollView>

@@ -9,7 +9,14 @@ import { TeamShield } from '@/components/ui/TeamShield';
 import { useBottomInset } from '@/hooks/useBottomInset';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { resolveShieldUrl } from '@/lib/supabase-storage';
-import { getDivisionEntries, getDivisionFixture, getTournament, type DivisionEntryRow } from '@/lib/tournaments-api';
+import {
+  getDivisionEntries,
+  getDivisionFixture,
+  getDivisionPendingValidations,
+  getDivisionSanctions,
+  getTournament,
+  type DivisionEntryRow,
+} from '@/lib/tournaments-api';
 import {
   formatMatchDay,
   formatScore,
@@ -41,6 +48,8 @@ export default function OrganizerPanelScreen() {
   const [divisionId, setDivisionId] = useState<string | null>(null);
   const [fixture, setFixture] = useState<DivisionFixtureRow[]>([]);
   const [entries, setEntries] = useState<DivisionEntryRow[]>([]);
+  const [pendingIds, setPendingIds] = useState<string[]>([]);
+  const [suspendedCount, setSuspendedCount] = useState(0);
   const [activeTab, setActiveTab] = useState<TabKey>((tab as TabKey) ?? 'resumen');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -62,13 +71,22 @@ export default function OrganizerPanelScreen() {
       const div = t.data.divisions.find((d) => d.id === pickedDivision) ?? t.data.divisions[0] ?? null;
       setDivisionId(div?.id ?? null);
       if (div) {
-        const [f, e] = await Promise.all([getDivisionFixture(div.id), getDivisionEntries(div.id)]);
+        const [f, e, v, s] = await Promise.all([
+          getDivisionFixture(div.id),
+          getDivisionEntries(div.id),
+          getDivisionPendingValidations(div.id),
+          getDivisionSanctions(div.id),
+        ]);
         if (f.error ?? e.error) showError((f.error ?? e.error) as string);
         setFixture(f.data ?? []);
         setEntries(e.data ?? []);
+        setPendingIds((v.data ?? []).map((x) => x.match_id));
+        setSuspendedCount(new Set((s.data ?? []).filter((x) => x.kind === 'SUSPENSION' && (x.remaining ?? 0) > 0).map((x) => x.player_id)).size);
       } else {
         setFixture([]);
         setEntries([]);
+        setPendingIds([]);
+        setSuspendedCount(0);
       }
       setFailed(null);
       setLoading(false);
@@ -87,6 +105,7 @@ export default function OrganizerPanelScreen() {
   const division = detail?.divisions.find((d) => d.id === divisionId);
   const rounds = useMemo(() => groupFixtureByRound(fixture), [fixture]);
   const summary = useMemo(() => organizerSummary(fixture, entries, division?.min_roster ?? null, new Date()), [fixture, entries, division]);
+  const toValidate = useMemo(() => fixture.filter((m) => pendingIds.includes(m.match_id)), [fixture, pendingIds]);
 
   if (loading) return <GlobalLoader label="Cargando el panel" />;
   if (!detail || failed) {
@@ -100,10 +119,12 @@ export default function OrganizerPanelScreen() {
 
   const t = detail.tournament;
   const openMatch = (matchId: string) => router.push(`/organizer/${t.id}/result/${matchId}` as never);
+  const openValidate = (matchId: string) => router.push(`/organizer/${t.id}/validate/${matchId}` as never);
+  const openSanctions = () => router.push({ pathname: `/organizer/${t.id}/sanctions` as never, params: { divisionId: division?.id ?? '', role: detail.my_role ?? '' } });
   const tabs = [
-    { key: 'resumen', label: 'Resumen', badge: summary.toLoad.length + summary.requests.length || undefined },
+    { key: 'resumen', label: 'Resumen', badge: summary.toLoad.filter((m) => !pendingIds.includes(m.match_id)).length + summary.requests.length + toValidate.length || undefined },
     { key: 'fixture', label: 'Fixture' },
-    { key: 'resultados', label: 'Resultados' },
+    { key: 'resultados', label: 'Resultados', badge: toValidate.length || undefined },
     { key: 'equipos', label: 'Equipos', badge: summary.requests.length || undefined },
     { key: 'torneo', label: 'Torneo' },
   ];
@@ -146,18 +167,30 @@ export default function OrganizerPanelScreen() {
             onOpenResults={() => setActiveTab('resultados')}
             onOpenTeams={() => setActiveTab('equipos')}
             onOpenMatch={openMatch}
+            toValidate={toValidate}
+            onOpenValidate={openValidate}
+            suspendedCount={suspendedCount}
+            onOpenSanctions={openSanctions}
           />
         ) : activeTab === 'fixture' && division ? (
           <View className="gap-4">
+            {division.stages.some((s) => s.kind === 'LLAVE') ? (
+              <PrimaryButton
+                icon="tournament"
+                label="Llave"
+                onPress={() => router.push({ pathname: `/organizer/${t.id}/bracket` as never, params: { divisionId: division.id } })}
+              />
+            ) : null}
             <PrimaryButton
+              variant={division.stages.some((s) => s.kind === 'LLAVE') ? 'outline' : 'solid'}
               icon="calendar-edit"
-              label={rounds.length > 0 ? 'Editar fixture' : 'Armar fixture'}
+              label={division.stages.some((s) => s.kind === 'LIGA') ? (rounds.length > 0 ? 'Editar fixture' : 'Armar fixture') : 'Horarios y canchas'}
               onPress={() => router.push({ pathname: `/organizer/${t.id}/fixture` as never, params: { divisionId: division.id } })}
             />
             <FixtureList rounds={rounds} initialRoundIndex={currentRoundIndex(rounds)} onPressMatch={openMatch} />
           </View>
         ) : activeTab === 'resultados' && division ? (
-          <ResultsList fixture={fixture} toLoad={summary.toLoad} onPress={openMatch} />
+          <ResultsList fixture={fixture} toLoad={summary.toLoad} toValidate={toValidate} onPress={openMatch} onValidate={openValidate} />
         ) : activeTab === 'equipos' && division ? (
           <TeamsTab
             tournamentName={t.name}
@@ -166,13 +199,16 @@ export default function OrganizerPanelScreen() {
             entries={entries}
             onChanged={() => void load(divisionId)}
             onOpenEntry={(e) =>
-              router.push({ pathname: `/organizer/${t.id}/entry/${e.entry_id}` as never, params: { teamName: e.team_name, minRoster: String(division.min_roster ?? '') } })
+              router.push({ pathname: `/organizer/${t.id}/entry/${e.entry_id}` as never, params: { teamName: e.team_name, minRoster: String(division.min_roster ?? ''), divisionId: division.id } })
             }
             showError={showError}
           />
         ) : (
           <SettingsTab
             detail={detail}
+            division={division}
+            onOpenStaff={() => router.push(`/organizer/${t.id}/staff` as never)}
+            onOpenSanctions={openSanctions}
             matchCount={fixture.length}
             acceptedCount={entries.filter((e) => e.status === 'ACEPTADO').length}
             onChanged={() => void load(divisionId)}
@@ -198,13 +234,26 @@ export default function OrganizerPanelScreen() {
   );
 }
 
-function ResultsList({ fixture, toLoad, onPress }: { fixture: DivisionFixtureRow[]; toLoad: DivisionFixtureRow[]; onPress: (id: string) => void }) {
+function ResultsList({
+  fixture,
+  toLoad: allToLoad,
+  toValidate,
+  onPress,
+  onValidate,
+}: {
+  fixture: DivisionFixtureRow[];
+  toLoad: DivisionFixtureRow[];
+  toValidate: DivisionFixtureRow[];
+  onPress: (id: string) => void;
+  onValidate: (id: string) => void;
+}) {
+  const toLoad = allToLoad.filter((m) => !toValidate.some((v) => v.match_id === m.match_id));
   const done = fixture
     .filter((m) => isMatchClosed(m.status))
     .sort((a, b) => (b.scheduled_at ?? '').localeCompare(a.scheduled_at ?? ''));
-  const Row = ({ m }: { m: DivisionFixtureRow }) => (
+  const Row = ({ m, validate }: { m: DivisionFixtureRow; validate?: boolean }) => (
     <TouchableOpacity
-      onPress={() => onPress(m.match_id)}
+      onPress={() => (validate ? onValidate(m.match_id) : onPress(m.match_id))}
       accessibilityRole="button"
       activeOpacity={0.85}
       className="min-h-[56px] flex-row items-center gap-2 rounded-2xl bg-surface-container px-3 py-2"
@@ -212,7 +261,9 @@ function ResultsList({ fixture, toLoad, onPress }: { fixture: DivisionFixtureRow
       <TeamShield shieldUrl={resolveShieldUrl(m.team_a_shield)} size={26} name={m.team_a_name} />
       <Text className="flex-1 font-uiBold text-[13px] text-neutral-on-surface" numberOfLines={2}>{m.team_a_name}</Text>
       <View className="w-[64px] items-center">
-        <Text className="font-displayBlack text-[18px] text-neutral-on-surface">{isMatchClosed(m.status) ? formatScore(m) : 'Cargar'}</Text>
+        <Text className={`font-displayBlack text-[18px] ${validate ? 'text-info-secondary' : 'text-neutral-on-surface'}`}>
+          {isMatchClosed(m.status) ? formatScore(m) : validate ? 'Validar' : 'Cargar'}
+        </Text>
         <Text className="font-ui text-[10px] text-neutral-on-surface-variant">{formatMatchDay(m.scheduled_at)}</Text>
       </View>
       <Text className="flex-1 text-right font-uiBold text-[13px] text-neutral-on-surface" numberOfLines={2}>{m.team_b_name}</Text>
@@ -221,6 +272,12 @@ function ResultsList({ fixture, toLoad, onPress }: { fixture: DivisionFixtureRow
   );
   return (
     <View className="gap-5">
+      {toValidate.length > 0 ? (
+        <View>
+          <SectionLabel>{`Para validar (${toValidate.length})`}</SectionLabel>
+          <View className="gap-2">{toValidate.map((m) => <Row key={m.match_id} m={m} validate />)}</View>
+        </View>
+      ) : null}
       <View>
         <SectionLabel>{`Para cargar (${toLoad.length})`}</SectionLabel>
         {toLoad.length === 0 ? (

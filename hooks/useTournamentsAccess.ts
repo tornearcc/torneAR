@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { canSeeTournaments, isTournamentOrganizer } from '@/lib/tournaments-api';
+import { canSeeTournaments, isTournamentOrganizer, isTournamentStaffAnywhere } from '@/lib/tournaments-api';
 
 export interface TournamentsAccess {
   /** Ve los torneos: tiene la función «torneos» o el módulo ya es público. */
   canSee: boolean;
   /** Puede crear torneos (tabla tournament_organizers, o admin). */
   isOrganizer: boolean;
+  /** Administra o arbitra algún torneo (lo sumó un organizador). */
+  isStaff: boolean;
   loading: boolean;
 }
 
@@ -17,7 +19,7 @@ type AccessValue = Omit<TournamentsAccess, 'loading'>;
  * cuando (la da un admin), así que no vale la pena preguntarla en cada foco.
  */
 const cache = new Map<string, AccessValue>();
-const NONE: AccessValue = { canSee: false, isOrganizer: false };
+const NONE: AccessValue = { canSee: false, isOrganizer: false, isStaff: false };
 
 export function useTournamentsAccess(): TournamentsAccess {
   const { profile } = useAuth();
@@ -27,9 +29,9 @@ export function useTournamentsAccess(): TournamentsAccess {
   useEffect(() => {
     if (!profileId || cache.has(profileId)) return;
     let active = true;
-    void Promise.all([canSeeTournaments(), isTournamentOrganizer()]).then(([see, org]) => {
-      const value = { canSee: see.data === true, isOrganizer: org.data === true };
-      if (see.error === null && org.error === null) cache.set(profileId, value);
+    void Promise.all([canSeeTournaments(), isTournamentOrganizer(), isTournamentStaffAnywhere()]).then(([see, org, staff]) => {
+      const value = { canSee: see.data === true, isOrganizer: org.data === true, isStaff: staff.data === true };
+      if (see.error === null && org.error === null && staff.error === null) cache.set(profileId, value);
       if (active) setFetched({ profileId, value });
     });
     return () => {

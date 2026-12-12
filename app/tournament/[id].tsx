@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { GlobalLoader } from '@/components/GlobalLoader';
@@ -10,30 +10,38 @@ import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { useBottomInset } from '@/hooks/useBottomInset';
 import { resolveShieldUrl } from '@/lib/supabase-storage';
 import {
+  getDivisionBracket,
   getDivisionEntries,
   getDivisionFixture,
   getDivisionScorers,
   getDivisionStandings,
   getTournament,
+  getTournamentLive,
+  type TournamentLiveRow,
   type DivisionEntryRow,
   type DivisionScorerRow,
   type DivisionStandingRow,
 } from '@/lib/tournaments-api';
 import { currentRoundIndex, groupFixtureByRound, type FixtureRound } from '@/lib/tournament-helpers';
-import type { TournamentDetail } from '@/lib/schemas/tournament';
+import type { DivisionBracket, TournamentDetail } from '@/lib/schemas/tournament';
 import { TournamentHeader } from '@/components/tournaments/TournamentHeader';
 import { DivisionSelector } from '@/components/tournaments/DivisionSelector';
 import { ScrollTabs } from '@/components/tournaments/ScrollTabs';
 import { FixtureList } from '@/components/tournaments/FixtureList';
+import { LiveStrip } from '@/components/tournaments/LiveStrip';
+import { BracketView } from '@/components/tournaments/BracketView';
+import { ShareTournamentButton } from '@/components/tournaments/ShareTournamentButton';
+import { bracketShareContent, fixtureRoundShareContent, standingsShareContent } from '@/lib/tournament-share';
 import { StandingsTable } from '@/components/tournaments/StandingsTable';
 import { ScorersList } from '@/components/tournaments/ScorersList';
 import { TournamentInfo } from '@/components/tournaments/TournamentInfo';
 import { CATEGORY_LABEL, TOURNAMENT_STATUS_LABEL, shortFormat, type BadgeTone } from '@/components/tournaments/types';
 
-type TabKey = 'fixture' | 'tabla' | 'goleadores' | 'equipos' | 'info';
+type TabKey = 'fixture' | 'llave' | 'tabla' | 'goleadores' | 'equipos' | 'info';
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: 'fixture', label: 'Fixture' },
+  { key: 'llave', label: 'Llave' },
   { key: 'tabla', label: 'Tabla' },
   { key: 'goleadores', label: 'Goleadores' },
   { key: 'equipos', label: 'Equipos' },
@@ -45,6 +53,7 @@ interface DivisionData {
   standings: DivisionStandingRow[];
   scorers: DivisionScorerRow[];
   entries: DivisionEntryRow[];
+  bracket: DivisionBracket | null;
 }
 
 /** Ficha pública del torneo (láminas 1 y 2): fixture, tabla, goleadores, equipos e info. */
@@ -61,11 +70,13 @@ export default function TournamentScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
+  const [live, setLive] = useState<TournamentLiveRow[]>([]);
 
   const load = useCallback(
     async (pickedDivision: string | null) => {
       if (!id) return;
-      const t = await getTournament(id);
+      const [t, liveRes] = await Promise.all([getTournament(id), getTournamentLive(id)]);
+      setLive(liveRes.data ?? []);
       if (t.error !== null) {
         setFailed(t.error);
         setLoading(false);
@@ -75,23 +86,26 @@ export default function TournamentScreen() {
       const div = t.data.divisions.find((d) => d.id === pickedDivision) ?? t.data.divisions[0] ?? null;
       setDivisionId(div?.id ?? null);
       if (!div) {
-        setData({ rounds: [], standings: [], scorers: [], entries: [] });
+        setData({ rounds: [], standings: [], scorers: [], entries: [], bracket: null });
         setLoading(false);
         return;
       }
-      const [fixture, standings, scorers, entries] = await Promise.all([
+      const hasBracket = div.stages.some((s) => s.kind === 'LLAVE');
+      const [fixture, standings, scorers, entries, bracket] = await Promise.all([
         getDivisionFixture(div.id),
         getDivisionStandings(div.id),
         getDivisionScorers(div.id, 20),
         getDivisionEntries(div.id),
+        hasBracket ? getDivisionBracket(div.id) : Promise.resolve({ data: null, error: null } as const),
       ]);
-      const firstError = [fixture, standings, scorers, entries].find((r) => r.error !== null);
+      const firstError = [fixture, standings, scorers, entries, bracket].find((r) => r.error !== null);
       if (firstError?.error) showAlert('No se pudo cargar todo', firstError.error, undefined, 'error');
       setData({
         rounds: groupFixtureByRound(fixture.data ?? []),
         standings: standings.data ?? [],
         scorers: scorers.data ?? [],
         entries: entries.data ?? [],
+        bracket: bracket.data ?? null,
       });
       setFailed(null);
       setLoading(false);
@@ -106,6 +120,23 @@ export default function TournamentScreen() {
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [load])
   );
+
+  // Mientras haya partidos en vivo, el marcador se actualiza cada 30 segundos.
+  // Si alguno terminó, se recarga la división para ver el resultado final.
+  const liveKey = live.map((r) => r.match_id).join(',');
+  useEffect(() => {
+    if (!id || liveKey === '') return;
+    const timer = setInterval(() => {
+      void getTournamentLive(id).then((r) => {
+        if (r.error !== null) return;
+        const next = r.data.map((x) => x.match_id).join(',');
+        setLive(r.data);
+        if (next !== liveKey) void load(divisionId);
+      });
+    }, 30000);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, liveKey]);
 
   const onChangeDivision = (next: string) => {
     setDivisionId(next);
@@ -158,17 +189,41 @@ export default function TournamentScreen() {
   const roundsCount = data?.rounds.length ?? 0;
   const subtitle = [
     division ? `${shortFormat(division.format)} · ${division.name || CATEGORY_LABEL[division.category]}` : null,
-    roundsCount > 0 ? `Fecha ${roundIndex + 1} de ${roundsCount}` : null,
+    roundsCount > 0 && division?.stages.some((st) => st.kind === 'LIGA') ? `Fecha ${roundIndex + 1} de ${roundsCount}` : null,
   ]
     .filter(Boolean)
     .join(' · ');
   const league = division?.stages.find((s) => s.kind === 'LIGA');
+  const hasBracketStage = !!division?.stages.some((s) => s.kind === 'LLAVE');
+  // Sin fase de llave no hay pestaña «Llave»; sin fase de liga no hay «Tabla».
+  const tabs = TABS.filter((tb) => (tb.key !== 'llave' || hasBracketStage) && (tb.key !== 'tabla' || !!league));
+  const shownTab: TabKey = tabs.some((tb) => tb.key === activeTab) ? activeTab : 'fixture';
   const isStaff = detail.my_role !== null;
   const canJoin = t.status === 'INSCRIPCION' && !isStaff;
 
   return (
     <View className="flex-1 bg-surface-base">
-      <SecondaryHeader title={t.name} subtitle={subtitle} />
+      <SecondaryHeader
+        title={t.name}
+        subtitle={subtitle}
+        rightSlot={
+          <ShareTournamentButton
+            label="Compartir placa"
+            tournamentName={t.name}
+            tournamentShield={t.shield_url}
+            subtitle={division ? `${shortFormat(division.format)} · ${division.name || CATEGORY_LABEL[division.category]}` : ''}
+            getContent={() =>
+              !data
+                ? null
+                : shownTab === 'llave'
+                  ? bracketShareContent(data.bracket, 'ORO')
+                  : shownTab === 'tabla'
+                    ? standingsShareContent(data.standings, activeZone, league?.qualify_per_group ?? null)
+                    : fixtureRoundShareContent(data.rounds[roundIndex])
+            }
+          />
+        }
+      />
       <ScrollView
         className="px-4"
         contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset, gap: 16 }}
@@ -208,19 +263,28 @@ export default function TournamentScreen() {
           </View>
         ) : null}
 
+        <LiveStrip rows={live} onPressMatch={(matchId) => router.push(`/tournament/match/${matchId}`)} />
+
         <DivisionSelector divisions={detail.divisions} active={divisionId ?? ''} onChange={onChangeDivision} />
-        <ScrollTabs tabs={TABS} active={activeTab} onChange={(k) => setActiveTab(k as TabKey)} />
+        <ScrollTabs tabs={tabs} active={shownTab} onChange={(k) => setActiveTab(k as TabKey)} />
 
         {!data ? (
           <GlobalLoader label="Cargando la división" />
-        ) : activeTab === 'fixture' ? (
+        ) : shownTab === 'fixture' ? (
           <FixtureList
             rounds={data.rounds}
             initialRoundIndex={roundIndex}
             highlightTeamIds={detail.my_team_ids}
+            live={Object.fromEntries(live.map((r) => [r.match_id, { a: r.goals_a ?? 0, b: r.goals_b ?? 0 }]))}
             onPressMatch={(matchId) => router.push(`/tournament/match/${matchId}`)}
           />
-        ) : activeTab === 'tabla' ? (
+        ) : shownTab === 'llave' ? (
+          <BracketView
+            bracket={data.bracket}
+            highlightTeamIds={detail.my_team_ids}
+            onPressMatch={(matchId) => router.push(`/tournament/match/${matchId}`)}
+          />
+        ) : shownTab === 'tabla' ? (
           data.standings.length === 0 ? (
             <EmptyState compact icon="table-large" title="TODAVÍA NO HAY TABLA" description="La tabla se arma sola con los equipos anotados y los resultados." />
           ) : (
@@ -240,9 +304,9 @@ export default function TournamentScreen() {
               />
             </View>
           )
-        ) : activeTab === 'goleadores' ? (
+        ) : shownTab === 'goleadores' ? (
           <ScorersList rows={data.scorers} />
-        ) : activeTab === 'equipos' ? (
+        ) : shownTab === 'equipos' ? (
           <EntriesList entries={data.entries} />
         ) : (
           <TournamentInfo tournament={t} division={division} />
@@ -267,10 +331,9 @@ function EntriesList({ entries }: { entries: DivisionEntryRow[] }) {
         return (
           <TouchableOpacity
             key={e.entry_id}
-            disabled={!canOpen}
-            onPress={() => router.push({ pathname: '/team-stats', params: { teamId: e.team_id } })}
+            onPress={() => router.push(`/tournament/team/${e.entry_id}` as never)}
             activeOpacity={0.85}
-            accessibilityRole={canOpen ? 'button' : undefined}
+            accessibilityRole="button"
             className={`min-h-[56px] flex-row items-center gap-3 px-3 py-2 ${i > 0 ? 'border-t border-neutral-outline/10' : ''}`}
           >
             <TeamShield shieldUrl={resolveShieldUrl(e.shield_url)} size={36} name={e.team_name} />
@@ -284,7 +347,7 @@ function EntriesList({ entries }: { entries: DivisionEntryRow[] }) {
                   .join(' · ')}
               </Text>
             </View>
-            {canOpen ? <AppIcon family="material-icons" name="chevron-right" size={20} color="#869585" /> : null}
+            <AppIcon family="material-icons" name="chevron-right" size={20} color="#869585" />
           </TouchableOpacity>
         );
       })}

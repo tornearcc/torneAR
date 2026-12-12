@@ -8,6 +8,8 @@ interface Props {
   team: TournamentMatchTeam;
   form: ResultForm;
   onChange: (next: ResultForm) => void;
+  /** Jugadores suspendidos para este partido: se marcan, no se bloquean. */
+  suspended?: ReadonlySet<string>;
 }
 
 function bump(map: Record<string, number>, id: string, value: number): Record<string, number> {
@@ -21,7 +23,7 @@ function bump(map: Record<string, number>, id: string, value: number): Record<st
  * Plantel de un equipo en la carga de resultados (lámina 6): quién jugó, goles por jugador,
  * tarjetas y MVP. Cargar un gol o una tarjeta marca al jugador como presente.
  */
-export function ResultEventsEditor({ team, form, onChange }: Props) {
+export function ResultEventsEditor({ team, form, onChange, suspended }: Props) {
   const markPlayed = (id: string, f: ResultForm): ResultForm => (f.played.includes(id) ? f : { ...f, played: [...f.played, id] });
 
   if (team.players.length === 0) {
@@ -54,10 +56,15 @@ export function ResultEventsEditor({ team, form, onChange }: Props) {
               >
                 <AppIcon name={played ? 'checkbox-marked' : 'checkbox-blank-outline'} size={22} color={played ? '#53E076' : '#869585'} />
               </TouchableOpacity>
-              <Text className="flex-1 font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={1}>
-                {p.shirt_number !== null ? `${p.shirt_number}. ` : ''}
-                {p.display_name}
-              </Text>
+              <View className="flex-1">
+                <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={1}>
+                  {p.shirt_number !== null ? `${p.shirt_number}. ` : ''}
+                  {p.display_name}
+                </Text>
+                {suspended?.has(p.player_id) ? (
+                  <Text className="font-uiBold text-[11px] uppercase text-danger-error">Suspendido</Text>
+                ) : null}
+              </View>
               <ScoreStepper
                 size="sm"
                 value={goals}

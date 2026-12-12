@@ -40,26 +40,40 @@ function scheduleKey(value: string | null): number {
 /**
  * Agrupa por fecha. El fixture por zonas guarda una ronda por zona con el mismo número
  * («Fecha 1» de la A y de la B): se muestran juntas como una sola fecha de la fase.
+ * En la llave con Oro y Plata cada copa tiene sus rondas: van separadas («Semifinal · Plata»).
+ * Las fases van en el orden en que llegan (la base las ordena) y, dentro de cada una, por número.
  * `roundId` queda como el de la primera ronda encontrada (sumar un partido va ahí).
  */
 export function groupFixtureByRound(rows: DivisionFixtureRow[]): FixtureRound[] {
-  const byRound = new Map<string, FixtureRound>();
+  const byRound = new Map<string, FixtureRound & { stageOrder: number }>();
+  const stageOrder = new Map<string, number>();
   for (const r of rows) {
-    const key = `${r.stage_name}|${r.round_number}`;
+    if (!stageOrder.has(r.stage_name)) stageOrder.set(r.stage_name, stageOrder.size);
+    const cup = r.stage_kind === 'LLAVE' && (r.group_label === 'ORO' || r.group_label === 'PLATA') ? r.group_label : null;
+    const key = `${r.stage_name}|${r.round_number}|${cup ?? ''}`;
     let round = byRound.get(key);
     if (!round) {
-      round = { roundId: r.round_id, number: r.round_number, name: r.round_name, stageName: r.stage_name, matches: [] };
+      round = {
+        roundId: r.round_id,
+        number: r.round_number,
+        name: cup ? `${r.round_name} · ${cup === 'ORO' ? 'Oro' : 'Plata'}` : r.round_name,
+        stageName: r.stage_name,
+        matches: [],
+        stageOrder: stageOrder.get(r.stage_name) ?? 0,
+      };
       byRound.set(key, round);
     }
     round.matches.push(r);
   }
-  const rounds = [...byRound.values()].sort((a, b) => a.number - b.number || a.name.localeCompare(b.name));
+  const rounds = [...byRound.values()].sort(
+    (a, b) => a.stageOrder - b.stageOrder || a.number - b.number || a.name.localeCompare(b.name)
+  );
   for (const round of rounds) {
     round.matches.sort(
       (a, b) => scheduleKey(a.scheduled_at) - scheduleKey(b.scheduled_at) || a.match_id.localeCompare(b.match_id)
     );
   }
-  return rounds;
+  return rounds.map(({ stageOrder: _order, ...round }) => round);
 }
 
 const CLOSED_STATUSES: readonly MatchStatus[] = ['FINALIZADO', 'WO_A', 'WO_B', 'CANCELADO'];
@@ -79,12 +93,17 @@ interface ScoreLike {
   status: MatchStatus;
   goals_a: number | null;
   goals_b: number | null;
+  penalties_a?: number | null;
+  penalties_b?: number | null;
 }
 
-/** «2 – 1», «WO» o «–» si todavía no hay resultado. */
+/** «2 – 1», «2 (4) – 2 (3)» con penales, «WO» o «–» si todavía no hay resultado. */
 export function formatScore(row: ScoreLike): string {
   if (row.status === 'WO_A' || row.status === 'WO_B') return 'WO';
   if (row.status === 'FINALIZADO' && row.goals_a !== null && row.goals_b !== null) {
+    if (row.penalties_a != null && row.penalties_b != null) {
+      return `${row.goals_a} (${row.penalties_a}) – ${row.goals_b} (${row.penalties_b})`;
+    }
     return `${row.goals_a} – ${row.goals_b}`;
   }
   return '–';
@@ -145,17 +164,116 @@ export function teamGoalSum(goals: Record<string, number>, playerIds: readonly s
 }
 
 /** Códigos que levantan las RPC de torneos (migraciones 20261211160000–166000). */
+// ── Control (etapa 3) ────────────────────────────────────────────────────
+
+export type CheckinWindow = 'SIN_HORARIO' | 'ANTES' | 'ABIERTO' | 'CERRADO';
+
+/** Igual que tournament_checkin: de 60 minutos antes a 30 después del horario. */
+export function checkinWindow(scheduledAt: string | null | undefined, now: Date): CheckinWindow {
+  if (!scheduledAt) return 'SIN_HORARIO';
+  const at = new Date(scheduledAt).getTime();
+  const t = now.getTime();
+  if (t < at - 60 * 60_000) return 'ANTES';
+  if (t > at + 30 * 60_000) return 'CERRADO';
+  return 'ABIERTO';
+}
+
+export interface SanctionLike {
+  kind: string;
+  matches: number | null;
+  remaining: number | null;
+  points: number | null;
+}
+
+export function sanctionText(s: SanctionLike): string {
+  if (s.kind === 'PUNTOS') return `Quita de ${s.points ?? 0} ${s.points === 1 ? 'punto' : 'puntos'}`;
+  if (s.kind === 'EXPULSION') return 'Expulsado del torneo';
+  const n = s.matches ?? 0;
+  const base = `Suspendido ${n} ${n === 1 ? 'fecha' : 'fechas'}`;
+  return (s.remaining ?? 0) > 0 ? `${base} · le queda ${s.remaining}` : `${base} · cumplida`;
+}
+
+// ── Llave ────────────────────────────────────────────────────────────────
+
+export type BracketName = 'PRINCIPAL' | 'ORO' | 'PLATA';
+
+/** En la llave un empate sin WO se define por penales. */
+export function needsPenalties(stageKind: string | null | undefined, goalsA: number, goalsB: number, wo: 'A' | 'B' | null | undefined): boolean {
+  return stageKind === 'LLAVE' && !wo && goalsA === goalsB;
+}
+
+/** Intercambia dos casilleros de la propuesta (devuelve una copia). */
+export function swapBracketSlots<T>(slots: readonly T[], i: number, j: number): T[] {
+  const next = [...slots];
+  [next[i], next[j]] = [next[j], next[i]];
+  return next;
+}
+
+/** Igual que `bracket_round_name` en la base: el nombre de una ronda con N partidos. */
+export function bracketRoundName(matches: number): string {
+  if (matches === 1) return 'Final';
+  if (matches === 2) return 'Semifinal';
+  if (matches === 4) return 'Cuartos';
+  if (matches === 8) return 'Octavos';
+  return `${matches * 2}avos`;
+}
+
+export function bracketLabel(bracket: BracketName): string {
+  if (bracket === 'ORO') return 'Copa de Oro';
+  if (bracket === 'PLATA') return 'Copa de Plata';
+  return 'Llave';
+}
+
 export const TOURNAMENT_ERROR_MESSAGES: Record<string, string> = {
   ALREADY_ENTERED: 'Ese equipo ya está anotado en esta división.',
+  ALREADY_STAFF: 'Esa persona ya está en el equipo de trabajo.',
+  AUTO_SANCTION: 'Las sanciones automáticas no se borran: cambiá sus fechas o corregí las tarjetas del partido.',
+  TEAM_HAS_OWNER: 'Ese equipo ya está en TorneAR: lo edita su capitán.',
+  INVALID_SHIELD: 'Elegí un escudo de TorneAR o subí una foto.',
+  INVALID_NAME: 'El nombre tiene que tener entre 2 y 40 letras.',
+  INVALID_CLAIM_CODE: 'No encontramos un equipo con ese código. Revisalo con el organizador.',
+  ALREADY_LINKED: 'Ese jugador ya está unido a una cuenta.',
+  ALREADY_IN_TEAM: 'Ya figurás en el plantel de este equipo con otro nombre.',
+  CLAIM_PENDING: 'Ya pediste ser otro jugador de este equipo: esperá la respuesta.',
+  CLAIM_NOT_FOUND: 'Ese pedido ya se resolvió.',
+  ALREADY_LIVE: 'El partido ya está en vivo.',
+  NOT_LIVE: 'El partido no está en vivo.',
+  TEAMS_MISSING: 'Faltan los equipos del partido.',
+  NOT_AUTHENTICATED: 'Iniciá sesión de nuevo.',
+  NOT_AUTO_SANCTION: 'Solo se ajustan las fechas de las sanciones automáticas.',
+  INVALID_MATCHES: 'Elegí una cantidad de fechas válida.',
+  SANCTION_NOT_FOUND: 'Esa sanción ya no existe.',
+  BOTH_TEAMS: 'Sos capitán de los dos equipos: este resultado lo tiene que cargar el organizador.',
+  CANNOT_REMOVE_OWNER: 'Al organizador no se lo puede sacar del torneo.',
+  CAPTAINS_DISABLED: 'En este torneo los resultados los carga el organizador.',
+  CHECKIN_DISABLED: 'Este torneo no usa check-in.',
+  CHECKIN_WINDOW: 'El check-in se hace desde 1 hora antes hasta 30 minutos después del horario del partido.',
+  INVALID_ROLE: 'Elegí administrador o árbitro.',
+  LOCATION_REQUIRED: 'Necesitamos tu ubicación para el check-in.',
+  NOT_TEAM_ADMIN: 'Solo el capitán, el subcapitán o el DT puede hacer el check-in.',
+  PLAYER_NOT_FOUND: 'No encontramos ese jugador en la división.',
+  PLAYER_NOT_IN_TEAM: 'Solo podés cargar goles y tarjetas de jugadores de tu equipo.',
+  PROPOSAL_NOT_FOUND: 'Esa carga ya no está: actualizá la pantalla.',
+  REPLACEMENT_HAS_MATCHES: 'El equipo de reemplazo ya tiene partidos en esta división.',
+  REPLACEMENT_INVALID: 'Elegí un equipo anotado en esta división para reemplazarlo.',
+  REPLACEMENT_REQUIRED: 'Elegí el equipo que lo reemplaza.',
+  TOO_FAR: 'Estás lejos de la cancha: el check-in se hace desde la cancha.',
+  USER_NOT_FOUND: 'No encontramos un usuario con ese nombre.',
+  BRACKET_HAS_RESULTS: 'La llave ya tiene resultados cargados: no se puede volver a armar.',
+  BRACKET_MATCH: 'Los partidos de la llave no se borran sueltos: si hay que rehacerla, volvé a armar la llave.',
+  BRACKET_LOCKED: 'El partido siguiente de la llave ya se jugó: corregí primero ese resultado.',
   ALREADY_FINISHED: 'Ese partido ya tiene resultado. Si hay que cambiarlo, usá «Corregir».',
   CATEGORY_MISMATCH: 'El equipo no es de la categoría de esta división.',
   DIVISION_NOT_FOUND: 'No encontramos esa división.',
   ENTRY_NOT_FOUND: 'No encontramos esa inscripción.',
   ENTRY_NOT_PENDING: 'Esa inscripción ya se respondió.',
+  DUPLICATE_TEAM: 'Un equipo aparece dos veces en la llave.',
   FIXTURE_HAS_RESULTS: 'El fixture ya tiene resultados cargados: no se puede volver a generar.',
   GOALS_MISMATCH: 'Los goles de los jugadores suman más que el resultado.',
   INVALID_LEGS: 'Elegí una o dos ruedas.',
   INVALID_MINUTES: 'La duración del partido tiene que estar entre 20 y 240 minutos.',
+  INVALID_BRACKET_SIZE: 'La llave tiene que ser de 2, 4, 8, 16 o 32 lugares.',
+  INVALID_SPLIT_ROUND: 'Elegí una ronda anterior a la final para partir en Oro y Plata.',
   INVALID_CODE: 'Ese código no corresponde a ningún torneo.',
   INVALID_SCORE: 'El resultado no es válido.',
   INVALID_TRANSITION: 'El torneo no puede pasar a ese estado.',
@@ -163,6 +281,7 @@ export const TOURNAMENT_ERROR_MESSAGES: Record<string, string> = {
   MATCH_CANCELLED: 'Ese partido está anulado.',
   MATCH_HAS_RESULT: 'Ese partido ya tiene resultado.',
   MATCH_NOT_FOUND: 'No encontramos ese partido.',
+  MATCH_NOT_STARTED: 'El resultado se carga cuando empieza el partido.',
   NOT_ALLOWED: 'Este torneo no está disponible.',
   NOT_CAPTAIN: 'Solo el capitán puede hacer esto.',
   NOT_ENOUGH_TEAMS: 'Hacen falta al menos 2 equipos por zona para armar el fixture.',
@@ -172,9 +291,15 @@ export const TOURNAMENT_ERROR_MESSAGES: Record<string, string> = {
   NO_WEEKDAYS: 'Elegí al menos un día de la semana.',
   ONE_MVP: 'Elegí un solo jugador del partido.',
   OWN_TEAM_MATCH: 'No podés cargar resultados de un partido de tu propio equipo.',
+  PENALTIES_REQUIRED: 'En la llave un empate se define por penales: cargá los penales de cada equipo (no pueden empatar).',
+  PLATA_REQUIRED: 'Elegí los equipos de la Copa de Plata.',
   PLAYER_HAS_EVENTS: 'Ese jugador ya tiene goles o tarjetas cargados: no se puede quitar.',
   PLAYER_NOT_IN_MATCH: 'Uno de los jugadores no es de los equipos del partido.',
+  QUALIFY_NOT_SET: 'Definí cuántos equipos clasifican por zona antes de armar la llave.',
   SAME_TEAM: 'Un equipo no puede jugar contra sí mismo.',
+  SPLIT_NEEDS_FULL_BRACKET: 'Para partir en Oro y Plata la llave tiene que estar completa (sin pases directos).',
+  STAGE_NOT_FINISHED: 'Todavía hay partidos de la fase anterior sin resultado.',
+  STAGE_NOT_FOUND: 'No encontramos esa fase.',
   STAGE_NOT_LEAGUE: 'Esta fase no es de liga.',
   TEAM_NOT_IN_DIVISION: 'El equipo no está anotado en esta división.',
   VENUE_REQUIRED: 'Elegí al menos una cancha.',

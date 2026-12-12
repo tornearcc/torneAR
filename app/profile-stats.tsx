@@ -18,6 +18,7 @@ import { StatsOverview } from '@/components/profile-stats/StatsOverview';
 import { RecentMatchesSection } from '@/components/profile-stats/RecentMatchesSection';
 import { BadgesSection } from '@/components/profile-stats/BadgesSection';
 import { TeamsSection } from '@/components/profile-stats/TeamsSection';
+import { ProfileTournamentsSection } from '@/components/tournaments/ProfileTournamentsSection';
 import { CareerTimeline } from '@/components/profile/CareerTimeline';
 
 export default function ProfileStatsScreen() {
@@ -142,6 +143,7 @@ export default function ProfileStatsScreen() {
         <StatsOverview stats={viewData.stats} />
         <RecentMatchesSection matches={viewData.recentMatches} isOwnProfile={isOwnProfile} />
         <BadgesSection badges={viewData.badges} />
+        <ProfileTournamentsSection profileId={profileId} />
         <TeamsSection teams={viewData.teams} />
         {/* Misma seccion que en la tab de Perfil: la trayectoria es publica y
             faltaba justo en la pantalla a la que se llega desde el rival. */}

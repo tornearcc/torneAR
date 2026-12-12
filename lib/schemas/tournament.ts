@@ -44,6 +44,12 @@ export const tournamentDivisionSchema = z.object({
   tiebreakers: z.array(z.string()),
   counts_for_ranking: z.boolean(),
   min_roster: z.number().nullable(),
+  result_mode: z.enum(['STAFF', 'CAPITANES']).default('STAFF'),
+  checkin_required: z.boolean().default(false),
+  /** Cada cuántas amarillas se cumple una fecha. null = apagado. */
+  yellow_limit: z.number().nullable().default(5),
+  red_suspension: z.number().default(1),
+  double_yellow_suspension: z.number().default(1),
   team_count: z.number(),
   stages: z.array(tournamentStageSchema),
 });
@@ -95,7 +101,29 @@ export const tournamentMatchEventSchema = z.object({
   quantity: z.number(),
 });
 
+/** Lo que la ficha del partido le habilita a quien la mira (etapa 3). */
+export const matchControlSchema = z.object({
+  result_mode: z.enum(['STAFF', 'CAPITANES']),
+  checkin_required: z.boolean(),
+  my_captain_side: z.enum(['A', 'B']).nullable(),
+  my_checkin_side: z.enum(['A', 'B']).nullable(),
+  proposal_count: z.number(),
+  my_proposal: z.boolean(),
+  checkins: z.array(z.enum(['A', 'B'])),
+});
+export type MatchControl = z.infer<typeof matchControlSchema>;
+export const NO_MATCH_CONTROL: MatchControl = {
+  result_mode: 'STAFF',
+  checkin_required: false,
+  my_captain_side: null,
+  my_checkin_side: null,
+  proposal_count: 0,
+  my_proposal: false,
+  checkins: [],
+};
+
 export const tournamentMatchDetailSchema = z.object({
+  control: matchControlSchema.optional(),
   match: z.object({
     id: z.string(),
     tournament_id: z.string(),
@@ -107,11 +135,82 @@ export const tournamentMatchDetailSchema = z.object({
     venue_name: z.string().nullable(),
     goals_a: z.number().nullable(),
     goals_b: z.number().nullable(),
+    penalties_a: z.number().nullable().optional(),
+    penalties_b: z.number().nullable().optional(),
+    stage_kind: z.enum(STAGE_KINDS).nullable().optional(),
+    round_name: z.string().nullable().optional(),
+    tournament_name: z.string().nullable().optional(),
+    tournament_shield: z.string().nullable().optional(),
+    division_name: z.string().nullable().optional(),
   }),
   teams: z.array(tournamentMatchTeamSchema),
   events: z.array(tournamentMatchEventSchema).nullable().transform((v) => v ?? []),
   can_load: z.boolean(),
 });
+
+// ── Llave ────────────────────────────────────────────────────────────────
+
+export const BRACKET_NAMES = ['PRINCIPAL', 'ORO', 'PLATA'] as const;
+
+const bracketTeamSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  shield_url: z.string().nullable(),
+  label: z.string().nullable(),
+});
+
+export const bracketSlotSchema = z.object({
+  slot: z.number(),
+  match_id: z.string().nullable(),
+  status: z.string().nullable(),
+  scheduled_at: z.string().nullable(),
+  team_a: bracketTeamSchema.nullable(),
+  team_b: bracketTeamSchema.nullable(),
+  goals_a: z.number().nullable(),
+  goals_b: z.number().nullable(),
+  penalties_a: z.number().nullable(),
+  penalties_b: z.number().nullable(),
+  winner: z.enum(['A', 'B']).nullable(),
+});
+
+export const bracketRoundSchema = z.object({
+  number: z.number(),
+  name: z.string(),
+  is_third_place: z.boolean(),
+  slots: z.array(bracketSlotSchema).nullable().transform((v) => v ?? []),
+});
+
+export const divisionBracketSchema = z
+  .object({
+    stage_id: z.string(),
+    third_place: z.boolean(),
+    split_after_round: z.number().nullable(),
+    brackets: z.array(
+      z.object({
+        bracket: z.enum(BRACKET_NAMES),
+        champion: z.object({ team_id: z.string(), name: z.string(), shield_url: z.string().nullable() }).nullable(),
+        rounds: z.array(bracketRoundSchema).nullable().transform((v) => v ?? []),
+      })
+    ),
+  })
+  .nullable();
+
+const proposalSlotSchema = z.object({ team_id: z.string(), team_name: z.string(), label: z.string() }).nullable();
+
+export const bracketProposalSchema = z.object({
+  size: z.number(),
+  slots: z.array(proposalSlotSchema),
+  plata: z.array(proposalSlotSchema).optional(),
+  third_place: z.boolean(),
+  split: z.boolean(),
+  split_after_round: z.number(),
+});
+
+export type DivisionBracket = NonNullable<z.infer<typeof divisionBracketSchema>>;
+export type BracketRound = z.infer<typeof bracketRoundSchema>;
+export type BracketSlot = z.infer<typeof bracketSlotSchema>;
+export type BracketProposal = z.infer<typeof bracketProposalSchema>;
+export type BracketProposalSlot = z.infer<typeof proposalSlotSchema>;
 
 /** Lo que devuelve `find_tournament_by_code` (anotarse con código). */
 export const tournamentByCodeSchema = z.object({
@@ -130,9 +229,78 @@ export type TournamentByCode = z.infer<typeof tournamentByCodeSchema>;
 export type TournamentDetail = z.infer<typeof tournamentDetailSchema>;
 export type TournamentInfo = z.infer<typeof tournamentInfoSchema>;
 export type TournamentDivision = z.infer<typeof tournamentDivisionSchema>;
+
+/** Una carga de capitán (get_match_proposals). */
+export const matchProposalSchema = z.object({
+  team_id: z.string(),
+  team_name: z.string(),
+  submitted_by_name: z.string().nullable(),
+  goals_a: z.number(),
+  goals_b: z.number(),
+  wo: z.enum(['A', 'B']).nullable(),
+  penalties_a: z.number().nullable(),
+  penalties_b: z.number().nullable(),
+  events: z.array(
+    z.object({
+      player_id: z.string(),
+      player_name: z.string(),
+      kind: z.enum(['JUGO', 'GOL', 'AMARILLA', 'ROJA', 'MVP']),
+      quantity: z.number(),
+    })
+  ),
+  created_at: z.string(),
+});
+export type MatchProposal = z.infer<typeof matchProposalSchema>;
 export type TournamentStage = z.infer<typeof tournamentStageSchema>;
 export type TournamentMatchDetail = z.infer<typeof tournamentMatchDetailSchema>;
 export type TournamentMatchTeam = z.infer<typeof tournamentMatchTeamSchema>;
 export type TournamentMatchPlayer = z.infer<typeof tournamentMatchPlayerSchema>;
 export type TournamentStatus = (typeof TOURNAMENT_STATUSES)[number];
 export type StaffRole = (typeof STAFF_ROLES)[number];
+
+// ── Etapa 4: ficha del equipo en el torneo y reclamos ──────────────────────
+export const tournamentEntryPlayerSchema = z.object({
+  player_id: z.string(),
+  display_name: z.string(),
+  shirt_number: z.number().nullable(),
+  linked: z.boolean(),
+  username: z.string().nullable(),
+  goals: z.number(),
+  mvps: z.number(),
+});
+
+export const tournamentPlayerClaimSchema = z.object({
+  claim_id: z.string(),
+  player_id: z.string(),
+  player_name: z.string(),
+  profile_id: z.string(),
+  username: z.string().nullable(),
+  full_name: z.string().nullable(),
+  avatar_url: z.string().nullable(),
+  created_at: z.string(),
+});
+
+export const tournamentEntryDetailSchema = z.object({
+  entry_id: z.string(),
+  tournament_id: z.string(),
+  division_id: z.string(),
+  group_label: z.string().nullable(),
+  status: z.string(),
+  team: z.object({ id: z.string(), name: z.string(), shield_url: z.string().nullable(), tournament_only: z.boolean() }),
+  claim_code: z.string().nullable(),
+  can_manage: z.boolean(),
+  is_member: z.boolean(),
+  my_player_id: z.string().nullable(),
+  my_pending_player_id: z.string().nullable(),
+  players: z.array(tournamentEntryPlayerSchema),
+  claims: z.array(tournamentPlayerClaimSchema),
+});
+export type TournamentEntryDetail = z.infer<typeof tournamentEntryDetailSchema>;
+export type TournamentPlayerClaim = z.infer<typeof tournamentPlayerClaimSchema>;
+
+export const teamByClaimCodeSchema = z.object({
+  team: z.object({ id: z.string(), name: z.string(), shield_url: z.string().nullable() }),
+  tournaments: z.array(z.object({ id: z.string(), name: z.string(), shield_url: z.string().nullable(), division: z.string() })),
+  players: z.array(z.object({ player_id: z.string(), display_name: z.string(), shirt_number: z.number().nullable() })),
+});
+export type TeamByClaimCode = z.infer<typeof teamByClaimCodeSchema>;
