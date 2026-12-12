@@ -43,6 +43,9 @@ declare
   v_m public.matches%rowtype;
   v_silent boolean;
   v_bracket boolean;
+  -- Quien llama puede tener los avisos ya silenciados (una baja con varios WO):
+  -- al terminar se deja como estaba.
+  v_prev text := coalesce(current_setting('tornear.silent_match_notifications', true), 'off');
 begin
   select * into v_m from public.matches where id = p_match_id;
   if v_m.status in ('FINALIZADO','WO_A','WO_B','EN_DISPUTA') then raise exception 'ALREADY_FINISHED'; end if;
@@ -63,7 +66,7 @@ begin
           coalesce(p_payload, '{}'::jsonb) || jsonb_build_object('goals_a', p_goals_a, 'goals_b', p_goals_b, 'wo', p_wo,
             'events', p_events, 'penalties_a', p_penalties_a, 'penalties_b', p_penalties_b),
           p_actor);
-  perform set_config('tornear.silent_match_notifications', 'off', true);
+  perform set_config('tornear.silent_match_notifications', case when v_prev = 'on' then 'on' else 'off' end, true);
 end;
 $$;
 
