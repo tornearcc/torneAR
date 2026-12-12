@@ -258,6 +258,8 @@ begin
     from matches mt join tournament_rounds r on r.id = mt.round_id
    where mt.division_id = v_d and r.number = 4
      and '0c7d0000-0000-0000-0000-000000000001' in (mt.team_a_id, mt.team_b_id);
+  -- La fecha 4 ya se jugó (hace 2 horas): el capitán recién puede cargar cuando empieza.
+  update matches set scheduled_at = now() - interval '2 hours' where id = v_m;
   perform set_config('request.jwt.claims', '{"sub":"0a7d0000-0000-0000-0000-000000000002","role":"authenticated"}', true);
   perform public.propose_tournament_result(v_m, 2, 1);
   perform set_config('request.jwt.claims', null, true);
