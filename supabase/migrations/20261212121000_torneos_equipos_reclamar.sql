@@ -209,7 +209,7 @@ begin
   if public.current_profile_id() is null then raise exception 'NOT_AUTHENTICATED'; end if;
   select * into v_team from public.teams
    where claim_code = upper(btrim(p_code)) and tournament_only;
-  if v_team.id is null then raise exception 'INVALID_CODE'; end if;
+  if v_team.id is null then raise exception 'INVALID_CLAIM_CODE'; end if;
   return jsonb_build_object(
     'team', jsonb_build_object('id', v_team.id, 'name', v_team.name, 'shield_url', v_team.shield_url),
     'tournaments', coalesce((
@@ -242,7 +242,7 @@ begin
   select * into v_team from public.teams
    where claim_code = upper(btrim(p_code)) and tournament_only
    for update;
-  if v_team.id is null then raise exception 'INVALID_CODE'; end if;
+  if v_team.id is null then raise exception 'INVALID_CLAIM_CODE'; end if;
 
   if p_player_id is not null then
     update public.tournament_players p set profile_id = v_me

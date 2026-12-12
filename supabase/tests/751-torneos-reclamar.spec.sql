@@ -44,7 +44,7 @@ select is(public.get_tournament_entry((select id from t_ids where k = 'e'))->>'c
 
 select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000011');
 select is(public.get_tournament_entry((select id from t_ids where k = 'e'))->>'claim_code', null, 'R-5 el público no ve el código');
-select throws_ok('select public.find_team_by_claim_code(''ZZZZZZZZ'')', 'INVALID_CODE', 'R-6 un código inválido no encuentra nada');
+select throws_ok('select public.find_team_by_claim_code(''ZZZZZZZZ'')', 'INVALID_CLAIM_CODE', 'R-6 un código inválido no encuentra nada');
 select is(jsonb_array_length(public.find_team_by_claim_code(lower((select v from t_txt where k = 'code')))->'players'), 3,
   'R-7 con el código ve el plantel para elegir quién es (sin importar mayúsculas)');
 select public.claim_tournament_team((select v from t_txt where k = 'code'), (select id from t_ids where k = 'juan'));
