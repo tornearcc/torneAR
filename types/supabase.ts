@@ -3530,6 +3530,7 @@ export type Database = {
           checkin_required: boolean
           counts_for_ranking: boolean
           created_at: string
+          double_yellow_suspension: number
           format: Database["public"]["Enums"]["team_format"]
           id: string
           min_roster: number | null
@@ -3549,6 +3550,7 @@ export type Database = {
           checkin_required?: boolean
           counts_for_ranking?: boolean
           created_at?: string
+          double_yellow_suspension?: number
           format: Database["public"]["Enums"]["team_format"]
           id?: string
           min_roster?: number | null
@@ -3568,6 +3570,7 @@ export type Database = {
           checkin_required?: boolean
           counts_for_ranking?: boolean
           created_at?: string
+          double_yellow_suspension?: number
           format?: Database["public"]["Enums"]["team_format"]
           id?: string
           min_roster?: number | null
@@ -4120,6 +4123,79 @@ export type Database = {
             columns: ["stage_id"]
             isOneToOne: false
             referencedRelation: "tournament_stages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tournament_sanction_overrides: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          division_id: string
+          matches: number
+          player_id: string
+          reason: string
+          source_match_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          division_id: string
+          matches: number
+          player_id: string
+          reason: string
+          source_match_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          division_id?: string
+          matches?: number
+          player_id?: string
+          reason?: string
+          source_match_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tournament_sanction_overrides_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_sanction_overrides_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_sanction_overrides_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "v_player_stats"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "tournament_sanction_overrides_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "tournament_divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_sanction_overrides_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "tournament_players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_sanction_overrides_source_match_id_fkey"
+            columns: ["source_match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
             referencedColumns: ["id"]
           },
         ]
@@ -6518,6 +6594,10 @@ export type Database = {
       set_ambassador_payout_alias: {
         Args: { p_alias: string }
         Returns: string
+      }
+      set_auto_sanction_matches: {
+        Args: { p_matches: number; p_sanction_id: string }
+        Returns: undefined
       }
       set_entry_group: {
         Args: { p_entry_id: string; p_group_label: string }

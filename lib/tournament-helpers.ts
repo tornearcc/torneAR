@@ -227,7 +227,10 @@ export function bracketLabel(bracket: BracketName): string {
 export const TOURNAMENT_ERROR_MESSAGES: Record<string, string> = {
   ALREADY_ENTERED: 'Ese equipo ya está anotado en esta división.',
   ALREADY_STAFF: 'Esa persona ya está en el equipo de trabajo.',
-  AUTO_SANCTION: 'Las sanciones automáticas no se borran: corregí las tarjetas del partido.',
+  AUTO_SANCTION: 'Las sanciones automáticas no se borran: cambiá sus fechas o corregí las tarjetas del partido.',
+  NOT_AUTO_SANCTION: 'Solo se ajustan las fechas de las sanciones automáticas.',
+  INVALID_MATCHES: 'Elegí una cantidad de fechas válida.',
+  SANCTION_NOT_FOUND: 'Esa sanción ya no existe.',
   BOTH_TEAMS: 'Sos capitán de los dos equipos: este resultado lo tiene que cargar el organizador.',
   CANNOT_REMOVE_OWNER: 'Al organizador no se lo puede sacar del torneo.',
   CAPTAINS_DISABLED: 'En este torneo los resultados los carga el organizador.',

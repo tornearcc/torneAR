@@ -33,13 +33,15 @@ export function ControlRulesCard({ tournamentId, division, editable, onChanged, 
   const [checkin, setCheckin] = useState(division.checkin_required);
   const [yellow, setYellow] = useState(division.yellow_limit === null ? 'OFF' : String(division.yellow_limit));
   const [red, setRed] = useState(String(division.red_suspension));
+  const [double, setDouble] = useState(String(division.double_yellow_suspension));
   const [saving, setSaving] = useState(false);
 
   const dirty =
     mode !== division.result_mode ||
     checkin !== division.checkin_required ||
     yellow !== (division.yellow_limit === null ? 'OFF' : String(division.yellow_limit)) ||
-    red !== String(division.red_suspension);
+    red !== String(division.red_suspension) ||
+    double !== String(division.double_yellow_suspension);
 
   const save = async () => {
     setSaving(true);
@@ -52,6 +54,7 @@ export function ControlRulesCard({ tournamentId, division, editable, onChanged, 
       checkin_required: checkin,
       yellow_limit: yellow === 'OFF' ? null : Number(yellow),
       red_suspension: Number(red),
+      double_yellow_suspension: Number(double),
     });
     setSaving(false);
     if (r.error !== null) showError(r.error);
@@ -86,6 +89,11 @@ export function ControlRulesCard({ tournamentId, division, editable, onChanged, 
       <ChipGroup options={YELLOW_OPTIONS} value={yellow} onChange={setYellow} disabled={!editable} />
       <Text className="font-uiBold text-[13px] text-neutral-on-surface">Roja directa</Text>
       <ChipGroup options={RED_OPTIONS} value={red} onChange={setRed} disabled={!editable} />
+      <Text className="font-uiBold text-[13px] text-neutral-on-surface">Roja por doble amarilla</Text>
+      <Text className="font-ui text-[12px] text-neutral-on-surface-variant">
+        Se carga como 2 amarillas y 1 roja en el mismo partido. Esas amarillas no se acumulan.
+      </Text>
+      <ChipGroup options={RED_OPTIONS} value={double} onChange={setDouble} disabled={!editable} />
       {editable && dirty ? <PrimaryButton label="Guardar reglas" loading={saving} onPress={() => void save()} /> : null}
     </View>
   );

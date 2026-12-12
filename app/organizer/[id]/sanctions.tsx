@@ -10,6 +10,7 @@ import { useCustomAlert } from '@/hooks/useCustomAlert';
 import {
   addTournamentSanction,
   deleteTournamentSanction,
+  setAutoSanctionMatches,
   getDivisionEntries,
   getDivisionSanctions,
   getEntryPlayers,
@@ -41,6 +42,8 @@ export default function SanctionsScreen() {
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState<DivisionSanctionRow | null>(null);
+  const [adjusting, setAdjusting] = useState<DivisionSanctionRow | null>(null);
+  const [adjustValue, setAdjustValue] = useState('1');
 
   const showError = useCallback((m: string) => showAlert('No se pudo', m, undefined, 'error'), [showAlert]);
 
@@ -138,6 +141,39 @@ export default function SanctionsScreen() {
           </View>
         )}
 
+        {adjusting ? (
+          <View className="gap-3 rounded-2xl bg-surface-container p-4">
+            <SectionLabel>{`Fechas para ${adjusting.player_name ?? adjusting.team_name}`}</SectionLabel>
+            <Text className="font-ui text-[13px] text-neutral-on-surface-variant">
+              {`${adjusting.reason ?? 'Sanción automática'}. «Sin sanción» la saca. El cambio se mantiene aunque se corrija el partido.`}
+            </Text>
+            <ChipGroup
+              options={[
+                { value: '0', label: 'Sin sanción' },
+                { value: '1', label: '1' },
+                { value: '2', label: '2' },
+                { value: '3', label: '3' },
+                { value: '4', label: '4' },
+                { value: '5', label: '5' },
+              ]}
+              value={adjustValue}
+              onChange={setAdjustValue}
+            />
+            <PrimaryButton
+              label="Guardar"
+              loading={busy}
+              onPress={async () => {
+                setBusy(true);
+                const r = await setAutoSanctionMatches(adjusting.id, Number(adjustValue));
+                setBusy(false);
+                if (r.error !== null) return showError(r.error);
+                setAdjusting(null);
+                await load();
+              }}
+            />
+            <PrimaryButton variant="outline" label="Cancelar" onPress={() => setAdjusting(null)} />
+          </View>
+        ) : null}
         <View className="gap-2">
           <SectionLabel>{`Todas (${rows.length})`}</SectionLabel>
           {rows.length === 0 ? (
@@ -158,6 +194,19 @@ export default function SanctionsScreen() {
                   {r.reason ? <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={2}>{r.reason}</Text> : null}
                 </View>
                 <Badge label={r.source === 'AUTO' ? 'Automática' : 'Manual'} tone={r.source === 'AUTO' ? 'info' : 'muted'} />
+                {canEdit && r.source === 'AUTO' && r.kind === 'SUSPENSION' ? (
+                  <TouchableOpacity
+                    onPress={() => {
+                      setAdjusting(r);
+                      setAdjustValue(String(r.matches ?? 1));
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Cambiar las fechas"
+                    className="h-11 w-11 items-center justify-center rounded-xl bg-surface-high"
+                  >
+                    <AppIcon name="pencil-outline" size={20} color="#8CCDFF" />
+                  </TouchableOpacity>
+                ) : null}
                 {canEdit && r.source === 'MANUAL' && r.kind !== 'EXPULSION' ? (
                   <TouchableOpacity
                     onPress={() => setRemoving(r)}

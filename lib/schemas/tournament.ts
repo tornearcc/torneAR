@@ -49,6 +49,7 @@ export const tournamentDivisionSchema = z.object({
   /** Cada cuántas amarillas se cumple una fecha. null = apagado. */
   yellow_limit: z.number().nullable().default(5),
   red_suspension: z.number().default(1),
+  double_yellow_suspension: z.number().default(1),
   team_count: z.number(),
   stages: z.array(tournamentStageSchema),
 });

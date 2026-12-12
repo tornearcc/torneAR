@@ -65,6 +65,7 @@ export interface DivisionInput {
   /** null = sin suspensión por amarillas. */
   yellow_limit?: number | null;
   red_suspension?: number;
+  double_yellow_suspension?: number;
 }
 
 /** Campos que acepta `update_tournament` (cualquier otro levanta INVALID_FIELD). */
@@ -364,6 +365,10 @@ export const addTournamentSanction = (input: SanctionInput) =>
       p_reason: input.reason as string,
     })
   );
+
+/** Cambia las fechas de una sanción automática (0 = la saca); sobrevive al recálculo. */
+export const setAutoSanctionMatches = (sanctionId: string, matches: number) =>
+  run<null>('set_auto_sanction_matches', supabase.rpc('set_auto_sanction_matches', { p_sanction_id: sanctionId, p_matches: matches }));
 
 export const deleteTournamentSanction = (sanctionId: string) =>
   run<null>('delete_tournament_sanction', supabase.rpc('delete_tournament_sanction', { p_sanction_id: sanctionId }));
