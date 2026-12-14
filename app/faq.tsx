@@ -4,7 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { SecondaryHeader } from '@/components/ui/SecondaryHeader';
 import { FaqAccordion } from '@/components/faq/FaqAccordion';
-import { FAQ_CATEGORIES } from '@/components/faq/faqContent';
+import { FAQ_CATEGORIES, TOURNAMENTS_FAQ_ID } from '@/components/faq/faqContent';
+import { useTournamentsAccess } from '@/hooks/useTournamentsAccess';
 
 /**
  * "Reglas del Juego" — la cara visible de `docs/TRANSPARENCY_GUIDE.md`.
@@ -19,6 +20,8 @@ import { FAQ_CATEGORIES } from '@/components/faq/faqContent';
  */
 export default function FaqScreen() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const { canSee: canSeeTournaments } = useTournamentsAccess();
+  const categories = FAQ_CATEGORIES.filter((c) => c.id !== TOURNAMENTS_FAQ_ID || canSeeTournaments);
 
   const handleToggle = useCallback((id: string) => {
     setExpandedId((current) => (current === id ? null : id));
@@ -53,7 +56,7 @@ export default function FaqScreen() {
         </View>
 
         <View className="mt-5">
-          {FAQ_CATEGORIES.map((category) => (
+          {categories.map((category) => (
             <FaqAccordion
               key={category.id}
               category={category}
