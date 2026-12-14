@@ -303,6 +303,7 @@ export const TOURNAMENT_ERROR_MESSAGES: Record<string, string> = {
   STAGE_NOT_FOUND: 'No encontramos esa fase.',
   STAGE_NOT_LEAGUE: 'Esta fase no es de liga.',
   TEAM_NOT_IN_DIVISION: 'El equipo no está anotado en esta división.',
+  TOURNAMENT_CANCELLED: 'El torneo está cancelado: sus partidos ya no se pueden cambiar.',
   VENUE_REQUIRED: 'Elegí al menos una cancha.',
 };
 

@@ -31,6 +31,7 @@ import { FixtureList } from '@/components/tournaments/FixtureList';
 import { LiveStrip } from '@/components/tournaments/LiveStrip';
 import { BracketView } from '@/components/tournaments/BracketView';
 import { ShareTournamentButton } from '@/components/tournaments/ShareTournamentButton';
+import { ShareLinkButton } from '@/components/tournaments/ShareLinkButton';
 import { bracketShareContent, fixtureRoundShareContent, standingsShareContent } from '@/lib/tournament-share';
 import { StandingsTable } from '@/components/tournaments/StandingsTable';
 import { ScorersList } from '@/components/tournaments/ScorersList';
@@ -263,6 +264,8 @@ export default function TournamentScreen() {
           </View>
         ) : null}
 
+        {t.status === 'BORRADOR' || t.status === 'CANCELADO' ? null : <ShareLinkButton id={t.id} name={t.name} />}
+
         <LiveStrip rows={live} onPressMatch={(matchId) => router.push(`/tournament/match/${matchId}`)} />
 
         <DivisionSelector divisions={detail.divisions} active={divisionId ?? ''} onChange={onChangeDivision} />
@@ -338,10 +341,10 @@ function EntriesList({ entries }: { entries: DivisionEntryRow[] }) {
           >
             <TeamShield shieldUrl={resolveShieldUrl(e.shield_url)} size={36} name={e.team_name} />
             <View className="flex-1">
-              <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={1}>
+              <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>
                 {e.team_name}
               </Text>
-              <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={1}>
+              <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={2}>
                 {[e.group_label ? `Zona ${e.group_label}` : null, `${e.player_count} jugadores`, canOpen ? 'En TorneAR' : null]
                   .filter(Boolean)
                   .join(' · ')}

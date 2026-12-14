@@ -131,6 +131,11 @@ export function getGenericSupabaseErrorMessage(
     return 'No hay conexion con el servidor. Verifica internet e intentalo nuevamente.';
   }
 
+  // Partido de torneo tocado por el flujo común (20261214160000).
+  if (msg.includes('tournament_match:')) {
+    return 'Este partido es de un torneo: lo maneja el organizador.';
+  }
+
   // Storage: la foto supera el límite del bucket.
   if (msg.includes('exceeded the maximum allowed size')) {
     return 'La imagen es muy pesada. Elegí una más liviana.';

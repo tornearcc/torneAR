@@ -170,8 +170,8 @@ export default function CreateTournamentScreen() {
                       >
                         <AppIcon name="map-marker-outline" size={18} color={selected ? '#53E076' : '#869585'} />
                         <View className="flex-1">
-                          <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={1}>{v.name}</Text>
-                          {v.address ? <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={1}>{v.address}</Text> : null}
+                          <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>{v.name}</Text>
+                          {v.address ? <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={2}>{v.address}</Text> : null}
                         </View>
                         {selected ? <AppIcon name="check" size={18} color="#53E076" /> : null}
                       </TouchableOpacity>

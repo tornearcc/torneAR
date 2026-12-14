@@ -58,7 +58,7 @@ export function TeamTournamentsSection({ teamId }: { teamId: string }) {
         >
           <TeamShield shieldUrl={resolveShieldUrl(r.shield_url)} size={40} name={r.tournament_name} isMyTeam />
           <View className="flex-1">
-            <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={1}>
+            <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>
               {r.tournament_name}
             </Text>
             <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={2}>

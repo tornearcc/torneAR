@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Modal, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
 import { AppIcon } from '@/components/ui/AppIcon';
+import { buildTournamentJoinMessage } from '@/lib/tournament-link';
 import { TeamShield } from '@/components/ui/TeamShield';
 import { resolveShieldUrl } from '@/lib/supabase-storage';
 import {
@@ -16,6 +17,7 @@ import type { TournamentDivision } from '@/lib/schemas/tournament';
 import { PrimaryButton, SectionLabel, TextField } from '../form';
 
 interface Props {
+  tournamentId: string;
   tournamentName: string;
   joinCode: string | null;
   division: TournamentDivision;
@@ -28,7 +30,7 @@ interface Props {
 const GROUP_LETTERS = 'ABCDEFGH';
 
 /** Panel › Equipos (lámina 5, primera pantalla). */
-export function TeamsTab({ tournamentName, joinCode, division, entries, onChanged, onOpenEntry, showError }: Props) {
+export function TeamsTab({ tournamentId, tournamentName, joinCode, division, entries, onChanged, onOpenEntry, showError }: Props) {
   const [newTeam, setNewTeam] = useState('');
   const [creating, setCreating] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -44,8 +46,8 @@ export function TeamsTab({ tournamentName, joinCode, division, entries, onChange
   const share = () => {
     if (!joinCode) return;
     void Share.share({
-      message: `Anotá tu equipo en «${tournamentName}» desde TorneAR con el código ${joinCode}: tornear://tournament-join?code=${joinCode}`,
-    });
+      message: buildTournamentJoinMessage({ id: tournamentId, name: tournamentName, joinCode }),
+    }).catch(() => undefined);
   };
 
   const create = async () => {
@@ -71,10 +73,10 @@ export function TeamsTab({ tournamentName, joinCode, division, entries, onChange
   return (
     <View className="gap-5">
       {joinCode ? (
-        <View className="flex-row items-center gap-3 rounded-2xl border border-brand-primary/30 bg-surface-container p-3">
-          <View className="flex-1">
+        <View className="flex-row flex-wrap items-center gap-3 rounded-2xl border border-brand-primary/30 bg-surface-container p-3">
+          <View className="min-w-[150px] flex-1">
             <Text className="font-ui text-[11px] uppercase tracking-wider text-neutral-on-surface-variant">Código del torneo</Text>
-            <Text className="font-displayBlack text-[28px] tracking-widest text-brand-primary" selectable>{joinCode}</Text>
+            <Text className="font-displayBlack text-[28px] tracking-widest text-brand-primary" numberOfLines={1} adjustsFontSizeToFit selectable>{joinCode}</Text>
           </View>
           <TouchableOpacity
             onPress={share}
@@ -114,7 +116,7 @@ export function TeamsTab({ tournamentName, joinCode, division, entries, onChange
               <View key={e.entry_id} className="flex-row items-center gap-3 rounded-2xl bg-surface-container p-3">
                 <TeamShield shieldUrl={resolveShieldUrl(e.shield_url)} size={36} name={e.team_name} />
                 <View className="flex-1">
-                  <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={1}>{e.team_name}</Text>
+                  <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>{e.team_name}</Text>
                   <Text className="font-ui text-[12px] text-neutral-on-surface-variant">{e.player_count} jugadores</Text>
                 </View>
                 <TouchableOpacity
@@ -155,14 +157,14 @@ export function TeamsTab({ tournamentName, joinCode, division, entries, onChange
         ) : (
           <View className="overflow-hidden rounded-2xl bg-surface-container">
             {accepted.map((e, i) => (
-              <View key={e.entry_id} className={`min-h-[60px] flex-row items-center gap-2 px-3 py-2 ${i > 0 ? 'border-t border-neutral-outline/10' : ''}`}>
-                <TouchableOpacity onPress={() => onOpenEntry(e)} accessibilityRole="button" className="flex-1 flex-row items-center gap-3">
+              <View key={e.entry_id} className={`min-h-[60px] flex-row flex-wrap items-center gap-2 px-3 py-2 ${i > 0 ? 'border-t border-neutral-outline/10' : ''}`}>
+                <TouchableOpacity onPress={() => onOpenEntry(e)} accessibilityRole="button" className="min-w-[170px] flex-1 flex-row items-center gap-3">
                   <TeamShield shieldUrl={resolveShieldUrl(e.shield_url)} size={34} name={e.team_name} />
                   <View className="flex-1">
-                    <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={1}>{e.team_name}</Text>
+                    <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>{e.team_name}</Text>
                     <Text
                       className={`font-ui text-[12px] ${division.min_roster && e.player_count < division.min_roster ? 'text-warning-tertiary' : 'text-neutral-on-surface-variant'}`}
-                      numberOfLines={1}
+                      numberOfLines={2}
                     >
                       {`${e.player_count} jugadores${e.players_with_account > 0 ? ` · ${e.players_with_account} con cuenta` : ''}${e.tournament_only ? '' : ' · En TorneAR'}`}
                     </Text>
@@ -266,8 +268,8 @@ function InviteSheet({
                 <View key={t.team_id} className="flex-row items-center gap-3 rounded-2xl bg-surface-container p-3">
                   <TeamShield shieldUrl={resolveShieldUrl(t.shield_url)} size={36} name={t.team_name} />
                   <View className="flex-1">
-                    <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={1}>{t.team_name}</Text>
-                    <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={1}>{t.zone}</Text>
+                    <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>{t.team_name}</Text>
+                    <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={2}>{t.zone}</Text>
                   </View>
                   <TouchableOpacity
                     disabled={done}
