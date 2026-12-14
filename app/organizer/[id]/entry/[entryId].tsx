@@ -8,6 +8,7 @@ import { useBottomInset } from '@/hooks/useBottomInset';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
 import {
   addTournamentPlayer,
+  entryDocumentsEnabled,
   getEntryDocuments,
   getEntryPlayers,
   removeTournamentPlayer,
@@ -32,16 +33,18 @@ export default function EntryRosterScreen() {
   const bottomInset = useBottomInset({ gap: 24 });
   const [players, setPlayers] = useState<EntryPlayerRow[] | null>(null);
   const [documents, setDocuments] = useState<Record<string, string>>({});
+  const [usesDocuments, setUsesDocuments] = useState(false);
   const [confirm, setConfirm] = useState<EntryPlayerRow | null>(null);
 
   const showError = useCallback((m: string) => showAlert('No se pudo', m, undefined, 'error'), [showAlert]);
 
   const load = useCallback(async () => {
     if (!entryId) return;
-    const [r, d] = await Promise.all([getEntryPlayers(entryId), getEntryDocuments(entryId)]);
-    const failed = r.error ?? d.error;
+    const [r, d, e] = await Promise.all([getEntryPlayers(entryId), getEntryDocuments(entryId), entryDocumentsEnabled(entryId)]);
+    const failed = r.error ?? d.error ?? e.error;
     if (failed) showError(failed);
     setDocuments(Object.fromEntries((d.data ?? []).map((x) => [x.player_id, x.document])));
+    setUsesDocuments(e.data === true);
     setPlayers(r.data ?? []);
   }, [entryId, showError]);
 
@@ -74,6 +77,7 @@ export default function EntryRosterScreen() {
         <RosterEditor
           players={players}
           documents={documents}
+          usesDocuments={usesDocuments}
           minRoster={min}
           onAdd={async (name, shirt, rawDoc) => {
             const doc = checkDocument(rawDoc);

@@ -4540,6 +4540,7 @@ export type Database = {
       }
       tournaments: {
         Row: {
+          documents_enabled: boolean
           contact: string | null
           created_at: string
           description: string | null
@@ -4560,6 +4561,7 @@ export type Database = {
           zone: string
         }
         Insert: {
+          documents_enabled?: boolean
           contact?: string | null
           created_at?: string
           description?: string | null
@@ -4580,6 +4582,7 @@ export type Database = {
           zone: string
         }
         Update: {
+          documents_enabled?: boolean
           contact?: string | null
           created_at?: string
           description?: string | null
@@ -6037,6 +6040,10 @@ export type Database = {
           team_name: string
           won: number
         }[]
+      }
+      entry_documents_enabled: {
+        Args: { p_entry_id: string }
+        Returns: boolean
       }
       get_entry_documents: {
         Args: { p_entry_id: string }

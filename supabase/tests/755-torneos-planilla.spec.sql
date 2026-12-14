@@ -30,7 +30,7 @@ insert into t_ids select 'liga', id from tournament_stages where division_id = p
 insert into t_ids select 'p04', id from tournament_players where entry_id = pg_temp.i('eA') and profile_id = '0b000000-0000-0000-0000-000000000004';
 insert into tournament_staff (tournament_id, profile_id, role) values (pg_temp.i('t'), '0b000000-0000-0000-0000-000000000005', 'ARBITRO');
 update app_settings set value = 1 where key = 'tournaments_public';
-update tournaments set status = 'EN_CURSO' where id = pg_temp.i('t');
+update tournaments set status = 'EN_CURSO', documents_enabled = true where id = pg_temp.i('t');
 
 select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000010');
 select public.set_entry_group(pg_temp.i('eA'), 'A');
