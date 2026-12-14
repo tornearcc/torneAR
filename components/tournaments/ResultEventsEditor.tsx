@@ -1,4 +1,4 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { AppIcon } from '@/components/ui/AppIcon';
 import type { TournamentMatchTeam } from '@/lib/schemas/tournament';
 import type { ResultForm } from '@/lib/tournament-helpers';
@@ -8,6 +8,8 @@ interface Props {
   team: TournamentMatchTeam;
   form: ResultForm;
   onChange: (next: ResultForm) => void;
+  /** Jugadores suspendidos para este partido: se marcan, no se bloquean. */
+  suspended?: ReadonlySet<string>;
 }
 
 function bump(map: Record<string, number>, id: string, value: number): Record<string, number> {
@@ -21,7 +23,10 @@ function bump(map: Record<string, number>, id: string, value: number): Record<st
  * Plantel de un equipo en la carga de resultados (lámina 6): quién jugó, goles por jugador,
  * tarjetas y MVP. Cargar un gol o una tarjeta marca al jugador como presente.
  */
-export function ResultEventsEditor({ team, form, onChange }: Props) {
+export function ResultEventsEditor({ team, form, onChange, suspended }: Props) {
+  const { width, fontScale } = useWindowDimensions();
+  // Con la letra agrandada el contador le come el lugar al nombre: va en su propia fila.
+  const narrow = width / fontScale < 300;
   const markPlayed = (id: string, f: ResultForm): ResultForm => (f.played.includes(id) ? f : { ...f, played: [...f.played, id] });
 
   if (team.players.length === 0) {
@@ -36,6 +41,15 @@ export function ResultEventsEditor({ team, form, onChange }: Props) {
         const yellow = (form.yellows[p.player_id] ?? 0) > 0;
         const red = (form.reds[p.player_id] ?? 0) > 0;
         const mvp = form.mvpId === p.player_id;
+        const stepper = (
+          <ScoreStepper
+            size="sm"
+            value={goals}
+            label={`Goles de ${p.display_name}`}
+            max={20}
+            onChange={(v) => onChange(markPlayed(p.player_id, { ...form, goals: bump(form.goals, p.player_id, v) }))}
+          />
+        );
         return (
           <View key={p.player_id} className={`rounded-2xl px-3 py-2 ${played ? 'bg-surface-container' : 'bg-surface-container/50'}`}>
             <View className="flex-row items-center gap-2">
@@ -54,18 +68,23 @@ export function ResultEventsEditor({ team, form, onChange }: Props) {
               >
                 <AppIcon name={played ? 'checkbox-marked' : 'checkbox-blank-outline'} size={22} color={played ? '#53E076' : '#869585'} />
               </TouchableOpacity>
-              <Text className="flex-1 font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={1}>
-                {p.shirt_number !== null ? `${p.shirt_number}. ` : ''}
-                {p.display_name}
-              </Text>
-              <ScoreStepper
-                size="sm"
-                value={goals}
-                label={`Goles de ${p.display_name}`}
-                max={20}
-                onChange={(v) => onChange(markPlayed(p.player_id, { ...form, goals: bump(form.goals, p.player_id, v) }))}
-              />
+              <View className="flex-1">
+                <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>
+                  {p.shirt_number !== null ? `${p.shirt_number}. ` : ''}
+                  {p.display_name}
+                </Text>
+                {suspended?.has(p.player_id) ? (
+                  <Text className="font-uiBold text-[11px] uppercase text-danger-error">Suspendido</Text>
+                ) : null}
+              </View>
+              {narrow ? null : stepper}
             </View>
+            {narrow ? (
+              <View className="mt-1 flex-row items-center gap-3 pl-[52px]">
+                <Text className="font-ui text-[13px] text-neutral-on-surface-variant">Goles</Text>
+                {stepper}
+              </View>
+            ) : null}
             <View className="mt-1 flex-row flex-wrap gap-2 pl-[52px]">
               <EventChip
                 label="Amarilla"

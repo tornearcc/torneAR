@@ -1,4 +1,8 @@
 /**
+ * 12/12/2026: se suma el DNI que un organizador puede cargar en el plantel de un
+ * torneo (§3, §4 y §8). Lo respalda la migración 20261212126000 de la app: tabla
+ * aparte, solo staff, y se borra con el jugador o con la cuenta.
+ *
  * Política de Privacidad de torneAR — texto definitivo, vigente desde el
  * 30 de septiembre de 2026. Cambios respecto de la versión del 25 de
  * septiembre: el correo electrónico como dato de registro (§3), la distancia
@@ -50,7 +54,7 @@ import type { LegalSection } from './termsContent';
  * Se muestra bajo el título Y actúa como identificador de versión del
  * documento. Cambiarlo al publicar una versión nueva.
  */
-export const PRIVACY_LAST_UPDATED = '21 de Octubre, 2026';
+export const PRIVACY_LAST_UPDATED = '12 de Diciembre, 2026';
 
 export const PRIVACY_INTRO =
   'En torneAR valoramos y respetamos la privacidad de nuestros usuarios. Esta política describe qué datos recopilamos, para qué los usamos, con quién se comparten y durante cuánto tiempo los conservamos.';
@@ -76,6 +80,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       'Datos opcionales y de uso: Fotografía de perfil (avatar), escudos de equipos, y el contenido que generes (mensajes en chats, reportes).',
       'Datos deportivos e historial: Resultados de partidos, cantidad de goles, reconocimientos (MVP), presencias, historial de equipos y estadísticas de juego.',
       'Datos técnicos: Identificadores internos (UUID) y tokens de notificaciones push (Expo Push Tokens) para enviarte alertas de partidos.',
+      'Datos de torneos: Si un organizador te anota en el plantel de un torneo, puede cargar tu nombre y tu número de camiseta, aunque no tengas cuenta en TorneAR. También puede cargar tu DNI, que es opcional y se usa únicamente para controlar tu identidad con la planilla del partido. Tu DNI lo ven solo el organizador del torneo, las personas que lo ayudan a administrarlo o arbitrarlo y, si hace falta para dar soporte, el equipo de TorneAR. Nunca se muestra en las páginas públicas ni a otros jugadores. El organizador tiene que contar con tu conformidad para cargarlo.',
       'Aclaración importante: TorneAR no solicita ni recopila datos relativos a tu salud, aptitud física o historial médico. Las contraseñas son gestionadas de forma cifrada por nuestro proveedor de autenticación y nunca tenemos acceso a ellas en texto plano.',
     ],
   },
@@ -87,6 +92,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       'Permitirte crear equipos, unirte a ellos y buscar rivales o jugadores en tu zona.',
       'Validar, con el género que declaraste al registrarte, que los equipos de categoría Mixto cumplan la cantidad mínima de jugadores de cada género que exigen las reglas de la plataforma.',
       'Generar y mantener estadísticas deportivas históricas (rankings, historiales de partidos, goleadores).',
+      'Armar los planteles y las planillas de partido de los torneos en los que participás.',
       'Enviarte notificaciones operativas (ej. confirmaciones de partidos o mensajes de tu equipo).',
       'Mantener la seguridad de la plataforma, auditar el comportamiento de los usuarios y prevenir fraudes o abusos.',
     ],
@@ -121,6 +127,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       'Podés solicitar la eliminación de tu cuenta en cualquier momento. Al hacerlo, aplicamos un procedimiento de anonimización irreversible (borrado lógico):',
       'Tus datos personales directos (nombre, username, fecha de nacimiento, género, pie hábil, token de dispositivo) son sobrescritos y eliminados. Tu avatar es borrado de nuestros servidores y el acceso a la cuenta queda bloqueado permanentemente.',
       'Datos que se conservan: Para mantener la integridad de los torneos, el sistema de estadísticas y no afectar a otros jugadores, conservaremos de forma anónima tu historial deportivo (resultados de partidos jugados, goles, MVPs, tu posición preferida en la cancha), los reportes de sistema y los mensajes de chat enviados previamente (los cuales aparecerán a nombre de "Usuario eliminado").',
+      'DNI cargado para un torneo: Se elimina cuando el organizador lo borra o te quita del plantel, y también cuando eliminás tu cuenta, si estaba vinculada a ese plantel. Si no tenés cuenta, podés pedirnos que lo eliminemos escribiendo a tornearcc@gmail.com.',
     ],
   },
   {

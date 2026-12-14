@@ -101,7 +101,7 @@ export async function fetchProfileStatsViewData(profileId: string): Promise<Prof
       .eq('profile_id', profileId)
       .limit(30),
     supabase.rpc(
-      'get_player_badges' as Parameters<typeof supabase.rpc>[0],
+      'get_player_badges',
       { p_profile_id: profileId },
     ),
     supabase

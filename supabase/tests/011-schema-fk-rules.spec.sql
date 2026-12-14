@@ -58,9 +58,16 @@ select set_eq(
       ('ambassador_rewards_team_id_fkey => CASCADE'),
       ('elo_history_team_id_fkey => CASCADE'),
       -- Torneos (20261211162000): la inscripción no tiene sentido sin el equipo.
+      -- La llave guarda el casillero aunque se borre el equipo (queda vacío).
+      ('tournament_bracket_slots_team_a_id_fkey => SET NULL'),
+      ('tournament_bracket_slots_team_b_id_fkey => SET NULL'),
       ('tournament_entries_team_id_fkey => CASCADE'),
       ('tournament_match_events_team_id_fkey => CASCADE'),
       ('tournament_match_ledger_team_id_fkey => CASCADE'),
+      -- Etapa 3: cargas de los capitanes, sanciones y check-in no sirven sin el equipo.
+      ('tournament_result_proposals_team_id_fkey => CASCADE'),
+      ('tournament_sanctions_team_id_fkey => CASCADE'),
+      ('tournament_checkins_team_id_fkey => CASCADE'),
       ('market_player_post_applications_team_id_fkey => CASCADE'),
       ('market_team_posts_team_id_fkey => CASCADE'),
       ('match_dispute_votes_voted_team_id_fkey => CASCADE'),

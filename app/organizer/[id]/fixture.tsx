@@ -30,6 +30,8 @@ import {
 } from '@/lib/tournament-helpers';
 import type { TournamentDetail } from '@/lib/schemas/tournament';
 import { ChipGroup, PrimaryButton, SectionLabel } from '@/components/tournaments/form';
+import { MatchTeamsRow } from '@/components/tournaments/MatchTeamsRow';
+import { PrintRoundButton } from '@/components/tournaments/organizer/PrintRoundButton';
 import { ScrollTabs } from '@/components/tournaments/ScrollTabs';
 
 const WEEKDAYS = [
@@ -117,19 +119,22 @@ export default function OrganizerFixtureScreen() {
   const round = rounds.find((r) => r.roundId === roundId) ?? rounds[0];
   const hasResults = fixture.some((m) => isMatchClosed(m.status) && m.status !== 'CANCELADO');
   const accepted = entries.filter((e) => e.status === 'ACEPTADO');
-  const mode = chosenMode ?? (fixture.length > 0 ? 'edit' : 'auto');
+  // Sin fase de liga (eliminación directa) solo se editan horarios y canchas de la llave.
+  const mode = !stage ? 'edit' : chosenMode ?? (fixture.length > 0 ? 'edit' : 'auto');
+  const isBracketRound = round?.matches[0]?.stage_kind === 'LLAVE';
 
   if (loading) return <GlobalLoader label="Cargando el fixture" />;
-  if (!division || !stage) {
+  if (!division) {
     return (
       <View className="flex-1 bg-surface-base">
         <SecondaryHeader title="Fixture" />
-        <Text className="p-4 font-ui text-neutral-on-surface-variant">Esta división no tiene una fase de liga.</Text>
+        <Text className="p-4 font-ui text-neutral-on-surface-variant">No encontramos esa división.</Text>
       </View>
     );
   }
 
   const generate = async () => {
+    if (!stage) return;
     setGenerating(true);
     const r = await generateLeagueFixture(stage.id, {
       legs: legs === '2' ? 2 : 1,
@@ -173,6 +178,7 @@ export default function OrganizerFixtureScreen() {
     if (!adding?.a || !adding.b) return;
     let targetRound = round?.roundId;
     if (!targetRound) {
+      if (!stage) return;
       const created = await createTournamentRound(stage.id);
       if (created.error !== null) return showError(created.error);
       targetRound = created.data;
@@ -187,15 +193,17 @@ export default function OrganizerFixtureScreen() {
     <View className="flex-1 bg-surface-base">
       <SecondaryHeader title={mode === 'auto' ? 'Armar fixture' : 'Fixture'} subtitle={`${detail?.tournament.name ?? ''} · ${division.name}`} />
       <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 12, paddingBottom: bottomInset, gap: 18 }}>
-        <ScrollTabs
-          variant="pill"
-          tabs={[
-            { key: 'auto', label: 'Automático' },
-            { key: 'edit', label: `Editar (${fixture.length})` },
-          ]}
-          active={mode}
-          onChange={(k) => setMode(k as 'auto' | 'edit')}
-        />
+        {stage ? (
+          <ScrollTabs
+            variant="pill"
+            tabs={[
+              { key: 'auto', label: 'Automático' },
+              { key: 'edit', label: `Editar (${fixture.length})` },
+            ]}
+            active={mode}
+            onChange={(k) => setMode(k as 'auto' | 'edit')}
+          />
+        ) : null}
 
         {mode === 'auto' ? (
           <>
@@ -254,7 +262,7 @@ export default function OrganizerFixtureScreen() {
                         className={`min-h-[48px] flex-row items-center gap-3 rounded-2xl border px-3 ${on ? 'border-brand-primary bg-brand-primary/10' : 'border-transparent bg-surface-container'}`}
                       >
                         <AppIcon name="map-marker-outline" size={18} color={on ? '#53E076' : '#869585'} />
-                        <Text className="flex-1 font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={1}>{v.name}</Text>
+                        <Text className="flex-1 font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>{v.name}</Text>
                         {on ? <AppIcon name="check" size={18} color="#53E076" /> : null}
                       </TouchableOpacity>
                     );
@@ -306,7 +314,7 @@ export default function OrganizerFixtureScreen() {
             {rounds.length > 0 ? (
               <ScrollTabs
                 variant="pill"
-                tabs={rounds.map((r) => ({ key: r.roundId, label: `F${r.number}` }))}
+                tabs={rounds.map((r) => ({ key: r.roundId, label: r.matches[0]?.stage_kind === 'LLAVE' ? r.name : `F${r.number}` }))}
                 active={round?.roundId ?? ''}
                 onChange={setRoundId}
               />
@@ -323,12 +331,12 @@ export default function OrganizerFixtureScreen() {
                   accessibilityRole="button"
                   className="rounded-2xl bg-surface-container px-3 py-2.5"
                 >
-                  <View className="mb-1 flex-row items-center justify-between">
-                    <Text className="font-ui text-[11px] text-neutral-on-surface-variant" numberOfLines={1}>
+                  <View className="mb-1 flex-row items-center gap-2">
+                    <Text className="min-w-0 flex-1 font-ui text-[11px] text-neutral-on-surface-variant" numberOfLines={2}>
                       {[formatMatchDay(m.scheduled_at), m.venue_name, m.group_label ? `Zona ${m.group_label}` : null].filter(Boolean).join(' · ')}
                     </Text>
                     {!isMatchClosed(m.status) ? (
-                      <View className="flex-row items-center gap-1">
+                      <View className="shrink-0 flex-row items-center gap-1">
                         <AppIcon name="pencil-outline" size={13} color="#53E076" />
                         <Text className="font-uiBold text-[12px] text-brand-primary">Editar</Text>
                       </View>
@@ -336,15 +344,20 @@ export default function OrganizerFixtureScreen() {
                       <Text className="font-ui text-[11px] text-neutral-on-surface-variant">Jugado</Text>
                     )}
                   </View>
-                  <View className="flex-row items-center">
-                    <Text className="flex-1 font-uiBold text-[13px] text-neutral-on-surface" numberOfLines={2}>{m.team_a_name}</Text>
-                    <Text className="w-[64px] text-center font-displayBlack text-[18px] text-brand-primary">{formatMatchTime(m.scheduled_at)}</Text>
-                    <Text className="flex-1 text-right font-uiBold text-[13px] text-neutral-on-surface" numberOfLines={2}>{m.team_b_name}</Text>
-                  </View>
+                  <MatchTeamsRow
+                    teamA={{ name: m.team_a_name, shieldUrl: m.team_a_shield }}
+                    teamB={{ name: m.team_b_name, shieldUrl: m.team_b_shield }}
+                    shieldSize={24}
+                  >
+                    <Text className="text-center font-displayBlack text-[18px] text-brand-primary">{formatMatchTime(m.scheduled_at)}</Text>
+                  </MatchTeamsRow>
                 </TouchableOpacity>
               ))}
             </View>
-            <PrimaryButton variant="outline" icon="plus" label="Sumar partido a esta fecha" onPress={() => setAdding({ a: null, b: null })} />
+            {round ? <PrintRoundButton key={round.roundId} matches={round.matches} showError={showError} /> : null}
+            {stage && !isBracketRound ? (
+              <PrimaryButton variant="outline" icon="plus" label="Sumar partido a esta fecha" onPress={() => setAdding({ a: null, b: null })} />
+            ) : null}
           </>
         )}
       </ScrollView>

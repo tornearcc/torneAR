@@ -45,7 +45,11 @@ export class NativeCaptureUnavailableError extends Error {
  * tamaño real de `MatchShareCard` (`SHARE_CARD_WIDTH` x `SHARE_CARD_HEIGHT`),
  * no el tamaño escalado en pantalla.
  */
-export async function captureViewToUri(viewRef: RefObject<View | null>): Promise<string> {
+export async function captureViewToUri(
+  viewRef: RefObject<View | null>,
+  /** Tamaño de salida en píxeles (p. ej. la placa de torneos: 1080 × 1350). Sin esto, el de la vista. */
+  size?: { width: number; height: number },
+): Promise<string> {
   if (!viewRef.current) {
     throw new Error('captureViewToUri: la vista todavía no está montada');
   }
@@ -68,6 +72,7 @@ export async function captureViewToUri(viewRef: RefObject<View | null>): Promise
       format: 'png',
       quality: 1,
       result: 'tmpfile',
+      ...(size ?? {}),
     });
   } catch (error) {
     // Bajo la arquitectura vieja el require SÍ resuelve, pero

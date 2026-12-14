@@ -38,6 +38,14 @@ const UNIVERSAL_LINK_HOST = 'tornear.vercel.app';
 const REFERRAL_UNIVERSAL_LINK_PREFIX = 'i/';
 
 /**
+ * Link de un torneo: `/i/torneo/<id>` (ver `lib/tournament-link.ts`). Lleva un
+ * segmento más que el de referido, así que un usuario que se llame «torneo»
+ * conserva su link.
+ */
+const TOURNAMENT_UNIVERSAL_LINK_PREFIX = 'torneo/';
+const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+/**
  * UTM que `normalizeUniversalLink` reenvía del Universal Link al
  * `tornear://login?...` (Fase 3 de Marketing & Growth: el Content Factory
  * del dashboard etiqueta los links de las tarjetas con esto). Allowlist
@@ -128,6 +136,20 @@ function normalizeUniversalLink(url: string): string {
   const encodedUsername = path.slice(REFERRAL_UNIVERSAL_LINK_PREFIX.length);
   if (!encodedUsername) {
     return url;
+  }
+
+  // Torneo: la ficha o, con el código que comparte el organizador (`?c=`),
+  // «Anotar mi equipo». Las dos son protegidas: sin sesión se difieren. Un id
+  // roto no abre nada.
+  if (encodedUsername.startsWith(TOURNAMENT_UNIVERSAL_LINK_PREFIX)) {
+    const id = encodedUsername.slice(TOURNAMENT_UNIVERSAL_LINK_PREFIX.length);
+    if (!UUID.test(id)) return `${APP_SCHEME}://`;
+    const joinCode = normalizeTeamInviteCode(
+      typeof parsed.queryParams?.c === 'string' ? parsed.queryParams.c : null,
+    );
+    return joinCode
+      ? `${APP_SCHEME}://tournament-join?code=${encodeURIComponent(joinCode)}`
+      : `${APP_SCHEME}://tournament/${id}`;
   }
 
   // Invitación a un equipo (`?e=<código>`, ver `lib/team-invite-link.ts`): va a

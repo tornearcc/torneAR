@@ -29,10 +29,10 @@ export function ScorersList({ rows }: { rows: ScorerRow[] }) {
             <Text className="font-uiBold text-[12px] text-neutral-on-surface-variant">{getInitials(r.display_name)}</Text>
           </View>
           <View className="flex-1">
-            <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={1}>
+            <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>
               {r.display_name}
             </Text>
-            <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={1}>
+            <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={2}>
               {r.team_name}
             </Text>
           </View>

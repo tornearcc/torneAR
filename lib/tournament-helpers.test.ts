@@ -14,6 +14,14 @@ import {
   combineDateAndTime,
   resultFormFromEvents,
   teamGoalSum,
+  needsPenalties,
+  swapBracketSlots,
+  bracketLabel,
+  bracketRoundName,
+  checkinWindow,
+  sanctionText,
+  parseShirtNumber,
+  parseDocument,
   type DivisionFixtureRow,
 } from './tournament-helpers';
 
@@ -37,6 +45,9 @@ function row(partial: Partial<DivisionFixtureRow>): DivisionFixtureRow {
     team_b_name: 'B',
     team_b_shield: '',
     venue_name: 'Cancha',
+    penalties_a: 0,
+    penalties_b: 0,
+    stage_kind: 'LIGA',
     ...partial,
   };
 }
@@ -263,5 +274,117 @@ describe('teamGoalSum', () => {
   it('suma los goles de los jugadores de un equipo', () => {
     expect(teamGoalSum({ p1: 2, p2: 1, x: 5 }, ['p1', 'p2'])).toBe(3);
     expect(teamGoalSum({}, ['p1'])).toBe(0);
+  });
+});
+
+describe('llave', () => {
+  it('needsPenalties solo en un empate de llave sin WO', () => {
+    expect(needsPenalties('LLAVE', 2, 2, null)).toBe(true);
+    expect(needsPenalties('LIGA', 2, 2, null)).toBe(false);
+    expect(needsPenalties('LLAVE', 2, 2, 'A')).toBe(false);
+    expect(needsPenalties('LLAVE', 2, 1, null)).toBe(false);
+    expect(needsPenalties(null, 1, 1, null)).toBe(false);
+  });
+
+  it('formatScore muestra los penales cuando los hay', () => {
+    expect(formatScore({ status: 'FINALIZADO', goals_a: 2, goals_b: 2, penalties_a: 4, penalties_b: 3 })).toBe('2 (4) – 2 (3)');
+    expect(formatScore({ status: 'FINALIZADO', goals_a: 2, goals_b: 1, penalties_a: null, penalties_b: null })).toBe('2 – 1');
+  });
+
+  it('swapBracketSlots intercambia dos casilleros sin mutar el original', () => {
+    const slots = ['a', 'b', null, 'd'];
+    const swapped = swapBracketSlots(slots, 0, 2);
+    expect(swapped).toEqual([null, 'b', 'a', 'd']);
+    expect(slots).toEqual(['a', 'b', null, 'd']);
+  });
+
+  it('bracketLabel nombra cada copa', () => {
+    expect(bracketLabel('ORO')).toBe('Copa de Oro');
+    expect(bracketLabel('PLATA')).toBe('Copa de Plata');
+    expect(bracketLabel('PRINCIPAL')).toBe('Llave');
+  });
+
+  it('traduce los errores nuevos de la llave', () => {
+    expect(getTournamentErrorMessage({ message: 'PENALTIES_REQUIRED' })).toMatch(/penales/i);
+    expect(getTournamentErrorMessage({ message: 'BRACKET_LOCKED' })).toMatch(/siguiente/i);
+  });
+});
+
+describe('bracketRoundName', () => {
+  it('nombra la ronda por la cantidad de partidos', () => {
+    expect(bracketRoundName(1)).toBe('Final');
+    expect(bracketRoundName(2)).toBe('Semifinal');
+    expect(bracketRoundName(4)).toBe('Cuartos');
+    expect(bracketRoundName(8)).toBe('Octavos');
+    expect(bracketRoundName(16)).toBe('32avos');
+  });
+});
+
+describe('groupFixtureByRound con llave', () => {
+  it('pone la llave después de las zonas y separa Oro de Plata', () => {
+    const rounds = groupFixtureByRound([
+      row({ match_id: 'z1', round_id: 'r1', round_number: 1, round_name: 'Fecha 1', stage_name: 'Zonas', group_label: 'A', stage_kind: 'LIGA' }),
+      row({ match_id: 'z2', round_id: 'r2', round_number: 2, round_name: 'Fecha 2', stage_name: 'Zonas', group_label: 'A', stage_kind: 'LIGA' }),
+      row({ match_id: 'o1', round_id: 'o1', round_number: 1, round_name: 'Cuartos', stage_name: 'Llave', group_label: 'ORO', stage_kind: 'LLAVE' }),
+      row({ match_id: 'p1', round_id: 'p1', round_number: 1, round_name: 'Semifinal', stage_name: 'Llave', group_label: 'PLATA', stage_kind: 'LLAVE' }),
+    ]);
+    expect(rounds.map((r) => r.name)).toEqual(['Fecha 1', 'Fecha 2', 'Cuartos · Oro', 'Semifinal · Plata']);
+  });
+});
+
+describe('checkinWindow', () => {
+  const at = '2026-12-12T20:00:00.000Z';
+  it('sin horario no hay check-in', () => {
+    expect(checkinWindow(null, new Date(at))).toBe('SIN_HORARIO');
+  });
+  it('abre 60 minutos antes y cierra 30 después', () => {
+    expect(checkinWindow(at, new Date('2026-12-12T18:59:00.000Z'))).toBe('ANTES');
+    expect(checkinWindow(at, new Date('2026-12-12T19:00:00.000Z'))).toBe('ABIERTO');
+    expect(checkinWindow(at, new Date('2026-12-12T20:30:00.000Z'))).toBe('ABIERTO');
+    expect(checkinWindow(at, new Date('2026-12-12T20:31:00.000Z'))).toBe('CERRADO');
+  });
+});
+
+describe('sanctionText', () => {
+  it('describe cada tipo de sanción', () => {
+    expect(sanctionText({ kind: 'SUSPENSION', matches: 2, remaining: 1, points: null })).toBe('Suspendido 2 fechas · le queda 1');
+    expect(sanctionText({ kind: 'SUSPENSION', matches: 1, remaining: 0, points: null })).toBe('Suspendido 1 fecha · cumplida');
+    expect(sanctionText({ kind: 'PUNTOS', matches: null, remaining: null, points: 3 })).toBe('Quita de 3 puntos');
+    expect(sanctionText({ kind: 'PUNTOS', matches: null, remaining: null, points: 1 })).toBe('Quita de 1 punto');
+    expect(sanctionText({ kind: 'EXPULSION', matches: null, remaining: null, points: null })).toBe('Expulsado del torneo');
+  });
+});
+
+describe('errores de la etapa 3', () => {
+  it('traduce los códigos nuevos', () => {
+    expect(getTournamentErrorMessage({ message: 'CAPTAINS_DISABLED' })).toMatch(/organizador/);
+    expect(getTournamentErrorMessage({ message: 'PLAYER_NOT_IN_TEAM' })).toMatch(/tu equipo/);
+    expect(getTournamentErrorMessage({ message: 'TOO_FAR' })).toMatch(/cancha/);
+    expect(getTournamentErrorMessage({ message: 'REPLACEMENT_HAS_MATCHES' })).toMatch(/partidos/);
+    expect(getTournamentErrorMessage({ message: 'USER_NOT_FOUND' })).toMatch(/usuario/);
+  });
+});
+
+describe('parseShirtNumber', () => {
+  it('acepta de 0 a 999 (hay equipos con la 100)', () => {
+    expect(parseShirtNumber('10')).toBe(10);
+    expect(parseShirtNumber('100')).toBe(100);
+    expect(parseShirtNumber('')).toBeNull();
+    expect(parseShirtNumber('1000')).toBeNull();
+  });
+});
+
+describe('parseDocument', () => {
+  it('deja solo los números y acepta vacío', () => {
+    expect(parseDocument(' 12.345.678 ')).toBe('12345678');
+    expect(parseDocument('')).toBe('');
+  });
+  it('avisa con null si no tiene entre 6 y 9 números', () => {
+    expect(parseDocument('123')).toBeNull();
+    expect(parseDocument('1234567890')).toBeNull();
+    expect(parseDocument('abc')).toBeNull();
+  });
+  it('traduce el error de la base', () => {
+    expect(getTournamentErrorMessage({ message: 'INVALID_DOCUMENT' })).toMatch(/DNI/);
   });
 });

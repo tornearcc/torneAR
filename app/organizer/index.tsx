@@ -84,7 +84,7 @@ export default function OrganizerHomeScreen() {
               >
                 <TeamShield shieldUrl={resolveShieldUrl(t.shield_url)} size={48} name={t.name} isMyTeam />
                 <View className="flex-1 gap-1">
-                  <Text className="font-uiBold text-[15px] text-neutral-on-surface" numberOfLines={1}>
+                  <Text className="font-uiBold text-[15px] text-neutral-on-surface" numberOfLines={2}>
                     {t.name}
                   </Text>
                   <Text className="font-ui text-[12px] text-neutral-on-surface-variant">{ROLE_LABEL[t.my_role] ?? t.my_role}</Text>

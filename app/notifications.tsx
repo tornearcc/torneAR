@@ -236,7 +236,10 @@ export default function NotificationsScreen() {
           else if (
             maybeData.kind === 'new_profile_nudge' ||
             maybeData.kind === 'rival_post' ||
-            maybeData.kind === 'market_post_hidden'
+            maybeData.kind === 'market_post_hidden' ||
+            // Avisos de torneos (etapa 4): el rival cargó, las cargas no coinciden,
+            // cambió tu partido, «Soy yo», reclamaron un equipo.
+            maybeData.kind === 'tournament'
           ) {
             const href = typeof maybeData.url === 'string' ? deepLinkToHref(maybeData.url) : null;
             if (href) router.push(href);
