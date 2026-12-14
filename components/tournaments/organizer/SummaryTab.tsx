@@ -1,8 +1,7 @@
 import { Text, TouchableOpacity, View } from 'react-native';
 import { AppIcon } from '@/components/ui/AppIcon';
-import { TeamShield } from '@/components/ui/TeamShield';
-import { resolveShieldUrl } from '@/lib/supabase-storage';
 import { formatMatchDay, formatMatchTime, type DivisionFixtureRow, type OrganizerSummary } from '@/lib/tournament-helpers';
+import { MatchTeamsRow } from '../MatchTeamsRow';
 import { CounterTile, SectionLabel } from '../form';
 
 interface Props {
@@ -42,20 +41,16 @@ function Alert({ icon, color, title, detail, onPress }: { icon: string; color: s
 function MiniMatch({ m, onPress }: { m: DivisionFixtureRow; onPress: () => void }) {
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.85} accessibilityRole="button" className="rounded-2xl bg-surface-container px-3 py-2.5">
-      <Text className="mb-1.5 font-ui text-[11px] text-neutral-on-surface-variant" numberOfLines={1}>
+      <Text className="mb-1.5 font-ui text-[11px] text-neutral-on-surface-variant" numberOfLines={2}>
         {[formatMatchDay(m.scheduled_at), m.venue_name].filter(Boolean).join(' · ')}
       </Text>
-      <View className="flex-row items-center">
-        <View className="flex-1 flex-row items-center gap-2">
-          <TeamShield shieldUrl={resolveShieldUrl(m.team_a_shield)} size={26} name={m.team_a_name} />
-          <Text className="flex-1 font-uiBold text-[13px] text-neutral-on-surface" numberOfLines={2}>{m.team_a_name}</Text>
-        </View>
-        <Text className="w-[60px] text-center font-displayBlack text-[20px] text-brand-primary">{formatMatchTime(m.scheduled_at)}</Text>
-        <View className="flex-1 flex-row items-center justify-end gap-2">
-          <Text className="flex-1 text-right font-uiBold text-[13px] text-neutral-on-surface" numberOfLines={2}>{m.team_b_name}</Text>
-          <TeamShield shieldUrl={resolveShieldUrl(m.team_b_shield)} size={26} name={m.team_b_name} />
-        </View>
-      </View>
+      <MatchTeamsRow
+        teamA={{ name: m.team_a_name, shieldUrl: m.team_a_shield }}
+        teamB={{ name: m.team_b_name, shieldUrl: m.team_b_shield }}
+        shieldSize={26}
+      >
+        <Text className="text-center font-displayBlack text-[20px] text-brand-primary">{formatMatchTime(m.scheduled_at)}</Text>
+      </MatchTeamsRow>
     </TouchableOpacity>
   );
 }

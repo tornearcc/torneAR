@@ -5,10 +5,8 @@ import { GlobalLoader } from '@/components/GlobalLoader';
 import { SecondaryHeader } from '@/components/ui/SecondaryHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { TeamShield } from '@/components/ui/TeamShield';
 import { useBottomInset } from '@/hooks/useBottomInset';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
-import { resolveShieldUrl } from '@/lib/supabase-storage';
 import {
   getDivisionEntries,
   getDivisionFixture,
@@ -30,8 +28,10 @@ import type { TournamentDetail } from '@/lib/schemas/tournament';
 import { ScrollTabs } from '@/components/tournaments/ScrollTabs';
 import { DivisionSelector } from '@/components/tournaments/DivisionSelector';
 import { FixtureList } from '@/components/tournaments/FixtureList';
+import { MatchTeamsRow } from '@/components/tournaments/MatchTeamsRow';
 import { PrimaryButton, SectionLabel } from '@/components/tournaments/form';
 import { SummaryTab } from '@/components/tournaments/organizer/SummaryTab';
+import { PrintRoundButton } from '@/components/tournaments/organizer/PrintRoundButton';
 import { TeamsTab } from '@/components/tournaments/organizer/TeamsTab';
 import { SettingsTab } from '@/components/tournaments/organizer/SettingsTab';
 import { shortFormat } from '@/components/tournaments/types';
@@ -187,12 +187,18 @@ export default function OrganizerPanelScreen() {
               label={division.stages.some((s) => s.kind === 'LIGA') ? (rounds.length > 0 ? 'Editar fixture' : 'Armar fixture') : 'Horarios y canchas'}
               onPress={() => router.push({ pathname: `/organizer/${t.id}/fixture` as never, params: { divisionId: division.id } })}
             />
-            <FixtureList rounds={rounds} initialRoundIndex={currentRoundIndex(rounds)} onPressMatch={openMatch} />
+            <FixtureList
+              rounds={rounds}
+              initialRoundIndex={currentRoundIndex(rounds)}
+              onPressMatch={openMatch}
+              roundAction={(round) => <PrintRoundButton key={round.roundId} matches={round.matches} showError={showError} />}
+            />
           </View>
         ) : activeTab === 'resultados' && division ? (
           <ResultsList fixture={fixture} toLoad={summary.toLoad} toValidate={toValidate} onPress={openMatch} onValidate={openValidate} />
         ) : activeTab === 'equipos' && division ? (
           <TeamsTab
+            tournamentId={t.id}
             tournamentName={t.name}
             joinCode={t.join_code ?? null}
             division={division}
@@ -256,18 +262,18 @@ function ResultsList({
       onPress={() => (validate ? onValidate(m.match_id) : onPress(m.match_id))}
       accessibilityRole="button"
       activeOpacity={0.85}
-      className="min-h-[56px] flex-row items-center gap-2 rounded-2xl bg-surface-container px-3 py-2"
+      className="min-h-[56px] justify-center rounded-2xl bg-surface-container px-3 py-2"
     >
-      <TeamShield shieldUrl={resolveShieldUrl(m.team_a_shield)} size={26} name={m.team_a_name} />
-      <Text className="flex-1 font-uiBold text-[13px] text-neutral-on-surface" numberOfLines={2}>{m.team_a_name}</Text>
-      <View className="w-[64px] items-center">
-        <Text className={`font-displayBlack text-[18px] ${validate ? 'text-info-secondary' : 'text-neutral-on-surface'}`}>
+      <MatchTeamsRow
+        teamA={{ name: m.team_a_name, shieldUrl: m.team_a_shield }}
+        teamB={{ name: m.team_b_name, shieldUrl: m.team_b_shield }}
+        shieldSize={26}
+      >
+        <Text className={`text-center font-displayBlack text-[18px] ${validate ? 'text-info-secondary' : 'text-neutral-on-surface'}`}>
           {isMatchClosed(m.status) ? formatScore(m) : validate ? 'Validar' : 'Cargar'}
         </Text>
-        <Text className="font-ui text-[10px] text-neutral-on-surface-variant">{formatMatchDay(m.scheduled_at)}</Text>
-      </View>
-      <Text className="flex-1 text-right font-uiBold text-[13px] text-neutral-on-surface" numberOfLines={2}>{m.team_b_name}</Text>
-      <TeamShield shieldUrl={resolveShieldUrl(m.team_b_shield)} size={26} name={m.team_b_name} />
+        <Text className="text-center font-ui text-[10px] text-neutral-on-surface-variant">{formatMatchDay(m.scheduled_at)}</Text>
+      </MatchTeamsRow>
     </TouchableOpacity>
   );
   return (

@@ -28,9 +28,10 @@ import {
   isMatchClosed,
   type DivisionFixtureRow,
 } from '@/lib/tournament-helpers';
-import { shareMatchSheets } from '@/lib/match-sheet-share';
 import type { TournamentDetail } from '@/lib/schemas/tournament';
 import { ChipGroup, PrimaryButton, SectionLabel } from '@/components/tournaments/form';
+import { MatchTeamsRow } from '@/components/tournaments/MatchTeamsRow';
+import { PrintRoundButton } from '@/components/tournaments/organizer/PrintRoundButton';
 import { ScrollTabs } from '@/components/tournaments/ScrollTabs';
 
 const WEEKDAYS = [
@@ -90,7 +91,6 @@ export default function OrganizerFixtureScreen() {
   const [editVenue, setEditVenue] = useState<string | null>(null);
   const [adding, setAdding] = useState<{ a: string | null; b: string | null } | null>(null);
   const [picker, setPicker] = useState<PickerTarget>(null);
-  const [printing, setPrinting] = useState(false);
 
   const showError = useCallback((m: string) => showAlert('No se pudo', m, undefined, 'error'), [showAlert]);
 
@@ -121,7 +121,6 @@ export default function OrganizerFixtureScreen() {
   const accepted = entries.filter((e) => e.status === 'ACEPTADO');
   // Sin fase de liga (eliminación directa) solo se editan horarios y canchas de la llave.
   const mode = !stage ? 'edit' : chosenMode ?? (fixture.length > 0 ? 'edit' : 'auto');
-  const toPrint = round?.matches.filter((m) => !isMatchClosed(m.status)) ?? [];
   const isBracketRound = round?.matches[0]?.stage_kind === 'LLAVE';
 
   if (loading) return <GlobalLoader label="Cargando el fixture" />;
@@ -151,13 +150,6 @@ export default function OrganizerFixtureScreen() {
     showAlert('Fixture armado', `Se armaron ${r.data} partidos. Podés mover cualquiera tocándolo.`);
     setMode('edit');
     await load();
-  };
-
-  const printSheets = async () => {
-    setPrinting(true);
-    const error = await shareMatchSheets(toPrint.map((m) => m.match_id));
-    setPrinting(false);
-    if (error) showError(error);
   };
 
   const openEdit = (m: DivisionFixtureRow) => {
@@ -270,7 +262,7 @@ export default function OrganizerFixtureScreen() {
                         className={`min-h-[48px] flex-row items-center gap-3 rounded-2xl border px-3 ${on ? 'border-brand-primary bg-brand-primary/10' : 'border-transparent bg-surface-container'}`}
                       >
                         <AppIcon name="map-marker-outline" size={18} color={on ? '#53E076' : '#869585'} />
-                        <Text className="flex-1 font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={1}>{v.name}</Text>
+                        <Text className="flex-1 font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>{v.name}</Text>
                         {on ? <AppIcon name="check" size={18} color="#53E076" /> : null}
                       </TouchableOpacity>
                     );
@@ -339,12 +331,12 @@ export default function OrganizerFixtureScreen() {
                   accessibilityRole="button"
                   className="rounded-2xl bg-surface-container px-3 py-2.5"
                 >
-                  <View className="mb-1 flex-row items-center justify-between">
-                    <Text className="font-ui text-[11px] text-neutral-on-surface-variant" numberOfLines={1}>
+                  <View className="mb-1 flex-row items-center gap-2">
+                    <Text className="min-w-0 flex-1 font-ui text-[11px] text-neutral-on-surface-variant" numberOfLines={2}>
                       {[formatMatchDay(m.scheduled_at), m.venue_name, m.group_label ? `Zona ${m.group_label}` : null].filter(Boolean).join(' · ')}
                     </Text>
                     {!isMatchClosed(m.status) ? (
-                      <View className="flex-row items-center gap-1">
+                      <View className="shrink-0 flex-row items-center gap-1">
                         <AppIcon name="pencil-outline" size={13} color="#53E076" />
                         <Text className="font-uiBold text-[12px] text-brand-primary">Editar</Text>
                       </View>
@@ -352,23 +344,17 @@ export default function OrganizerFixtureScreen() {
                       <Text className="font-ui text-[11px] text-neutral-on-surface-variant">Jugado</Text>
                     )}
                   </View>
-                  <View className="flex-row items-center">
-                    <Text className="flex-1 font-uiBold text-[13px] text-neutral-on-surface" numberOfLines={2}>{m.team_a_name}</Text>
-                    <Text className="w-[64px] text-center font-displayBlack text-[18px] text-brand-primary">{formatMatchTime(m.scheduled_at)}</Text>
-                    <Text className="flex-1 text-right font-uiBold text-[13px] text-neutral-on-surface" numberOfLines={2}>{m.team_b_name}</Text>
-                  </View>
+                  <MatchTeamsRow
+                    teamA={{ name: m.team_a_name, shieldUrl: m.team_a_shield }}
+                    teamB={{ name: m.team_b_name, shieldUrl: m.team_b_shield }}
+                    shieldSize={24}
+                  >
+                    <Text className="text-center font-displayBlack text-[18px] text-brand-primary">{formatMatchTime(m.scheduled_at)}</Text>
+                  </MatchTeamsRow>
                 </TouchableOpacity>
               ))}
             </View>
-            {toPrint.length > 0 ? (
-              <PrimaryButton
-                variant="outline"
-                icon="printer-outline"
-                label={toPrint.length === 1 ? 'Imprimir planilla' : `Imprimir ${toPrint.length} planillas`}
-                loading={printing}
-                onPress={() => void printSheets()}
-              />
-            ) : null}
+            {round ? <PrintRoundButton key={round.roundId} matches={round.matches} showError={showError} /> : null}
             {stage && !isBracketRound ? (
               <PrimaryButton variant="outline" icon="plus" label="Sumar partido a esta fecha" onPress={() => setAdding({ a: null, b: null })} />
             ) : null}

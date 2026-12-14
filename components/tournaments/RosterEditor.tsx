@@ -167,7 +167,7 @@ export function RosterEditor({ players, documents, minRoster, onAdd, onUpdate, o
                 <View key={p.player_id} className={`min-h-[52px] flex-row items-center gap-3 px-3 py-1.5 ${i > 0 ? 'border-t border-neutral-outline/10' : ''}`}>
                   <Text className="w-7 text-center font-displayBlack text-[18px] text-neutral-on-surface-variant">{p.shirt_number ?? '–'}</Text>
                   <View className="flex-1">
-                    <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={1}>{p.display_name}</Text>
+                    <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>{p.display_name}</Text>
                     <Text className="font-ui text-[11px] text-neutral-on-surface-variant">
                       {p.profile_id ? 'Con cuenta en TorneAR' : 'Sin cuenta'}
                       {documents[p.player_id] ? ` · DNI ${documents[p.player_id]}` : ''}

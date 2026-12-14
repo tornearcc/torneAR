@@ -42,7 +42,7 @@ function LinkRow({ icon, title, subtitle, onPress }: { icon: string; title: stri
         <AppIcon name={icon} size={18} color="#53E076" />
       </View>
       <View className="flex-1">
-        <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={1}>
+        <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>
           {title}
         </Text>
         {subtitle ? (

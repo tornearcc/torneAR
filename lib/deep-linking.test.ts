@@ -227,6 +227,44 @@ describe('resolveDeepLink · Invitación a un equipo (https://tornear.vercel.app
   });
 });
 
+describe('resolveDeepLink · Torneo (https://tornear.vercel.app/i/torneo/<id>)', () => {
+  const id = '3f2b8c1e-1111-4222-8333-944455556666';
+  const link = `https://tornear.vercel.app/i/torneo/${id}?n=Copa%20del%20Oeste`;
+
+  it('con sesión, abre la ficha del torneo', () => {
+    expect(resolveDeepLink(link, true)).toEqual({
+      kind: 'navigate',
+      href: { pathname: `/tournament/${id}`, params: {} },
+    });
+  });
+
+  it('sin sesión, lo difiere hasta el login', () => {
+    expect(resolveDeepLink(link, false)).toEqual({ kind: 'defer', url: link });
+  });
+
+  it('con código, abre «Anotar mi equipo» con el código cargado', () => {
+    expect(resolveDeepLink(`${link}&c=k3zpm8`, true)).toEqual({
+      kind: 'navigate',
+      href: { pathname: '/tournament-join', params: { code: 'K3ZPM8' } },
+    });
+  });
+
+  it('un id que no es un uuid no abre ninguna ficha', () => {
+    expect(resolveDeepLink('https://tornear.vercel.app/i/torneo/cualquiera', true)).toEqual({ kind: 'ignore' });
+  });
+
+  it('un usuario que se llama «torneo» sigue siendo un referido', () => {
+    expect(resolveDeepLink('https://tornear.vercel.app/i/torneo', false)).toEqual({
+      kind: 'navigate',
+      href: { pathname: '/login', params: { ref: 'torneo' } },
+    });
+  });
+
+  it('expo-router no lo intenta abrir como ruta', () => {
+    expect(isReferralLinkSystemPath(link)).toBe(true);
+  });
+});
+
 describe('resolveDeepLink · Defer (ruta protegida sin sesión)', () => {
   it('difiere una tab protegida y conserva la url para el store', () => {
     expect(resolveDeepLink('tornear://market', false)).toEqual({

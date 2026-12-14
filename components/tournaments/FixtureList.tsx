@@ -1,8 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { TeamShield } from '@/components/ui/TeamShield';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { resolveShieldUrl } from '@/lib/supabase-storage';
 import {
   bracketLabel,
   formatMatchDay,
@@ -12,6 +10,7 @@ import {
   type DivisionFixtureRow,
   type FixtureRound,
 } from '@/lib/tournament-helpers';
+import { MatchTeamsRow } from './MatchTeamsRow';
 import { ScrollTabs } from './ScrollTabs';
 
 interface Props {
@@ -22,6 +21,8 @@ interface Props {
   highlightTeamIds?: string[];
   /** Marcador de los partidos que se están jugando (etapa 4, «en vivo»). */
   live?: Record<string, LiveScore>;
+  /** Acción sobre la fecha elegida (p. ej. imprimir sus planillas), arriba de los partidos. */
+  roundAction?: (round: FixtureRound) => ReactNode;
 }
 
 export interface LiveScore {
@@ -35,7 +36,7 @@ function roundShortLabel(round: FixtureRound): string {
 }
 
 /** Fixture por fecha: selector de fechas deslizable y los partidos agrupados por día. */
-export function FixtureList({ rounds, initialRoundIndex, onPressMatch, highlightTeamIds = [], live = {} }: Props) {
+export function FixtureList({ rounds, initialRoundIndex, onPressMatch, highlightTeamIds = [], live = {}, roundAction }: Props) {
   // La fecha elegida a mano; sin elección, la que corresponde (initialRoundIndex).
   const [picked, setPicked] = useState<string | null>(null);
   const round =
@@ -74,6 +75,7 @@ export function FixtureList({ rounds, initialRoundIndex, onPressMatch, highlight
       <Text className="font-uiBold text-[12px] uppercase tracking-wider text-neutral-on-surface-variant">
         {round.name}
       </Text>
+      {roundAction?.(round)}
       {byDay.map((group) => (
         <View key={group.day} className="gap-2">
           <Text className="font-uiBold text-[12px] uppercase tracking-wider text-neutral-on-surface-variant">
@@ -131,30 +133,22 @@ function FixtureMatchCard({
       className={`rounded-2xl border bg-surface-container px-3 py-2.5 ${highlight ? 'border-brand-primary/50' : 'border-transparent'}`}
     >
       {caption || isLive ? (
-        <Text className="mb-1.5 font-ui text-[11px] text-neutral-on-surface-variant" numberOfLines={1}>
+        <Text className="mb-1.5 font-ui text-[11px] text-neutral-on-surface-variant" numberOfLines={2}>
           {isLive ? ['● En vivo', caption].filter(Boolean).join(' · ') : closed && !cancelled ? `Final · ${caption}` : caption}
         </Text>
       ) : null}
-      <View className="flex-row items-center">
-        <View className="flex-1 flex-row items-center gap-2 pr-1">
-          <TeamShield shieldUrl={resolveShieldUrl(row.team_a_shield)} size={30} name={row.team_a_name} />
-          <Text className="flex-1 font-uiBold text-[13px] leading-4 text-neutral-on-surface" numberOfLines={2}>
-            {row.team_a_name}
-          </Text>
-        </View>
+      <MatchTeamsRow
+        teamA={{ name: row.team_a_name, shieldUrl: row.team_a_shield }}
+        teamB={{ name: row.team_b_name, shieldUrl: row.team_b_shield }}
+        shieldSize={30}
+      >
         <Text
-          className={`w-[68px] text-center font-displayBlack ${cancelled ? 'text-[13px] text-danger-error' : isLive ? 'text-[24px] text-danger-error' : closed ? 'text-[24px] text-neutral-on-surface' : 'text-[22px] text-brand-primary'}`}
+          className={`text-center font-displayBlack ${cancelled ? 'text-[13px] text-danger-error' : isLive ? 'text-[24px] text-danger-error' : closed ? 'text-[24px] text-neutral-on-surface' : 'text-[22px] text-brand-primary'}`}
           numberOfLines={1}
         >
           {center}
         </Text>
-        <View className="flex-1 flex-row items-center justify-end gap-2 pl-1">
-          <Text className="flex-1 text-right font-uiBold text-[13px] leading-4 text-neutral-on-surface" numberOfLines={2}>
-            {row.team_b_name}
-          </Text>
-          <TeamShield shieldUrl={resolveShieldUrl(row.team_b_shield)} size={30} name={row.team_b_name} />
-        </View>
-      </View>
+      </MatchTeamsRow>
     </TouchableOpacity>
   );
 }

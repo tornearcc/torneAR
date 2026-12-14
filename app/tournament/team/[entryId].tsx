@@ -225,10 +225,10 @@ export default function TournamentTeamScreen() {
                       {p.shirt_number ?? '–'}
                     </Text>
                     <View className="flex-1">
-                      <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={1}>
+                      <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>
                         {p.display_name}
                       </Text>
-                      <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={1}>
+                      <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={2}>
                         {[
                           p.goals > 0 ? `${p.goals} ${p.goals === 1 ? 'gol' : 'goles'}` : null,
                           p.mvps > 0 ? `${p.mvps} ${p.mvps === 1 ? 'vez figura' : 'veces figura'}` : null,

@@ -169,7 +169,7 @@ export default function TournamentJoinScreen() {
                 <Text className="font-displayBlack text-[20px] uppercase text-neutral-on-surface" numberOfLines={2}>
                   {tournament.name}
                 </Text>
-                <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={1}>
+                <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={2}>
                   {[tournament.owner_name ? `Organiza ${tournament.owner_name}` : null, tournament.zone].filter(Boolean).join(' · ')}
                 </Text>
               </View>
@@ -225,7 +225,7 @@ export default function TournamentJoinScreen() {
                         className={`min-h-[56px] flex-row items-center gap-3 rounded-2xl border px-3 ${on ? 'border-brand-primary bg-brand-primary/10' : 'border-transparent bg-surface-container'}`}
                       >
                         <TeamShield shieldUrl={resolveShieldUrl(t.shield_url)} size={36} name={t.name} />
-                        <Text className="flex-1 font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={1}>
+                        <Text className="flex-1 font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>
                           {t.name}
                         </Text>
                         {on ? <AppIcon name="check" size={18} color="#53E076" /> : null}

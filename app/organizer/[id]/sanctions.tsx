@@ -181,19 +181,19 @@ export default function SanctionsScreen() {
           ) : (
             rows.map((r) => (
               <View key={r.id} className="min-h-[60px] flex-row items-center gap-3 rounded-2xl bg-surface-container px-3 py-2">
-                <View className="flex-1 gap-0.5">
-                  <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={1}>
+                <View className="min-w-0 flex-1 gap-0.5">
+                  <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>
                     {r.player_name ?? r.team_name}
                   </Text>
                   {r.player_name ? (
-                    <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={1}>{r.team_name}</Text>
+                    <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={2}>{r.team_name}</Text>
                   ) : null}
                   <Text className={`font-ui text-[13px] ${(r.remaining ?? 0) > 0 || r.kind !== 'SUSPENSION' ? 'text-warning-tertiary' : 'text-neutral-on-surface-variant'}`}>
                     {sanctionText(r)}
                   </Text>
                   {r.reason ? <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={2}>{r.reason}</Text> : null}
+                  <Badge label={r.source === 'AUTO' ? 'Automática' : 'Manual'} tone={r.source === 'AUTO' ? 'info' : 'muted'} />
                 </View>
-                <Badge label={r.source === 'AUTO' ? 'Automática' : 'Manual'} tone={r.source === 'AUTO' ? 'info' : 'muted'} />
                 {canEdit && r.source === 'AUTO' && r.kind === 'SUSPENSION' ? (
                   <TouchableOpacity
                     onPress={() => {

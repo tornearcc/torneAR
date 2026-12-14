@@ -127,7 +127,7 @@ export default function TournamentClaimScreen() {
                       className={`min-h-[52px] flex-row items-center gap-3 px-3 ${i > 0 ? 'border-t border-neutral-outline/10' : ''} ${selected ? 'bg-brand-primary/10' : ''}`}
                     >
                       <Text className="w-7 text-center font-displayBlack text-[15px] text-neutral-on-surface-variant">{p.number ?? ''}</Text>
-                      <Text className="flex-1 font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={1}>
+                      <Text className="flex-1 font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>
                         {p.label}
                       </Text>
                       <AppIcon

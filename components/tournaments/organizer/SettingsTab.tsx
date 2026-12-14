@@ -6,6 +6,7 @@ import { setTournamentStatus, updateTournament, upsertTournamentDivision, type D
 import type { TournamentDetail, TournamentDivision } from '@/lib/schemas/tournament';
 import { Badge } from '../Badge';
 import { ChipGroup, PrimaryButton, SectionLabel, TextField } from '../form';
+import { ShareLinkButton } from '../ShareLinkButton';
 import { ControlRulesCard } from './ControlRulesCard';
 import { ShieldEditor } from '../ShieldEditor';
 import { CATEGORY_LABEL, DIVISION_TEMPLATE_OPTIONS, TOURNAMENT_STATUS_LABEL } from '../types';
@@ -117,8 +118,18 @@ export function SettingsTab({ detail, division, onOpenStaff, onOpenSanctions, ma
           <PrimaryButton label="Empezar el torneo" loading={statusBusy} onPress={() => changeStatus('EN_CURSO', 'Empezar torneo', 'Se cierra la inscripción y el torneo pasa a «En curso».')} />
         ) : null}
         {isOwner && t.status === 'EN_CURSO' ? (
-          <PrimaryButton variant="outline" label="Terminar el torneo" loading={statusBusy} onPress={() => changeStatus('FINALIZADO', 'Terminar torneo', 'El torneo pasa a «Finalizado». Los resultados quedan como están.')} />
+          <PrimaryButton variant="outline" label="Terminar el torneo" loading={statusBusy} onPress={() => changeStatus('FINALIZADO', 'Terminar torneo', 'El torneo pasa a «Finalizado» y se definen el campeón y el goleador. Si te equivocaste, después lo podés reabrir.')} />
         ) : null}
+        {isOwner && t.status === 'FINALIZADO' ? (
+          <PrimaryButton
+            variant="outline"
+            icon="lock-open-variant-outline"
+            label="Reabrir el torneo"
+            loading={statusBusy}
+            onPress={() => changeStatus('EN_CURSO', 'Reabrir torneo', 'El torneo vuelve a «En curso» para cargar o corregir lo que falte. No se pierde ningún resultado.')}
+          />
+        ) : null}
+        {t.status === 'BORRADOR' || t.status === 'CANCELADO' ? null : <ShareLinkButton id={t.id} name={t.name} />}
         <PrimaryButton variant="outline" icon="eye-outline" label="Ver como lo ven los jugadores" onPress={onViewPublic} />
       </View>
 
@@ -175,7 +186,7 @@ export function SettingsTab({ detail, division, onOpenStaff, onOpenSanctions, ma
         <PrimaryButton
           variant="danger"
           label="Cancelar torneo"
-          onPress={() => changeStatus('CANCELADO', 'Cancelar torneo', 'El torneo deja de aparecer. No se puede deshacer.')}
+          onPress={() => changeStatus('CANCELADO', 'Cancelar torneo', 'Se cancelan también los partidos que faltan jugar. Los resultados cargados quedan. No se puede deshacer.')}
         />
       ) : null}
     </View>
