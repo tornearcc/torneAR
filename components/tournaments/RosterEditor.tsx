@@ -216,7 +216,7 @@ export function RosterEditor({ roster, onAdd, onAddMember, onUpdate, onRemove, o
                       <TextInput
                         value={editDocument}
                         onChangeText={(v) => setEditDocument(v.replace(/\D/g, '').slice(0, 9))}
-                        placeholder={!isStaff && p.has_document ? 'DNI cargado · escribí otro para cambiarlo' : 'DNI (opcional)'}
+                        placeholder={!isStaff && p.has_document ? 'DNI cargado (cambiar)' : 'DNI (opcional)'}
                         placeholderTextColor="#869585"
                         keyboardType="number-pad"
                         accessibilityLabel={!isStaff && p.has_document ? 'DNI cargado. Escribí otro para cambiarlo' : 'DNI, opcional'}
