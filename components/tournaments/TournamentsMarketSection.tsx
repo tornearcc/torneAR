@@ -30,7 +30,7 @@ export function TournamentsMarketSection({ zone }: { zone: string | null }) {
     return (
       <View className="gap-3">
         {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-[92px] rounded-2xl" />
+          <Skeleton key={i} className="h-[92px] rounded-lg" />
         ))}
       </View>
     );
@@ -40,7 +40,7 @@ export function TournamentsMarketSection({ zone }: { zone: string | null }) {
     <FlatList
       data={rows}
       keyExtractor={(t) => t.id}
-      contentContainerStyle={{ gap: 12, paddingBottom: bottomInset }}
+      contentContainerStyle={{ paddingBottom: bottomInset }}
       refreshControl={
         <RefreshControl
           refreshing={refreshing}

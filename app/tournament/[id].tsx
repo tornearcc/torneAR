@@ -258,10 +258,10 @@ export default function TournamentScreen() {
                 onPress={() => router.push({ pathname: '/tournament-join', params: { tournamentId: t.id } })}
                 activeOpacity={0.85}
                 accessibilityRole="button"
-                className="min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-brand-primary px-3"
+                className="min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-lg bg-brand-primary px-3"
               >
                 <AppIcon name="plus" size={18} color="#003914" />
-                <Text className="font-displayBlack text-[15px] uppercase text-[#003914]">Anotar mi equipo</Text>
+                <Text className="shrink text-center font-uiBold text-sm text-[#003914]">Anotar mi equipo</Text>
               </TouchableOpacity>
             ) : null}
             {isStaff ? (
@@ -269,10 +269,10 @@ export default function TournamentScreen() {
                 onPress={() => router.push(`/organizer/${t.id}`)}
                 activeOpacity={0.85}
                 accessibilityRole="button"
-                className="min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-brand-primary/50 px-3"
+                className="min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-lg border border-brand-primary/50 px-3"
               >
                 <AppIcon name="clipboard-edit-outline" size={18} color="#50D675" />
-                <Text className="font-displayBlack text-[15px] uppercase text-brand-primary">Panel del organizador</Text>
+                <Text className="shrink text-center font-uiBold text-sm text-brand-primary">Panel del organizador</Text>
               </TouchableOpacity>
             ) : null}
           </View>
@@ -343,8 +343,8 @@ function EntriesList({ entries }: { entries: DivisionEntryRow[] }) {
     );
   }
   return (
-    <View className="overflow-hidden rounded-2xl bg-surface-container">
-      {accepted.map((e, i) => {
+    <View>
+      {accepted.map((e) => {
         const canOpen = !e.tournament_only;
         return (
           <TouchableOpacity
@@ -352,11 +352,11 @@ function EntriesList({ entries }: { entries: DivisionEntryRow[] }) {
             onPress={() => router.push(`/tournament/team/${e.entry_id}` as never)}
             activeOpacity={0.85}
             accessibilityRole="button"
-            className={`min-h-[56px] flex-row items-center gap-3 px-3 py-2 ${i > 0 ? 'border-t border-neutral-outline/10' : ''}`}
+            className={"min-h-[60px] flex-row items-center gap-3 border-b border-surface-variant py-2.5"}
           >
             <TeamShield shieldUrl={resolveShieldUrl(e.shield_url)} size={36} name={e.team_name} />
             <View className="flex-1">
-              <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>
+              <Text className="font-uiBold text-sm text-neutral-on-surface" numberOfLines={2}>
                 {e.team_name}
               </Text>
               <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={2}>

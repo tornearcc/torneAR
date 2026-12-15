@@ -146,14 +146,14 @@ export function PrimaryButton({
       activeOpacity={0.85}
       accessibilityRole="button"
       accessibilityState={{ disabled: disabled || loading }}
-      className={`min-h-[52px] flex-row items-center justify-center gap-2 rounded-xl px-4 py-2 ${box} ${disabled ? 'opacity-50' : ''}`}
+      className={`min-h-[48px] flex-row items-center justify-center gap-2 rounded-lg px-4 py-2 ${box} ${disabled ? 'opacity-50' : ''}`}
     >
       {loading ? (
         <ActivityIndicator color={color} />
       ) : (
         <>
           {icon ? <AppIcon name={icon} size={18} color={color} /> : null}
-          <Text className="shrink text-center font-displayBlack text-[15px] uppercase leading-[18px]" style={{ color }} numberOfLines={2}>
+          <Text className="shrink text-center font-uiBold text-sm" style={{ color }} numberOfLines={2}>
             {label}
           </Text>
         </>

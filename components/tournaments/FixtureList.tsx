@@ -72,13 +72,13 @@ export function FixtureList({ rounds, initialRoundIndex, onPressMatch, highlight
         active={round.roundId}
         onChange={setPicked}
       />
-      <Text className="font-uiBold text-[12px] uppercase tracking-wider text-neutral-on-surface-variant">
+      <Text className="font-displayBlack text-lg uppercase text-neutral-on-surface">
         {round.name}
       </Text>
       {roundAction?.(round)}
       {byDay.map((group) => (
-        <View key={group.day} className="gap-2">
-          <Text className="font-uiBold text-[12px] uppercase tracking-wider text-neutral-on-surface-variant">
+        <View key={group.day}>
+          <Text className="border-b border-surface-variant pb-2 font-uiBold text-xs text-neutral-on-surface-variant">
             {group.day}
           </Text>
           {group.matches.map((m) => (
@@ -130,7 +130,7 @@ function FixtureMatchCard({
       activeOpacity={0.85}
       accessibilityRole="button"
       accessibilityLabel={`${row.team_a_name} contra ${row.team_b_name}, ${closed ? `resultado ${center}` : `a las ${center}`}`}
-      className={`rounded-2xl border bg-surface-container px-3 py-2.5 ${highlight ? 'border-brand-primary/50' : 'border-transparent'}`}
+      className={`py-3 ${highlight ? 'rounded-lg bg-brand-primary/10 px-2' : 'border-b border-surface-variant'}`}
     >
       {caption || isLive ? (
         <Text className="mb-1.5 font-ui text-[11px] text-neutral-on-surface-variant" numberOfLines={2}>
@@ -143,7 +143,8 @@ function FixtureMatchCard({
         shieldSize={30}
       >
         <Text
-          className={`text-center font-displayBlack ${cancelled ? 'text-[13px] text-danger-error' : isLive ? 'text-[24px] text-danger-error' : closed ? 'text-[24px] text-neutral-on-surface' : 'text-[22px] text-brand-primary'}`}
+          className={`text-center font-uiBold ${cancelled ? 'text-[13px] text-danger-error' : isLive ? 'text-xl text-danger-error' : closed ? 'text-xl text-neutral-on-surface' : 'text-lg text-brand-primary'}`}
+          style={{ fontVariant: ['tabular-nums'] }}
           numberOfLines={1}
         >
           {center}
