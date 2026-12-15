@@ -8,7 +8,8 @@ import { useAuth } from '@/context/AuthContext';
 import { useTeamStore } from '@/stores/teamStore';
 import { getGenericSupabaseErrorMessage } from '@/lib/auth-error-messages';
 import { TEAM_CATEGORY_OPTIONS, TEAM_FORMAT_OPTIONS, TeamCategory, TeamFormat } from '@/lib/team-options';
-import { createTeam } from '@/lib/team-create-data';
+import { createTeam, type CreatedTeam } from '@/lib/team-create-data';
+import { TeamCreatedInvite } from '@/components/team-create/TeamCreatedInvite';
 import { ZoneSelectField } from '@/components/ui/ZoneSelect';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { Logger } from '@/lib/logger';
@@ -31,6 +32,8 @@ export default function TeamCreateScreen() {
   const [category, setCategory] = useState<TeamCategory>('MIXTO');
   const [format, setFormat] = useState<TeamFormat>('FUTBOL_7');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Con el equipo creado, la pantalla pasa a «invitá a tus amigos» (P3-52).
+  const [created, setCreated] = useState<{ team: CreatedTeam; note: string | null } | null>(null);
   const [ambassadorEnabled, setAmbassadorEnabled] = useState(false);
   const [ambassadorUsername, setAmbassadorUsername] = useState('');
   // Si el usuario ya escribió algo, el prefill (que llega async) no lo pisa.
@@ -106,21 +109,16 @@ export default function TeamCreateScreen() {
       });
 
       // El equipo ya existe: si el embajador no se puede vincular, sólo se avisa.
-      let ambassadorNote = '';
+      let ambassadorNote: string | null = null;
       if (ambassadorEnabled && ambassadorUsername.trim()) {
         const outcome = await setTeamAmbassador(teamData.id, ambassadorUsername);
-        const message = teamAmbassadorOutcomeMessage(outcome);
-        if (message) ambassadorNote = ` ${message}`;
+        ambassadorNote = teamAmbassadorOutcomeMessage(outcome) || null;
       }
 
-      // Rediseño, etapa 2 (spec §9): al crear, a Inicio, donde el próximo paso es
-      // «Completá tu equipo · 1 de N» con «Invitar a mis amigos».
-      showAlert('Equipo creado', `Tu equipo ${teamData.name} ya está listo. Ahora sumá a tus amigos.${ambassadorNote}`, async () => {
-        if (profile?.id) {
-          await fetchMyTeams(profile.id);
-        }
-        router.replace('/(tabs)');
-      });
+      // Invitar se ofrece acá, en el momento: 835 de 996 equipos tienen un solo
+      // jugador. Al salir va a Inicio, donde sigue «Completá tu equipo».
+      setCreated({ team: teamData, note: ambassadorNote });
+      void fetchMyTeams(profile.id);
     } catch (error: unknown) {
       Logger.error('No se pudo crear el equipo', {
         scope: 'team-create.handleCreateTeam',
@@ -139,6 +137,10 @@ export default function TeamCreateScreen() {
       setIsSubmitting(false);
     }
   };
+
+  if (created) {
+    return <TeamCreatedInvite team={created.team} note={created.note} profile={profile ?? null} onDone={() => router.replace('/(tabs)')} />;
+  }
 
   return (
     // `edges={['bottom']}`: el inset superior ya lo aplica SecondaryHeader.
