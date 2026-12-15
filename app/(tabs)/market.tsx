@@ -525,7 +525,7 @@ export default function MarketScreen() {
                 {TAB_HINTS[visibleTab].title}
               </Text>
             </View>
-            <Text className="font-ui text-xs text-neutral-on-surface-variant" numberOfLines={2}>
+            <Text className="font-ui text-xs text-neutral-on-surface-variant" numberOfLines={3}>
               {TAB_HINTS[visibleTab].detail}
             </Text>
           </View>

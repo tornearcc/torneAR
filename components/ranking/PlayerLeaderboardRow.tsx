@@ -43,7 +43,7 @@ export function PlayerLeaderboardRow({ entry, statLabel, isPercent = false, inde
             </View>
 
             <View className="flex-1">
-                <Text className={`font-uiBold text-sm ${entry.isMyPlayer ? 'text-brand-primary' : 'text-neutral-on-surface'}`} numberOfLines={1}>
+                <Text className={`font-uiBold text-sm ${entry.isMyPlayer ? 'text-brand-primary' : 'text-neutral-on-surface'}`} numberOfLines={2}>
                     {entry.fullName} {entry.isMyPlayer && '★'}
                 </Text>
                 <Text className="font-ui mt-0.5 text-[11px] text-neutral-on-surface-variant" numberOfLines={1}>

@@ -26,7 +26,7 @@ export function MarketTabs({ activeTab, onTabChange, showTournaments = false }: 
         return (
           <TouchableOpacity
             key={tab.value}
-            className={`min-h-[44px] flex-1 items-center justify-center border-b-2 px-1 ${active ? 'border-brand-primary' : 'border-transparent'}`}
+            className={`min-h-[44px] flex-1 items-center justify-center border-b-2 ${active ? 'border-brand-primary' : 'border-transparent'}`}
             onPress={() => onTabChange(tab.value)}
             activeOpacity={0.8}
             accessibilityRole="tab"

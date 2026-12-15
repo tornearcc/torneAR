@@ -66,7 +66,7 @@ export function CensusClubCard({ onPress, className = 'mt-2.5' }: Props) {
           </View>
         )}
         <View className="flex-1">
-          <Text className="font-uiBold text-base text-neutral-on-surface" numberOfLines={1}>{entry.teamName}</Text>
+          <Text className="font-uiBold text-base text-neutral-on-surface" numberOfLines={2}>{entry.teamName}</Text>
           <Text className="font-ui text-[13px] text-neutral-on-surface-variant">
             {`${entry.fans} ${entry.fans === 1 ? 'hincha censado' : 'hinchas censados'}`}
           </Text>

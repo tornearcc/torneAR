@@ -46,7 +46,7 @@ function TeamRow({ team, divider, onPress }: { team: HomeTeamSnapshot; divider: 
       <View className="flex-row items-center gap-3.5">
         <TeamShield shieldUrl={team.shieldUrl} size={56} name={team.name} isMyTeam />
         <View className="flex-1">
-          <Text className="font-uiBold text-base text-neutral-on-surface" numberOfLines={1}>{team.name}</Text>
+          <Text className="font-uiBold text-base text-neutral-on-surface" numberOfLines={2}>{team.name}</Text>
           <View className="mt-0.5 flex-row items-center gap-1">
             <AppIcon name={isCaptain ? 'crown-outline' : 'account-outline'} size={14} color={isCaptain ? '#FABD32' : '#A0AEA3'} />
             <Text className={`font-ui text-[13px] ${isCaptain ? 'text-brand-gold' : 'text-neutral-on-surface-variant'}`}>
