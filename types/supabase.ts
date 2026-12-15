@@ -992,27 +992,6 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "join_request_nudges_profile_id_fkey"
-            columns: ["profile_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "join_request_nudges_profile_id_fkey"
-            columns: ["profile_id"]
-            isOneToOne: false
-            referencedRelation: "profiles_public"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "join_request_nudges_profile_id_fkey"
-            columns: ["profile_id"]
-            isOneToOne: false
-            referencedRelation: "v_player_stats"
-            referencedColumns: ["profile_id"]
-          },
-          {
             foreignKeyName: "join_request_nudges_request_id_fkey"
             columns: ["request_id"]
             isOneToOne: false
