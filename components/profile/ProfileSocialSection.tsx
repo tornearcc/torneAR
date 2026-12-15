@@ -70,17 +70,14 @@ export function ProfileSocialSection({ onError }: ProfileSocialSectionProps) {
   }
 
   return (
-    <View className="mt-8">
-      <Text className="font-uiBold mb-4 px-1 text-sm text-neutral-on-surface-variant">
+    <View className="mt-6">
+      <Text className="font-displayBlack text-lg uppercase text-neutral-on-surface">
         Comunidad
       </Text>
 
-      <View className="rounded-xl border border-brand-primary/25 bg-surface-container p-4">
-        <Text className="font-uiBold text-sm text-neutral-on-surface">
-          Seguinos en nuestras redes
-        </Text>
-        <Text className="font-ui mt-0.5 text-xs leading-4 text-neutral-on-surface-variant">
-          Novedades, partidos destacados y todo lo que se viene después de la Beta.
+      <View>
+        <Text className="font-ui text-[13px] leading-5 text-neutral-on-surface-variant">
+          Seguinos en nuestras redes: novedades, partidos destacados y todo lo que se viene después de la Beta.
         </Text>
 
         {/* Ícono arriba y etiqueta abajo. Con dos columnas el ícono entraba en
@@ -88,14 +85,14 @@ export function ProfileSocialSection({ onError }: ProfileSocialSectionProps) {
             360dp y quedaba cortado. En vertical las celdas son idénticas, el
             ancho del label deja de mandar y entra una cuarta red sin retocar
             nada. */}
-        <View className="mt-3 flex-row gap-2">
+        <View className="mt-3 flex-row gap-2.5">
           {NETWORKS.map((network) => (
             <TouchableOpacity
               key={network.key}
               activeOpacity={0.85}
               disabled={opening !== null}
               onPress={() => void handlePress(network)}
-              className="flex-1 items-center gap-1.5 rounded-lg bg-surface-high px-2 py-3"
+              className="flex-1 items-center gap-0.5 rounded-lg border border-surface-variant px-1 py-2"
             >
               {/* Caja cuadrada y fija (32×32) con el glifo a 18: el spinner no
                   mide igual que el glifo y la fila entera saltaba un par de
@@ -111,7 +108,7 @@ export function ProfileSocialSection({ onError }: ProfileSocialSectionProps) {
                 {opening === network.key ? (
                   <ActivityIndicator size="small" color="#50D675" />
                 ) : (
-                  <AppIcon family="ionicons" name={network.icon} size={18} color="#50D675" />
+                  <AppIcon family="ionicons" name={network.icon} size={18} color="#F2F2F2" />
                 )}
               </View>
               <Text className="font-uiBold text-xs text-neutral-on-surface" numberOfLines={1}>

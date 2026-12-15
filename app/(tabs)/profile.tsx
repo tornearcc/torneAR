@@ -140,7 +140,7 @@ export default function ProfileScreen() {
   if (!profile || !viewData) {
     return (
       <View className="flex-1 items-center justify-center bg-surface-base px-6">
-        <Text className="font-display text-xl text-neutral-on-surface">Perfil no disponible</Text>
+        <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">Perfil no disponible</Text>
         <Text className="font-ui mt-2 text-center text-neutral-on-surface-variant">No se pudo obtener la informacion de perfil en este momento.</Text>
 
         {AlertComponent}
@@ -161,10 +161,11 @@ export default function ProfileScreen() {
         <TouchableOpacity
           activeOpacity={0.9}
           onPress={() => router.push({ pathname: '/profile-stats', params: { profileId: viewData.profile.id } })}
-          className="mt-3 flex-row items-center justify-center gap-2 rounded-lg bg-surface-low py-3"
+          className="min-h-[48px] flex-row items-center gap-3 border-b border-surface-variant"
         >
-          <AppIcon family="material-community" name="chart-timeline-variant" size={16} color="#8CCDFF" />
-          <Text className="font-uiBold text-xs text-info-secondary">Ver stats detalladas</Text>
+          <AppIcon family="material-community" name="chart-timeline-variant" size={18} color="#A0AEA3" />
+          <Text className="font-uiBold flex-1 text-sm text-neutral-on-surface">Ver stats detalladas</Text>
+          <AppIcon family="material-icons" name="chevron-right" size={20} color="#869585" />
         </TouchableOpacity>
         <ProfileTeamsSection
           teams={viewData.teams}
@@ -184,7 +185,7 @@ export default function ProfileScreen() {
           onTournaments={tournamentsAccess.isOrganizer || tournamentsAccess.isStaff ? () => router.push('/organizer' as never) : undefined}
         />
         <ProfileBadgesSection badges={viewData.badges} />
-        <ProfileTournamentsSection profileId={viewData.profile.id} className="" />
+        <ProfileTournamentsSection profileId={viewData.profile.id} />
         <ProfileInviteCard
           profileId={viewData.profile.id}
           username={viewData.profile.username}
@@ -197,10 +198,10 @@ export default function ProfileScreen() {
           <TouchableOpacity
             activeOpacity={0.9}
             onPress={() => router.push('/admin' as never)}
-            className="mt-3 flex-row items-center justify-center gap-2 rounded-lg bg-surface-low py-3"
+            className="mt-6 min-h-[44px] flex-row items-center justify-center gap-2 rounded-lg border border-surface-variant"
           >
             <AppIcon family="material-community" name="shield-account" size={16} color="#FABD32" />
-            <Text className="font-uiBold text-xs text-warning-tertiary">
+            <Text className="font-uiBold text-sm text-warning-tertiary">
               Panel de administración
             </Text>
           </TouchableOpacity>

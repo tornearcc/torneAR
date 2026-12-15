@@ -46,51 +46,48 @@ export function ProfileTeamsSection({
   };
 
   return (
-    <View className="mt-8">
-      <View className="mb-4 flex-row items-center justify-between px-1">
-        <Text className="font-uiBold text-sm text-neutral-on-surface-variant">Mis Equipos</Text>
+    <View className="mt-6">
+      <View className="mb-1 flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <Text className="font-displayBlack text-lg uppercase text-neutral-on-surface">Mis equipos</Text>
         {teams.length > 0 ? (
-          <View className="flex-row items-center gap-2">
+          <View className="flex-row items-center gap-4">
             <TouchableOpacity
               onPress={onOpenRequests}
               activeOpacity={0.9}
-              className="rounded-md border border-surface-variant bg-surface-high px-2.5 py-1"
+              className="min-h-[36px] justify-center"
             >
-              <Text className="font-uiBold text-[11px] text-neutral-on-surface-variant">Solicitudes</Text>
+              <Text className="font-uiBold text-[13px] text-neutral-on-surface-variant">Solicitudes</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={onJoinTeam}
               activeOpacity={0.9}
-              className="rounded-md border border-info-secondary/35 bg-info-secondary/10 px-2.5 py-1"
+              className="min-h-[36px] justify-center"
             >
-              <Text className="font-uiBold text-[11px] text-info-secondary">Unirme</Text>
+              <Text className="font-uiBold text-[13px] text-brand-primary">Unirme</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={onCreateTeam}
               activeOpacity={0.9}
-              className="rounded-md border border-brand-primary/45 bg-brand-primary/15 px-2.5 py-1"
+              className="min-h-[36px] justify-center"
             >
-              <Text className="font-uiBold text-[11px] text-brand-primary">Crear</Text>
+              <Text className="font-uiBold text-[13px] text-brand-primary">Crear</Text>
             </TouchableOpacity>
           </View>
         ) : null}
       </View>
-      <View className="gap-3">
+      <View>
         {teams.length === 0 ? (
-          <View className="rounded-lg bg-surface-low p-4">
-            <Text className="font-ui text-sm text-neutral-on-surface-variant">Todavia no estas en equipos.</Text>
-            <View className="mt-3 flex-row gap-2">
-              <TouchableOpacity onPress={onOpenRequests} activeOpacity={0.9} className="flex-1 flex-row items-center justify-center rounded-lg bg-surface-high py-2.5">
-                <AppIcon family="material-community" name="clipboard-text-outline" size={16} color="#A0AEA3" />
-                <Text className="font-uiBold ml-1.5 text-[11px] text-neutral-on-surface-variant">Solicitudes</Text>
+          <View className="py-2">
+            <Text className="font-ui text-sm text-neutral-on-surface-variant">Todavía no estás en ningún equipo.</Text>
+            <View className="mt-3 flex-row gap-2.5">
+              <TouchableOpacity onPress={onOpenRequests} activeOpacity={0.9} className="min-h-[44px] flex-1 items-center justify-center rounded-lg border border-surface-variant px-1">
+                <Text className="font-uiBold text-[13px] text-neutral-on-surface">Solicitudes</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={onCreateTeam} activeOpacity={0.9} className="flex-1 flex-row items-center justify-center rounded-lg bg-brand-primary py-2.5">
-                <AppIcon family="material-community" name="shield-plus" size={16} color="#003914" />
-                <Text className="font-uiBold ml-1.5 text-[11px] text-[#003914]">Crear</Text>
+              <TouchableOpacity onPress={onCreateTeam} activeOpacity={0.9} className="min-h-[44px] flex-1 items-center justify-center rounded-lg bg-brand-primary px-1">
+                <Text className="font-uiBold text-[13px] text-[#003914]">Crear</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={onJoinTeam} activeOpacity={0.9} className="flex-1 flex-row items-center justify-center rounded-lg bg-info-secondary/75 py-2.5">
-                <AppIcon family="material-community" name="account-plus" size={16} color="#0E2430" />
-                <Text className="font-uiBold ml-1.5 text-[11px] text-[#0E2430]">Unirme</Text>
+              <TouchableOpacity onPress={onJoinTeam} activeOpacity={0.9} className="min-h-[44px] flex-1 items-center justify-center rounded-lg border border-surface-variant px-1">
+                <Text className="font-uiBold text-[13px] text-neutral-on-surface">Unirme</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -102,7 +99,7 @@ export function ProfileTeamsSection({
             return (
               <View
                 key={team.id}
-                className={`rounded-lg bg-surface-low p-3 ${canSwitch && isActive ? 'border border-brand-primary/40' : ''}`}
+                className="border-b border-surface-variant py-3"
               >
                 {/* Fila principal: navega a gestión. Es un touchable propio para
                     que el botón "Abandonar" no comparta el área de tap. */}
@@ -115,13 +112,13 @@ export function ProfileTeamsSection({
                       el layout y se come el chevron (equipos con nombres de 100+
                       caracteres). minWidth 0 es para el target web (react-native-web
                       usa flexbox CSS real, donde min-width:auto impide encoger). */}
-                  <View className="flex-1 flex-row items-center gap-4" style={{ minWidth: 0 }}>
+                  <View className="flex-1 flex-row items-center gap-3" style={{ minWidth: 0 }}>
                     <ExpandablePhoto
                       uri={getShieldImageUrl(team) || null}
                       subject={{ kind: 'shield', teamId: team.id }}
                       title={team.name}
                     >
-                      <View className="h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-surface-variant">
+                      <View className="h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-surface-high">
                         {getShieldImageUrl(team) ? (
                           <Image source={{ uri: getShieldImageUrl(team) }} className="h-8 w-8" resizeMode="contain" />
                         ) : (
@@ -132,17 +129,17 @@ export function ProfileTeamsSection({
 
                     <View className="flex-1" style={{ minWidth: 0 }}>
                       <Text
-                        className="font-display text-xl text-neutral-on-surface"
-                        numberOfLines={1}
+                        className="font-uiBold text-[15px] text-neutral-on-surface"
+                        numberOfLines={2}
                         ellipsizeMode="tail"
                       >
                         {team.name}
                       </Text>
-                      <View className="mt-2 flex-row flex-wrap items-center gap-2">
+                      <View className="mt-1 flex-row flex-wrap items-center gap-2">
                         <Text className={`font-uiBold rounded px-2 py-0.5 text-[11px] ${roleClass(team.role)}`}>
                           {getTeamRoleLabel(team.role)}
                         </Text>
-                        <Text className="font-ui text-xs text-neutral-on-surface-variant" style={{ fontVariant: ['tabular-nums'] }}>- Rating {team.prRating}</Text>
+                        <Text className="font-ui text-xs text-neutral-on-surface-variant" style={{ fontVariant: ['tabular-nums'] }}>Rating {team.prRating}</Text>
                       </View>
                     </View>
                   </View>
@@ -154,11 +151,11 @@ export function ProfileTeamsSection({
                 </TouchableOpacity>
 
                 {canSwitch && (
-                  <View className="mt-3 border-t border-surface-variant pt-3">
+                  <View className="mt-2 pl-14">
                     {isActive ? (
-                      <View className="flex-row items-center justify-center gap-2 py-2">
+                      <View className="flex-row items-center gap-2 py-1">
                         <AppIcon family="material-community" name="check-circle" size={16} color="#50D675" />
-                        <Text className="font-uiBold text-xs text-brand-primary">
+                        <Text className="font-ui flex-1 text-xs text-brand-primary">
                           Equipo activo: es el que ves en Inicio, Partidos y Buscar
                         </Text>
                       </View>
@@ -166,10 +163,10 @@ export function ProfileTeamsSection({
                       <TouchableOpacity
                         onPress={() => onSetActiveTeam?.(team)}
                         activeOpacity={0.85}
-                        className="flex-row items-center justify-center gap-2 rounded-lg border border-brand-primary/45 bg-brand-primary/10 py-2.5"
+                        className="min-h-[40px] flex-row items-center justify-center gap-2 rounded-lg border border-surface-variant"
                       >
                         <AppIcon family="material-community" name="swap-horizontal" size={16} color="#50D675" />
-                        <Text className="font-uiBold text-[11px] text-brand-primary">
+                        <Text className="font-uiBold text-[13px] text-brand-primary">
                           Usar este equipo
                         </Text>
                       </TouchableOpacity>
@@ -182,34 +179,30 @@ export function ProfileTeamsSection({
                     CAPTAIN_MUST_TRANSFER). Se muestra deshabilitado con el motivo
                     para que la restricción sea visible, no un error tras el tap. */}
                 {onLeaveTeam && (
-                  <View className="mt-3 border-t border-surface-variant pt-3">
+                  <View className="mt-1 pl-14">
                     <TouchableOpacity
                       onPress={() => onLeaveTeam(team)}
                       disabled={isCaptain}
                       activeOpacity={0.85}
-                      className={`flex-row items-center justify-center gap-2 rounded-lg border py-2.5 ${
-                        isCaptain
-                          ? 'border-surface-variant bg-surface-high/40'
-                          : 'border-danger-error/30 bg-danger-error/10'
-                      }`}
+                      className={`min-h-[36px] flex-row items-center gap-2 ${isCaptain ? 'opacity-60' : ''}`}
                     >
                       <AppIcon
                         family="material-community"
                         name="exit-run"
                         size={15}
-                        color={isCaptain ? '#6F6D6C' : '#FFB4AB'}
+                        color={isCaptain ? '#A0AEA3' : '#FFB4AB'}
                       />
                       <Text
-                        className={`font-uiBold text-[11px] ${
-                          isCaptain ? 'text-neutral-on-surface-variant/60' : 'text-danger-error'
+                        className={`font-uiBold text-[13px] ${
+                          isCaptain ? 'text-neutral-on-surface-variant' : 'text-danger-error'
                         }`}
                       >
                         Abandonar equipo
                       </Text>
                     </TouchableOpacity>
                     {isCaptain && (
-                      <Text className="font-ui mt-1.5 text-center text-[11px] text-neutral-on-surface-variant">
-                        Debes ceder la capitanía antes de salir.
+                      <Text className="font-ui text-xs text-neutral-on-surface-variant">
+                        Tenés que ceder la capitanía antes de salir.
                       </Text>
                     )}
                   </View>

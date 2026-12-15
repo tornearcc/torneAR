@@ -8,6 +8,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { ExpandablePhoto } from '@/components/ui/image-viewer/ExpandablePhoto';
 import { useAvatarUpload } from '@/hooks/useAvatarUpload';
 import CustomAlert from '@/components/ui/CustomAlert';
+import { firstLetterUpper } from '@/lib/team-helpers';
 
 type ProfileHeaderProps = {
   profile: ProfileRow;
@@ -55,32 +56,29 @@ export function ProfileHeader({ profile, onAvatarUpdate, isEmbajador = false }: 
   const avatarRing = (
     <View className="relative">
       <View
-        className={`rounded-full border-4 bg-surface-lowest p-1 ${
-          isEmbajador ? 'border-brand-gold' : 'border-brand-primary-container'
+        className={`rounded-full border-2 bg-surface-lowest p-0.5 ${
+          isEmbajador ? 'border-brand-gold' : 'border-surface-variant'
         }`}
-        style={{ height: 128, width: 128 }}
+        style={{ height: 88, width: 88 }}
       >
         {uploading ? (
           <View
             className="items-center justify-center rounded-full bg-surface-high"
             style={{ height: '100%', width: '100%' }}
           >
-            <ActivityIndicator size="large" color="#50D675" />
+            <ActivityIndicator size="small" color="#50D675" />
           </View>
         ) : (
-          // 112 = 128 − aro (4 × 2) − padding (4 × 2).
-          <Avatar uri={avatarUrl} size={112} />
+          // 80 = 88 − aro (2 × 2) − padding (2 × 2).
+          <Avatar uri={avatarUrl} size={80} />
         )}
       </View>
-      {/* Badge: + si no hay foto, ✓ si hay foto.
-          bottom/right en 1: con el aro ahora circular, el punto de tangencia
-          del círculo queda ~19px adentro de la esquina — un inset de 3 (12px)
-          dejaba la insignia flotando lejos del borde visible. */}
-      <View className="absolute bottom-1 right-1 rounded-lg border-2 border-surface-base bg-brand-primary p-1">
+      {/* Badge: + si no hay foto, ✓ si hay foto. */}
+      <View className="absolute -bottom-0.5 -right-0.5 rounded-md border-2 border-surface-base bg-brand-primary p-1">
         <AppIcon
           family="material-icons"
           name={avatarUrl ? "verified" : "add"}
-          size={14}
+          size={12}
           color="#003914"
         />
       </View>
@@ -88,7 +86,7 @@ export function ProfileHeader({ profile, onAvatarUpdate, isEmbajador = false }: 
   );
 
   return (
-    <View className="items-center pt-3">
+    <View className="flex-row items-center gap-4">
       {/* Con foto, tocarla la abre en el visor, que ofrece "Cambiar foto" (el
           mismo patrón que WhatsApp). Sin foto no hay nada que ver: el toque va
           directo al selector, como antes. */}
@@ -113,65 +111,20 @@ export function ProfileHeader({ profile, onAvatarUpdate, isEmbajador = false }: 
         </TouchableOpacity>
       )}
 
-      {/* w-full + px: acota el ancho del texto al del contenedor. Sin esto, un
-          nombre largo sin espacios (o con emojis) desborda horizontalmente.
-          Se permiten 2 lineas antes de truncar: cortar un nombre completo en la
-          primera linea del perfil es demasiado agresivo. */}
-      <View className="mt-4 w-full items-center px-6">
-        <Text
-          className="font-uiBold text-center text-3xl text-neutral-on-surface"
-          numberOfLines={2}
-          ellipsizeMode="tail"
-        >
+      {/* min-w-0: un nombre largo sin espacios desbordaba la fila. La edad se
+          omite entera si no hay fecha cargada (perfiles viejos). */}
+      <View className="min-w-0 flex-1">
+        <Text className="font-displayBlack text-[26px] uppercase leading-7 text-neutral-on-surface" numberOfLines={3}>
           {profile.full_name}
         </Text>
-        <Text
-          className="font-ui mt-1 text-center text-base text-neutral-on-surface-variant"
-          numberOfLines={1}
-          ellipsizeMode="tail"
-        >
+        <Text className="font-ui mt-0.5 text-sm text-neutral-on-surface-variant" numberOfLines={1}>
           @{profile.username}
         </Text>
-      </View>
-
-      {/* flex-wrap: con zona y posicion largas los chips bajan de linea en vez
-          de estirar la fila fuera de pantalla. */}
-      <View className="mt-3 w-full flex-row flex-wrap items-center justify-center gap-3 px-6">
-        <View className="max-w-full flex-row items-center gap-1 rounded-full bg-surface-high px-3 py-1">
-          <AppIcon family="material-community" name="map-marker-outline" size={12} color="#8CCDFF" />
-          <Text
-            className="font-uiBold shrink text-xs text-neutral-on-surface"
-            numberOfLines={1}
-          >
-            {profile.zone ?? 'Sin zona'}
-          </Text>
-        </View>
-
-        <View className="max-w-full flex-row items-center gap-1 rounded-full border border-brand-primary/25 bg-brand-primary-container/20 px-3 py-1">
-          <AppIcon family="material-community" name="soccer" size={12} color="#50D675" />
-          <Text
-            className="font-uiBold shrink text-xs text-brand-primary"
-            numberOfLines={1}
-          >
-            {positionLabel(profile.preferred_position)}
-          </Text>
-        </View>
-
-        {/* El chip se omite entero si no hay fecha cargada: un "— años" al lado
-            de la zona y la posición se lee como un dato roto, no como uno que
-            falta. `date_of_birth` es obligatoria en el onboarding
-            (isProfileComplete), así que el caso es el de los perfiles viejos. */}
-        {ageLabel && (
-          <View className="max-w-full flex-row items-center gap-1 rounded-full bg-surface-high px-3 py-1">
-            <AppIcon family="material-community" name="cake-variant-outline" size={12} color="#FABD32" />
-            <Text
-              className="font-uiBold shrink text-xs text-neutral-on-surface"
-              numberOfLines={1}
-            >
-              {ageLabel}
-            </Text>
-          </View>
-        )}
+        <Text className="font-ui mt-1.5 text-[13px] leading-[18px] text-neutral-on-surface-variant">
+          {[profile.zone ?? 'Sin zona', firstLetterUpper(positionLabel(profile.preferred_position)), ageLabel]
+            .filter(Boolean)
+            .join(' · ')}
+        </Text>
       </View>
 
       <CustomAlert

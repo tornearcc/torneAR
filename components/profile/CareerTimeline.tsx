@@ -21,7 +21,7 @@ type CareerTimelineProps = {
 
 function SectionTitle({ children }: { children: string }) {
   return (
-    <Text className="font-uiBold mb-4 px-1 text-sm text-neutral-on-surface-variant">
+    <Text className="mb-1 font-displayBlack text-lg uppercase text-neutral-on-surface">
       {children}
     </Text>
   );
@@ -31,9 +31,9 @@ function SectionTitle({ children }: { children: string }) {
 // real aparece en su lugar sin saltos de layout.
 function CareerTimelineSkeleton() {
   return (
-    <View className="gap-3">
+    <View>
       {[0, 1].map((key) => (
-        <View key={key} className="rounded-lg bg-surface-low p-3">
+        <View key={key} className="border-b border-surface-variant py-3">
           <View className="flex-row items-center gap-3">
             <Skeleton className="h-12 w-12 rounded-lg" />
             <View className="flex-1 gap-2">
@@ -57,9 +57,9 @@ function GuestAppearanceRow({ guest }: { guest: GuestAppearance }) {
   const pj = guest.pj_ranking + guest.pj_amistoso;
 
   return (
-    <View className="flex-row items-center gap-3 rounded-lg bg-surface-low p-3">
+    <View className="flex-row items-center gap-3 border-b border-surface-variant py-3">
       <ExpandablePhoto uri={shieldUrl || null} subject={{ kind: 'shield', teamId: guest.team_id }} title={guest.team_name}>
-        <View className="h-10 w-10 items-center justify-center rounded-lg bg-surface-variant">
+        <View className="h-10 w-10 items-center justify-center rounded-lg bg-surface-high">
           {shieldUrl ? (
             <Image source={{ uri: shieldUrl }} className="h-7 w-7" resizeMode="contain" />
           ) : (
@@ -68,7 +68,7 @@ function GuestAppearanceRow({ guest }: { guest: GuestAppearance }) {
         </View>
       </ExpandablePhoto>
       <View className="flex-1">
-        <Text className="font-ui text-sm text-neutral-on-surface" numberOfLines={1}>
+        <Text className="font-ui text-sm text-neutral-on-surface" numberOfLines={2}>
           {guest.team_name}
         </Text>
         <Text className="font-ui mt-0.5 text-xs text-neutral-on-surface-variant" style={{ fontVariant: ['tabular-nums'] }}>
@@ -84,7 +84,7 @@ export function CareerTimeline({ profileId, isOwnProfile = true }: CareerTimelin
 
   if (loading) {
     return (
-      <View className="mt-8">
+      <View className="mt-6">
         <SectionTitle>Trayectoria</SectionTitle>
         <CareerTimelineSkeleton />
       </View>
@@ -93,19 +93,19 @@ export function CareerTimeline({ profileId, isOwnProfile = true }: CareerTimelin
 
   if (error || !career) {
     return (
-      <View className="mt-8">
+      <View className="mt-6">
         <SectionTitle>Trayectoria</SectionTitle>
-        <View className="items-center rounded-lg bg-surface-low p-4">
-          <Text className="font-ui text-center text-sm text-neutral-on-surface-variant">
+        <View className="items-start py-2">
+          <Text className="font-ui text-sm text-neutral-on-surface-variant">
             No se pudo cargar la trayectoria.
           </Text>
           <TouchableOpacity
             onPress={() => void reload()}
             activeOpacity={0.9}
-            className="mt-3 flex-row items-center gap-1.5 rounded-lg bg-surface-high px-4 py-2"
+            className="mt-3 min-h-[40px] flex-row items-center gap-1.5 rounded-lg border border-surface-variant px-4"
           >
             <AppIcon family="material-icons" name="refresh" size={14} color="#A0AEA3" />
-            <Text className="font-uiBold text-[11px] text-neutral-on-surface-variant">
+            <Text className="font-uiBold text-[13px] text-neutral-on-surface">
               Reintentar
             </Text>
           </TouchableOpacity>
@@ -119,9 +119,9 @@ export function CareerTimeline({ profileId, isOwnProfile = true }: CareerTimelin
 
   if (!hasStints && !hasGuestAppearances) {
     return (
-      <View className="mt-8">
+      <View className="mt-6">
         <SectionTitle>Trayectoria</SectionTitle>
-        <View className="rounded-lg bg-surface-low">
+        <View className="border-y border-surface-variant">
           <EmptyState
             compact
             icon="timeline-text-outline"
@@ -138,11 +138,11 @@ export function CareerTimeline({ profileId, isOwnProfile = true }: CareerTimelin
   }
 
   return (
-    <View className="mt-8">
+    <View className="mt-6">
       {hasStints && (
         <>
           <SectionTitle>Trayectoria</SectionTitle>
-          <View className="gap-3">
+          <View>
             {career.stints.map((stint) => (
               <CareerStintCard key={stint.stint_id} stint={stint} />
             ))}
@@ -153,7 +153,7 @@ export function CareerTimeline({ profileId, isOwnProfile = true }: CareerTimelin
       {hasGuestAppearances && (
         <View className={hasStints ? 'mt-6' : undefined}>
           <SectionTitle>Apariciones como invitado</SectionTitle>
-          <View className="gap-2">
+          <View>
             {career.guest_appearances.map((guest) => (
               <GuestAppearanceRow key={guest.team_id} guest={guest} />
             ))}

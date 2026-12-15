@@ -32,7 +32,7 @@ export default function FaqScreen() {
     // `edges={['bottom']}`: el inset superior ya lo aplica SecondaryHeader.
     <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-base">
       <SecondaryHeader
-        title="Reglas del Juego"
+        title="Reglas del juego"
         subtitle="Todo lo que el sistema decide solo, con los números exactos. Sin letra chica."
       />
 
@@ -43,20 +43,20 @@ export default function FaqScreen() {
       >
         {/* Nota de honestidad: los números ajustables pueden cambiar sin que se
             actualice la app, y el usuario tiene que saber cuál manda. */}
-        <View className="flex-row items-start gap-2.5 rounded-lg bg-surface-low px-3.5 py-3">
+        <View className="flex-row items-start gap-2.5">
           <AppIcon
             family="material-community"
             name="information-outline"
             size={16}
-            color="#8CCDFF"
+            color="#A0AEA3"
           />
-          <Text className="font-ui flex-1 text-[11px] leading-4 text-neutral-on-surface-variant">
+          <Text className="font-ui flex-1 text-xs leading-[18px] text-neutral-on-surface-variant">
             Algunos valores (radio del check-in, plazos, multas) los podemos ajustar sin
             actualizar la app. Si alguno no coincide, el que manda es el que ves en el partido.
           </Text>
         </View>
 
-        <View className="mt-5">
+        <View className="mt-4 border-t border-surface-variant">
           {categories.map((category) => (
             <FaqAccordion
               key={category.id}
@@ -67,7 +67,7 @@ export default function FaqScreen() {
           ))}
         </View>
 
-        <Text className="font-ui mt-2 px-1 text-center text-[11px] leading-4 text-neutral-outline">
+        <Text className="font-ui mt-5 text-center text-xs leading-[18px] text-neutral-on-surface-variant">
           ¿Encontraste algo que no coincide con lo que pasó en tu partido?{'\n'}
           Escribinos desde Perfil → Enviar comentarios.
         </Text>

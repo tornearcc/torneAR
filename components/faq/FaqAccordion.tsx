@@ -51,7 +51,7 @@ function FaqEntryBlock({ entry, isLast }: { entry: FaqEntry; isLast: boolean }) 
       </Text>
 
       {entry.facts && entry.facts.length > 0 && (
-        <View className="mt-3 rounded-lg bg-surface-lowest px-3 py-1.5">
+        <View className="mt-3 border-l-2 border-surface-variant pl-3">
           {entry.facts.map((fact) => (
             <FactRow key={fact.label} label={fact.label} value={fact.value} />
           ))}
@@ -101,13 +101,7 @@ function FaqEntryBlock({ entry, isLast }: { entry: FaqEntry; isLast: boolean }) 
 export function FaqAccordion({ category, expanded, onToggle }: Props) {
   return (
     <View
-      className="mb-3 overflow-hidden rounded-xl bg-surface-container"
-      // Borde siempre presente y sólo cambia de color: alternar `borderWidth`
-      // movería el layout un píxel en cada toggle.
-      style={{
-        borderWidth: 1,
-        borderColor: expanded ? COLORS.accentBorder : 'transparent',
-      }}
+      className="border-b border-surface-variant"
     >
       {/* Encabezado: montado siempre, sin animación y sin clases condicionales.
           Es el nodo que desaparecía. */}
@@ -117,7 +111,7 @@ export function FaqAccordion({ category, expanded, onToggle }: Props) {
         accessibilityRole="button"
         accessibilityState={{ expanded }}
         accessibilityLabel={`${category.title}. ${expanded ? 'Tocá para contraer' : 'Tocá para desplegar'}`}
-        className="flex-row items-center gap-3 px-4 py-4"
+        className="min-h-[64px] flex-row items-center gap-3 py-3"
       >
         <View
           className="h-10 w-10 items-center justify-center rounded-lg"
@@ -133,13 +127,13 @@ export function FaqAccordion({ category, expanded, onToggle }: Props) {
 
         <View className="flex-1">
           <Text
-            className="font-uiBold text-base tracking-wide"
+            className="font-uiBold text-[15px]"
             style={{ color: expanded ? COLORS.accent : COLORS.title }}
           >
             {category.title}
           </Text>
           <Text
-            className="font-ui mt-0.5 text-[11px]"
+            className="font-ui mt-0.5 text-xs"
             style={{ color: COLORS.subtitle }}
             numberOfLines={2}
           >
@@ -158,7 +152,7 @@ export function FaqAccordion({ category, expanded, onToggle }: Props) {
       </TouchableOpacity>
 
       {expanded && (
-        <View className="border-t border-surface-variant px-4 pb-4 pt-4">
+        <View className="pb-4 pt-1">
           {category.entries.map((entry, index) => (
             <FaqEntryBlock
               key={entry.question}

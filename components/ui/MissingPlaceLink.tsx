@@ -83,9 +83,9 @@ export function MissingPlaceLink({
         activeOpacity={0.85}
         accessibilityRole="button"
         accessibilityLabel={`${text.title} ${text.detail}`}
-        className="flex-row items-center gap-3 rounded-xl border border-brand-primary/30 bg-brand-primary/10 p-3.5"
+        className="min-h-[60px] flex-row items-center gap-3 border-y border-surface-variant py-3"
       >
-        <View className="h-10 w-10 items-center justify-center rounded-full bg-brand-primary/15">
+        <View className="h-10 w-10 items-center justify-center rounded-lg bg-brand-primary/15">
           <AppIcon
             family="material-community"
             name={kind === 'zona' ? 'map-marker-plus-outline' : 'soccer-field'}

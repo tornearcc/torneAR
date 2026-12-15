@@ -27,15 +27,15 @@ export function AmbassadorEarningsHeader({
   const ratio = nextBonusAt === null ? 1 : Math.min(teamsCounted / nextBonusAt, 1);
 
   return (
-    <View className="rounded-xl border border-brand-primary/40 bg-surface-container p-4">
+    <View className="border-b border-surface-variant pb-4">
       <View className="flex-row gap-3">
         <View className="flex-1">
-          <Text className="font-ui text-[11px] text-neutral-outline">Ganado</Text>
-          <Text className="font-displayBlack text-3xl text-brand-primary">{formatArs(earnedTotal)}</Text>
+          <Text className="font-ui text-xs text-neutral-on-surface-variant">Ganado</Text>
+          <Text className="font-uiBold text-2xl text-brand-primary">{formatArs(earnedTotal)}</Text>
         </View>
         <View className="flex-1">
-          <Text className="font-ui text-[11px] text-neutral-outline">Pagado</Text>
-          <Text className="font-displayBlack text-3xl text-neutral-on-surface">{formatArs(paidTotal)}</Text>
+          <Text className="font-ui text-xs text-neutral-on-surface-variant">Pagado</Text>
+          <Text className="font-uiBold text-2xl text-neutral-on-surface">{formatArs(paidTotal)}</Text>
         </View>
       </View>
 
@@ -46,7 +46,7 @@ export function AmbassadorEarningsHeader({
         </View>
       </View>
 
-      <Text className="font-ui mt-3 text-[11px] text-neutral-on-surface-variant">
+      <Text className="font-ui mt-3 text-xs text-neutral-on-surface-variant">
         {slotsLeft === 1 ? 'Queda 1 lugar' : `Quedan ${slotsLeft} lugares`} en el programa
       </Text>
     </View>

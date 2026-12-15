@@ -91,9 +91,9 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         question: '¿Cuál es la diferencia concreta?',
         answer:
-          'La grande: el amistoso no mueve el Elo y el de ranking sí. Pero los dos suman partidos jugados, ganados, empatados, perdidos y goles, y los dos cuentan para goleadores, MVP y trofeos.\n\nLa otra diferencia importante es la cancha: el de ranking exige un complejo del catálogo, el amistoso no.',
+          'La grande: el amistoso no mueve el Rating y el de ranking sí. Pero los dos suman partidos jugados, ganados, empatados, perdidos y goles, y los dos cuentan para goleadores, MVP y trofeos.\n\nLa otra diferencia importante es la cancha: el de ranking exige un complejo del catálogo, el amistoso no.',
         facts: [
-          { label: 'Mueve el Elo', value: 'Sólo Ranking' },
+          { label: 'Mueve el Rating', value: 'Sólo Ranking' },
           { label: 'Suma estadísticas', value: 'Los dos' },
           { label: 'Cancha obligatoria', value: 'Sólo Ranking' },
           { label: 'Check-in con GPS', value: 'Ranking siempre' },
@@ -102,7 +102,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         question: '¿Por qué el partido de ranking me exige una cancha del catálogo?',
         answer:
-          'Porque mueve el Elo, y el Elo se defiende con el check-in por ubicación. Sin una cancha del catálogo no hay coordenadas contra las cuales medir, y el control geográfico simplemente no existiría.\n\nSe impide en dos capas: la app no te deja enviar la propuesta, y el servidor rechaza la confirmación aunque alguien intente saltear la app.',
+          'Porque mueve el Rating, y el Rating se defiende con el check-in por ubicación. Sin una cancha del catálogo no hay coordenadas contra las cuales medir, y el control geográfico simplemente no existiría.\n\nSe impide en dos capas: la app no te deja enviar la propuesta, y el servidor rechaza la confirmación aunque alguien intente saltear la app.',
       },
       {
         question: '¿Puedo escribir la dirección de la cancha a mano?',
@@ -120,7 +120,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         ],
       },
       {
-        question: 'El rival tiene mucho más Elo que yo, ¿me deja jugar igual?',
+        question: 'El rival tiene mucho más Rating que yo, ¿me deja jugar igual?',
         answer:
           'Sí. Una diferencia mayor a 400 puntos genera un aviso informativo, pero no bloquea nada. Si querés jugar contra un equipo mucho más fuerte, podés — y si ganás, sumás mucho más.',
       },
@@ -171,37 +171,37 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
   // ───────────────────────────────────────────────────────────────────────────
   {
     id: 'elo-fairplay',
-    title: 'Puntaje Elo y Fair Play',
+    title: 'Rating y Fair Play',
     subtitle: 'Cómo se calculan los dos números de tu equipo',
     icon: 'chart-line',
     entries: [
       {
-        question: '¿Por qué mi equipo tiene un Elo distinto en cada formato?',
+        question: '¿Por qué mi equipo tiene un Rating distinto en cada formato?',
         answer:
-          'Porque son competencias distintas. Un equipo fuerte en Fútbol 5 y flojo en Fútbol 11 terminaba con un promedio que no describía ninguno de los dos.\n\nHoy el Elo y las estadísticas de temporada (ganados, empatados, perdidos) se llevan por formato. Todos arrancan en 1000, y la fila de un formato se crea la primera vez que lo jugás: un equipo que nunca jugó Fútbol 11 no aparece en el ranking de Fútbol 11.',
+          'Porque son competencias distintas. Un equipo fuerte en Fútbol 5 y flojo en Fútbol 11 terminaba con un promedio que no describía ninguno de los dos.\n\nHoy el Rating y las estadísticas de temporada (ganados, empatados, perdidos) se llevan por formato. Todos arrancan en 1000, y la fila de un formato se crea la primera vez que lo jugás: un equipo que nunca jugó Fútbol 11 no aparece en el ranking de Fútbol 11.',
         facts: [
-          { label: 'Elo inicial', value: '1000 por formato' },
+          { label: 'Rating inicial', value: '1000 por formato' },
           { label: 'Formatos independientes', value: 'F5 · F6 · F7 · F8 · F9 · F11' },
         ],
       },
       {
-        question: '¿Cómo se calcula exactamente el movimiento del Elo?',
+        question: '¿Cómo se calcula exactamente el movimiento del Rating?',
         answer:
-          'Es el sistema Elo estándar del ajedrez:\n\nExpectativa = 1 / (1 + 10 ^ ((Elo rival − Elo propio) / 400))\nMovimiento = redondeo( 40 × (Resultado − Expectativa) )\n\nDonde el resultado es 1 si ganaste, 0,5 si empataron y 0 si perdiste. El movimiento nunca supera los ±40 puntos y es de suma cero: lo que uno gana, el otro lo pierde.\n\nLa consecuencia práctica: ganarle a un equipo mucho más fuerte suma mucho, ganarle a uno mucho más débil suma poco. Es la propiedad central del sistema y es intencional.',
+          'Es el sistema Elo estándar del ajedrez:\n\nExpectativa = 1 / (1 + 10 ^ ((Rating rival − Rating propio) / 400))\nMovimiento = redondeo( 40 × (Resultado − Expectativa) )\n\nDonde el resultado es 1 si ganaste, 0,5 si empataron y 0 si perdiste. El movimiento nunca supera los ±40 puntos y es de suma cero: lo que uno gana, el otro lo pierde.\n\nLa consecuencia práctica: ganarle a un equipo mucho más fuerte suma mucho, ganarle a uno mucho más débil suma poco. Es la propiedad central del sistema y es intencional.',
         facts: [
           { label: 'Factor K', value: '40' },
           { label: 'Movimiento máximo', value: '±40 por partido' },
         ],
       },
       {
-        question: '¿Qué mueve el Elo y qué no?',
+        question: '¿Qué mueve el Rating y qué no?',
         answer:
-          'Sólo los partidos de ranking mueven el Elo: los que terminan normalmente y los que se resuelven por walkover (3-0, con el mismo factor K).\n\nNo mueven el Elo: los amistosos, los partidos cancelados y los que se cierran sin resultado. Los amistosos sí suman a tus estadísticas.\n\nTodo lo aplica un solo motor, con una guarda que impide que un partido ya cerrado vuelva a sumar puntos aunque se lo intente reprocesar.',
+          'Sólo los partidos de ranking mueven el Rating: los que terminan normalmente y los que se resuelven por walkover (3-0, con el mismo factor K).\n\nNo mueven el Rating: los amistosos, los partidos cancelados y los que se cierran sin resultado. Los amistosos sí suman a tus estadísticas.\n\nTodo lo aplica un solo motor, con una guarda que impide que un partido ya cerrado vuelva a sumar puntos aunque se lo intente reprocesar.',
       },
       {
-        question: '¿Se me borra el Elo cuando cambia la temporada?',
+        question: '¿Se me borra el Rating cuando cambia la temporada?',
         answer:
-          'No. Al cambiar de temporada se resetean ganados, empatados, perdidos y goles —tanto los globales como los de cada formato—, pero el Elo y los partidos jugados de por vida quedan intactos.\n\nEl Elo es continuo entre temporadas. No existe ninguna reducción automática.',
+          'No. Al cambiar de temporada se resetean ganados, empatados, perdidos y goles —tanto los globales como los de cada formato—, pero el Rating y los partidos jugados de por vida quedan intactos.\n\nEl Rating es continuo entre temporadas. No existe ninguna reducción automática.',
       },
       {
         question: '¿Los equipos nuevos están "en calibración"?',
@@ -211,7 +211,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         question: '¿Qué es el Fair Play Score?',
         answer:
-          'Un puntaje de 0 a 100 que mide qué tan confiable es un equipo para coordinar. Arranca en 100 y se recalcula entero cada vez que pasa algo relevante, así que no acumula errores.\n\nSe muestra en el ranking junto al Elo y desempata las disputas cuando la votación queda empatada.',
+          'Un puntaje de 0 a 100 que mide qué tan confiable es un equipo para coordinar. Arranca en 100 y se recalcula entero cada vez que pasa algo relevante, así que no acumula errores.\n\nSe muestra en el ranking junto al Rating y desempata las disputas cuando la votación queda empatada.',
         facts: [
           { label: 'Partido finalizado limpio', value: '+1' },
           { label: 'Cancelación tardía (< 24 h)', value: '−5' },
@@ -301,7 +301,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         question: 'El rival no apareció. ¿Qué pasa?',
         answer:
-          'Si tu equipo se presentó con quórum y el rival no, el sistema resuelve el partido solo 4 horas después del horario pactado: 3-0 a tu favor, con movimiento de Elo normal si era de ranking, y descuento de Fair Play para el ausente.\n\nLos dos equipos reciben la notificación.',
+          'Si tu equipo se presentó con quórum y el rival no, el sistema resuelve el partido solo 4 horas después del horario pactado: 3-0 a tu favor, con movimiento de Rating normal si era de ranking, y descuento de Fair Play para el ausente.\n\nLos dos equipos reciben la notificación.',
         facts: [
           { label: 'Resultado', value: '3 – 0' },
           { label: 'Cuándo se resuelve', value: '4 h después del horario' },
@@ -412,7 +412,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         question: '¿Por qué el DT no puede corregir un resultado que cargó otro?',
         answer:
-          'Porque ya puede corregir el que cargó él mismo. Pisar el marcador que cargó otra persona —sobre un resultado que ya movió el Elo— es una atribución distinta, y sigue siendo del capitán o subcapitán.',
+          'Porque ya puede corregir el que cargó él mismo. Pisar el marcador que cargó otra persona —sobre un resultado que ya movió el Rating— es una atribución distinta, y sigue siendo del capitán o subcapitán.',
       },
     ],
   },

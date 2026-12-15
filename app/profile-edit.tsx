@@ -179,8 +179,8 @@ export default function ProfileEditScreen() {
           teclado la cabecera se comprimia junto con el formulario y el boton de
           retroceso se iba debajo de la barra de estado. */}
       <SecondaryHeader
-        title="Editar Perfil"
-        subtitle="Modifica tus datos personales y tu posicion preferida en la cancha."
+        title="Editar perfil"
+        subtitle="Tus datos personales y tu posición en la cancha."
       />
 
       <KeyboardAvoidingView
@@ -192,7 +192,7 @@ export default function ProfileEditScreen() {
           contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 36 }}
           keyboardShouldPersistTaps="handled"
         >
-          <View className="gap-4">
+          <View className="gap-5">
             {/* FOTO DE PERFIL */}
             {profile ? (
               <View className="flex-row items-center gap-4">
@@ -209,7 +209,7 @@ export default function ProfileEditScreen() {
                   disabled={uploadingAvatar}
                   activeOpacity={0.8}
                   accessibilityRole="button"
-                  className="flex-row items-center gap-2 rounded-lg bg-surface-high px-4 py-3"
+                  className="min-h-[44px] flex-row items-center gap-2 rounded-lg border border-surface-variant px-4"
                 >
                   {uploadingAvatar ? (
                     <ActivityIndicator size="small" color="#50D675" />
@@ -225,7 +225,7 @@ export default function ProfileEditScreen() {
 
             {/* FULL NAME */}
             <View>
-              <Text className="font-uiBold text-sm mb-2 text-neutral-on-surface">Nombre y Apellido</Text>
+              <Text className="font-uiBold text-sm mb-2 text-neutral-on-surface">Nombre y apellido</Text>
               <Controller
                 control={control}
                 name="fullName"
@@ -241,7 +241,7 @@ export default function ProfileEditScreen() {
                   />
                 )}
               />
-              {errors.fullName && <Text className="text-danger-error text-xs mt-1">{errors.fullName.message}</Text>}
+              {errors.fullName && <Text className="font-ui mt-1 text-xs text-danger-error">{errors.fullName.message}</Text>}
             </View>
 
             {/* USERNAME */}
@@ -264,13 +264,13 @@ export default function ProfileEditScreen() {
                 )}
               />
               {errors.username ? (
-                <Text className="text-danger-error text-xs mt-1">{errors.username.message}</Text>
+                <Text className="font-ui mt-1 text-xs text-danger-error">{errors.username.message}</Text>
               ) : usernameAvailability === 'checking' ? (
                 <Text className="font-ui text-xs mt-1 text-neutral-on-surface-variant">
                   Verificando disponibilidad...
                 </Text>
               ) : usernameAvailability === 'taken' ? (
-                <Text className="text-danger-error text-xs mt-1">
+                <Text className="font-ui mt-1 text-xs text-danger-error">
                   Ese usuario ya está en uso, probá con otro.
                 </Text>
               ) : usernameAvailability === 'available' ? (

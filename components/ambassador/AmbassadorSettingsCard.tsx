@@ -38,8 +38,8 @@ export function AmbassadorSettingsCard({
   const canSaveAlias = alias.length >= MIN_ALIAS && alias !== (payoutAlias ?? '') && !saving;
 
   return (
-    <View className="mt-4 rounded-xl bg-surface-container p-4">
-      <Text className="font-uiBold text-sm text-neutral-on-surface">Tus datos</Text>
+    <View className="border-b border-surface-variant py-4">
+      <Text className="font-displayBlack text-lg uppercase text-neutral-on-surface">Tus datos</Text>
 
       <View className="mt-3 flex-row items-center justify-between gap-3">
         <Text className="font-ui flex-1 text-sm text-neutral-on-surface">Quiero aparecer en el ranking de la web</Text>
@@ -52,8 +52,8 @@ export function AmbassadorSettingsCard({
         />
       </View>
 
-      <Text className="font-ui mt-4 text-[11px] text-neutral-outline">Tu Instagram</Text>
-      <View className="mt-1 flex-row items-center rounded-lg border border-neutral-outline-variant bg-surface-low px-3">
+      <Text className="font-uiBold mt-4 text-sm text-neutral-on-surface">Tu Instagram</Text>
+      <View className="mt-2 min-h-[50px] flex-row items-center rounded-lg border border-surface-variant bg-surface-low px-4">
         <Text className="font-uiBold text-sm text-neutral-outline">@</Text>
         <TextInput
           value={instagramDraft}
@@ -64,7 +64,7 @@ export function AmbassadorSettingsCard({
           autoCorrect={false}
           maxLength={31}
           accessibilityLabel="Tu usuario de Instagram"
-          className="font-ui flex-1 px-2 py-3 text-sm text-neutral-on-surface"
+          className="font-ui min-w-0 flex-1 px-2 py-3 text-[15px] text-neutral-on-surface"
         />
       </View>
       {instagramChanged && (
@@ -79,17 +79,17 @@ export function AmbassadorSettingsCard({
         onPress={() => onSaveProfile({ instagram: handle, showInRanking: rankingDraft })}
         accessibilityRole="button"
         accessibilityState={{ disabled: !canSaveProfile }}
-        className={`mt-3 flex-row items-center justify-center gap-2 rounded-lg border border-brand-primary/50 py-2.5 ${
+        className={`mt-3 min-h-[44px] flex-row items-center justify-center gap-2 rounded-lg border border-surface-variant ${
           canSaveProfile ? '' : 'opacity-40'
         }`}
       >
         {saving && <ActivityIndicator size="small" color="#50D675" />}
-        <Text className="font-uiBold text-xs text-brand-primary">Guardar cambios</Text>
+        <Text className="font-uiBold text-sm text-neutral-on-surface">Guardar cambios</Text>
       </TouchableOpacity>
 
       {showAliasField && (
         <>
-          <Text className="font-ui mt-5 text-[11px] text-neutral-outline">
+          <Text className="font-uiBold mt-5 text-sm text-neutral-on-surface">
             Alias o CBU para cobrar
           </Text>
           <TextInput
@@ -101,7 +101,7 @@ export function AmbassadorSettingsCard({
             autoCorrect={false}
             maxLength={40}
             accessibilityLabel="Alias o CBU para cobrar"
-            className="font-ui mt-1 rounded-lg border border-neutral-outline-variant bg-surface-low px-3 py-3 text-sm text-neutral-on-surface"
+            className="font-ui mt-2 rounded-lg border border-surface-variant bg-surface-low px-4 py-3.5 text-[15px] text-neutral-on-surface"
           />
           <TouchableOpacity
             activeOpacity={0.85}
@@ -109,12 +109,12 @@ export function AmbassadorSettingsCard({
             onPress={() => onSaveAlias(alias)}
             accessibilityRole="button"
             accessibilityState={{ disabled: !canSaveAlias }}
-            className={`mt-3 flex-row items-center justify-center gap-2 rounded-lg border border-brand-primary/50 py-2.5 ${
+            className={`mt-3 min-h-[44px] flex-row items-center justify-center gap-2 rounded-lg border border-surface-variant ${
               canSaveAlias ? '' : 'opacity-40'
             }`}
           >
             {saving && <ActivityIndicator size="small" color="#50D675" />}
-            <Text className="font-uiBold text-xs text-brand-primary">Guardar alias</Text>
+            <Text className="font-uiBold text-sm text-neutral-on-surface">Guardar alias</Text>
           </TouchableOpacity>
         </>
       )}
