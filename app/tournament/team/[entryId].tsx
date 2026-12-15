@@ -11,14 +11,17 @@ import { useBottomInset } from '@/hooks/useBottomInset';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { resolveShieldUrl } from '@/lib/supabase-storage';
 import {
+  getEntrySanctions,
   getProfileIdByUsername,
   getTournamentEntry,
   requestTournamentPlayerClaim,
   resolveTournamentPlayerClaim,
   updateTournamentTeam,
+  type EntrySanctionRow,
 } from '@/lib/tournaments-api';
 import type { TournamentEntryDetail } from '@/lib/schemas/tournament';
 import { Badge } from '@/components/tournaments/Badge';
+import { EntrySanctions } from '@/components/tournaments/EntrySanctions';
 import { ReportModal } from '@/components/reports/ReportModal';
 import { ShieldEditor } from '@/components/tournaments/ShieldEditor';
 import { PrimaryButton, SectionLabel, TextField } from '@/components/tournaments/form';
@@ -37,6 +40,7 @@ export default function TournamentTeamScreen() {
   const { showAlert, AlertComponent } = useCustomAlert();
   const bottomInset = useBottomInset({ gap: 24 });
   const [detail, setDetail] = useState<TournamentEntryDetail | null>(null);
+  const [sanctions, setSanctions] = useState<EntrySanctionRow[]>([]);
   const [failed, setFailed] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
@@ -49,12 +53,13 @@ export default function TournamentTeamScreen() {
 
   const load = useCallback(async () => {
     if (!entryId) return;
-    const r = await getTournamentEntry(entryId);
+    const [r, s] = await Promise.all([getTournamentEntry(entryId), getEntrySanctions(entryId)]);
     if (r.error !== null) {
       setFailed(r.error);
       return;
     }
     setDetail(r.data);
+    setSanctions(s.data ?? []);
     setFailed(null);
   }, [entryId]);
 
@@ -212,6 +217,8 @@ export default function TournamentTeamScreen() {
             ))}
           </View>
         ) : null}
+
+        <EntrySanctions rows={sanctions} />
 
         <View className="gap-2">
           <SectionLabel>{`Plantel (${detail.players.length})`}</SectionLabel>
