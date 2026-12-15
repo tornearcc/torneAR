@@ -84,7 +84,7 @@ export function CancellationModal({ visible, onClose, onSubmit, isLateWarning }:
       // feedback para el usuario.
       showAlert(
         'No se pudo solicitar',
-        getGenericSupabaseErrorMessage(err, 'No pudimos enviar la solicitud. Intenta de nuevo.'),
+        getGenericSupabaseErrorMessage(err, 'No pudimos enviar la solicitud. Intentá de nuevo.'),
       );
     } finally {
       setLoading(false);

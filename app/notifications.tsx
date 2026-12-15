@@ -277,7 +277,7 @@ export default function NotificationsScreen() {
         type: item.type,
         error,
       });
-      showAlert('No se pudo abrir', getGenericSupabaseErrorMessage(error, 'No se pudo abrir la notificacion.'));
+      showAlert('No se pudo abrir', getGenericSupabaseErrorMessage(error, 'No se pudo abrir la notificación.'));
     } finally {
       setOpeningNotificationId(null);
     }

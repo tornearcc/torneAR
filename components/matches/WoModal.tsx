@@ -119,7 +119,7 @@ export function WoModal({ visible, onClose, onSubmit, myParticipants }: Props) {
       // y cero feedback. El alert interno ya se renderiza dentro del <Modal>.
       showAlert(
         'No se pudo enviar el reclamo',
-        getGenericSupabaseErrorMessage(err, 'No pudimos enviar el reclamo WO. Intenta de nuevo.'),
+        getGenericSupabaseErrorMessage(err, 'No pudimos enviar el reclamo WO. Intentá de nuevo.'),
       );
     } finally {
       setLoading(false);

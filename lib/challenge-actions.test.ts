@@ -129,9 +129,9 @@ describe('getChallengeErrorMessage', () => {
 
   it('usa el traductor genérico para los errores técnicos', () => {
     expect(getChallengeErrorMessage(new Error('Network request failed')))
-      .toContain('No hay conexion con el servidor');
+      .toContain('No hay conexión con el servidor');
     expect(getChallengeErrorMessage(new Error('new row violates row-level security policy')))
-      .toContain('No tienes permisos');
+      .toContain('No tenés permisos');
   });
 
   it('cae al fallback cuando el error no trae mensaje', () => {

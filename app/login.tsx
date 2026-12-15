@@ -232,7 +232,7 @@ export default function LoginScreen() {
         emailDomain: emailDomain(data.email),
         attempt: invalidCredentials ? failedLogins + 1 : undefined,
       });
-      showAlert('Error de autenticacion', getAuthErrorMessage(error, isLogin ? 'login' : 'signup'));
+      showAlert('No pudimos ingresarte', getAuthErrorMessage(error, isLogin ? 'login' : 'signup'));
     }
     // NOTA: No hacemos router.replace aca. El guard de app/_layout.tsx atrapa el
     // cambio de sesion y decide el destino de forma centralizada: si hay un
@@ -261,7 +261,7 @@ export default function LoginScreen() {
           platform: Platform.OS,
           appVersion: getCurrentAppVersion(),
         });
-        showAlert('Error de autenticacion', getAuthErrorMessage(error, 'login'));
+        showAlert('No pudimos ingresarte', getAuthErrorMessage(error, 'login'));
       } else if (cancelled) {
         Logger.info('El usuario canceló el consentimiento de Google', {
           scope: 'login.onGooglePress',
@@ -274,7 +274,7 @@ export default function LoginScreen() {
         scope: 'login.onGooglePress',
         error: unexpectedError,
       });
-      showAlert('Error de autenticacion', getAuthErrorMessage(unexpectedError, 'login'));
+      showAlert('No pudimos ingresarte', getAuthErrorMessage(unexpectedError, 'login'));
     } finally {
       setGoogleLoading(false);
     }
@@ -300,7 +300,7 @@ export default function LoginScreen() {
           platform: Platform.OS,
           appVersion: getCurrentAppVersion(),
         });
-        showAlert('Error de autenticacion', getAuthErrorMessage(error, 'login'));
+        showAlert('No pudimos ingresarte', getAuthErrorMessage(error, 'login'));
       } else if (cancelled) {
         Logger.info('El usuario canceló la hoja de Apple', { scope: 'login.onApplePress' });
       } else {
@@ -311,7 +311,7 @@ export default function LoginScreen() {
         scope: 'login.onApplePress',
         error: unexpectedError,
       });
-      showAlert('Error de autenticacion', getAuthErrorMessage(unexpectedError, 'login'));
+      showAlert('No pudimos ingresarte', getAuthErrorMessage(unexpectedError, 'login'));
     } finally {
       setAppleLoading(false);
     }
@@ -326,7 +326,7 @@ export default function LoginScreen() {
         <View className="mb-8 items-center">
           <Text className="font-displayBlack mb-2 text-4xl italic tracking-tighter text-[#80F329]">TorneAR</Text>
           <Text className="font-ui text-center text-[15px] text-neutral-on-surface-variant">
-            {isLogin ? 'Bienvenido de vuelta a la cancha' : 'Comienza tu viaje hoy'}
+            {isLogin ? 'Bienvenido de vuelta a la cancha' : 'Creá tu cuenta y salí a jugar'}
           </Text>
         </View>
 
@@ -493,8 +493,8 @@ export default function LoginScreen() {
 
         <TouchableOpacity onPress={toggleMode} className="mt-1 min-h-[44px] items-center justify-center">
           <Text className="font-ui text-sm text-neutral-on-surface-variant">
-            {isLogin ? "¿No tienes una cuenta? " : "¿Ya tienes una cuenta? "}
-            <Text className="font-uiBold text-brand-primary">{isLogin ? 'Regístrate' : 'Inicia sesión'}</Text>
+            {isLogin ? "¿No tenés una cuenta? " : "¿Ya tenés una cuenta? "}
+            <Text className="font-uiBold text-brand-primary">{isLogin ? 'Registrate' : 'Iniciá sesión'}</Text>
           </Text>
         </TouchableOpacity>
       </ScrollView>

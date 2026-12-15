@@ -196,7 +196,7 @@ export function ResultModal({ visible, onClose, onSubmit, myParticipants }: Prop
       submittingRef.current = false;
       showAlert(
         'No se pudo cargar el resultado',
-        getGenericSupabaseErrorMessage(err, 'No pudimos guardar el resultado. Intenta de nuevo.'),
+        getGenericSupabaseErrorMessage(err, 'No pudimos guardar el resultado. Intentá de nuevo.'),
       );
     } finally {
       setLoading(false);

@@ -291,7 +291,7 @@ export default function MatchDetailScreen() {
         matchId,
         error,
       });
-      showAlert('No se pudo compartir', getGenericSupabaseErrorMessage(error, 'Intenta nuevamente en unos segundos.'));
+      showAlert('No se pudo compartir', getGenericSupabaseErrorMessage(error, 'Intentá de nuevo en unos segundos.'));
     } finally {
       setInvitingSquad(false);
     }

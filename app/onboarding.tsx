@@ -252,7 +252,7 @@ export default function OnboardingScreen() {
           userId: user.id,
         });
         setStep(1);
-        showAlert('Error', 'Ese nombre de usuario ya está en uso. Por favor, elige otro.');
+        showAlert('Error', 'Ese nombre de usuario ya está en uso. Elegí otro.');
       } else {
         Logger.error('No se pudo guardar el perfil del onboarding', {
           scope: 'onboarding.onSubmit',
@@ -263,7 +263,7 @@ export default function OnboardingScreen() {
           'Error al guardar',
           getGenericSupabaseErrorMessage(
             error,
-            'No se pudo guardar tu perfil. Intentalo nuevamente.',
+            'No se pudo guardar tu perfil. Intentá de nuevo.',
           ),
         );
       }

@@ -153,7 +153,7 @@ export default function HomeScreen() {
       await shareTeamInvite({ team, profile: profile ?? null, surface: 'home_next_step' });
     } catch (error) {
       Logger.error('No se pudo compartir la invitación del equipo desde Inicio', { scope: 'tabs.index.handleInvite', teamId: team.id, error });
-      showAlert('No se pudo compartir', getGenericSupabaseErrorMessage(error, 'Intenta nuevamente en unos segundos.'));
+      showAlert('No se pudo compartir', getGenericSupabaseErrorMessage(error, 'Intentá de nuevo en unos segundos.'));
     } finally {
       setSharingInvite(false);
     }

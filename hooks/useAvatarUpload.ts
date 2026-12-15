@@ -47,7 +47,7 @@ export function useAvatarUpload({ profileId, authUserId, showAlert, onUploaded, 
         });
         showAlert(
           'Error al subir',
-          getGenericSupabaseErrorMessage(error, 'No se pudo subir la imagen. Revisa conexion y politicas del bucket avatars.'),
+          getGenericSupabaseErrorMessage(error, 'No se pudo subir la imagen. Revisá tu conexión e intentá de nuevo.'),
         );
       } finally {
         setUploading(false);
@@ -60,7 +60,7 @@ export function useAvatarUpload({ profileId, authUserId, showAlert, onUploaded, 
     try {
       const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permissionResult.granted) {
-        showAlert('Permiso denegado', 'Se necesita acceso a la galeria para seleccionar una imagen.');
+        showAlert('Permiso denegado', 'Se necesita acceso a la galería para seleccionar una imagen.');
         return;
       }
 

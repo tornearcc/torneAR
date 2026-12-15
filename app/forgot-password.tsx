@@ -25,7 +25,7 @@ export default function ForgotPasswordScreen() {
   const handleResetPassword = async () => {
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
-      showAlert('Error', 'Por favor, ingresa tu correo electrónico.');
+      showAlert('Error', 'Por favor, ingresá tu correo electrónico.');
       return;
     }
 
@@ -41,7 +41,7 @@ export default function ForgotPasswordScreen() {
 
       showAlert(
         'Correo enviado',
-        'Revisa tu bandeja de entrada o la carpeta de spam para obtener las instrucciones para restablecer tu contraseña.',
+        'Revisá tu bandeja de entrada o la carpeta de spam para obtener las instrucciones para restablecer tu contraseña.',
         () => router.back()
       );
     } catch (error) {

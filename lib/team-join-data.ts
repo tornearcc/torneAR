@@ -84,8 +84,8 @@ export async function sendJoinRequest(
     const notificationsPayload = (managers ?? []).map((manager) => ({
       profile_id: manager.profile_id,
       type: 'SOLICITUD_UNION_EQUIPO' as const,
-      title: 'Nueva solicitud de union',
-      body: `${profile.full_name ?? profile.username ?? 'Un jugador'} envio una solicitud para unirse a ${teamName}.`,
+      title: 'Nueva solicitud de unión',
+      body: `${profile.full_name ?? profile.username ?? 'Un jugador'} envió una solicitud para unirse a ${teamName}.`,
       data: {
         team_id: teamId,
         team_name: teamName,

@@ -152,7 +152,7 @@ export default function ProfileEditScreen() {
             scope: 'profile-edit.onSubmit',
             profileId: profile.id,
           });
-          showAlert('Error al actualizar', 'Ese nombre de usuario ya está en uso. Por favor, elige otro.');
+          showAlert('Error al actualizar', 'Ese nombre de usuario ya está en uso. Elegí otro.');
         } else {
           Logger.error('No se pudo actualizar el perfil', {
             scope: 'profile-edit.onSubmit',

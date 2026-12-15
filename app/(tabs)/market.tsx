@@ -157,7 +157,7 @@ export default function MarketScreen() {
         filterSort,
         error: err,
       });
-      showAlert('Error', 'No se pudo cargar la informacion del mercado.');
+      showAlert('Error', 'No se pudo cargar la información del mercado.');
     } finally {
       setLoading(false);
       setIsRefreshing(false);

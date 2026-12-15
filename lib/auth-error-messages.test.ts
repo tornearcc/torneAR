@@ -6,7 +6,7 @@ describe('getAuthErrorMessage', () => {
   it('maps invalid credentials', () => {
     const message = getAuthErrorMessage({ message: 'Invalid login credentials' }, 'login');
     expect(message).toContain('Correo o contraseña incorrectos.');
-    expect(message).toContain('Regístrate');
+    expect(message).toContain('Registrate');
   });
 
   it('explica el rechazo por contraseña muy común', () => {
@@ -19,12 +19,12 @@ describe('getAuthErrorMessage', () => {
 
   it('maps email already registered', () => {
     const message = getAuthErrorMessage({ message: 'User already registered' }, 'signup');
-    expect(message).toBe('Ese correo ya esta registrado. Proba iniciar sesion.');
+    expect(message).toBe('Ese correo ya está registrado. Probá iniciar sesión.');
   });
 
   it('returns fallback for unknown login message', () => {
     const message = getAuthErrorMessage({ message: 'Unexpected auth error' }, 'login');
-    expect(message).toBe('No se pudo iniciar sesion. Verifica tus datos e intentalo otra vez.');
+    expect(message).toBe('No se pudo iniciar sesión. Revisá tus datos e intentá otra vez.');
   });
 
   // Guard del bug 1: el mensaje traducido debe reportar el MISMO minimo que
@@ -35,7 +35,7 @@ describe('getAuthErrorMessage', () => {
       { message: 'Password should be at least 8 characters' },
       'signup',
     );
-    expect(message).toBe(`La contrasena debe tener al menos ${PASSWORD_MIN_LENGTH} caracteres.`);
+    expect(message).toBe(`La contraseña debe tener al menos ${PASSWORD_MIN_LENGTH} caracteres.`);
     expect(message).toContain('8');
   });
 });
@@ -48,12 +48,12 @@ describe('getGenericSupabaseErrorMessage', () => {
 
   it('maps network issues', () => {
     const message = getGenericSupabaseErrorMessage({ message: 'Failed to fetch' });
-    expect(message).toBe('No hay conexion con el servidor. Verifica internet e intentalo nuevamente.');
+    expect(message).toBe('No hay conexión con el servidor. Revisá tu internet e intentá de nuevo.');
   });
 
   it('maps unique constraint errors', () => {
     const message = getGenericSupabaseErrorMessage({ message: 'duplicate key value violates unique constraint' });
-    expect(message).toBe('Ya existe un registro con esos datos. Revisa e intentalo nuevamente.');
+    expect(message).toBe('Ya existe un registro con esos datos. Revisalos e intentá de nuevo.');
   });
 
   it('D-55: explica el candado de zona y la zona fuera del catálogo', () => {

@@ -66,7 +66,7 @@ export default function ProfileScreen() {
         profileId: profile.id,
         error,
       });
-      showAlert('Error al cargar perfil', getGenericSupabaseErrorMessage(error, 'No se pudo cargar la informacion de perfil.'));
+      showAlert('Error al cargar perfil', getGenericSupabaseErrorMessage(error, 'No se pudo cargar la información de perfil.'));
     } finally {
       setLoading(false);
     }
@@ -141,7 +141,7 @@ export default function ProfileScreen() {
     return (
       <View className="flex-1 items-center justify-center bg-surface-base px-6">
         <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">Perfil no disponible</Text>
-        <Text className="font-ui mt-2 text-center text-neutral-on-surface-variant">No se pudo obtener la informacion de perfil en este momento.</Text>
+        <Text className="font-ui mt-2 text-center text-neutral-on-surface-variant">No se pudo obtener la información de perfil en este momento.</Text>
 
         {AlertComponent}
       </View>

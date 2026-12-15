@@ -96,7 +96,7 @@ export default function TeamJoinScreen() {
           fromLink: code === linkCode,
         });
         setTeam(null);
-        showAlert('No encontrado', 'No existe un equipo con ese codigo.');
+        showAlert('No encontrado', 'No existe un equipo con ese código.');
         return;
       }
 
@@ -154,14 +154,14 @@ export default function TeamJoinScreen() {
           teamId: team.id,
           profileId: profile.id,
         });
-        showAlert('Ya sos miembro', 'Ya formas parte de este equipo.');
+        showAlert('Ya sos miembro', 'Ya formás parte de este equipo.');
       } else if (error?.message === 'REQUEST_PENDING') {
         Logger.warn('Solicitud de unión rechazada: ya hay una pendiente', {
           scope: 'team-join.handleJoinTeam',
           teamId: team.id,
           profileId: profile.id,
         });
-        showAlert('Solicitud pendiente', 'Ya enviaste una solicitud. Espera la respuesta del capitan.');
+        showAlert('Solicitud pendiente', 'Ya enviaste una solicitud. Esperá la respuesta del capitán.');
       } else {
         Logger.error('No se pudo enviar la solicitud de unión al equipo', {
           scope: 'team-join.handleJoinTeam',
@@ -171,8 +171,8 @@ export default function TeamJoinScreen() {
           error,
         });
         const fallbackMessage = error?.code === '42501'
-          ? 'No tienes permisos para enviar solicitudes. Revisa las politicas de RLS.'
-          : 'No se pudo completar el envio de la solicitud.';
+          ? 'No tenés permisos para enviar solicitudes. Cerrá sesión, volvé a entrar e intentá de nuevo.'
+          : 'No se pudo completar el envío de la solicitud.';
         showAlert('Error al enviar solicitud', getGenericSupabaseErrorMessage(error, fallbackMessage));
       }
     } finally {

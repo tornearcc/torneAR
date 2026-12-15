@@ -76,7 +76,7 @@ export default function TeamCreateScreen() {
 
   const handleCreateTeam = async () => {
     if (!profile) {
-      showAlert('Perfil no disponible', 'Necesitas completar tu perfil para crear un equipo.');
+      showAlert('Perfil no disponible', 'Necesitás completar tu perfil para crear un equipo.');
       return;
     }
 
@@ -132,8 +132,8 @@ export default function TeamCreateScreen() {
         error,
       });
       const fallbackMessage = (error as { code?: string }).code === '42501'
-        ? 'No tienes permisos para crear equipos. Revisa las politicas de RLS para teams y team_members.'
-        : 'No se pudo crear el equipo. Intentalo nuevamente.';
+        ? 'No tenés permisos para crear equipos. Cerrá sesión, volvé a entrar e intentá de nuevo.'
+        : 'No se pudo crear el equipo. Intentá de nuevo.';
       showAlert('Error al crear equipo', getGenericSupabaseErrorMessage(error, fallbackMessage));
     } finally {
       setIsSubmitting(false);

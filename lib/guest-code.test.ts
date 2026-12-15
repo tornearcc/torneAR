@@ -75,7 +75,7 @@ describe('getGuestJoinErrorMessage', () => {
 
   it('delega el resto en el traductor genérico', () => {
     expect(getGuestJoinErrorMessage({ message: 'row-level security policy' })).toBe(
-      'No tienes permisos para realizar esta accion.',
+      'No tenés permisos para realizar esta acción.',
     );
   });
 });

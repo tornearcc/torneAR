@@ -222,7 +222,7 @@ export function DisputeSection({ match, profileId, disputeState, onVote }: Props
       {!didCheckin && (
         <View className="border-b border-surface-variant pb-4">
           <Text className="font-ui text-sm text-neutral-on-surface-variant">
-            No puedes votar porque no hiciste check-in en la cancha.
+            No podés votar porque no hiciste check-in en la cancha.
           </Text>
         </View>
       )}

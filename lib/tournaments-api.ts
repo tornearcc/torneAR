@@ -126,7 +126,7 @@ async function runParsed<T>(
   const parsed = parse(result.data);
   if (!parsed.success) {
     Logger.warn(`Torneos: ${label} llegó con una forma inesperada`);
-    return { data: null, error: 'No se pudo leer el torneo. Intentalo de nuevo.' };
+    return { data: null, error: 'No se pudo leer el torneo. Intentá de nuevo.' };
   }
   return { data: parsed.data, error: null };
 }

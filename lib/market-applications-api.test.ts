@@ -180,7 +180,7 @@ describe('getMarketApplicationErrorMessage', () => {
 
   it('delega el resto en el traductor genérico de Supabase', () => {
     expect(getMarketApplicationErrorMessage({ message: 'row-level security policy' })).toBe(
-      'No tienes permisos para realizar esta accion.',
+      'No tenés permisos para realizar esta acción.',
     );
   });
 });

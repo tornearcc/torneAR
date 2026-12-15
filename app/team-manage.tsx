@@ -234,7 +234,7 @@ export default function TeamManageScreen() {
   // Tocar el escudo abre «Escudo del equipo»: los prediseñados (P3-26) o subir una foto.
   const handlePickShield = useCallback(() => {
     if (!team || !teamId || !canEditTeam) {
-      showAlert('Sin permisos', 'Solo capitan y subcapitan pueden actualizar el escudo.');
+      showAlert('Sin permisos', 'Solo el capitán y el subcapitán pueden actualizar el escudo.');
       return;
     }
     setShowShieldPicker(true);
@@ -264,7 +264,7 @@ export default function TeamManageScreen() {
     try {
       const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permissionResult.granted) {
-        showAlert('Permiso denegado', 'Se necesita acceso a la galeria para seleccionar una imagen.');
+        showAlert('Permiso denegado', 'Se necesita acceso a la galería para seleccionar una imagen.');
         return;
       }
 
@@ -311,7 +311,7 @@ export default function TeamManageScreen() {
         scope: 'team-manage.openEditTeamModal',
         teamId: team.id,
       });
-      showAlert('Sin permisos', 'Solo capitan y subcapitan pueden editar los datos del equipo.');
+      showAlert('Sin permisos', 'Solo el capitán y el subcapitán pueden editar los datos del equipo.');
       return;
     }
 
@@ -438,7 +438,7 @@ export default function TeamManageScreen() {
         memberProfileId: member.profile_id,
         memberRole: member.role,
       });
-      showAlert('Sin permisos', 'No tienes permisos para cambiar el rol de este miembro.');
+      showAlert('Sin permisos', 'No tenés permisos para cambiar el rol de este miembro.');
       return;
     }
     const options = allowedRoleOptions;
@@ -504,7 +504,7 @@ export default function TeamManageScreen() {
 
   const askRemoveMember = (member: TeamMemberRow, isSelf: boolean) => {
     if (!canManageMember(myRole, member.role, isSelf)) {
-      showAlert('Sin permisos', 'No tienes permisos para remover a este miembro.');
+      showAlert('Sin permisos', 'No tenés permisos para remover a este miembro.');
       return;
     }
     setMemberForRemove(member);
@@ -717,7 +717,7 @@ export default function TeamManageScreen() {
         teamId,
         error,
       });
-      showAlert('No se pudo compartir', getGenericSupabaseErrorMessage(error, 'Intenta nuevamente en unos segundos.'));
+      showAlert('No se pudo compartir', getGenericSupabaseErrorMessage(error, 'Intentá de nuevo en unos segundos.'));
     }
   };
 
@@ -732,7 +732,7 @@ export default function TeamManageScreen() {
         teamId,
         error,
       });
-      showAlert('No se pudo copiar', getGenericSupabaseErrorMessage(error, 'Intenta nuevamente en unos segundos.'));
+      showAlert('No se pudo copiar', getGenericSupabaseErrorMessage(error, 'Intentá de nuevo en unos segundos.'));
     }
   };
 
@@ -746,7 +746,7 @@ export default function TeamManageScreen() {
         <SecondaryHeader title="Gestión de equipo" />
         <View className="flex-1 items-center justify-center px-6">
           <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">Equipo no disponible</Text>
-          <Text className="font-ui mt-2 text-center text-neutral-on-surface-variant">No encontramos informacion para este equipo.</Text>
+          <Text className="font-ui mt-2 text-center text-neutral-on-surface-variant">No encontramos información para este equipo.</Text>
         </View>
         {AlertComponent}
       </SafeAreaView>
