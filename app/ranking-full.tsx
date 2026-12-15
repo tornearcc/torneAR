@@ -8,6 +8,7 @@ import { SecondaryHeader } from '@/components/ui/SecondaryHeader';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
+import { TABLE_WIDTH } from '@/constants/layout';
 import { Logger } from '@/lib/logger';
 import {
   fetchActiveSeason, fetchActiveTeamRankingInfo, fetchRankingWithFilters,
@@ -292,7 +293,7 @@ export default function RankingFullScreen() {
             onPress={() => setFilterModalVisible(true)}
             accessibilityRole="button"
             accessibilityLabel="Filtros"
-            className={`h-9 w-9 items-center justify-center rounded-xl border ${hasActiveFilters ? 'border-brand-primary/30 bg-brand-primary/10' : 'border-transparent bg-surface-low'}`}
+            className={`h-9 w-9 items-center justify-center rounded-xl border ${hasActiveFilters ? 'border-brand-primary/30 bg-brand-primary/10' : 'border-transparent bg-surface-high'}`}
           >
             <AppIcon family="material-community" name="tune" size={18} color={hasActiveFilters ? '#50D675' : '#A0AEA3'} />
           </TouchableOpacity>
@@ -300,7 +301,7 @@ export default function RankingFullScreen() {
       />
 
       {/* Encabezado fijo: filtros activos, stat y columnas. */}
-      <View className="px-4 pt-3">
+      <View className="px-4 pt-3" style={TABLE_WIDTH}>
         <View className="flex-row items-start justify-between gap-2">
           <View className="flex-1">
             <RankingContextChips chips={chips} />
@@ -340,13 +341,12 @@ export default function RankingFullScreen() {
       </View>
 
       {loading ? (
-        <View className="px-4">
+        <View className="px-4" style={TABLE_WIDTH}>
           {Array.from({ length: 8 }).map((_, i) => <RankingRowSkeleton key={i} />)}
         </View>
       ) : kind === 'teams' ? (
         <FlatList
           ref={teamsListRef}
-          className="px-4"
           data={teams}
           keyExtractor={(entry) => entry.teamId}
           renderItem={({ item }) => (
@@ -359,13 +359,12 @@ export default function RankingFullScreen() {
           onScrollToIndexFailed={(info) => handleScrollToIndexFailed(teamsListRef.current, info)}
           ListEmptyComponent={emptyState}
           refreshControl={refreshControl}
-          contentContainerStyle={{ paddingBottom: 32 }}
+          contentContainerStyle={{ ...TABLE_WIDTH, paddingHorizontal: 16, paddingBottom: 32 }}
           showsVerticalScrollIndicator={false}
         />
       ) : (
         <FlatList
           ref={playersListRef}
-          className="px-4"
           data={players.entries}
           keyExtractor={leaderboardEntryKey}
           renderItem={({ item }) => (
@@ -379,7 +378,7 @@ export default function RankingFullScreen() {
             loadingMore ? <View className="py-4"><ActivityIndicator color="#50D675" /></View> : null
           }
           refreshControl={refreshControl}
-          contentContainerStyle={{ paddingBottom: 32 }}
+          contentContainerStyle={{ ...TABLE_WIDTH, paddingHorizontal: 16, paddingBottom: 32 }}
           showsVerticalScrollIndicator={false}
         />
       )}

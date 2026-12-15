@@ -11,6 +11,7 @@ import {
   fetchRankingWithFilters, fetchPlayerLeaderboard,
   fetchActiveSeason, fetchActiveTeamRankingInfo,
 } from '@/lib/ranking-data';
+import { TABLE_WIDTH } from '@/constants/layout';
 import { Logger } from '@/lib/logger';
 import {
   paramToNullable, parseCategoryParam, parseFormatParam, buildRankingFullParams,
@@ -372,19 +373,19 @@ export default function RankingScreen() {
 
       {/* La ultima fila de la tabla quedaba tapada por la Tab Bar: el 120 fijo
           no contemplaba el inset del dispositivo. */}
-      <ScrollView className="px-4 pt-4" contentContainerStyle={{ paddingBottom: tabBarInset }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ ...TABLE_WIDTH, paddingHorizontal: 16, paddingTop: 16, paddingBottom: tabBarInset }} keyboardShouldPersistTaps="handled">
 
         {/* Nueva cabecera: Tabs + Botón Filtro + Texto */}
         <View className="mb-3">
           <View className="flex-row items-center gap-2">
 
-            <Text className="flex-1 font-displayBlack text-[32px] uppercase text-neutral-on-surface">Ranking</Text>
+            <Text className="flex-1 font-displayBlack text-[28px] uppercase text-neutral-on-surface">Ranking</Text>
 
             {/* Botón Filtro Cuadrado */}
             <TouchableOpacity
               activeOpacity={0.8}
               onPress={() => setFilterModalVisible(true)}
-              className={`h-[48px] w-[48px] items-center justify-center rounded-xl border ${hasActiveFilters ? 'border-brand-primary/30 bg-brand-primary/10' : 'border-transparent bg-surface-low'
+              className={`h-11 w-11 items-center justify-center rounded-lg border ${hasActiveFilters ? 'border-brand-primary/30 bg-brand-primary/10' : 'border-transparent bg-surface-high'
                 }`}
             >
               <AppIcon family="material-community" name="tune" size={20} color={hasActiveFilters ? '#50D675' : '#A0AEA3'} />
@@ -405,6 +406,7 @@ export default function RankingScreen() {
               <>
                 <MyPositionCard
                   entries={rankingEntries}
+                  activeTeamId={activeTeamId}
                   activeTeamName={activeTeamId ? activeTeamName : null}
                   onPress={openTeamStats}
                 />

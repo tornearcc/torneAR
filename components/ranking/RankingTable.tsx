@@ -22,7 +22,7 @@ export function RankingTable({ entries, onTeamPress, topLimit = 5, onClearFilter
     if (entries.length === 0) {
         return (
             <View>
-                <Text className="mb-2.5 font-uiBold text-xs uppercase tracking-wider text-neutral-on-surface-variant">
+                <Text className="mb-2.5 font-displayBlack text-lg uppercase text-neutral-on-surface">
                     Mejores equipos
                 </Text>
                 {/* Con zona + formato + categoria es facil llegar a cero equipos. Sin
@@ -51,7 +51,7 @@ export function RankingTable({ entries, onTeamPress, topLimit = 5, onClearFilter
 
     return (
         <View>
-            <Text className="mb-2.5 font-uiBold text-xs uppercase tracking-wider text-neutral-on-surface-variant">
+            <Text className="mb-2.5 font-displayBlack text-lg uppercase text-neutral-on-surface">
                 Mejores equipos
             </Text>
             <RankingColumnsHeader />
@@ -70,8 +70,8 @@ export function RankingTable({ entries, onTeamPress, topLimit = 5, onClearFilter
                 <View>
                     <View className="my-2 flex-row items-center justify-center gap-2 py-2">
                         <View className="h-px flex-1 bg-surface-high" />
-                        <Text className="font-displayBlack text-[10px] uppercase tracking-widest text-neutral-outline">
-                            · · · {teamsInBetween} equipos · · ·
+                        <Text className="font-ui text-xs text-neutral-on-surface-variant">
+                            {teamsInBetween === 1 ? '1 equipo en el medio' : `${teamsInBetween} equipos en el medio`}
                         </Text>
                         <View className="h-px flex-1 bg-surface-high" />
                     </View>
@@ -101,7 +101,7 @@ export function RankingColumnsHeader() {
     // es lo que garantiza que los titulos caigan sobre sus valores.
     return (
         <View
-            className="mb-2 flex-row items-center"
+            className="flex-row items-center border-b border-surface-variant pb-2"
             style={{ paddingHorizontal: RANKING_ROW_PX }}
         >
             <Text
@@ -120,12 +120,16 @@ export function RankingColumnsHeader() {
             <Text
                 style={{ width: RANKING_COL.efficiency }}
                 className="font-uiBold text-right text-xs uppercase text-neutral-on-surface-variant"
+                numberOfLines={1}
+                adjustsFontSizeToFit
             >
                 EF%
             </Text>
             <Text
                 style={{ width: RANKING_COL.rating }}
                 className="font-uiBold text-right text-xs uppercase text-neutral-on-surface-variant"
+                numberOfLines={1}
+                adjustsFontSizeToFit
             >
                 Rating
             </Text>

@@ -37,7 +37,7 @@ export function RankingContextChips({ chips }: { chips: Chip[] }) {
                     key={chip.label}
                     className={`rounded-full px-2.5 py-1 ${chip.accent ? 'bg-brand-primary/15' : 'bg-surface-high'}`}
                 >
-                    <Text className={`font-uiBold text-[10px] ${chip.accent ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
+                    <Text className={`font-uiBold text-[11px] ${chip.accent ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
                         {chip.label}
                     </Text>
                 </View>

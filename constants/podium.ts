@@ -21,7 +21,7 @@ export const GOLD = '#FABD32';
 /** Bordes y fondos que acompañan al oro sin competirle. Igual que `brand-gold-dim`. */
 export const GOLD_DIM = '#C9962A';
 
-export const SILVER = '#A0AEA3';
+export const SILVER = '#C0C0C0';
 export const BRONZE = '#CD7F32';
 
 /**
@@ -33,6 +33,11 @@ export function podiumColor(position: number): string | null {
   if (position === 2) return SILVER;
   if (position === 3) return BRONZE;
   return null;
+}
+
+/** Fondo de la fila del podio (rediseño de Juani, 14/12); `null` fuera del top 3. */
+export function podiumBackground(position: number): string | null {
+  return ['#2B2412', '#262829', '#2A1E14'][position - 1] ?? null;
 }
 
 /**

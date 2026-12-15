@@ -27,16 +27,18 @@ export function LeaderboardStatChips({ activeStat, onStatChange }: {
             horizontal
             showsHorizontalScrollIndicator={false}
             className="mb-3"
-            contentContainerStyle={{ gap: 8 }}
+            contentContainerStyle={{ gap: 20 }}
         >
             {STAT_TABS.map(tab => (
                 <TouchableOpacity
                     key={tab.key}
                     activeOpacity={0.7}
                     onPress={() => onStatChange(tab.key)}
-                    className={`rounded-full px-3 py-1.5 ${activeStat === tab.key ? 'bg-brand-primary' : 'bg-surface-high'}`}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: activeStat === tab.key }}
+                    className={`border-b-2 py-2 ${activeStat === tab.key ? 'border-brand-primary' : 'border-transparent'}`}
                 >
-                    <Text className={`font-uiBold text-[11px] ${activeStat === tab.key ? 'text-surface-base' : 'text-neutral-on-surface-variant'}`}>
+                    <Text className={`text-sm ${activeStat === tab.key ? 'font-uiBold text-brand-primary' : 'font-ui text-neutral-on-surface-variant'}`}>
                         {tab.label}
                     </Text>
                 </TouchableOpacity>
@@ -74,9 +76,9 @@ export function LeaderboardCategoryChips({ activeCategory, onCategoryChange }: {
                         onPress={() => onCategoryChange(option.value)}
                         accessibilityRole="button"
                         accessibilityState={{ selected }}
-                        className={`rounded-full border px-2.5 py-1 ${selected ? 'border-brand-primary/40 bg-brand-primary/15' : 'border-neutral-outline/20'}`}
+                        className={`rounded-full px-3 py-1.5 ${selected ? 'bg-brand-primary/15' : 'bg-surface-high'}`}
                     >
-                        <Text className={`font-uiBold text-[10px] ${selected ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
+                        <Text className={`font-uiBold text-xs ${selected ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
                             {option.label}
                         </Text>
                     </TouchableOpacity>
@@ -111,7 +113,7 @@ export function PlayerLeaderboard({
 
     return (
         <View className="mt-5">
-            <Text className="mb-2.5 font-uiBold text-xs uppercase tracking-wider text-neutral-on-surface-variant">
+            <Text className="mb-1 font-displayBlack text-lg uppercase text-neutral-on-surface">
                 Mejores jugadores
             </Text>
 
@@ -121,7 +123,7 @@ export function PlayerLeaderboard({
             {loading ? (
                 Array.from({ length: 5 }).map((_, i) => <RankingRowSkeleton key={i} />)
             ) : entries.length === 0 ? (
-                <Text className="font-display text-base text-neutral-on-surface-variant text-center py-4">Sin datos registrados.</Text>
+                <Text className="font-ui text-sm text-neutral-on-surface-variant text-center py-4">Sin datos registrados.</Text>
             ) : (
                 <View>
                     {topPlayers.map((entry, index) => (
@@ -132,8 +134,8 @@ export function PlayerLeaderboard({
                         <View>
                             <View className="my-1.5 flex-row items-center justify-center gap-2 py-1.5">
                                 <View className="h-px flex-1 bg-surface-high" />
-                                <Text className="font-displayBlack text-[10px] uppercase tracking-widest text-neutral-outline">
-                                    · · · {myPlayerIndex - topLimit} jugadores · · ·
+                                <Text className="font-ui text-xs text-neutral-on-surface-variant">
+                                    {myPlayerIndex - topLimit === 1 ? '1 jugador en el medio' : `${myPlayerIndex - topLimit} jugadores en el medio`}
                                 </Text>
                                 <View className="h-px flex-1 bg-surface-high" />
                             </View>
