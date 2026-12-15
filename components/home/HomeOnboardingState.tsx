@@ -53,7 +53,7 @@ export function HomeOnboardingState({
         <TouchableOpacity
           activeOpacity={0.85}
           onPress={onConfirmTransfer}
-          className="mb-5 w-full rounded-2xl border border-brand-primary bg-brand-primary/10 p-4"
+          className="mb-5 w-full rounded-lg border border-brand-primary bg-brand-primary/10 p-4"
         >
           <View className="flex-row items-center gap-3">
             <AppIcon family="material-community" name="check-decagram" size={26} color="#50D675" />
@@ -76,7 +76,7 @@ export function HomeOnboardingState({
         <TouchableOpacity
           activeOpacity={0.85}
           onPress={() => onOpenApplication?.(application)}
-          className="mb-5 w-full rounded-2xl border border-warning-tertiary/60 bg-warning-tertiary/10 p-4"
+          className="mb-5 w-full rounded-lg border border-warning-tertiary/60 bg-warning-tertiary/10 p-4"
         >
           <View className="flex-row items-center gap-3">
             <AppIcon family="material-community" name="account-group" size={26} color="#FABD32" />
@@ -100,14 +100,14 @@ export function HomeOnboardingState({
 
       <LinkRow icon="account-search" color="#50D675" title="Equipos a los que les falta uno" detail="Postulate y jugá en tu zona" onPress={onGoToMarket} />
       <LinkRow icon="trophy" color="#FABD32" title="Mirá el ranking de tu zona" onPress={onGoToRanking} />
-      {onGoToCensus && <CensusClubCard onPress={onGoToCensus} className="mb-2.5 w-full" />}
+      {onGoToCensus && <CensusClubCard onPress={onGoToCensus} className="mt-5 w-full" />}
     </ScrollView>
   );
 }
 
 function LinkRow({ icon, color, title, detail, onPress }: { icon: string; color: string; title: string; detail?: string; onPress: () => void }) {
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.85} className="mb-2.5 flex-row items-center gap-3 rounded-xl bg-surface-low px-4 py-3.5">
+    <TouchableOpacity onPress={onPress} activeOpacity={0.85} className="flex-row items-center gap-3 border-b border-surface-variant py-3.5">
       <AppIcon family="material-community" name={icon} size={22} color={color} />
       <View className="flex-1">
         <Text className="font-uiBold text-sm text-neutral-on-surface">{title}</Text>

@@ -15,12 +15,12 @@ interface Props {
   onNotesChange: (value: string) => void;
 }
 
-const inputClass = 'rounded-xl bg-surface-low p-3 font-ui text-neutral-on-surface';
+const inputClass = 'min-h-[48px] rounded-lg border border-surface-variant bg-surface-low px-4 py-3 font-ui text-[15px] text-neutral-on-surface';
 
 export function CityRequestForm(props: Props) {
   return (
     <>
-      <View className="mb-6">
+      <View className="mb-5">
         <SectionLabel>Ciudad o localidad</SectionLabel>
         <TextInput
           value={props.name}
@@ -32,22 +32,22 @@ export function CityRequestForm(props: Props) {
         />
       </View>
 
-      <View className="mb-6">
+      <View className="mb-5">
         <SectionLabel>Provincia</SectionLabel>
         <TouchableOpacity
           onPress={props.onOpenProvincePicker}
           activeOpacity={0.7}
           accessibilityRole="button"
-          className="flex-row items-center justify-between rounded-lg bg-surface-low p-3"
+          className="min-h-[48px] flex-row items-center justify-between rounded-lg border border-surface-variant bg-surface-low px-4 py-3"
         >
-          <Text className={`font-ui ${props.province ? 'text-neutral-on-surface' : 'text-neutral-outline'}`}>
+          <Text className={`font-ui text-[15px] ${props.province ? 'text-neutral-on-surface' : 'text-neutral-outline'}`}>
             {props.province ?? 'Elegí la provincia'}
           </Text>
           <AppIcon family="material-community" name="chevron-down" size={18} color="#869585" />
         </TouchableOpacity>
       </View>
 
-      <View className="mb-6">
+      <View className="mb-5">
         <SectionLabel>Notas (opcional)</SectionLabel>
         <TextInput
           value={props.notes}
@@ -56,7 +56,7 @@ export function CityRequestForm(props: Props) {
           multiline
           placeholder="Ej: hay 3 complejos de F5 en el centro"
           placeholderTextColor="#869585"
-          className={`font-ui ${inputClass} min-h-[72px]`}
+          className={`${inputClass} min-h-[88px]`}
           textAlignVertical="top"
         />
       </View>

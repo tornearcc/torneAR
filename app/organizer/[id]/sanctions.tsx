@@ -110,7 +110,7 @@ export default function SanctionsScreen() {
       <SecondaryHeader title="Sanciones" subtitle={`${active.length} ${active.length === 1 ? 'jugador suspendido' : 'jugadores suspendidos'}`} />
       <ScrollView className="px-4" keyboardShouldPersistTaps="handled" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 16, paddingBottom: bottomInset, gap: 20 }}>
         {!canEdit ? null : adding ? (
-          <View className="gap-3 rounded-lg bg-surface-container p-3">
+          <View className="gap-3 rounded-lg border border-surface-variant p-4">
             <SectionLabel>{adding === 'SUSPENSION' ? 'Nueva suspensión' : 'Nueva quita de puntos'}</SectionLabel>
             <Text className="font-uiBold text-[13px] text-neutral-on-surface">Equipo</Text>
             <ChipGroup options={entries.map((e) => ({ value: e.entry_id, label: e.team_name }))} value={entryId ?? ''} onChange={(v) => void pickTeam(v)} />
@@ -143,7 +143,7 @@ export default function SanctionsScreen() {
         )}
 
         {adjusting ? (
-          <View className="gap-3 rounded-lg bg-surface-container p-4">
+          <View className="gap-3 rounded-lg border border-surface-variant p-4">
             <SectionLabel>{`Fechas para ${adjusting.player_name ?? adjusting.team_name}`}</SectionLabel>
             <Text className="font-ui text-[13px] text-neutral-on-surface-variant">
               {`${adjusting.reason ?? 'Sanción automática'}. «Sin sanción» la saca. El cambio se mantiene aunque se corrija el partido.`}

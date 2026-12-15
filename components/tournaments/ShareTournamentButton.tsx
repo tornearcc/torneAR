@@ -107,7 +107,7 @@ export function ShareTournamentButton({ tournamentName, tournamentShield, subtit
               activeOpacity={0.85}
               disabled={!!sharing}
               onPress={() => void share('generic')}
-              className={`min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-lg bg-surface-container ${sharing ? 'opacity-60' : ''}`}
+              className={`min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-lg border border-surface-variant ${sharing ? 'opacity-60' : ''}`}
             >
               {sharing === 'generic' ? (
                 <ActivityIndicator size="small" color="#F2F2F2" />

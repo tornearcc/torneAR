@@ -40,7 +40,7 @@ export function EmptyState({
     <View className={`items-center px-6 ${compact ? 'py-6' : 'py-12'}`}>
       <AppIcon family={family} name={icon} size={compact ? 30 : 44} color="#869585" />
 
-      <Text className="font-displayBlack mt-3 text-center text-[18px] uppercase tracking-wide text-neutral-on-surface">
+      <Text className="font-displayBlack mt-3 text-center text-[18px] uppercase text-neutral-on-surface">
         {title}
       </Text>
 

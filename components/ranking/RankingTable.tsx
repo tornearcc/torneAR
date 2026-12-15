@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { RankingTeamRow } from './RankingTeamRow';
 import { SeeFullTableButton } from './SeeFullTableButton';
-import { RANKING_COL, RANKING_ROW_PX } from './rankingGrid';
+import { RANKING_COL, RANKING_ROW_PX, useShowEfficiency } from './rankingGrid';
 import type { RankingTeamEntry } from './types';
 
 interface Props {
@@ -97,6 +97,7 @@ export function RankingTable({ entries, onTeamPress, topLimit = 5, onClearFilter
  * completa (app/ranking-full) lo usa como encabezado fijo sobre la lista.
  */
 export function RankingColumnsHeader() {
+    const showEfficiency = useShowEfficiency();
     // Cada columna lee su ancho de RANKING_COL, igual que RankingTeamRow:
     // es lo que garantiza que los titulos caigan sobre sus valores.
     return (
@@ -117,14 +118,16 @@ export function RankingColumnsHeader() {
             >
                 Equipo
             </Text>
-            <Text
-                style={{ width: RANKING_COL.efficiency }}
-                className="font-uiBold text-right text-xs uppercase text-neutral-on-surface-variant"
-                numberOfLines={1}
-                adjustsFontSizeToFit
-            >
-                EF%
-            </Text>
+            {showEfficiency ? (
+                <Text
+                    style={{ width: RANKING_COL.efficiency }}
+                    className="font-uiBold text-right text-xs uppercase text-neutral-on-surface-variant"
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                >
+                    EF%
+                </Text>
+            ) : null}
             <Text
                 style={{ width: RANKING_COL.rating }}
                 className="font-uiBold text-right text-xs uppercase text-neutral-on-surface-variant"

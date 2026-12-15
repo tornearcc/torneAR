@@ -5,6 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { SafeAreaBottomSheet } from '@/components/ui/SafeAreaBottomSheet';
 import { TeamShield } from '@/components/ui/TeamShield';
+import { getTeamRoleLabel, type TeamRole } from '@/lib/team-options';
 
 export function ActiveTeamSelector() {
   const { activeTeamId, activeTeamName, myTeams, setActiveTeam, fetchMyTeams } = useTeamStore();
@@ -47,11 +48,11 @@ export function ActiveTeamSelector() {
       <TouchableOpacity
         activeOpacity={0.8}
         onPress={handleOpen}
-        className="shrink flex-row items-center justify-center px-3 py-1.5 rounded-full bg-surface-high border border-surface-variant gap-1.5"
+        className="shrink flex-row items-center justify-center min-h-[34px] px-3 py-1.5 rounded-lg bg-surface-high gap-1.5"
       >
         <AppIcon family="material-community" name="shield-half-full" size={14} color="#A0AEA3" />
         <Text className="shrink font-uiBold text-xs text-neutral-on-surface" numberOfLines={1} style={{ maxWidth: 100 }}>
-          {activeTeamName || 'SELECCIONAR'}
+          {activeTeamName || 'Elegir'}
         </Text>
         <AppIcon family="material-icons" name="keyboard-arrow-down" size={16} color="#A0AEA3" />
       </TouchableOpacity>
@@ -64,15 +65,15 @@ export function ActiveTeamSelector() {
         animationType="fade"
         maxHeight="80%"
         dismissOnBackdropPress
-        surfaceClassName="border-t border-neutral-outline-variant/15 bg-surface-base"
+        surfaceClassName="bg-surface-container"
       >
         {/* flexShrink explícito: en RN es 0 por defecto, así que sin esto el
             contenedor ignora el `maxHeight` del sheet y la lista se corta en
             vez de scrollear. */}
-        <View className="px-6 pt-6" style={{ flexShrink: 1 }}>
-          <View className="flex-row justify-between items-center mb-6">
-            <Text className="font-displayBlack text-2xl uppercase tracking-tight text-neutral-on-surface">Cambiar Equipo</Text>
-            <TouchableOpacity onPress={() => setModalVisible(false)} className="p-2">
+        <View className="px-5 pt-5" style={{ flexShrink: 1 }}>
+          <View className="flex-row justify-between items-center mb-1">
+            <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">Cambiar equipo</Text>
+            <TouchableOpacity onPress={() => setModalVisible(false)} className="-mr-2 p-2">
               <AppIcon family="material-community" name="close" size={24} color="#A0AEA3" />
             </TouchableOpacity>
           </View>
@@ -80,7 +81,6 @@ export function ActiveTeamSelector() {
           <FlatList
             data={myTeams}
             keyExtractor={item => item.id}
-            ItemSeparatorComponent={() => <View className="h-3" />}
             showsVerticalScrollIndicator={false}
             /* El sheet aporta el inset del dispositivo, pero eso solo separa la
                superficie de la barra del sistema: con la lista scrolleada al
@@ -93,7 +93,7 @@ export function ActiveTeamSelector() {
                 <TouchableOpacity
                   activeOpacity={0.9}
                   onPress={() => handleSelect(item.id, item.name)}
-                  className={`w-full flex-row items-center justify-between px-5 py-4 rounded-lg border ${isActive ? 'border-brand-primary bg-brand-primary/15' : 'border-surface-variant bg-surface-low'}`}
+                  className="w-full flex-row items-center justify-between gap-3 border-b border-surface-variant py-3"
                 >
                   {/* `flex-1` + `min-w-0`: sin esto un nombre largo empuja al
                       check de la derecha fuera de la fila en vez de truncarse. */}
@@ -113,7 +113,7 @@ export function ActiveTeamSelector() {
                       >
                         {item.name}
                       </Text>
-                      <Text className="font-ui text-xs text-neutral-on-surface-variant capitalize">Rol: {item.role.toLowerCase()}</Text>
+                      <Text className="font-ui text-xs text-neutral-on-surface-variant">{getTeamRoleLabel(item.role as TeamRole)}</Text>
                     </View>
                   </View>
                   {isActive && (

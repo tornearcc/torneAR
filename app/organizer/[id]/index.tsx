@@ -35,7 +35,7 @@ import { PrintRoundButton } from '@/components/tournaments/organizer/PrintRoundB
 import { TeamsTab } from '@/components/tournaments/organizer/TeamsTab';
 import { SettingsTab } from '@/components/tournaments/organizer/SettingsTab';
 import { shortFormat } from '@/components/tournaments/types';
-import { TABLE_WIDTH } from '@/constants/layout';
+import { PADDED_WIDTH } from '@/constants/layout';
 
 type TabKey = 'resumen' | 'fixture' | 'resultados' | 'equipos' | 'torneo';
 
@@ -134,9 +134,8 @@ export default function OrganizerPanelScreen() {
     <View className="flex-1 bg-surface-base">
       <SecondaryHeader title={t.name} subtitle={`Panel del organizador${division ? ` · ${shortFormat(division.format)} ${division.name}` : ''}`} />
       <ScrollView
-        className="px-4"
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 12, paddingBottom: bottomInset, gap: 14 }}
+        contentContainerStyle={{ ...PADDED_WIDTH, paddingHorizontal: 16, paddingTop: 12, paddingBottom: bottomInset, gap: 14 }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}

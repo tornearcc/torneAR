@@ -61,7 +61,7 @@ export function MyPositionCard({ entries, activeTeamId, activeTeamName, onPress 
 
   if (!mine) {
     return (
-      <View className={`mb-4 rounded-xl border p-4 ${NEUTRAL.box}`}>
+      <View className={`mb-4 rounded-lg border p-4 ${NEUTRAL.box}`}>
         <Text className="font-uiBold text-base text-neutral-on-surface" numberOfLines={1}>{activeTeamName}</Text>
         <Text className="font-ui mt-1 text-[13px] text-neutral-on-surface-variant">
           Todavía no aparece en esta tabla: jugá tu primer partido por el ranking.
@@ -74,7 +74,7 @@ export function MyPositionCard({ entries, activeTeamId, activeTeamName, onPress 
   const colors = pulse ? TREND[trendOf(pulse.todayDelta)] : NEUTRAL;
 
   return (
-    <TouchableOpacity onPress={() => onPress(mine.teamId)} activeOpacity={0.85} accessibilityRole="button" className={`mb-4 rounded-xl border p-4 ${colors.box}`}>
+    <TouchableOpacity onPress={() => onPress(mine.teamId)} activeOpacity={0.85} accessibilityRole="button" className={`mb-4 rounded-lg border p-4 ${colors.box}`}>
       <Text className="font-uiBold text-base text-neutral-on-surface" numberOfLines={1}>{mine.teamName}</Text>
 
       <View className="mt-1 flex-row flex-wrap items-end justify-between gap-x-3">

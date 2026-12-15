@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { ExpandablePhoto } from '@/components/ui/image-viewer/ExpandablePhoto';
 import { podiumBackground, podiumColor } from '@/constants/podium';
-import { RANKING_COL, RANKING_ROW_PX } from './rankingGrid';
+import { RANKING_COL, RANKING_ROW_PX, useShowEfficiency } from './rankingGrid';
 import type { RankingTeamEntry } from './types';
 
 interface Props {
@@ -21,6 +21,7 @@ interface Props {
 }
 
 export function RankingTeamRow({ entry, onPress, index = 0, animated = true, seekingRival = false }: Props) {
+    const showEfficiency = useShowEfficiency();
     const podium = podiumColor(entry.rankPosition);
     const isTop3 = podium !== null;
     const posColor = podium ?? '#869585';
@@ -86,23 +87,27 @@ export function RankingTeamRow({ entry, onPress, index = 0, animated = true, see
                     {entry.teamName} {entry.isMyTeam && '★'}
                 </Text>
                 <Text className="font-ui mt-0.5 text-[11px] text-neutral-on-surface-variant" numberOfLines={1}>
-                    {seekingRival ? <Text className="font-uiBold text-brand-primary">● Busca rival · </Text> : null}
                     {entry.seasonWins}V · {entry.seasonDraws}E · {entry.seasonLosses}D
                 </Text>
+                {seekingRival ? (
+                    <Text className="font-uiBold mt-0.5 text-[11px] text-brand-primary" numberOfLines={1}>● Busca rival</Text>
+                ) : null}
             </View>
 
             {/* Efectividad — ancho fijo: con ancho automatico "100%" y "0%"
                 median distinto y corrian la columna de Rating fila por fila. */}
-            <View style={{ width: RANKING_COL.efficiency }} className="shrink-0 items-end">
-                <Text
-                    className={`font-ui text-[13px] ${entry.isMyTeam ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    style={{ fontVariant: ['tabular-nums'] }}
-                >
-                    {winRate}%
-                </Text>
-            </View>
+            {showEfficiency ? (
+                <View style={{ width: RANKING_COL.efficiency }} className="shrink-0 items-end">
+                    <Text
+                        className={`font-ui text-[13px] ${entry.isMyTeam ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        style={{ fontVariant: ['tabular-nums'] }}
+                    >
+                        {winRate}%
+                    </Text>
+                </View>
+            ) : null}
 
             {/* Rating */}
             <View style={{ width: RANKING_COL.rating }} className="shrink-0 items-end">

@@ -1,3 +1,5 @@
+import { useWindowDimensions } from 'react-native';
+
 /**
  * Anchos de columna de la tabla de ranking, en px.
  *
@@ -31,3 +33,14 @@ export const RANKING_COL = {
 
 /** Padding horizontal de la fila. El encabezado lo replica para alinear. */
 export const RANKING_ROW_PX = 8;
+
+
+/**
+ * Con menos de 350 puntos útiles (pantalla de 320, o letra agrandada) EF% se
+ * esconde: si no, al nombre del equipo le quedan 70 px. Lo leen el encabezado
+ * y la fila, para que sigan alineados.
+ */
+export function useShowEfficiency(): boolean {
+  const { width, fontScale } = useWindowDimensions();
+  return width / Math.max(1, fontScale) >= 350;
+}

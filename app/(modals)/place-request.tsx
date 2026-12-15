@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -20,6 +20,7 @@ import { Logger } from '@/lib/logger';
 import { PROVINCES, type Province, venueRequestSchema } from '@/lib/schemas/venueRequestSchema';
 import { createVenueRequest, fetchMyVenueRequests, type MyVenueRequest } from '@/lib/venue-requests-api';
 import { TABLE_WIDTH } from '@/constants/layout';
+import { ChoiceChip } from '@/components/place-request/FormParts';
 
 type Kind = 'CANCHA' | 'CIUDAD';
 
@@ -153,27 +154,20 @@ export default function PlaceRequestModal() {
 
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
         <ScrollView
-          className="flex-1 px-5 pt-5"
-          contentContainerStyle={{ ...TABLE_WIDTH, paddingBottom: 48 }}
+          className="flex-1 px-4"
+          contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 48 }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          <View className="mb-5 flex-row gap-1 rounded-lg bg-surface-low p-1">
+          <View className="mb-4 flex-row gap-2.5">
             {(['CANCHA', 'CIUDAD'] as const).map((value) => (
-              <TouchableOpacity
+              <ChoiceChip
                 key={value}
+                grow
+                label={value === 'CANCHA' ? 'Falta una cancha' : 'Falta mi ciudad'}
+                active={kind === value}
                 onPress={() => setKind(value)}
-                activeOpacity={0.8}
-                accessibilityRole="button"
-                accessibilityState={{ selected: kind === value }}
-                className={`flex-1 items-center rounded-lg py-2.5 ${kind === value ? 'bg-brand-primary' : ''}`}
-              >
-                <Text
-                  className={`font-uiBold text-xs ${kind === value ? 'text-[#003914]' : 'text-neutral-on-surface-variant'}`}
-                >
-                  {value === 'CANCHA' ? 'Falta una cancha' : 'Falta mi ciudad'}
-                </Text>
-              </TouchableOpacity>
+              />
             ))}
           </View>
 
@@ -215,7 +209,7 @@ export default function PlaceRequestModal() {
 
           <HeroButton label="Enviar pedido" onPress={handleSubmit} isLoading={submitting} />
 
-          <View className="mt-8">
+          <View className="mt-6">
             <MyRequestsList requests={myRequests} />
           </View>
         </ScrollView>

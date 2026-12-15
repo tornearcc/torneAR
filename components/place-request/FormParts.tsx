@@ -26,11 +26,11 @@ export function ChoiceChip({
       activeOpacity={0.75}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
-      className={`items-center rounded-lg border px-3 py-2.5 ${grow ? 'flex-1' : ''} ${
-        active ? 'border-brand-primary bg-brand-primary/15' : 'border-surface-high bg-transparent'
+      className={`min-h-[44px] items-center justify-center rounded-lg border px-3 py-2 ${grow ? 'flex-1' : ''} ${
+        active ? 'border-brand-primary bg-brand-primary/15' : 'border-surface-variant'
       }`}
     >
-      <Text className={`font-uiBold text-xs ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
+      <Text className={`text-center font-uiBold text-[13px] ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
         {label}
       </Text>
     </TouchableOpacity>

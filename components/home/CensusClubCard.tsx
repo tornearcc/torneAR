@@ -50,13 +50,13 @@ export function CensusClubCard({ onPress, className = 'mt-2.5' }: Props) {
   };
 
   return (
-    <View className={`${className} rounded-xl bg-surface-low p-4`}>
+    <View className={`${className} rounded-lg bg-surface-low p-4`}>
       <View className="mb-3 flex-row items-center gap-2">
         <Text className="font-displayBlack text-lg uppercase text-neutral-on-surface">Censo de hinchas</Text>
         <AppIcon name="chart-bar" size={18} color="#50D675" />
       </View>
 
-      <Text className="mb-2 font-uiBold text-[11px] uppercase tracking-wider text-neutral-on-surface-variant">Así está tu club</Text>
+      <Text className="mb-2 font-uiBold text-[13px] text-neutral-on-surface-variant">Así está tu club</Text>
       <View className="flex-row items-center gap-3">
         {entry.logoUrl ? (
           <Image source={{ uri: entry.logoUrl }} contentFit="contain" style={{ width: 48, height: 48 }} />
@@ -88,7 +88,7 @@ export function CensusClubCard({ onPress, className = 'mt-2.5' }: Props) {
         onPress={handleShare}
         activeOpacity={0.8}
         accessibilityRole="button"
-        className="flex-row items-center justify-center gap-2 rounded-lg border border-brand-primary/60 py-2.5"
+        className="flex-row items-center justify-center gap-2 rounded-lg border border-brand-primary/60 min-h-[44px] px-3 py-2.5"
       >
         <AppIcon name="share-variant-outline" size={18} color="#50D675" />
         <Text className="font-uiBold text-sm text-brand-primary">Compartí con otros hinchas</Text>

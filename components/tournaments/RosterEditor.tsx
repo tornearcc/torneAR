@@ -49,25 +49,37 @@ export function RosterEditor({ players, documents, usesDocuments, minRoster, onA
   const sorted = [...players].sort((a, b) => (a.shirt_number ?? 999) - (b.shirt_number ?? 999) || a.display_name.localeCompare(b.display_name));
   const short = !!minRoster && players.length < minRoster;
 
+  const addButton = (
+    <TouchableOpacity
+      onPress={() => void add()}
+      disabled={name.trim().length < 2}
+      accessibilityRole="button"
+      accessibilityLabel="Agregar jugador"
+      className={`h-[48px] w-[48px] items-center justify-center rounded-lg bg-brand-primary ${name.trim().length < 2 ? 'opacity-40' : ''}`}
+    >
+      <AppIcon name="plus" size={22} color="#003914" />
+    </TouchableOpacity>
+  );
+
   return (
     <View className="gap-4">
       <View>
         <SectionLabel>Agregar jugador</SectionLabel>
         <View className="gap-2">
-          <TextInput
-            ref={nameRef}
-            value={name}
-            onChangeText={setName}
-            placeholder="Nombre y apellido"
-            placeholderTextColor="#869585"
-            returnKeyType="next"
-            blurOnSubmit={false}
-            onSubmitEditing={() => shirtRef.current?.focus()}
-            maxLength={40}
-            accessibilityLabel="Nombre del jugador"
-            className="min-h-[48px] rounded-lg border border-surface-variant bg-surface-low px-4 font-ui text-[15px] text-neutral-on-surface"
-          />
           <View className="flex-row gap-2">
+            <TextInput
+              ref={nameRef}
+              value={name}
+              onChangeText={setName}
+              placeholder="Nombre y apellido"
+              placeholderTextColor="#869585"
+              returnKeyType="next"
+              blurOnSubmit={false}
+              onSubmitEditing={() => shirtRef.current?.focus()}
+              maxLength={40}
+              accessibilityLabel="Nombre del jugador"
+              className="min-h-[48px] min-w-0 flex-1 rounded-lg border border-surface-variant bg-surface-low px-4 font-ui text-[15px] text-neutral-on-surface"
+            />
             <TextInput
               ref={shirtRef}
               value={shirt}
@@ -81,7 +93,10 @@ export function RosterEditor({ players, documents, usesDocuments, minRoster, onA
               accessibilityLabel="Número de camiseta"
               className="min-h-[48px] w-[64px] rounded-lg border border-surface-variant bg-surface-low text-center font-uiBold text-[15px] text-neutral-on-surface"
             />
-            {usesDocuments ? (
+            {usesDocuments ? null : addButton}
+          </View>
+          {usesDocuments ? (
+            <View className="flex-row gap-2">
               <TextInput
                 ref={documentRef}
                 value={document}
@@ -95,17 +110,9 @@ export function RosterEditor({ players, documents, usesDocuments, minRoster, onA
                 accessibilityLabel="DNI del jugador, opcional"
                 className="min-h-[48px] min-w-0 flex-1 rounded-lg border border-surface-variant bg-surface-low px-4 font-ui text-[15px] text-neutral-on-surface"
               />
-            ) : <View className="flex-1" />}
-            <TouchableOpacity
-              onPress={() => void add()}
-              disabled={name.trim().length < 2}
-              accessibilityRole="button"
-              accessibilityLabel="Agregar jugador"
-              className={`h-[48px] w-[48px] items-center justify-center rounded-lg bg-brand-primary ${name.trim().length < 2 ? 'opacity-40' : ''}`}
-            >
-              <AppIcon name="plus" size={22} color="#003914" />
-            </TouchableOpacity>
-          </View>
+              {addButton}
+            </View>
+          ) : null}
           {usesDocuments ? (
             <Text className="font-ui text-[12px] text-neutral-on-surface-variant">
               El DNI sale en la planilla para imprimir. Lo ven solo vos y tu equipo organizador, nunca el público.

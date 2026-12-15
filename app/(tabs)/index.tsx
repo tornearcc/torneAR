@@ -243,7 +243,7 @@ export default function HomeScreen() {
           <MyTeamsSection teams={viewData.myTeams} onPressTeam={(teamId) => router.push({ pathname: '/team-manage', params: { teamId } })} />
 
           {showRivals && (
-            <View className="mt-2.5">
+            <View className="mt-5">
               <SuggestedRivalsCard
                 rivals={suggestedRivals}
                 loading={suggestedLoading}
@@ -253,7 +253,7 @@ export default function HomeScreen() {
             </View>
           )}
 
-          <CensusClubCard onPress={goToCensus} className="mt-2.5" />
+          <CensusClubCard onPress={goToCensus} className="mt-5" />
         </ScrollView>
       )}
 

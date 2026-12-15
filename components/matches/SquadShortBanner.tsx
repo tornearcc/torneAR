@@ -22,7 +22,7 @@ export function SquadShortBanner({ status, formatLabel, onInvite, inviting, onOp
 
   if (mine.missing > 0) {
     return (
-      <View className="mt-4 rounded-xl border border-warning-tertiary/40 bg-warning-tertiary/10 p-4">
+      <View className="mt-4 rounded-lg bg-warning-tertiary/10 p-4">
         <Text className="font-uiBold text-base text-neutral-on-surface">
           {mine.missing === 1 ? 'Te falta 1 jugador para confirmar' : `Te faltan ${mine.missing} jugadores para confirmar`}
         </Text>
@@ -49,7 +49,7 @@ export function SquadShortBanner({ status, formatLabel, onInvite, inviting, onOp
   }
 
   return (
-    <View className="mt-4 rounded-xl border border-info-secondary/30 bg-info-secondary/10 p-4">
+    <View className="mt-4 rounded-lg bg-info-secondary/10 p-4">
       <Text className="font-uiBold text-base text-neutral-on-surface">
         {`A ${rival.teamName} le ${rival.missing === 1 ? 'falta 1 jugador' : `faltan ${rival.missing} jugadores`}`}
       </Text>

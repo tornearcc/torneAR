@@ -65,7 +65,7 @@ export function BracketView({ bracket, onPressMatch, highlightTeamIds = [], empt
           <AppIcon name="trophy" size={26} color="#FABD32" />
           <TeamShield shieldUrl={resolveShieldUrl(current.champion.shield_url)} size={36} name={current.champion.name} />
           <View className="flex-1">
-            <Text className="font-uiBold text-[11px] uppercase tracking-wider text-brand-gold">
+            <Text className="font-uiBold text-[12px] text-brand-gold">
               {current.bracket === 'PRINCIPAL' ? 'Campeón' : `Campeón · ${bracketLabel(current.bracket)}`}
             </Text>
             <Text className="font-uiBold text-lg text-neutral-on-surface" numberOfLines={2}>
@@ -113,7 +113,7 @@ function RoundColumn({
 }) {
   return (
     <View style={{ width }} className="gap-2">
-      <Text className="font-uiBold text-[12px] uppercase tracking-wider text-neutral-on-surface-variant" numberOfLines={1}>
+      <Text className="font-uiBold text-[13px] text-neutral-on-surface-variant" numberOfLines={1}>
         {round.name}
       </Text>
       <View style={{ height }} className="justify-around">

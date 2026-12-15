@@ -33,7 +33,7 @@ export function LiveMatchBanner({ match, myTeamId, isStaff, onPress, onLoadResul
     <TouchableOpacity
       activeOpacity={0.88}
       onPress={() => onPress(match.id)}
-      className="mb-1 rounded-xl border border-danger-error/30 bg-danger-error/10 p-4"
+      className="mb-1 rounded-lg border border-danger-error/30 bg-danger-error/10 p-4"
     >
       {/* Live indicator */}
       <View className="mb-3 flex-row items-center gap-2">

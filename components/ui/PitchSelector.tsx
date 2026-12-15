@@ -19,7 +19,7 @@ export const PitchSelector = ({ value, onChange }: PitchSelectorProps) => {
   ];
 
   return (
-    <View className="w-full aspect-[2/2.7] max-w-[300px] mx-auto bg-surface-lowest border border-surface-variant rounded-xl relative overflow-hidden flex-col mb-3 ">
+    <View className="w-full aspect-[2/2.7] max-w-[300px] mx-auto bg-surface-lowest border border-surface-variant rounded-lg relative overflow-hidden flex-col mb-3 ">
       {/* Líneas de la cancha (Fondo) */}
       <View className="absolute inset-0 z-0 pointer-events-none">
         <View className="absolute top-1/2 left-0 right-0 h-[2px] bg-surface-variant -translate-y-1/2" />

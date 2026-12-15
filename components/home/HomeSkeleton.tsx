@@ -21,13 +21,13 @@ export function HomeSkeleton() {
       </View>
 
       {/* NextStepCard */}
-      <Skeleton className="mb-5 rounded-2xl" style={{ height: 210 }} />
+      <Skeleton className="mb-5 rounded-lg" style={{ height: 210 }} />
 
       {/* MyTeamsSection */}
-      <Skeleton className="mb-2.5 mt-1 rounded-xl" style={{ height: 190 }} />
+      <Skeleton className="mb-5 rounded-lg" style={{ height: 190 }} />
 
       {/* Sugeridos / censo */}
-      <Skeleton className="mb-2.5 rounded-xl" style={{ height: 120 }} />
+      <Skeleton className="mb-2.5 rounded-lg" style={{ height: 120 }} />
     </View>
   );
 }

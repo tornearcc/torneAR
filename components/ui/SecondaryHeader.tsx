@@ -48,7 +48,7 @@ export function SecondaryHeader({
             color="#A0AEA3"
           />
 
-          <Text className="font-ui text-[13px] font-medium text-neutral-on-surface-variant">
+          <Text className="font-ui text-[13px] text-neutral-on-surface-variant">
             {backLabel}
           </Text>
         </TouchableOpacity>

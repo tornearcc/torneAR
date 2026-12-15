@@ -27,8 +27,8 @@ const STATUS: Record<string, { label: string; className: string }> = {
  */
 export function NextStepCard({ next, onAction, matchDateLabel }: Props) {
   return (
-    <View className="mb-5 rounded-2xl border border-brand-primary/35 bg-brand-primary/10 p-[18px]">
-      <Text className="font-uiBold mb-3 text-xs uppercase tracking-wider text-brand-primary">Tu próximo paso</Text>
+    <View className="mb-5 rounded-lg border border-brand-primary/35 bg-brand-primary/10 p-4">
+      <Text className="font-uiBold mb-2 text-[13px] text-brand-primary">Tu próximo paso</Text>
       <Body next={next} onAction={onAction} matchDateLabel={matchDateLabel} />
     </View>
   );
@@ -49,7 +49,7 @@ function Detail({ children }: { children: React.ReactNode }) {
 
 function PrimaryButton({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.85} className="mt-4 h-12 items-center justify-center rounded-xl bg-brand-primary">
+    <TouchableOpacity onPress={onPress} activeOpacity={0.85} className="mt-4 h-12 items-center justify-center rounded-lg bg-brand-primary">
       <Text className="font-uiBold text-[15px] text-surface-lowest">{label}</Text>
     </TouchableOpacity>
   );
@@ -63,10 +63,10 @@ function Body({ next, onAction, matchDateLabel }: Props) {
           <Title>Sumate a un equipo</Title>
           <Detail>Sin equipo no aparecés en el ranking. Entrá al de un amigo o armá el tuyo.</Detail>
           <View className="mt-4 flex-row gap-2.5">
-            <TouchableOpacity onPress={() => onAction('join_code')} activeOpacity={0.85} className="h-12 flex-1 items-center justify-center rounded-xl bg-brand-primary">
+            <TouchableOpacity onPress={() => onAction('join_code')} activeOpacity={0.85} className="h-12 flex-1 items-center justify-center rounded-lg bg-brand-primary">
               <Text className="font-uiBold text-sm text-surface-lowest">Tengo un código</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => onAction('team_create')} activeOpacity={0.85} className="h-12 flex-1 items-center justify-center rounded-xl bg-surface-high">
+            <TouchableOpacity onPress={() => onAction('team_create')} activeOpacity={0.85} className="h-12 flex-1 items-center justify-center rounded-lg bg-surface-high">
               <Text className="font-uiBold text-sm text-neutral-on-surface">Armar el mío</Text>
             </TouchableOpacity>
           </View>
@@ -92,7 +92,7 @@ function Body({ next, onAction, matchDateLabel }: Props) {
           </View>
           <PrimaryButton label="Invitar a mis amigos" onPress={() => onAction('invite')} />
           {!!team.playersLookingInZone && !!team.zone && (
-            <TouchableOpacity onPress={() => onAction('find_players')} activeOpacity={0.85} className="mt-2.5 h-12 items-center justify-center rounded-xl bg-surface-high px-3">
+            <TouchableOpacity onPress={() => onAction('find_players')} activeOpacity={0.85} className="mt-2.5 h-12 items-center justify-center rounded-lg bg-surface-high px-3">
               <Text className="font-uiBold text-center text-sm text-neutral-on-surface" numberOfLines={1}>
                 {team.playersLookingInZone === 1
                   ? `Ver al jugador de ${team.zone} que busca equipo`
@@ -100,7 +100,7 @@ function Body({ next, onAction, matchDateLabel }: Props) {
               </Text>
             </TouchableOpacity>
           )}
-          <View className="mt-3 flex-row items-center justify-between rounded-xl bg-surface-base px-3.5 py-2.5">
+          <View className="mt-3 flex-row items-center justify-between rounded-lg bg-surface-base px-3.5 py-2.5">
             <Text className="font-ui text-[13px] text-neutral-on-surface-variant">
               Código <Text className="font-displayBlack text-xl tracking-widest text-neutral-on-surface">{team.inviteCode}</Text>
             </Text>

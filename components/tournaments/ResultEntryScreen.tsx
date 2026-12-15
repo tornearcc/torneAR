@@ -246,7 +246,7 @@ export function ResultEntryScreen({ mode }: Props) {
 
         {withPenalties ? (
           <View className="gap-3 rounded-lg border border-warning-tertiary/40 bg-surface-container px-2 py-4">
-            <Text className="text-center font-uiBold text-[12px] uppercase tracking-wider text-warning-tertiary">Penales</Text>
+            <Text className="text-center font-uiBold text-[13px] text-warning-tertiary">Penales</Text>
             <View className="flex-row justify-between">
               {[
                 { team: teamA, value: penA, set: setPenA },
@@ -290,7 +290,7 @@ export function ResultEntryScreen({ mode }: Props) {
         <View className="flex-1">
           <PrimaryButton variant="outline" label="Marcar WO" onPress={() => setConfirm('wo')} disabled={saving} />
         </View>
-        <View className="flex-[1.6]">
+        <View className="flex-[1.3]">
           <PrimaryButton
             label={failed ? 'Reintentar' : captain ? 'Enviar resultado' : closed ? 'Guardar corrección' : 'Guardar oficial'}
             loading={saving}

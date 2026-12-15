@@ -20,7 +20,7 @@ interface Props {
 export function MyTeamsSection({ teams, onPressTeam }: Props) {
   if (teams.length === 0) return null;
   return (
-    <View className="mt-1 rounded-xl bg-surface-low px-4 pb-1 pt-4">
+    <View className="rounded-lg bg-surface-low px-4 pb-1 pt-4">
       <View className="mb-1 flex-row items-baseline justify-between">
         <Text className="font-displayBlack text-lg uppercase text-neutral-on-surface">Mis equipos</Text>
         <Text className="font-ui text-[13px] text-brand-primary">{teams.length === 1 ? '1 equipo' : `${teams.length} equipos`}</Text>

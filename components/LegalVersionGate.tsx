@@ -52,17 +52,17 @@ export function LegalVersionGate({ visible }: Props) {
   return (
     <Modal visible={visible} animationType="fade" transparent statusBarTranslucent onRequestClose={() => {}}>
       <View className="flex-1 items-center justify-center bg-black/85 px-6">
-        <View className="w-full max-w-sm rounded-xl bg-surface-container p-6">
+        <View className="w-full max-w-sm rounded-xl border border-surface-variant bg-surface-container p-5">
           <View className="items-center">
-            <View className="h-16 w-16 items-center justify-center rounded-full bg-brand-primary/15">
-              <AppIcon family="material-community" name="file-document-outline" size={32} color="#50D675" />
+            <View className="h-14 w-14 items-center justify-center rounded-full bg-brand-primary/15">
+              <AppIcon family="material-community" name="file-document-outline" size={28} color="#50D675" />
             </View>
 
-            <Text className="font-displayBlack mt-4 text-center text-2xl text-neutral-on-surface">
+            <Text className="font-displayBlack mt-3 text-center text-xl uppercase text-neutral-on-surface">
               Actualizamos los Términos
             </Text>
 
-            <Text className="font-ui mt-3 text-center text-sm leading-5 text-neutral-on-surface-variant">
+            <Text className="font-ui mt-2 text-center text-sm leading-5 text-neutral-on-surface-variant">
               Actualizamos nuestros Términos y Condiciones. Para seguir usando torneAR necesitás
               aceptar la nueva versión.
             </Text>
@@ -71,22 +71,22 @@ export function LegalVersionGate({ visible }: Props) {
           <TouchableOpacity
             onPress={() => void openLegalDocument('terms')}
             activeOpacity={0.7}
-            className="mt-5 items-center"
+            className="mt-2 min-h-[44px] items-center justify-center"
           >
-            <Text className="font-uiBold text-xs text-brand-primary underline">
+            <Text className="font-uiBold text-[13px] text-brand-primary underline">
               Leer los Términos actualizados
             </Text>
           </TouchableOpacity>
 
           {errorMessage && (
-            <Text className="font-ui mt-3 text-center text-xs text-danger-error">{errorMessage}</Text>
+            <Text className="font-ui mb-1 text-center text-xs text-danger-error">{errorMessage}</Text>
           )}
 
           <TouchableOpacity
             onPress={() => void handleAccept()}
             disabled={accepting}
             activeOpacity={0.85}
-            className={`mt-5 flex-row items-center justify-center gap-2 rounded-lg bg-brand-primary py-3.5 ${
+            className={`mt-2 min-h-[44px] flex-row items-center justify-center gap-2 rounded-lg bg-brand-primary px-4 py-2.5 ${
               accepting ? 'opacity-60' : ''
             }`}
           >

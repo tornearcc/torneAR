@@ -161,7 +161,7 @@ export default function OrganizerBracketScreen() {
             {league ? (
               <View className="gap-2">
                 <SectionLabel>Clasifican por zona</SectionLabel>
-                <View className="flex-row items-center justify-between rounded-lg bg-surface-container px-3 py-2">
+                <View className="flex-row items-center justify-between rounded-lg border border-surface-variant px-4 py-2">
                   <Text className="flex-1 font-ui text-[13px] text-neutral-on-surface-variant">
                     {league.group_count > 1 ? `De cada una de las ${league.group_count} zonas` : 'De la tabla'}
                   </Text>
@@ -186,7 +186,7 @@ export default function OrganizerBracketScreen() {
                 hint="Lo juegan los que pierden en semifinales."
               />
               {isSplit && roundsCount > 1 ? (
-                <View className="gap-2 rounded-lg bg-surface-container p-3">
+                <View className="gap-2 rounded-lg border border-surface-variant p-4">
                   <Text className="font-uiBold text-[13px] text-neutral-on-surface">Los que pierden en esta ronda pasan a la Copa de Plata</Text>
                   <ChipGroup
                     options={Array.from({ length: roundsCount - 1 }, (_, i) => ({
@@ -223,7 +223,7 @@ export default function OrganizerBracketScreen() {
                 </Text>
                 <View className="gap-2">
                   {Array.from({ length: Math.floor(slots.length / 2) }, (_, k) => (
-                    <View key={k} className="overflow-hidden rounded-lg bg-surface-container">
+                    <View key={k} className="overflow-hidden rounded-lg border border-surface-variant">
                       {[2 * k, 2 * k + 1].map((i, j) => (
                         <SlotRow key={i} slot={slots[i]} selected={selected === i} onPress={() => tapSlot(i)} divider={j === 1} />
                       ))}

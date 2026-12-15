@@ -34,7 +34,7 @@ export function CancellationRequestSection({
   const reasonLabel = REASON_LABELS[request.reason] ?? request.reason;
 
   return (
-    <View className="mt-5 rounded-xl bg-warning-tertiary/10 p-4">
+    <View className="mt-5 rounded-lg bg-warning-tertiary/10 p-4">
       <View className="mb-2 flex-row items-center gap-2">
         <AppIcon family="material-community" name="alert-circle-outline" size={18} color="#FABD32" />
         <Text className="font-uiBold text-sm text-warning-tertiary">

@@ -40,7 +40,7 @@ export default function WelcomeScreen() {
                 key={intent.id}
                 onPress={() => choose(intent)}
                 activeOpacity={0.85}
-                className={`flex-row items-center gap-3.5 rounded-xl p-4 ${first ? 'border border-brand-primary/45 bg-brand-primary/10' : 'bg-surface-container'}`}
+                className={`flex-row items-center gap-3.5 rounded-lg p-4 ${first ? 'border border-brand-primary/45 bg-brand-primary/10' : 'border border-surface-variant'}`}
               >
                 <View className={`h-12 w-12 items-center justify-center rounded-lg ${first ? 'bg-brand-primary' : 'bg-surface-high'}`}>
                   <AppIcon name={intent.icon} size={24} color={first ? '#0E0E0E' : '#50D675'} />

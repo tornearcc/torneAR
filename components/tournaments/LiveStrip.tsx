@@ -9,7 +9,7 @@ export function LiveStrip({ rows, onPressMatch }: { rows: TournamentLiveRow[]; o
     <View className="gap-2">
       <View className="flex-row items-center gap-2">
         <View className="h-2.5 w-2.5 rounded-full bg-danger-error" />
-        <Text className="font-uiBold text-[12px] uppercase tracking-wider text-danger-error">En vivo ahora</Text>
+        <Text className="font-uiBold text-[13px] text-danger-error">En vivo ahora</Text>
       </View>
       {rows.map((r) => (
         <TouchableOpacity

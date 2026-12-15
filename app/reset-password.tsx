@@ -87,7 +87,7 @@ export default function ResetPasswordScreen() {
       <SafeAreaView className="flex-1 bg-surface-base">
         <View className="flex-1 items-center justify-center px-4" style={FORM_WIDTH}>
           <AppIcon family="material-community" name="link-variant-off" size={44} color="#FFB4AB" />
-          <Text className="font-displayBlack mt-5 text-center text-2xl uppercase tracking-tight text-neutral-on-surface">
+          <Text className="font-displayBlack mt-5 text-center text-2xl uppercase text-neutral-on-surface">
             Link vencido
           </Text>
           <Text className="font-ui mt-3 text-center text-neutral-on-surface-variant">
@@ -112,7 +112,7 @@ export default function ResetPasswordScreen() {
   return (
     <SafeAreaView className="flex-1 bg-surface-base">
       <View className="flex-1 px-4 pt-6" style={FORM_WIDTH}>
-        <Text className="font-displayBlack mb-2 text-[28px] leading-[32px] uppercase tracking-tight text-neutral-on-surface">
+        <Text className="font-displayBlack mb-2 text-[28px] leading-[32px] uppercase text-neutral-on-surface">
           Nueva contraseña
         </Text>
         <Text className="font-ui mb-6 text-[15px] leading-[22px] text-neutral-on-surface-variant">

@@ -293,7 +293,7 @@ export default function RankingFullScreen() {
             onPress={() => setFilterModalVisible(true)}
             accessibilityRole="button"
             accessibilityLabel="Filtros"
-            className={`h-9 w-9 items-center justify-center rounded-xl border ${hasActiveFilters ? 'border-brand-primary/30 bg-brand-primary/10' : 'border-transparent bg-surface-high'}`}
+            className={`h-9 w-9 items-center justify-center rounded-lg border ${hasActiveFilters ? 'border-brand-primary/30 bg-brand-primary/10' : 'border-transparent bg-surface-high'}`}
           >
             <AppIcon family="material-community" name="tune" size={18} color={hasActiveFilters ? '#50D675' : '#A0AEA3'} />
           </TouchableOpacity>
@@ -312,7 +312,7 @@ export default function RankingFullScreen() {
               onPress={() => void handleLocateMe()}
               disabled={locating || loading}
               accessibilityRole="button"
-              className="mt-2 flex-row items-center gap-1 rounded-full bg-brand-primary/15 px-3 py-1.5"
+              className="mt-2 flex-row items-center gap-1 rounded-lg bg-brand-primary/15 px-3 py-1.5"
             >
               {locating
                 ? <ActivityIndicator size="small" color="#50D675" />

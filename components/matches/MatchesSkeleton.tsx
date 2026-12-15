@@ -16,13 +16,13 @@ export function MatchesSkeleton() {
       <Skeleton className="mb-3 rounded" style={{ height: 14, width: '40%' }} />
 
       {/* MatchCards */}
-      <Skeleton className="mb-3 rounded-xl" style={{ height: 118 }} />
-      <Skeleton className="mb-3 rounded-xl" style={{ height: 118 }} />
+      <Skeleton className="mb-3 rounded-lg" style={{ height: 118 }} />
+      <Skeleton className="mb-3 rounded-lg" style={{ height: 118 }} />
 
       {/* MatchSectionHeader "Historial" */}
       <Skeleton className="mb-3 mt-3 rounded" style={{ height: 14, width: '34%' }} />
 
-      <Skeleton className="mb-3 rounded-xl" style={{ height: 118 }} />
+      <Skeleton className="mb-3 rounded-lg" style={{ height: 118 }} />
     </View>
   );
 }

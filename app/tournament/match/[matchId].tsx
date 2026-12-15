@@ -126,7 +126,7 @@ export default function TournamentMatchScreen() {
         <View className="flex-row items-center border-b border-surface-variant pb-5 pt-2">
           <TeamSide team={teamA} />
           <View className="w-[88px] items-center">
-            {isLive ? <Text className="font-uiBold text-[11px] uppercase tracking-wider text-danger-error">● En vivo</Text> : null}
+            {isLive ? <Text className="font-uiBold text-[12px] text-danger-error">● En vivo</Text> : null}
             <Text className={`font-uiBold ${isLive ? 'text-3xl text-danger-error' : status === 'CANCELADO' ? 'text-base text-danger-error' : closed ? 'text-3xl text-neutral-on-surface' : 'text-2xl text-brand-primary'}`} style={{ fontVariant: ['tabular-nums'] }}>{center}</Text>
             {status === 'FINALIZADO' && m.penalties_a != null && m.penalties_b != null ? (
               <Text className="font-uiBold text-[11px] text-warning-tertiary">{`Penales ${m.penalties_a} – ${m.penalties_b}`}</Text>

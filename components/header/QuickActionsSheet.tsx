@@ -54,10 +54,10 @@ export function QuickActionsSheet({ visible, onClose }: Props) {
   };
 
   return (
-    <SafeAreaBottomSheet visible={visible} onClose={onClose} surfaceClassName="bg-surface-low">
+    <SafeAreaBottomSheet visible={visible} onClose={onClose} surfaceClassName="bg-surface-container">
       <View className="px-5 pb-2 pt-3">
         <View className="mb-3 h-1 w-10 self-center rounded-full bg-surface-variant" />
-        <Text className="mb-1 font-display text-xl uppercase text-neutral-on-surface">¿Qué hacemos hoy?</Text>
+        <Text className="mb-1 font-displayBlack text-xl uppercase text-neutral-on-surface">¿Qué hacemos hoy?</Text>
         {ACTIONS.map((action, index) => (
           <Pressable
             key={action.key}

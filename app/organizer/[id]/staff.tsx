@@ -94,7 +94,7 @@ export default function TournamentStaffScreen() {
         </View>
 
         {isOwner ? (
-          <View className="gap-3 rounded-lg bg-surface-container p-3">
+          <View className="gap-3 rounded-lg border border-surface-variant p-4">
             <SectionLabel>Sumar a alguien</SectionLabel>
             <TextField
               label="Usuario de TorneAR"

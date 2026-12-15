@@ -1120,7 +1120,7 @@ function WoClaimPendingBanner({
   }
 
   return (
-    <View className="mt-4 flex-row items-start gap-3 rounded-xl border border-warning-tertiary/30 bg-warning-tertiary/10 p-4">
+    <View className="mt-4 flex-row items-start gap-3 rounded-lg bg-warning-tertiary/10 p-3">
       <AppIcon family="material-community" name="gavel" size={18} color="#FABD32" />
       <View className="flex-1">
         <Text className="font-uiBold text-sm text-warning-tertiary">{title}</Text>

@@ -76,7 +76,7 @@ export function LeaderboardCategoryChips({ activeCategory, onCategoryChange }: {
                         onPress={() => onCategoryChange(option.value)}
                         accessibilityRole="button"
                         accessibilityState={{ selected }}
-                        className={`rounded-full px-3 py-1.5 ${selected ? 'bg-brand-primary/15' : 'bg-surface-high'}`}
+                        className={`rounded-lg px-3 py-1.5 ${selected ? 'bg-brand-primary/15' : 'bg-surface-high'}`}
                     >
                         <Text className={`font-uiBold text-xs ${selected ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
                             {option.label}

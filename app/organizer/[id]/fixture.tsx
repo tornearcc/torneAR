@@ -223,7 +223,7 @@ export default function OrganizerFixtureScreen() {
                       onPress={() => setWeekdays((w) => (on ? w.filter((x) => x !== d.value) : [...w, d.value]))}
                       accessibilityRole="checkbox"
                       accessibilityState={{ checked: on }}
-                      className={`h-11 max-w-[48px] flex-1 items-center justify-center rounded-full border ${on ? 'border-brand-primary bg-brand-primary/15' : 'border-neutral-outline/30'}`}
+                      className={`h-11 max-w-[48px] flex-1 items-center justify-center rounded-lg border ${on ? 'border-brand-primary bg-brand-primary/15' : 'border-surface-variant'}`}
                     >
                       <Text className={`font-uiBold ${on ? 'text-brand-primary' : 'text-neutral-on-surface'}`}>{d.label}</Text>
                     </TouchableOpacity>
@@ -235,7 +235,7 @@ export default function OrganizerFixtureScreen() {
               <FieldButton label="Primer día" value={formatMatchDay(startDate.toISOString())} onPress={() => setPicker('start')} />
               <FieldButton label="Desde" value={formatMatchTime(startTime.toISOString())} onPress={() => setPicker('time')} />
             </View>
-            <View className="flex-row items-center gap-2 rounded-lg bg-surface-container px-3 py-2">
+            <View className="flex-row items-center gap-2 rounded-lg border border-surface-variant px-4 py-2">
               <View className="min-w-0 flex-1">
                 <Text className="font-ui text-[14px] text-neutral-on-surface">Duración del turno</Text>
                 <Text className="font-ui text-[12px] text-neutral-on-surface-variant">Entre un partido y el siguiente</Text>
@@ -260,7 +260,7 @@ export default function OrganizerFixtureScreen() {
                         onPress={() => setVenueIds(on ? selectedVenues.filter((x) => x !== v.id) : [...selectedVenues, v.id])}
                         accessibilityRole="checkbox"
                         accessibilityState={{ checked: on }}
-                        className={`min-h-[48px] flex-row items-center gap-3 rounded-lg border px-3 ${on ? 'border-brand-primary bg-brand-primary/10' : 'border-transparent bg-surface-container'}`}
+                        className={`min-h-[48px] flex-row items-center gap-3 rounded-lg border px-3 ${on ? 'border-brand-primary bg-brand-primary/10' : 'border-surface-variant'}`}
                       >
                         <AppIcon name="map-marker-outline" size={18} color={on ? '#50D675' : '#869585'} />
                         <Text className="flex-1 font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>{v.name}</Text>
@@ -460,7 +460,7 @@ function StepButton({ icon, label, disabled, onPress }: { icon: string; label: s
 
 function FieldButton({ label, value, onPress }: { label: string; value: string; onPress: () => void }) {
   return (
-    <TouchableOpacity onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} className="min-h-[56px] flex-1 justify-center rounded-lg bg-surface-container px-3">
+    <TouchableOpacity onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} className="min-h-[56px] flex-1 justify-center rounded-lg border border-surface-variant bg-surface-low px-4">
       <Text className="font-ui text-[11px] text-neutral-on-surface-variant">{label}</Text>
       <Text className="font-uiBold text-base text-neutral-on-surface">{value}</Text>
     </TouchableOpacity>

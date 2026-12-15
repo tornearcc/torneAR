@@ -74,8 +74,8 @@ export function TeamsTab({ tournamentId, tournamentName, joinCode, division, ent
     <View className="gap-5">
       {joinCode ? (
         <View className="flex-row flex-wrap items-center gap-3 rounded-lg border border-brand-primary/30 bg-surface-container p-3">
-          <View className="min-w-[150px] flex-1">
-            <Text className="font-ui text-[11px] uppercase tracking-wider text-neutral-on-surface-variant">Código del torneo</Text>
+          <View className="min-w-[120px] flex-1">
+            <Text className="font-ui text-[12px] text-neutral-on-surface-variant">Código del torneo</Text>
             <Text className="font-uiBold text-2xl tracking-widest text-brand-primary" numberOfLines={1} adjustsFontSizeToFit selectable>{joinCode}</Text>
           </View>
           <TouchableOpacity
@@ -176,7 +176,7 @@ export function TeamsTab({ tournamentId, tournamentName, joinCode, division, ent
                     onPress={() => void act(e.entry_id, () => setEntryGroup(e.entry_id, nextGroup(e.group_label)))}
                     accessibilityRole="button"
                     accessibilityLabel={`Zona ${e.group_label ?? groups[0]}. Tocar para pasar a la zona ${nextGroup(e.group_label)}`}
-                    className="min-h-[40px] flex-row items-center gap-1 rounded-lg border border-neutral-outline/30 px-2.5"
+                    className="min-h-[40px] flex-row items-center gap-1 rounded-lg border border-surface-variant px-2.5"
                   >
                     <Text className="font-uiBold text-[12px] text-neutral-on-surface">Zona {e.group_label ?? groups[0]}</Text>
                     <AppIcon name="swap-horizontal" size={14} color="#869585" />

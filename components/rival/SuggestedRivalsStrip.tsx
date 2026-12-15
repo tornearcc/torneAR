@@ -36,7 +36,7 @@ export function SuggestedRivalsStrip({ rivals, loading, teamName, onPress }: Pro
       <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-4" contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}>
         {loading
           ? Array.from({ length: 3 }).map((_, i) => (
-              <View key={i} className="h-[150px] w-[150px] rounded-xl bg-surface-container" />
+              <View key={i} className="h-[150px] w-[150px] rounded-lg bg-surface-container" />
             ))
           : rivals.map((rival) => (
               <TouchableOpacity
@@ -45,8 +45,8 @@ export function SuggestedRivalsStrip({ rivals, loading, teamName, onPress }: Pro
                 onPress={() => onPress(rival.teamId)}
                 accessibilityRole="button"
                 accessibilityLabel={`Ver equipo ${rival.teamName}`}
-                className={`w-[150px] gap-2 rounded-xl border bg-surface-container p-3 ${
-                  rival.hasRivalPost ? 'border-brand-primary/45' : 'border-transparent'
+                className={`w-[150px] gap-2 rounded-lg border bg-surface-container p-3 ${
+                  rival.hasRivalPost ? 'border-brand-primary/45' : 'border-surface-variant'
                 }`}
               >
                 <TeamShield shieldUrl={rival.shieldUrl} size={40} name={rival.teamName} />
@@ -54,7 +54,7 @@ export function SuggestedRivalsStrip({ rivals, loading, teamName, onPress }: Pro
                   {rival.teamName}
                 </Text>
                 {rival.hasRivalPost ? (
-                  <View className="self-start rounded-md bg-brand-primary px-1.5 py-0.5">
+                  <View className="self-start rounded bg-brand-primary px-1.5 py-0.5">
                     <Text className="font-uiBold text-[11px] text-[#003914]">Busca rival</Text>
                   </View>
                 ) : null}

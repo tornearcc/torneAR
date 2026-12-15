@@ -21,16 +21,16 @@ export default function TermsScreen() {
     <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-base">
       <SecondaryHeader title="Términos y Condiciones" />
 
-      <ScrollView contentContainerStyle={{ ...PADDED_WIDTH, paddingHorizontal: 20, paddingTop: 24, paddingBottom: 60 }}>
-        <Text className="font-displayBlack mb-1 text-2xl text-neutral-on-surface">
+      <ScrollView contentContainerStyle={{ ...PADDED_WIDTH, paddingHorizontal: 16, paddingTop: 18, paddingBottom: 60 }}>
+        <Text className="font-displayBlack mb-1 text-xl uppercase text-neutral-on-surface">
           Términos y Condiciones de Uso
         </Text>
 
-        <Text className="font-ui mb-5 text-xs text-neutral-outline">
+        <Text className="font-ui mb-5 text-xs text-neutral-on-surface-variant">
           Última actualización: {TERMS_LAST_UPDATED}
         </Text>
 
-        <Text className="font-ui mb-8 text-sm leading-6 text-neutral-on-surface-variant">
+        <Text className="font-ui mb-6 text-sm leading-6 text-neutral-on-surface-variant">
           {TERMS_INTRO}
         </Text>
 

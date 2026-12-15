@@ -161,7 +161,7 @@ export default function TournamentTeamScreen() {
 
         {isStaffView && team.tournament_only ? (
           editing ? (
-            <View className="gap-3 rounded-lg bg-surface-container p-4">
+            <View className="gap-3 rounded-lg border border-surface-variant p-4">
               <SectionLabel>Nombre y escudo</SectionLabel>
               <TextField label="Nombre" value={name} onChangeText={setName} maxLength={40} />
               <ShieldEditor value={shield} onChange={setShield} name={name} showError={showError} />

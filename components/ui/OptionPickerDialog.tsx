@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 
 import { filterOptions } from '@/lib/option-search';
+import { AppIcon } from '@/components/ui/AppIcon';
 
 interface OptionPickerDialogProps {
   visible: boolean;
@@ -29,7 +30,6 @@ interface OptionPickerDialogProps {
   noResultsLabel?: string;
 }
 
-const OptionSeparator = () => <View className="h-2" />;
 
 /**
  * Select generico sobre un catalogo estatico de strings.
@@ -67,7 +67,7 @@ function OptionPickerContent({
       <TouchableWithoutFeedback onPress={onClose}>
         <View className="flex-1 items-center justify-center bg-black/80 px-6">
           <TouchableWithoutFeedback>
-            <View className="w-full max-w-sm rounded-xl border border-neutral-outline-variant/15 bg-surface-high p-4">
+            <View className="w-full max-w-sm rounded-xl border border-surface-variant bg-surface-container p-5">
               <Text className="mb-3 font-displayBlack text-xl uppercase text-neutral-on-surface">{title}</Text>
 
               {searchable ? (
@@ -80,7 +80,7 @@ function OptionPickerContent({
                   autoCorrect={false}
                   returnKeyType="search"
                   accessibilityLabel={searchPlaceholder}
-                  className="font-ui mb-3 rounded-lg border border-neutral-outline-variant bg-surface-low px-3 py-3 text-sm text-neutral-on-surface"
+                  className="font-ui mb-2 min-h-[48px] rounded-lg border border-surface-variant bg-surface-base px-4 py-3 text-[15px] text-neutral-on-surface"
                 />
               ) : null}
 
@@ -88,7 +88,6 @@ function OptionPickerContent({
                 data={visibleOptions as string[]}
                 keyExtractor={(item) => item}
                 style={{ maxHeight: searchable ? 360 : 320 }}
-                ItemSeparatorComponent={OptionSeparator}
                 keyboardShouldPersistTaps="handled"
                 initialNumToRender={20}
                 renderItem={({ item }) => (
@@ -98,21 +97,18 @@ function OptionPickerContent({
                       onSelect(item);
                       onClose();
                     }}
-                    className={`rounded-lg border px-3 py-3 ${
-                      selected === item
-                        ? 'border-brand-primary bg-brand-primary/15'
-                        : 'border-surface-variant bg-surface-low'
-                    }`}
+                    className="min-h-[48px] flex-row items-center gap-3 border-b border-surface-variant py-2.5"
                   >
                     <Text
-                      className={`font-ui ${
-                        selected === item ? 'text-brand-primary' : 'text-neutral-on-surface'
+                      className={`min-w-0 flex-1 text-[15px] ${
+                        selected === item ? 'font-uiBold text-brand-primary' : 'font-ui text-neutral-on-surface'
                       }`}
                       numberOfLines={1}
                       ellipsizeMode="tail"
                     >
                       {item}
                     </Text>
+                    {selected === item ? <AppIcon family="material-community" name="check" size={18} color="#50D675" /> : null}
                   </TouchableOpacity>
                 )}
                 ListEmptyComponent={() => (
@@ -125,9 +121,9 @@ function OptionPickerContent({
               <TouchableOpacity
                 onPress={onClose}
                 activeOpacity={0.9}
-                className="mt-4 items-center rounded-lg bg-surface-low py-3"
+                className="mt-4 min-h-[44px] items-center justify-center rounded-lg border border-surface-variant px-4 py-2.5"
               >
-                <Text className="font-uiBold text-xs text-neutral-on-surface-variant">
+                <Text className="font-uiBold text-sm text-neutral-on-surface">
                   Cerrar
                 </Text>
               </TouchableOpacity>

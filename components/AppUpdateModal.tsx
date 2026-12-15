@@ -48,25 +48,25 @@ export function AppUpdateModal({ visible, currentVersion, latestVersion, updateU
   return (
     <Modal visible={visible} animationType="fade" transparent statusBarTranslucent onRequestClose={() => {}}>
       <View className="flex-1 items-center justify-center bg-black/85 px-6">
-        <View className="w-full max-w-sm rounded-xl bg-surface-container p-6">
+        <View className="w-full max-w-sm rounded-xl border border-surface-variant bg-surface-container p-5">
           <View className="items-center">
-            <View className="h-16 w-16 items-center justify-center rounded-full bg-brand-primary/15">
-              <AppIcon family="material-community" name="cloud-download-outline" size={32} color="#50D675" />
+            <View className="h-14 w-14 items-center justify-center rounded-full bg-brand-primary/15">
+              <AppIcon family="material-community" name="cloud-download-outline" size={28} color="#50D675" />
             </View>
 
-            <Text className="font-displayBlack mt-4 text-center text-2xl text-neutral-on-surface">
+            <Text className="font-displayBlack mt-3 text-center text-xl uppercase text-neutral-on-surface">
               Actualizá torneAR
             </Text>
 
-            <Text className="font-ui mt-3 text-center text-sm leading-5 text-neutral-on-surface-variant">
+            <Text className="font-ui mt-2 text-center text-sm leading-5 text-neutral-on-surface-variant">
               Esta versión de la app dejó de estar disponible. Para seguir usando torneAR necesitás
               instalar la última actualización.
             </Text>
           </View>
 
-          <View className="mt-5 flex-row items-center justify-center gap-3 rounded-lg bg-surface-high px-4 py-3">
+          <View className="mt-4 flex-row items-center justify-center gap-5 border-y border-surface-variant py-3">
             <View className="items-center">
-              <Text className="font-ui text-[11px] text-neutral-outline">
+              <Text className="font-ui text-[11px] text-neutral-on-surface-variant">
                 Tenés
               </Text>
               <Text className="font-uiBold mt-0.5 text-sm text-neutral-on-surface-variant">
@@ -75,7 +75,7 @@ export function AppUpdateModal({ visible, currentVersion, latestVersion, updateU
             </View>
             <AppIcon family="material-community" name="arrow-right" size={16} color="#869585" />
             <View className="items-center">
-              <Text className="font-ui text-[11px] text-neutral-outline">
+              <Text className="font-ui text-[11px] text-neutral-on-surface-variant">
                 Última
               </Text>
               <Text className="font-uiBold mt-0.5 text-sm text-brand-primary">{latestVersion}</Text>
@@ -85,13 +85,13 @@ export function AppUpdateModal({ visible, currentVersion, latestVersion, updateU
           <TouchableOpacity
             onPress={() => void openStore()}
             activeOpacity={0.85}
-            className="mt-5 flex-row items-center justify-center gap-2 rounded-lg bg-brand-primary py-3.5"
+            className="mt-4 min-h-[44px] flex-row items-center justify-center gap-2 rounded-lg bg-brand-primary px-4 py-2.5"
           >
             <AppIcon family="material-community" name="open-in-new" size={18} color="#003914" />
             <Text className="font-uiBold text-sm text-[#003914]">Actualizar ahora</Text>
           </TouchableOpacity>
 
-          <Text className="font-ui mt-3 text-center text-[11px] leading-4 text-neutral-outline">
+          <Text className="font-ui mt-3 text-center text-[11px] leading-4 text-neutral-on-surface-variant">
             Una vez instalada la actualización, volvé a abrir la app.
           </Text>
         </View>

@@ -38,7 +38,7 @@ export function RankingFilterModal({ visible, onClose, filters, onApply }: Props
             visible={visible}
             onClose={onClose}
             dismissOnBackdropPress
-            surfaceClassName="bg-[#1C1C1C]"
+            surfaceClassName="bg-surface-container"
             /* Hermano del sheet DENTRO del <Modal>: anidar dos Modal nativos
                rompe el back y el teclado en Android. */
             overlay={
@@ -56,8 +56,8 @@ export function RankingFilterModal({ visible, onClose, filters, onApply }: Props
             }
         >
             <View className="px-5 pt-3" style={{ flexShrink: 1 }}>
-                <View className="mx-auto mb-5 h-1 w-9 rounded-full bg-surface-high" />
-                <Text className="mb-5 font-displayBlack text-lg uppercase tracking-widest text-neutral-on-surface">Filtros</Text>
+                <View className="mx-auto mb-4 h-1 w-9 rounded-full bg-surface-high" />
+                <Text className="mb-4 font-displayBlack text-xl uppercase text-neutral-on-surface">Filtros</Text>
 
                 <ScrollView showsVerticalScrollIndicator={false}>
                     {/* Zona — un chip por zona era una grilla de 245 vistas
@@ -73,21 +73,21 @@ export function RankingFilterModal({ visible, onClose, filters, onApply }: Props
                     </View>
 
                     {/* Formato */}
-                    <Text className="text-neutral-on-surface-variant text-sm font-medium mb-3">Formato</Text>
+                    <Text className="mb-2 font-uiBold text-sm text-neutral-on-surface">Formato</Text>
                     <View className="mb-5 flex-row flex-wrap gap-2">
                         {FORMATS.map(fmt => (
-                            <TouchableOpacity key={fmt} onPress={() => updateFilter('format', fmt)} className={`rounded-full border px-3.5 py-2 ${localFilters.format === fmt ? 'border-transparent bg-brand-primary' : 'border-transparent bg-surface-high'}`}>
-                                <Text className={`font-uiBold text-xs ${localFilters.format === fmt ? 'text-surface-base' : 'text-neutral-on-surface-variant'}`}>{FORMAT_LABELS[fmt]}</Text>
+                            <TouchableOpacity key={fmt} onPress={() => updateFilter('format', fmt)} className={`min-h-[40px] justify-center rounded-lg border px-3.5 ${localFilters.format === fmt ? 'border-brand-primary bg-brand-primary/15' : 'border-transparent bg-surface-high'}`}>
+                                <Text className={`font-uiBold text-[13px] ${localFilters.format === fmt ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>{FORMAT_LABELS[fmt]}</Text>
                             </TouchableOpacity>
                         ))}
                     </View>
 
                     {/* Categoría */}
-                    <Text className="text-neutral-on-surface-variant text-sm font-medium mb-3">Categoría</Text>
-                    <View className="mb-6 flex-row flex-wrap gap-2">
+                    <Text className="mb-2 font-uiBold text-sm text-neutral-on-surface">Categoría</Text>
+                    <View className="mb-5 flex-row flex-wrap gap-2">
                         {CATEGORIES.map(cat => (
-                            <TouchableOpacity key={cat} onPress={() => updateFilter('category', cat)} className={`rounded-full border px-3.5 py-2 ${localFilters.category === cat ? 'border-transparent bg-brand-primary' : 'border-transparent bg-surface-high'}`}>
-                                <Text className={`font-uiBold text-xs capitalize ${localFilters.category === cat ? 'text-surface-base' : 'text-neutral-on-surface-variant'}`}>{cat.toLowerCase()}</Text>
+                            <TouchableOpacity key={cat} onPress={() => updateFilter('category', cat)} className={`min-h-[40px] justify-center rounded-lg border px-3.5 ${localFilters.category === cat ? 'border-brand-primary bg-brand-primary/15' : 'border-transparent bg-surface-high'}`}>
+                                <Text className={`font-uiBold text-[13px] capitalize ${localFilters.category === cat ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>{cat.toLowerCase()}</Text>
                             </TouchableOpacity>
                         ))}
                     </View>
@@ -96,10 +96,10 @@ export function RankingFilterModal({ visible, onClose, filters, onApply }: Props
                     <TouchableOpacity
                         activeOpacity={0.85}
                         onPress={() => setLocalFilters(prev => ({ ...prev, rivalesIdeales: !prev.rivalesIdeales }))}
-                        className="mb-6 flex-row items-center justify-between rounded-xl bg-surface-container px-4 py-3.5"
+                        className="mb-5 flex-row items-center justify-between border-y border-surface-variant py-3"
                     >
                         <View className="flex-1 pr-4">
-                            <Text className="font-uiBold text-sm text-neutral-on-surface">🎯 Rivales ideales</Text>
+                            <Text className="font-uiBold text-sm text-neutral-on-surface">Rivales ideales</Text>
                             <Text className="mt-0.5 font-ui text-xs text-neutral-on-surface-variant">Solo equipos con rating ±200 del tuyo</Text>
                         </View>
                         <View className={`h-6 w-[42px] rounded-full ${localFilters.rivalesIdeales ? 'bg-warning-tertiary' : 'bg-surface-high'}`}>
@@ -107,12 +107,12 @@ export function RankingFilterModal({ visible, onClose, filters, onApply }: Props
                         </View>
                     </TouchableOpacity>
 
-                    <TouchableOpacity activeOpacity={0.8} onPress={() => { onApply(localFilters); onClose(); }} className="mb-3 items-center rounded-xl bg-brand-primary py-3.5">
-                        <Text className="font-uiBold text-sm text-surface-base">Aplicar Filtros</Text>
+                    <TouchableOpacity activeOpacity={0.8} onPress={() => { onApply(localFilters); onClose(); }} className="mb-1 min-h-[44px] items-center justify-center rounded-lg bg-brand-primary px-4 py-2.5">
+                        <Text className="font-uiBold text-sm text-[#003914]">Aplicar filtros</Text>
                     </TouchableOpacity>
 
-                    <TouchableOpacity activeOpacity={0.6} onPress={() => setLocalFilters({ zone: null, category: null, format: null, rivalesIdeales: false })} className="items-center py-2">
-                        <Text className="text-neutral-on-surface-variant text-sm font-medium">Limpiar todo</Text>
+                    <TouchableOpacity activeOpacity={0.6} onPress={() => setLocalFilters({ zone: null, category: null, format: null, rivalesIdeales: false })} className="min-h-[44px] items-center justify-center">
+                        <Text className="font-uiBold text-[13px] text-neutral-on-surface-variant">Limpiar todo</Text>
                     </TouchableOpacity>
                 </ScrollView>
             </View>

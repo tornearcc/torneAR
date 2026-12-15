@@ -45,7 +45,7 @@ export function GlobalLoader({ label = 'Cargando...', showPhrase = true }: Globa
           source={require('../assets/animations/soccer-loader.json')}
         />
       </View>
-      <Text className="mt-4 text-sm font-bold text-neutral-on-surface-variant">
+      <Text className="mt-4 font-uiBold text-sm text-neutral-on-surface-variant">
         {label}
       </Text>
       {showPhrase && (

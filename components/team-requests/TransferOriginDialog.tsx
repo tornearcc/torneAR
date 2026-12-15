@@ -111,12 +111,12 @@ export function TransferOriginDialog({
       <TouchableWithoutFeedback onPress={submitting ? undefined : onCancel}>
         <View className="flex-1 items-center justify-center bg-black/80 px-6">
           <TouchableWithoutFeedback>
-            <View className="w-full max-w-sm rounded-xl border border-neutral-outline-variant/15 bg-surface-container p-5">
+            <View className="w-full max-w-sm rounded-xl border border-surface-variant bg-surface-container p-5">
               <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">
                 Confirmar traspaso
               </Text>
               <Text
-                className="font-ui mt-1 text-xs text-neutral-on-surface-variant"
+                className="font-ui mt-1 text-[13px] leading-5 text-neutral-on-surface-variant"
                 numberOfLines={2}
                 ellipsizeMode="tail"
               >
@@ -161,10 +161,10 @@ export function TransferOriginDialog({
                 onPress={onCancel}
                 disabled={submitting}
                 activeOpacity={0.8}
-                className="mt-4 flex-row items-center justify-center gap-2 rounded-lg bg-surface-high py-3"
+                className="mt-4 min-h-[44px] flex-row items-center justify-center gap-2 rounded-lg border border-surface-variant px-4 py-2.5"
               >
                 {submitting ? <ActivityIndicator size="small" color="#A0AEA3" /> : null}
-                <Text className="font-uiBold text-xs text-neutral-on-surface-variant">
+                <Text className="font-uiBold text-sm text-neutral-on-surface">
                   {submitting ? 'Confirmando…' : 'Cancelar'}
                 </Text>
               </TouchableOpacity>

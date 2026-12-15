@@ -86,7 +86,7 @@ export function RadioCard({
       accessibilityRole="radio"
       accessibilityState={{ selected, disabled }}
       activeOpacity={0.85}
-      className={`min-h-[56px] flex-row items-center gap-3 rounded-lg border px-3 py-2.5 ${selected ? 'border-brand-primary bg-brand-primary/10' : 'border-transparent bg-surface-container'} ${disabled ? 'opacity-50' : ''}`}
+      className={`min-h-[56px] flex-row items-center gap-3 rounded-lg border px-3 py-2.5 ${selected ? 'border-brand-primary bg-brand-primary/10' : 'border-surface-variant'} ${disabled ? 'opacity-50' : ''}`}
     >
       <View className={`h-5 w-5 items-center justify-center rounded-full border-2 ${selected ? 'border-brand-primary' : 'border-neutral-outline'}`}>
         {selected ? <View className="h-2.5 w-2.5 rounded-full bg-brand-primary" /> : null}
@@ -146,7 +146,7 @@ export function PrimaryButton({
       activeOpacity={0.85}
       accessibilityRole="button"
       accessibilityState={{ disabled: disabled || loading }}
-      className={`min-h-[48px] flex-row items-center justify-center gap-2 rounded-lg px-4 py-2 ${box} ${disabled ? 'opacity-50' : ''}`}
+      className={`min-h-[48px] flex-row items-center justify-center gap-2 rounded-lg px-3 py-2 ${box} ${disabled ? 'opacity-50' : ''}`}
     >
       {loading ? (
         <ActivityIndicator color={color} />
