@@ -21,6 +21,7 @@ import {
   checkinWindow,
   sanctionText,
   parseShirtNumber,
+  documentErrorCode,
   parseDocument,
   type DivisionFixtureRow,
 } from './tournament-helpers';
@@ -371,6 +372,21 @@ describe('parseShirtNumber', () => {
     expect(parseShirtNumber('100')).toBe(100);
     expect(parseShirtNumber('')).toBeNull();
     expect(parseShirtNumber('1000')).toBeNull();
+  });
+});
+
+describe('documentErrorCode', () => {
+  it('acepta vacío, mayores y extranjeros', () => {
+    expect(documentErrorCode('')).toBeNull();
+    expect(documentErrorCode('48.499.999')).toBeNull();
+    expect(documentErrorCode('95111222')).toBeNull();
+  });
+  it('frena los que pueden ser de un menor', () => {
+    expect(documentErrorCode('48500000')).toBe('DOCUMENT_MAYBE_MINOR');
+    expect(documentErrorCode('60111222')).toBe('DOCUMENT_MAYBE_MINOR');
+  });
+  it('frena los mal escritos', () => {
+    expect(documentErrorCode('123')).toBe('INVALID_DOCUMENT');
   });
 });
 

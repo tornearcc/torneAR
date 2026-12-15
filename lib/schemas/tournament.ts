@@ -44,6 +44,9 @@ export const tournamentDivisionSchema = z.object({
   tiebreakers: z.array(z.string()),
   counts_for_ranking: z.boolean(),
   min_roster: z.number().nullable(),
+  /** Máximo para el capitán. null = sin máximo. */
+  max_roster: z.number().nullable().default(null),
+  roster_open: z.boolean().default(true),
   result_mode: z.enum(['STAFF', 'CAPITANES']).default('STAFF'),
   checkin_required: z.boolean().default(false),
   /** Cada cuántas amarillas se cumple una fecha. null = apagado. */
@@ -289,14 +292,45 @@ export const tournamentEntryDetailSchema = z.object({
   team: z.object({ id: z.string(), name: z.string(), shield_url: z.string().nullable(), tournament_only: z.boolean() }),
   claim_code: z.string().nullable(),
   can_manage: z.boolean(),
+  can_edit_roster: z.boolean().default(false),
+  roster_open: z.boolean().default(true),
   is_member: z.boolean(),
   my_player_id: z.string().nullable(),
   my_pending_player_id: z.string().nullable(),
   players: z.array(tournamentEntryPlayerSchema),
+  /** Dados de baja: conservan sus goles. */
+  left_players: z.array(z.object({ player_id: z.string(), display_name: z.string(), goals: z.number() })).default([]),
   claims: z.array(tournamentPlayerClaimSchema),
 });
 export type TournamentEntryDetail = z.infer<typeof tournamentEntryDetailSchema>;
 export type TournamentPlayerClaim = z.infer<typeof tournamentPlayerClaimSchema>;
+
+export const rosterPlayerSchema = z.object({
+  player_id: z.string(),
+  display_name: z.string(),
+  shirt_number: z.number().nullable(),
+  profile_id: z.string().nullable(),
+  left: z.boolean(),
+  has_history: z.boolean(),
+  has_document: z.boolean(),
+  /** Solo le llega al staff; al capitán, siempre null. */
+  document: z.string().nullable(),
+  goals: z.number(),
+});
+export type RosterPlayer = z.infer<typeof rosterPlayerSchema>;
+
+/** Plantel para editar (`get_entry_roster`). CERRADO: es el capitán, pero ahora solo mira. */
+export const entryRosterSchema = z.object({
+  access: z.enum(['STAFF', 'CAPITAN', 'CERRADO']),
+  team_name: z.string(),
+  roster_open: z.boolean(),
+  min_roster: z.number().nullable(),
+  max_roster: z.number().nullable(),
+  uses_documents: z.boolean(),
+  players: z.array(rosterPlayerSchema),
+  members: z.array(z.object({ profile_id: z.string(), name: z.string(), username: z.string().nullable() })),
+});
+export type EntryRoster = z.infer<typeof entryRosterSchema>;
 
 export const teamByClaimCodeSchema = z.object({
   team: z.object({ id: z.string(), name: z.string(), shield_url: z.string().nullable() }),

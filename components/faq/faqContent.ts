@@ -486,6 +486,11 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
           'Pedile al organizador el código del equipo y cargalo en "Reclamar mi equipo". Pasás a ser el capitán y el equipo sigue con los partidos y el puntaje que ya tenía.',
       },
       {
+        question: '¿Quién arma el plantel del torneo?',
+        answer:
+          'El capitán o el subcapitán, desde el equipo dentro del torneo, en "Editar plantel". Puede sumar a los integrantes de su equipo o agregar a alguien sin cuenta con su nombre.\n\nEntrar al equipo no te suma solo al torneo: te tiene que elegir el capitán.\n\nEl organizador pone el máximo de jugadores y puede cerrar el plantel. Cerrado, los cambios los hace él. Un jugador con goles, tarjetas o sanciones se da de baja y conserva su historial.',
+      },
+      {
         question: 'Estoy en el plantel pero sin mi cuenta. ¿Qué hago?',
         answer:
           'Entrá a tu equipo dentro del torneo y tocá "Soy yo" en tu nombre. Cuando te aprueben, tus goles pasan a tu perfil.',
@@ -514,7 +519,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         question: '¿Quién ve mi nombre?',
         answer:
-          'Si te cargaron en un plantel y no tenés cuenta, el resto ve tu nombre y la inicial de tu apellido. El nombre completo lo ven el organizador, su equipo de trabajo y el capitán de tu equipo.\n\nSi no querés aparecer, pedile al organizador que te saque del plantel.',
+          'Si te cargaron en un plantel y no tenés cuenta, el resto ve tu nombre y la inicial de tu apellido. El nombre completo lo ven el organizador, su equipo de trabajo y el capitán de tu equipo.\n\nSi no querés aparecer, pedile al organizador o al capitán que te saque del plantel.',
       },
       {
         question: '¿Cómo organizo mi propio torneo?',

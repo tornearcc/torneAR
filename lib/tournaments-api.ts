@@ -9,10 +9,12 @@ import {
   bracketProposalSchema,
   matchProposalSchema,
   tournamentEntryDetailSchema,
+  entryRosterSchema,
   teamByClaimCodeSchema,
   matchSheetSchema,
   type MatchSheet,
   type TournamentEntryDetail,
+  type EntryRoster,
   type TeamByClaimCode,
   type MatchProposal,
   type BracketProposal,
@@ -71,6 +73,8 @@ export interface DivisionInput {
   tiebreakers?: string[];
   counts_for_ranking?: boolean;
   min_roster?: number | null;
+  max_roster?: number | null;
+  roster_open?: boolean;
   result_mode?: 'STAFF' | 'CAPITANES';
   checkin_required?: boolean;
   /** null = sin suspensión por amarillas. */
@@ -193,13 +197,17 @@ export const updateTournamentPlayer = (playerId: string, displayName: string, sh
 export const removeTournamentPlayer = (playerId: string) =>
   run<null>('remove_tournament_player', supabase.rpc('remove_tournament_player', { p_player_id: playerId }));
 
-/** Si el torneo de este plantel usa DNI (`documents_enabled`, se prende por SQL). */
-export const entryDocumentsEnabled = (entryId: string) =>
-  run<boolean>('entry_documents_enabled', supabase.rpc('entry_documents_enabled', { p_entry_id: entryId }));
+/** Vuelve a sumar a un dado de baja, con su historia. */
+export const restoreTournamentPlayer = (playerId: string) =>
+  run<null>('restore_tournament_player', supabase.rpc('restore_tournament_player', { p_player_id: playerId }));
 
-/** DNI de un plantel, por jugador. Solo organizador y administradores del torneo. */
-export const getEntryDocuments = (entryId: string) =>
-  run<Fns['get_entry_documents']['Returns']>('get_entry_documents', supabase.rpc('get_entry_documents', { p_entry_id: entryId }));
+/** Suma al plantel a un integrante del equipo. */
+export const addMemberToRoster = (entryId: string, profileId: string) =>
+  run<string>('add_member_to_roster', supabase.rpc('add_member_to_roster', { p_entry_id: entryId, p_profile_id: profileId }));
+
+/** Plantel para editar: organizador, administradores y capitán del equipo. */
+export const getEntryRoster = (entryId: string) =>
+  runParsed<EntryRoster>('get_entry_roster', supabase.rpc('get_entry_roster', { p_entry_id: entryId }), (raw) => entryRosterSchema.safeParse(raw));
 
 /** Guarda el DNI de un jugador; vacío lo borra. */
 export const setTournamentPlayerDocument = (playerId: string, document: string) =>

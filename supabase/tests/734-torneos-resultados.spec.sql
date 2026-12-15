@@ -79,8 +79,9 @@ select is((select count(*)::int from match_goals where match_id = (select id fro
 select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000010');
 select throws_ok(format($$select public.submit_tournament_result(%L, 1, 0)$$, (select id from t_ids where k = 'm1')),
   'P0001', 'ALREADY_FINISHED', 'R-1 no se carga dos veces: se corrige');
-select throws_ok(format($$select public.remove_tournament_player(%L)$$, (select id from t_ids where k = 'nico')),
-  'P0001', 'PLAYER_HAS_EVENTS', 'R-1 no se borra un jugador con goles');
+select lives_ok(format($$select public.remove_tournament_player(%L)$$, (select id from t_ids where k = 'nico')),
+  'R-1 a un jugador con goles se lo da de baja (D-88)');
+select public.restore_tournament_player((select id from t_ids where k = 'nico'));
 
 -- ── T6-corregir-dos-veces ──────────────────────────────────────────────────
 select public.correct_tournament_result((select id from t_ids where k = 'm1'), 0, 2);

@@ -215,13 +215,25 @@ export default function TournamentTeamScreen() {
 
         <View className="gap-2">
           <SectionLabel>{`Plantel (${detail.players.length})`}</SectionLabel>
+          {detail.can_edit_roster ? (
+            <PrimaryButton
+              variant="outline"
+              icon="account-edit-outline"
+              label="Editar plantel"
+              onPress={() => router.push(`/tournament/roster/${detail.entry_id}` as never)}
+            />
+          ) : detail.can_manage && !detail.roster_open ? (
+            <Text className="font-ui text-[12px] text-neutral-on-surface-variant">
+              El plantel está cerrado. Si necesitás un cambio, hablá con el organizador.
+            </Text>
+          ) : null}
           {canClaimPlayer && detail.players.some((p) => !p.linked) ? (
             <Text className="font-ui text-[12px] text-neutral-on-surface-variant">
               ¿Jugás en este equipo? Tocá «Soy yo» en tu nombre y tus goles pasan a tu perfil cuando lo aprueben.
             </Text>
           ) : null}
           {detail.players.length === 0 ? (
-            <Text className="font-ui text-[13px] text-neutral-on-surface-variant">Todavía no cargaron el plantel.</Text>
+            <Text className="font-ui text-[13px] text-neutral-on-surface-variant">Todavía no hay jugadores en el plantel.</Text>
           ) : (
             <View>
               {detail.players.map((p) => {
@@ -295,6 +307,18 @@ export default function TournamentTeamScreen() {
             </View>
           )}
         </View>
+
+        {detail.left_players.length > 0 ? (
+          <View className="gap-2">
+            <SectionLabel>{`Dados de baja (${detail.left_players.length})`}</SectionLabel>
+            {detail.left_players.map((p) => (
+              <Text key={p.player_id} className="font-ui text-[13px] text-neutral-on-surface-variant">
+                {p.display_name}
+                {p.goals > 0 ? ` · ${p.goals} ${p.goals === 1 ? 'gol' : 'goles'}` : ''}
+              </Text>
+            ))}
+          </View>
+        ) : null}
       </ScrollView>
       <ConfirmDialog
         visible={pending !== null}
