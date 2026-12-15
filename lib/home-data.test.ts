@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { buildPendingActions, fetchIncompleteCaptainTeam, marketApplicationInput } from './home-data';
+import { buildPendingActions, fetchIncompleteCaptainTeam, keepUpcomingMatches, marketApplicationInput } from './home-data';
 import { supabase } from '@/lib/supabase';
 import { createQueryBuilder } from '@/lib/test-utils/supabase-mock';
 
@@ -36,6 +36,23 @@ describe('postulaciones del Mercado en Inicio (26/11)', () => {
 
   it('sin postulaciones no aparece', () => {
     expect(buildPendingActions([marketApplicationInput([], 'PLAYER')])).toHaveLength(0);
+  });
+});
+
+describe('keepUpcomingMatches (torneos en Inicio)', () => {
+  const now = new Date('2026-12-15T12:00:00Z').getTime();
+  const row = (status: 'CONFIRMADO' | 'PENDIENTE' | 'EN_VIVO', scheduled_at: string | null, tournament_id: string | null = 'tor1') => ({ status, scheduled_at, tournament_id });
+
+  it('saca los de torneo sin día o ya jugados sin resultado', () => {
+    expect(keepUpcomingMatches([row('CONFIRMADO', '2026-12-13T15:00:00Z'), row('PENDIENTE', null)], now)).toEqual([]);
+  });
+  it('deja la próxima fecha, el que recién empezó y el que está en vivo', () => {
+    const rows = [row('CONFIRMADO', '2026-12-20T15:00:00Z'), row('CONFIRMADO', '2026-12-15T10:00:00Z'), row('EN_VIVO', '2026-12-15T08:00:00Z')];
+    expect(keepUpcomingMatches(rows, now)).toEqual(rows);
+  });
+  it('no toca los partidos comunes', () => {
+    const rows = [row('CONFIRMADO', '2026-12-13T15:00:00Z', null), row('PENDIENTE', null, null)];
+    expect(keepUpcomingMatches(rows, now)).toEqual(rows);
   });
 });
 

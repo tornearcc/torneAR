@@ -1,6 +1,6 @@
 import { ScrollView, View, Text, TouchableOpacity } from 'react-native';
 import { AppIcon } from '@/components/ui/AppIcon';
-import { CensusEntryCard } from '@/components/home/CensusEntryCard';
+import { CensusClubCard } from '@/components/home/CensusClubCard';
 import { JourneyBar } from '@/components/home/JourneyBar';
 import { NextStepCard } from '@/components/home/NextStepCard';
 import type { PendingAction } from '@/components/home/types';
@@ -99,14 +99,14 @@ export function HomeOnboardingState({
 
       <LinkRow icon="account-search" color="#50D675" title="Equipos a los que les falta uno" detail="Postulate y jugá en tu zona" onPress={onGoToMarket} />
       <LinkRow icon="trophy" color="#FABD32" title="Mirá el ranking de tu zona" onPress={onGoToRanking} />
-      {onGoToCensus && <CensusEntryCard onPress={onGoToCensus} className="mb-2.5 w-full" />}
+      {onGoToCensus && <CensusClubCard onPress={onGoToCensus} className="mb-2.5 w-full" />}
     </ScrollView>
   );
 }
 
 function LinkRow({ icon, color, title, detail, onPress }: { icon: string; color: string; title: string; detail?: string; onPress: () => void }) {
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.85} className="mb-2.5 flex-row items-center gap-3 rounded-2xl bg-surface-container px-4 py-3.5">
+    <TouchableOpacity onPress={onPress} activeOpacity={0.85} className="mb-2.5 flex-row items-center gap-3 rounded-xl bg-surface-low px-4 py-3.5">
       <AppIcon family="material-community" name={icon} size={22} color={color} />
       <View className="flex-1">
         <Text className="font-uiBold text-sm text-neutral-on-surface">{title}</Text>

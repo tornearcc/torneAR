@@ -57,6 +57,18 @@ describe('NextStepCard (rediseño etapa 1)', () => {
     expect(screen.queryByText(/que busca/)).toBeNull();
   });
 
+  it('próxima fecha de un torneo: nombre del torneo y nada que acordar', () => {
+    const side = (id: string, name: string) => ({ id, name, shieldUrl: null, eloRating: 1000 });
+    render(
+      <NextStepCard
+        next={{ kind: 'NEXT_MATCH', match: { id: 'm1', status: 'PENDIENTE', matchType: 'AMISTOSO', scheduledAt: '2026-12-20T18:00:00Z', format: 'FUTBOL_7', teamA: side('t1', 'Los Pibes'), teamB: side('t2', 'Rival'), myTeamId: 't1', tournamentId: 'tor1', tournamentName: 'Copa Barrio' } }}
+        onAction={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('Próxima fecha · Copa Barrio')).toBeTruthy();
+    expect(screen.queryByText(/Falta acordar/)).toBeNull();
+  });
+
   it('equipo listo: «Buscar rival»', () => {
     const onAction = vi.fn();
     render(<NextStepCard next={{ kind: 'FIND_RIVAL' }} onAction={onAction} />);

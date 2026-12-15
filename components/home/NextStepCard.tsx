@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 
+import { AppIcon } from '@/components/ui/AppIcon';
 import { TeamShield } from '@/components/ui/TeamShield';
 import type { HomeNextStep } from '@/lib/home-next-step';
 
@@ -123,9 +124,18 @@ function Body({ next, onAction, matchDateLabel }: Props) {
 
     case 'NEXT_MATCH': {
       const { match } = next;
-      const status = STATUS[match.status];
+      // En un torneo el día y la cancha los pone el organizador, no hay nada que acordar.
+      const status = match.tournamentId && match.status !== 'EN_VIVO' ? null : STATUS[match.status];
       return (
         <View>
+          {match.tournamentId ? (
+            <View className="mb-1 flex-row items-center gap-1.5">
+              <AppIcon name="trophy-outline" size={16} color="#FABD32" />
+              <Text className="font-uiBold flex-1 text-[13px] text-brand-gold" numberOfLines={1}>
+                {match.tournamentName ? `Próxima fecha · ${match.tournamentName}` : 'Próxima fecha del torneo'}
+              </Text>
+            </View>
+          ) : null}
           {status ? <Text className={`font-uiBold text-[13px] ${status.className}`}>● {status.label}</Text> : null}
           <View className="mt-3 flex-row items-center justify-between">
             <View className="w-[42%] items-center gap-1.5">

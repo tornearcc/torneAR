@@ -70,6 +70,11 @@ describe('resolveHomeNextStep', () => {
     expect(resolveHomeNextStep(data({ upcomingMatches: [m], incompleteTeam: otro }))).toEqual({ kind: 'NEXT_MATCH', match: m });
   });
 
+  it('la fecha de un torneo va primero aunque el equipo esté incompleto', () => {
+    const m = { ...match('PENDIENTE'), tournamentId: 'tor1' };
+    expect(resolveHomeNextStep(data({ upcomingMatches: [m], incompleteTeam: incomplete(2, 3) }))).toEqual({ kind: 'NEXT_MATCH', match: m });
+  });
+
   it('un partido terminado no es el próximo', () => {
     expect(resolveHomeNextStep(data({ upcomingMatches: [match('FINALIZADO')] }))).toEqual({ kind: 'FIND_RIVAL' });
   });

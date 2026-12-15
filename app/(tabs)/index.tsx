@@ -15,11 +15,11 @@ import { otherPendingActions, resolveHomeNextStep, resolveJourney } from '@/lib/
 import { Logger } from '@/lib/logger';
 import type { HomeViewData, PendingAction } from '@/components/home/types';
 import { HomeOnboardingState } from '@/components/home/HomeOnboardingState';
-import { CensusEntryCard } from '@/components/home/CensusEntryCard';
+import { CensusClubCard } from '@/components/home/CensusClubCard';
 import { JourneyBar } from '@/components/home/JourneyBar';
 import { NextStepCard, type NextStepTarget } from '@/components/home/NextStepCard';
 import { OtherPendingList } from '@/components/home/OtherPendingList';
-import { TeamSummaryRow } from '@/components/home/TeamSummaryRow';
+import { MyTeamsSection } from '@/components/home/MyTeamsSection';
 import { shareTeamInvite } from '@/lib/share-team-invite';
 import { SuggestedRivalsCard } from '@/components/rival/SuggestedRivalsCard';
 import { fetchSuggestedRivals, type SuggestedRival } from '@/lib/rival-posts-api';
@@ -189,7 +189,9 @@ export default function HomeScreen() {
         if ('action' in next) handlePendingAction(next.action);
         break;
       case 'match':
-        if (next.kind === 'NEXT_MATCH') router.push({ pathname: '/match-detail', params: { matchId: next.match.id } });
+        if (next.kind !== 'NEXT_MATCH') break;
+        if (next.match.tournamentId) router.push(`/tournament/match/${next.match.id}` as never);
+        else router.push({ pathname: '/match-detail', params: { matchId: next.match.id } });
         break;
       case 'find_rival':
         router.navigate({ pathname: '/(tabs)/market', params: { tab: 'rivales', ts: String(Date.now()) } });
@@ -237,9 +239,7 @@ export default function HomeScreen() {
           {next && <NextStepCard next={next} onAction={handleNextStep} matchDateLabel={matchDateLabel} />}
           <OtherPendingList actions={others} onPress={handlePendingAction} />
 
-          {viewData.myTeams.map((team) => (
-            <TeamSummaryRow key={team.id} team={team} onPress={() => router.push({ pathname: '/team-manage', params: { teamId: team.id } })} />
-          ))}
+          <MyTeamsSection teams={viewData.myTeams} onPressTeam={(teamId) => router.push({ pathname: '/team-manage', params: { teamId } })} />
 
           {showRivals && (
             <View className="mt-2.5">
@@ -252,7 +252,7 @@ export default function HomeScreen() {
             </View>
           )}
 
-          <CensusEntryCard onPress={goToCensus} className="mt-2.5" />
+          <CensusClubCard onPress={goToCensus} className="mt-2.5" />
         </ScrollView>
       )}
 

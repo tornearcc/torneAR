@@ -36,6 +36,10 @@ export interface HomeMatchEntry {
   teamA: { id: string; name: string; shieldUrl: string | null; eloRating: number };
   teamB: { id: string; name: string; shieldUrl: string | null; eloRating: number };
   myTeamId: string;
+  /** Partido de torneo: lo coordina el organizador y se abre en la ficha del torneo. */
+  tournamentId?: string | null;
+  /** Nombre del torneo; null si no se pudo leer. */
+  tournamentName?: string | null;
 }
 
 /**
