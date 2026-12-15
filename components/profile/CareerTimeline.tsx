@@ -63,7 +63,7 @@ function GuestAppearanceRow({ guest }: { guest: GuestAppearance }) {
           {shieldUrl ? (
             <Image source={{ uri: shieldUrl }} className="h-7 w-7" resizeMode="contain" />
           ) : (
-            <AppIcon family="material-community" name="shield-outline" size={16} color="#BCCBB9" />
+            <AppIcon family="material-community" name="shield-outline" size={16} color="#A0AEA3" />
           )}
         </View>
       </ExpandablePhoto>
@@ -104,7 +104,7 @@ export function CareerTimeline({ profileId, isOwnProfile = true }: CareerTimelin
             activeOpacity={0.9}
             className="mt-3 flex-row items-center gap-1.5 rounded-lg bg-surface-high px-4 py-2"
           >
-            <AppIcon family="material-icons" name="refresh" size={14} color="#BCCBB9" />
+            <AppIcon family="material-icons" name="refresh" size={14} color="#A0AEA3" />
             <Text className="font-display text-[11px] uppercase tracking-wide text-neutral-on-surface-variant">
               Reintentar
             </Text>

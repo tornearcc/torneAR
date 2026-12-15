@@ -189,10 +189,10 @@ export default function MarketInboxScreen() {
                 key={item.key}
                 onPress={() => setChatFilter(item.key)}
                 className="flex-1 py-2.5 rounded-lg items-center"
-                style={active ? { backgroundColor: '#53E076' } : undefined}
+                style={active ? { backgroundColor: '#50D675' } : undefined}
                 activeOpacity={0.8}
               >
-                <Text className="font-uiBold text-sm" style={{ color: active ? '#003914' : '#BCCBB9' }}>
+                <Text className="font-uiBold text-sm" style={{ color: active ? '#003914' : '#A0AEA3' }}>
                   {item.label}
                 </Text>
               </TouchableOpacity>

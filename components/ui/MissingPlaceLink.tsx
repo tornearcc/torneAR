@@ -90,14 +90,14 @@ export function MissingPlaceLink({
             family="material-community"
             name={kind === 'zona' ? 'map-marker-plus-outline' : 'soccer-field'}
             size={20}
-            color="#53E076"
+            color="#50D675"
           />
         </View>
         <View className="flex-1">
           <Text className="font-uiBold text-sm text-neutral-on-surface">{text.title}</Text>
           <Text className="mt-0.5 font-ui text-xs text-neutral-on-surface-variant">{hint}</Text>
         </View>
-        <AppIcon family="material-community" name={trailingIcon} size={20} color="#53E076" />
+        <AppIcon family="material-community" name={trailingIcon} size={20} color="#50D675" />
       </TouchableOpacity>
     );
   }
@@ -115,7 +115,7 @@ export function MissingPlaceLink({
         family="material-community"
         name={profileComplete ? 'plus-circle-outline' : 'instagram'}
         size={16}
-        color="#53E076"
+        color="#50D675"
       />
       <Text className="flex-1 font-ui text-xs text-neutral-on-surface-variant">
         <Text className="font-uiBold text-brand-primary">{text.title} </Text>

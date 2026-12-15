@@ -49,11 +49,11 @@ export function ActiveTeamSelector() {
         onPress={handleOpen}
         className="shrink flex-row items-center justify-center px-3 py-1.5 rounded-full bg-surface-high border border-neutral-outline-variant/15 gap-1.5"
       >
-        <AppIcon family="material-community" name="shield-half-full" size={14} color="#BCCBB9" />
+        <AppIcon family="material-community" name="shield-half-full" size={14} color="#A0AEA3" />
         <Text className="shrink font-display text-xs uppercase tracking-wider text-neutral-on-surface" numberOfLines={1} style={{ maxWidth: 100 }}>
           {activeTeamName || 'SELECCIONAR'}
         </Text>
-        <AppIcon family="material-icons" name="keyboard-arrow-down" size={16} color="#BCCBB9" />
+        <AppIcon family="material-icons" name="keyboard-arrow-down" size={16} color="#A0AEA3" />
       </TouchableOpacity>
 
       {/* El `pb-12` fijo dejaba el último equipo de la lista pisado por la barra
@@ -73,7 +73,7 @@ export function ActiveTeamSelector() {
           <View className="flex-row justify-between items-center mb-6">
             <Text className="font-displayBlack text-2xl uppercase tracking-tight text-neutral-on-surface">Cambiar Equipo</Text>
             <TouchableOpacity onPress={() => setModalVisible(false)} className="p-2">
-              <AppIcon family="material-community" name="close" size={24} color="#BCCBB9" />
+              <AppIcon family="material-community" name="close" size={24} color="#A0AEA3" />
             </TouchableOpacity>
           </View>
 
@@ -117,7 +117,7 @@ export function ActiveTeamSelector() {
                     </View>
                   </View>
                   {isActive && (
-                    <AppIcon family="material-community" name="check-circle" size={20} color="#53E076" />
+                    <AppIcon family="material-community" name="check-circle" size={20} color="#50D675" />
                   )}
                 </TouchableOpacity>
               );

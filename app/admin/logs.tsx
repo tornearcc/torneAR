@@ -221,7 +221,7 @@ export default function AdminLogsScreen() {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={() => void loadLogs(filter, 'refresh')}
-              tintColor="#53E076"
+              tintColor="#50D675"
             />
           }
           ListHeaderComponent={

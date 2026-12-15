@@ -73,7 +73,7 @@ export function NotificationsListSection({
                 ) : null}
                 {opening ? (
                   <View className="mt-2 flex-row items-center gap-2">
-                    <ActivityIndicator size="small" color="#BCCBB9" />
+                    <ActivityIndicator size="small" color="#A0AEA3" />
                     <Text className="font-display text-[10px] uppercase tracking-wide text-neutral-on-surface-variant">
                       Abriendo...
                     </Text>

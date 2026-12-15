@@ -39,7 +39,7 @@ function LinkRow({ icon, title, subtitle, onPress }: { icon: string; title: stri
       className="min-h-[56px] flex-row items-center gap-3 rounded-2xl bg-surface-container px-3 py-2.5"
     >
       <View className="h-9 w-9 items-center justify-center rounded-xl bg-brand-primary/15">
-        <AppIcon name={icon} size={18} color="#53E076" />
+        <AppIcon name={icon} size={18} color="#50D675" />
       </View>
       <View className="flex-1">
         <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>

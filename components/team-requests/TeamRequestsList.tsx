@@ -131,7 +131,7 @@ export function TeamRequestsList({
                 miembro, así que no se ofrece confirmar de nuevo. */}
             {request.status === 'ACEPTADA' && alreadyMember && (
               <View className="mt-3 flex-row items-center gap-2 border-t border-neutral-outline-variant/10 pt-3">
-                <AppIcon family="material-community" name="check-circle" size={16} color="#53E076" />
+                <AppIcon family="material-community" name="check-circle" size={16} color="#50D675" />
                 <Text className="font-ui text-[11px] text-brand-primary">
                   Ya sos parte de este equipo.
                 </Text>

@@ -279,7 +279,7 @@ export default function OnboardingScreen() {
             className="flex-row items-center gap-1 active:opacity-70"
             onPress={() => setStep((s) => s - 1)}
           >
-            <AppIcon family="material-icons" name="arrow-back-ios-new" size={20} color="#BCCBB9" />
+            <AppIcon family="material-icons" name="arrow-back-ios-new" size={20} color="#A0AEA3" />
             <Text className="font-uiBold text-sm text-neutral-on-surface-variant">Atrás</Text>
           </TouchableOpacity>
         </View>
@@ -307,7 +307,7 @@ export default function OnboardingScreen() {
           <View className="h-1.5 w-full rounded-full overflow-hidden flex-row bg-surface-high">
             <View
               className={`h-full bg-brand-primary ${STEP_WIDTH[step - 1]}`}
-              style={{ shadowColor: '#53E076', shadowOpacity: 0.4, shadowRadius: 12 }}
+              style={{ shadowColor: '#50D675', shadowOpacity: 0.4, shadowRadius: 12 }}
             />
           </View>
         </View>
@@ -337,7 +337,7 @@ export default function OnboardingScreen() {
                     <TextInput
                       className={`w-full rounded-xl border px-4 py-4 text-neutral-on-surface ${errors.fullName ? 'border-red-500' : 'border-neutral-outline-variant/15'} bg-surface-low`}
                       placeholder="Ej: Lionel Messi"
-                      placeholderTextColor="#3A3939"
+                      placeholderTextColor="#3A3A3A"
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value}
@@ -361,7 +361,7 @@ export default function OnboardingScreen() {
                     <TextInput
                       className={`w-full rounded-xl border px-4 py-4 text-neutral-on-surface ${usernameError || usernameAvailability === 'taken' ? 'border-red-500' : 'border-neutral-outline-variant/15'} bg-surface-low`}
                       placeholder="Ej: leomessi"
-                      placeholderTextColor="#3A3939"
+                      placeholderTextColor="#3A3A3A"
                       autoCapitalize="none"
                       onBlur={onBlur}
                       onChangeText={(text) => onChange(text.toLowerCase())}
@@ -476,7 +476,7 @@ export default function OnboardingScreen() {
               <TextInput
                 className="w-full rounded-xl border border-neutral-outline-variant/15 bg-surface-low px-4 py-4 text-neutral-on-surface"
                 placeholder="¿Tenés un código de invitación? (Opcional)"
-                placeholderTextColor="#3A3939"
+                placeholderTextColor="#3A3A3A"
                 autoCapitalize="none"
                 autoCorrect={false}
                 value={referralCode}

@@ -52,7 +52,7 @@ function PublishPrompt({ onPublish }: { onPublish: () => void }) {
       className="mb-3 flex-row items-center gap-3 rounded-2xl bg-surface-container p-4"
     >
       <View className="h-11 w-11 items-center justify-center rounded-full bg-brand-primary/15">
-        <AppIcon family="material-community" name="bullhorn-outline" size={22} color="#53E076" />
+        <AppIcon family="material-community" name="bullhorn-outline" size={22} color="#50D675" />
       </View>
       <View className="flex-1">
         <Text className="font-uiBold text-sm text-neutral-on-surface">Publicá que buscan rival</Text>
@@ -60,7 +60,7 @@ function PublishPrompt({ onPublish }: { onPublish: () => void }) {
           Publicalo y les avisamos a los equipos de tu zona.
         </Text>
       </View>
-      <AppIcon family="material-icons" name="chevron-right" size={22} color="#53E076" />
+      <AppIcon family="material-icons" name="chevron-right" size={22} color="#50D675" />
     </TouchableOpacity>
   );
 }

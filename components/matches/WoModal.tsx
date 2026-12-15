@@ -169,7 +169,7 @@ export function WoModal({ visible, onClose, onSubmit, myParticipants }: Props) {
                 motivo determina cuánto Fair Play pierde el rival, y quien
                 reclama es el único que puede reflejar si le avisaron. */}
             <View className="mb-4 flex-row items-start gap-2 rounded-xl bg-surface-high/60 px-4 py-3">
-              <AppIcon family="material-community" name="scale-balance" size={16} color="#BCCBB9" />
+              <AppIcon family="material-community" name="scale-balance" size={16} color="#A0AEA3" />
               <Text className="font-ui flex-1 text-xs leading-5 text-neutral-on-surface-variant">
                 El motivo define la multa: si el rival avisó que no juntaba jugadores
                 (falta de quórum) pierde 5 puntos de Fair Play; si directamente no se
@@ -242,7 +242,7 @@ export function WoModal({ visible, onClose, onSubmit, myParticipants }: Props) {
                 activeOpacity={0.8}
                 className="flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-surface-high py-2.5"
               >
-                <AppIcon family="material-community" name="image-outline" size={18} color="#BCCBB9" />
+                <AppIcon family="material-community" name="image-outline" size={18} color="#A0AEA3" />
                 <Text className="font-uiBold text-sm text-neutral-on-surface">Galería</Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -250,7 +250,7 @@ export function WoModal({ visible, onClose, onSubmit, myParticipants }: Props) {
                 activeOpacity={0.8}
                 className="flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-surface-high py-2.5"
               >
-                <AppIcon family="material-community" name="camera-outline" size={18} color="#BCCBB9" />
+                <AppIcon family="material-community" name="camera-outline" size={18} color="#A0AEA3" />
                 <Text className="font-uiBold text-sm text-neutral-on-surface">Cámara</Text>
               </TouchableOpacity>
             </View>

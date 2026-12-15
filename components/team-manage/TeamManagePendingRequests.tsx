@@ -115,7 +115,7 @@ function RequestCard({
       <View className="mt-3 flex-row gap-2">
         {processing ? (
           <View className="w-full flex-row items-center justify-center rounded-md bg-surface-variant py-2.5">
-            <ActivityIndicator size="small" color="#BCCBB9" />
+            <ActivityIndicator size="small" color="#A0AEA3" />
             <Text className="font-display ml-2 text-[11px] uppercase tracking-wide text-neutral-on-surface-variant">
               Procesando...
             </Text>
@@ -127,7 +127,7 @@ function RequestCard({
               activeOpacity={0.9}
               className="flex-1 flex-row items-center justify-center rounded-md border border-neutral-outline-variant/15 py-2.5"
             >
-              <AppIcon family="material-community" name="close" size={16} color="#BCCBB9" />
+              <AppIcon family="material-community" name="close" size={16} color="#A0AEA3" />
               <Text className="font-display ml-1.5 text-[11px] uppercase tracking-wide text-neutral-on-surface-variant">
                 Rechazar
               </Text>

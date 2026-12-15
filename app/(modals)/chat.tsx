@@ -308,13 +308,13 @@ export default function MatchChatScreen() {
         <SecondaryHeader
           title={headerTitle}
           subtitle={header ? `Código: ${header.uniqueCode}` : undefined}
-          rightSlot={<AppIcon family="material-community" name="soccer" size={20} color="#53E076" />}
+          rightSlot={<AppIcon family="material-community" name="soccer" size={20} color="#50D675" />}
         />
       </View>
 
       {loadingInit ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#53E076" />
+          <ActivityIndicator size="large" color="#50D675" />
         </View>
       ) : loadError ? (
         <View className="flex-1 items-center justify-center px-6">
@@ -388,7 +388,7 @@ export default function MatchChatScreen() {
                 }`}
               >
                 {isSending ? (
-                  <ActivityIndicator size="small" color="#53E076" />
+                  <ActivityIndicator size="small" color="#50D675" />
                 ) : (
                   <AppIcon
                     family="material-community"

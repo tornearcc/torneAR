@@ -15,7 +15,7 @@ export function NotificationsSkeleton() {
           onPress={() => router.back()}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <AppIcon family="material-icons" name="arrow-back-ios-new" size={22} color="#BCCBB9" />
+          <AppIcon family="material-icons" name="arrow-back-ios-new" size={22} color="#A0AEA3" />
         </TouchableOpacity>
       </View>
 

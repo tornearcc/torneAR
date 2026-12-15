@@ -637,7 +637,7 @@ export default function MatchDetailScreen() {
             activeOpacity={0.85}
             className="mt-3 flex-row items-center justify-center gap-2 rounded-xl bg-surface-container py-3"
           >
-            <AppIcon family="material-community" name="chat" size={18} color="#53E076" />
+            <AppIcon family="material-community" name="chat" size={18} color="#50D675" />
             <Text className="font-uiBold text-sm text-neutral-on-surface">Chat del partido</Text>
           </TouchableOpacity>
         )}
@@ -822,7 +822,7 @@ export default function MatchDetailScreen() {
               </TouchableOpacity>
             ) : match.myResult ? (
               <View className="mt-4 flex-row items-center gap-3 rounded-2xl border border-brand-primary/30 bg-brand-primary/8 px-5 py-4">
-                <AppIcon family="material-community" name="check-circle" size={18} color="#53E076" />
+                <AppIcon family="material-community" name="check-circle" size={18} color="#50D675" />
                 <Text className="font-ui flex-1 text-xs text-neutral-on-surface-variant">
                   Ya enviaste tu resultado. Esperando la carga del rival para confirmar el partido.
                 </Text>
@@ -851,7 +851,7 @@ export default function MatchDetailScreen() {
             <MatchStepper step="done" />
             <ResultSection match={match} />
             <View className="mt-4 flex-row items-center gap-2 rounded-xl bg-surface-container px-4 py-3">
-              <AppIcon family="material-community" name="heart" size={16} color="#53E076" />
+              <AppIcon family="material-community" name="heart" size={16} color="#50D675" />
               <Text className="font-ui flex-1 text-xs text-neutral-on-surface-variant">
                 ¡Buen partido! El Fair Play de ambos equipos ha sido actualizado.
               </Text>

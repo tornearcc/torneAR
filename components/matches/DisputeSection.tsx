@@ -172,7 +172,7 @@ export function DisputeSection({ match, profileId, disputeState, onVote }: Props
           {disputeState?.hasVoted ? (
             <View className="rounded-xl border border-brand-primary/20 bg-brand-primary/10 px-4 py-3">
               <View className="flex-row items-center gap-2">
-                <AppIcon family="material-community" name="check-circle" size={16} color="#53E076" />
+                <AppIcon family="material-community" name="check-circle" size={16} color="#50D675" />
                 <Text className="font-uiBold text-sm text-brand-primary">Voto registrado</Text>
               </View>
               <Text className="font-ui mt-1 text-xs text-neutral-on-surface-variant">

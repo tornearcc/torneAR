@@ -42,7 +42,7 @@ export default function WelcomeScreen() {
                 className={`flex-row items-center gap-3.5 rounded-2xl p-4 ${first ? 'border border-brand-primary/45 bg-brand-primary/10' : 'bg-surface-container'}`}
               >
                 <View className={`h-12 w-12 items-center justify-center rounded-xl ${first ? 'bg-brand-primary' : 'bg-surface-high'}`}>
-                  <AppIcon name={intent.icon} size={24} color={first ? '#0E0E0E' : '#53E076'} />
+                  <AppIcon name={intent.icon} size={24} color={first ? '#0E0E0E' : '#50D675'} />
                 </View>
                 <View className="flex-1">
                   <Text className="font-uiBold text-base text-neutral-on-surface">{intent.title}</Text>

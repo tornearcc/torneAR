@@ -83,7 +83,7 @@ export function CareerStintCard({ stint }: CareerStintCardProps) {
             {shieldUrl ? (
               <Image source={{ uri: shieldUrl }} className="h-8 w-8" resizeMode="contain" />
             ) : (
-              <AppIcon family="material-community" name="shield-outline" size={18} color="#BCCBB9" />
+              <AppIcon family="material-community" name="shield-outline" size={18} color="#A0AEA3" />
             )}
           </View>
         </ExpandablePhoto>
@@ -111,7 +111,7 @@ export function CareerStintCard({ stint }: CareerStintCardProps) {
           </View>
         </View>
 
-        <AppIcon family="material-icons" name={expanded ? 'expand-less' : 'expand-more'} size={20} color="#BCCBB9" />
+        <AppIcon family="material-icons" name={expanded ? 'expand-less' : 'expand-more'} size={20} color="#A0AEA3" />
       </View>
 
       <View className="mt-3 flex-row flex-wrap gap-1.5">

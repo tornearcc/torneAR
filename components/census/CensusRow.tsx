@@ -17,7 +17,7 @@ interface Props {
 /** Oro / plata / bronce para el podio; el resto va en el gris de siempre. */
 const PODIUM_COLOR: Record<number, string> = {
   1: '#FABD32',
-  2: '#BCCBB9',
+  2: '#A0AEA3',
   3: '#E0A46A',
 };
 

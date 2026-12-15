@@ -278,7 +278,7 @@ export default function RivalPostCreateModal() {
 
       {loading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#53E076" />
+          <ActivityIndicator size="large" color="#50D675" />
         </View>
       ) : (
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
@@ -316,9 +316,9 @@ export default function RivalPostCreateModal() {
                     onPress={() => setMode(value)}
                     activeOpacity={0.8}
                     className="flex-1 items-center rounded-lg py-2.5"
-                    style={mode === value ? { backgroundColor: '#53E076' } : undefined}
+                    style={mode === value ? { backgroundColor: '#50D675' } : undefined}
                   >
-                    <Text className="font-uiBold text-xs" style={{ color: mode === value ? '#003914' : '#BCCBB9' }}>
+                    <Text className="font-uiBold text-xs" style={{ color: mode === value ? '#003914' : '#A0AEA3' }}>
                       {value === 'DAYS' ? 'Días que pueden' : 'Fecha puntual'}
                     </Text>
                   </TouchableOpacity>
@@ -401,7 +401,7 @@ export default function RivalPostCreateModal() {
 
               <Text className="mb-1.5 mt-2 font-ui text-xs text-neutral-on-surface-variant">Cancha (opcional)</Text>
               {loadingVenues ? (
-                <ActivityIndicator size="small" color="#53E076" style={{ alignSelf: 'flex-start' }} />
+                <ActivityIndicator size="small" color="#50D675" style={{ alignSelf: 'flex-start' }} />
               ) : venues.length === 0 ? (
                 <View className="gap-2">
                   <Text className="font-ui text-xs text-neutral-outline">

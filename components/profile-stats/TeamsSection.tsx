@@ -44,7 +44,7 @@ export function TeamsSection({ teams }: TeamsSectionProps) {
                     {shieldUrl ? (
                       <Image source={{ uri: shieldUrl }} className="h-8 w-8" resizeMode="contain" />
                     ) : (
-                      <AppIcon family="material-community" name="shield-outline" size={18} color="#BCCBB9" />
+                      <AppIcon family="material-community" name="shield-outline" size={18} color="#A0AEA3" />
                     )}
                   </View>
                 </ExpandablePhoto>

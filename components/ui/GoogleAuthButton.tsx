@@ -69,7 +69,7 @@ export function GoogleAuthButton({
       }`}
     >
       {isLoading ? (
-        <ActivityIndicator size="small" color="#E5E2E1" />
+        <ActivityIndicator size="small" color="#F2F2F2" />
       ) : (
         <View className="h-5 w-5 items-center justify-center rounded-full bg-white">
           <GoogleLogo size={14} />

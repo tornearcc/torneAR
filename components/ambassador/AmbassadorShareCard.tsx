@@ -37,7 +37,7 @@ export function AmbassadorShareCard({ profileId, username, onError }: Ambassador
   return (
     <View className="mt-4 rounded-2xl bg-surface-container p-4">
       <View className="flex-row items-center gap-2">
-        <AppIcon family="material-community" name="account-group-outline" size={20} color="#53E076" />
+        <AppIcon family="material-community" name="account-group-outline" size={20} color="#50D675" />
         <Text className="font-uiBold text-sm text-neutral-on-surface">Invitá a un equipo</Text>
       </View>
       <Text className="font-ui mt-1 text-xs leading-5 text-neutral-on-surface-variant">

@@ -21,7 +21,7 @@ interface Props {
  */
 export function MatchStepper({ step, children, doneDetail = {}, tone = 'warning' }: Props) {
   const current = step === 'done' ? 5 : step;
-  const accent = tone === 'live' ? '#53E076' : '#FABD32';
+  const accent = tone === 'live' ? '#50D675' : '#FABD32';
 
   return (
     <View className="mt-4" accessibilityLabel={step === 'done' ? 'Partido terminado' : `Paso ${step} de 4: ${MATCH_STEPS[step - 1].title}`}>

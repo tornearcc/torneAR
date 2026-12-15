@@ -242,7 +242,7 @@ export default function TournamentScreen() {
       <ScrollView
         className="px-4"
         contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset, gap: 16 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor="#53E076" />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor="#50D675" />}
       >
         <TournamentHeader
           name={t.name}
@@ -271,7 +271,7 @@ export default function TournamentScreen() {
                 accessibilityRole="button"
                 className="min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-brand-primary/50 px-3"
               >
-                <AppIcon name="clipboard-edit-outline" size={18} color="#53E076" />
+                <AppIcon name="clipboard-edit-outline" size={18} color="#50D675" />
                 <Text className="font-displayBlack text-[15px] uppercase text-brand-primary">Panel del organizador</Text>
               </TouchableOpacity>
             ) : null}

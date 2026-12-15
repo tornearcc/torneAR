@@ -108,7 +108,7 @@ export function FilterModal({
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           className="p-1"
         >
-          <AppIcon family="material-icons" name="close" size={20} color="#E5E2E1" />
+          <AppIcon family="material-icons" name="close" size={20} color="#F2F2F2" />
         </TouchableOpacity>
       </View>
 

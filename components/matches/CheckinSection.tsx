@@ -53,7 +53,7 @@ function TeamCheckinBox({
       </Text>
       {done ? (
         <View className="items-center gap-1">
-          <AppIcon family="material-community" name="check-circle" size={22} color="#53E076" />
+          <AppIcon family="material-community" name="check-circle" size={22} color="#50D675" />
           <Text className="font-ui text-center text-[10px] text-brand-primary">
             {new Date(checkinAt!).toLocaleTimeString('es-AR', {
               hour: '2-digit',

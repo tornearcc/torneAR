@@ -182,7 +182,7 @@ export function RosterEditor({ players, documents, usesDocuments, minRoster, onA
                       {p.goals > 0 ? ` · ${p.goals} ${p.goals === 1 ? 'gol' : 'goles'}` : ''}
                     </Text>
                   </View>
-                  {p.profile_id ? <AppIcon name="account-check" size={18} color="#53E076" /> : null}
+                  {p.profile_id ? <AppIcon name="account-check" size={18} color="#50D675" /> : null}
                   <TouchableOpacity
                     onPress={() => {
                       setEditing(p.player_id);
@@ -194,7 +194,7 @@ export function RosterEditor({ players, documents, usesDocuments, minRoster, onA
                     accessibilityLabel={`Editar a ${p.display_name}`}
                     className="h-11 w-11 items-center justify-center"
                   >
-                    <AppIcon name="pencil-outline" size={18} color="#BCCBB9" />
+                    <AppIcon name="pencil-outline" size={18} color="#A0AEA3" />
                   </TouchableOpacity>
                   {!p.profile_id ? (
                     <TouchableOpacity

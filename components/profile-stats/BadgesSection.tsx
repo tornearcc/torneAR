@@ -51,7 +51,7 @@ export function BadgesSection({ badges }: Props) {
                   family="material-community"
                   name={badge.iconUrl}
                   size={28}
-                  color={isGoldBadge(badge.slug) ? GOLD : '#53E076'}
+                  color={isGoldBadge(badge.slug) ? GOLD : '#50D675'}
                 />
               </View>
               <Text

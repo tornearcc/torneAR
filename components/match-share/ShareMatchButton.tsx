@@ -267,7 +267,7 @@ export function ShareMatchButton({ matchId, myTeamId }: Props) {
               />
             ) : card.status === 'error' ? (
               <View className="items-center px-6">
-                <AppIcon family="material-community" name="image-off-outline" size={36} color="#BCCBB9" />
+                <AppIcon family="material-community" name="image-off-outline" size={36} color="#A0AEA3" />
                 <Text className="mt-3 text-center font-uiRegular text-sm text-neutral-on-surface-variant">
                   {card.message}
                 </Text>
@@ -285,7 +285,7 @@ export function ShareMatchButton({ matchId, myTeamId }: Props) {
               </View>
             ) : (
               <>
-                <ActivityIndicator size="large" color="#53E076" />
+                <ActivityIndicator size="large" color="#50D675" />
                 <Text className="mt-3 font-uiRegular text-xs text-neutral-on-surface-variant">
                   Generando tu tarjeta…
                 </Text>
@@ -323,10 +323,10 @@ export function ShareMatchButton({ matchId, myTeamId }: Props) {
               }`}
             >
               {sharing === 'generic' ? (
-                <ActivityIndicator size="small" color="#E5E2E1" />
+                <ActivityIndicator size="small" color="#F2F2F2" />
               ) : (
                 <>
-                  <AppIcon family="material-community" name="share-variant" size={18} color="#E5E2E1" />
+                  <AppIcon family="material-community" name="share-variant" size={18} color="#F2F2F2" />
                   <Text className="font-displayBlack text-xs uppercase tracking-wide text-neutral-on-surface">
                     Más opciones
                   </Text>

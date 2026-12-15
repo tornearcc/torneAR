@@ -53,7 +53,7 @@ export function MyApplicationCard({ entry, onAction, actionLabel }: Props) {
               family="material-community"
               name={isTeamPost ? 'shield-account' : 'account'}
               size={20}
-              color="#53E076"
+              color="#50D675"
             />
           </View>
         )}

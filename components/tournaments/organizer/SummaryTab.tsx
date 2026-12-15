@@ -92,7 +92,7 @@ export function SummaryTab({ summary, minRoster, onOpenResults, onOpenTeams, onO
           {requests.length > 0 ? (
             <Alert
               icon="account-plus-outline"
-              color="#53E076"
+              color="#50D675"
               title={`${requests.length} ${requests.length === 1 ? 'pedido' : 'pedidos'} para entrar`}
               detail={requests.map((r) => r.team_name).join(', ')}
               onPress={onOpenTeams}
@@ -118,7 +118,7 @@ export function SummaryTab({ summary, minRoster, onOpenResults, onOpenTeams, onO
           ) : null}
           {nothing ? (
             <View className="flex-row items-center gap-2 rounded-2xl bg-brand-primary/10 p-3">
-              <AppIcon name="check-circle-outline" size={18} color="#53E076" />
+              <AppIcon name="check-circle-outline" size={18} color="#50D675" />
               <Text className="flex-1 font-ui text-[13px] text-neutral-on-surface">Todo al día. No hay nada pendiente.</Text>
             </View>
           ) : null}

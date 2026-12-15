@@ -43,7 +43,7 @@ export function SecondaryHeader({
             family="material-icons"
             name="arrow-back-ios-new"
             size={17}
-            color="#BCCBB9"
+            color="#A0AEA3"
           />
 
           <Text className="font-ui text-[13px] font-medium text-neutral-on-surface-variant">

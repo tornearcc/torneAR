@@ -17,7 +17,7 @@ const PICKER_LOCALE = 'es-AR';
  * opcional: el `UIDatePicker` es una vista nativa que resuelve sus colores
  * contra el trait collection del sistema, NO contra los estilos de la app.
  * torneAR es dark-only por diseño propio, así que en un iPhone en modo claro
- * el picker se pintaba con `labelColor` = negro sobre nuestro fondo #131313
+ * el picker se pintaba con `labelColor` = negro sobre nuestro fondo #141414
  * (el spinner es transparente) y quedaba ilegible. Con `overrideUserInterfaceStyle
  * = dark` —que es exactamente lo que setea esta prop— `labelColor` resuelve a
  * blanco y el picker queda integrado al tema de la app.
@@ -27,8 +27,8 @@ const PICKER_LOCALE = 'es-AR';
  * early-return de RNDateTimePickerManager.m para estilos != Wheels), y el
  * orden en que RN aplica las props no está garantizado.
  */
-const PICKER_TEXT_COLOR = '#E5E2E1'; // neutral-on-surface
-const PICKER_ACCENT_COLOR = '#53E076'; // brand-primary
+const PICKER_TEXT_COLOR = '#F2F2F2'; // neutral-on-surface
+const PICKER_ACCENT_COLOR = '#50D675'; // brand-primary
 
 interface Props {
   visible: boolean;

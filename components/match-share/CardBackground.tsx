@@ -27,7 +27,7 @@ interface Props {
   outcome: MatchOutcome;
 }
 
-const LINE_COLOR = '#3D4A3D'; // neutral-outline-variant
+const LINE_COLOR = '#303030'; // neutral-outline-variant
 const FADE_COLOR = '#0E0E0E'; // surface-lowest — el mismo que el fondo sólido de la tarjeta, para que el degradado empalme sin costura
 
 const PATTERN_TILE = 56;

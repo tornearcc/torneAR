@@ -81,7 +81,7 @@ export function ProfileTeamsSection({
             <Text className="font-ui text-sm text-neutral-on-surface-variant">Todavia no estas en equipos.</Text>
             <View className="mt-3 flex-row gap-2">
               <TouchableOpacity onPress={onOpenRequests} activeOpacity={0.9} className="flex-1 flex-row items-center justify-center rounded-lg bg-surface-high py-2.5">
-                <AppIcon family="material-community" name="clipboard-text-outline" size={16} color="#BCCBB9" />
+                <AppIcon family="material-community" name="clipboard-text-outline" size={16} color="#A0AEA3" />
                 <Text className="font-display ml-1.5 text-[11px] uppercase tracking-wide text-neutral-on-surface-variant">Solicitudes</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={onCreateTeam} activeOpacity={0.9} className="flex-1 flex-row items-center justify-center rounded-lg bg-brand-primary py-2.5">
@@ -125,7 +125,7 @@ export function ProfileTeamsSection({
                         {getShieldImageUrl(team) ? (
                           <Image source={{ uri: getShieldImageUrl(team) }} className="h-8 w-8" resizeMode="contain" />
                         ) : (
-                          <AppIcon family="material-community" name="shield-outline" size={18} color="#BCCBB9" />
+                          <AppIcon family="material-community" name="shield-outline" size={18} color="#A0AEA3" />
                         )}
                       </View>
                     </ExpandablePhoto>
@@ -149,7 +149,7 @@ export function ProfileTeamsSection({
 
                   {/* shrink-0: el chevron nunca cede ancho al nombre */}
                   <View className="shrink-0 pl-2">
-                    <AppIcon family="material-icons" name="chevron-right" size={20} color="#BCCBB9" />
+                    <AppIcon family="material-icons" name="chevron-right" size={20} color="#A0AEA3" />
                   </View>
                 </TouchableOpacity>
 
@@ -157,7 +157,7 @@ export function ProfileTeamsSection({
                   <View className="mt-3 border-t border-neutral-outline-variant/10 pt-3">
                     {isActive ? (
                       <View className="flex-row items-center justify-center gap-2 py-2">
-                        <AppIcon family="material-community" name="check-circle" size={16} color="#53E076" />
+                        <AppIcon family="material-community" name="check-circle" size={16} color="#50D675" />
                         <Text className="font-uiBold text-xs text-brand-primary">
                           Equipo activo: es el que ves en Inicio, Partidos y Buscar
                         </Text>
@@ -168,7 +168,7 @@ export function ProfileTeamsSection({
                         activeOpacity={0.85}
                         className="flex-row items-center justify-center gap-2 rounded-lg border border-brand-primary/45 bg-brand-primary/10 py-2.5"
                       >
-                        <AppIcon family="material-community" name="swap-horizontal" size={16} color="#53E076" />
+                        <AppIcon family="material-community" name="swap-horizontal" size={16} color="#50D675" />
                         <Text className="font-display text-[11px] uppercase tracking-wide text-brand-primary">
                           Usar este equipo
                         </Text>

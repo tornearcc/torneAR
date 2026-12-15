@@ -62,7 +62,7 @@ export default function ForgotPasswordScreen() {
     <SafeAreaView className="flex-1 bg-surface-base">
       <View className="px-4 pb-2 pt-1">
         <TouchableOpacity className="w-10" activeOpacity={0.8} onPress={() => router.back()}>
-          <AppIcon family="material-icons" name="arrow-back-ios-new" size={22} color="#BCCBB9" />
+          <AppIcon family="material-icons" name="arrow-back-ios-new" size={22} color="#A0AEA3" />
         </TouchableOpacity>
       </View>
 

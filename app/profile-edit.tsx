@@ -211,9 +211,9 @@ export default function ProfileEditScreen() {
                   className="flex-row items-center gap-2 rounded-xl bg-surface-high px-4 py-3"
                 >
                   {uploadingAvatar ? (
-                    <ActivityIndicator size="small" color="#53E076" />
+                    <ActivityIndicator size="small" color="#50D675" />
                   ) : (
-                    <AppIcon family="material-community" name="camera-outline" size={18} color="#53E076" />
+                    <AppIcon family="material-community" name="camera-outline" size={18} color="#50D675" />
                   )}
                   <Text className="font-uiBold text-sm text-neutral-on-surface">
                     {profile.avatar_url ? 'Cambiar foto' : 'Agregar foto'}
@@ -232,7 +232,7 @@ export default function ProfileEditScreen() {
                   <TextInput
                     className={`w-full rounded-xl border px-4 py-4 text-neutral-on-surface ${errors.fullName ? 'border-red-500' : 'border-neutral-outline-variant/15'} bg-surface-low`}
                     placeholder="Ej. Lionel Messi"
-                    placeholderTextColor="#3A3939"
+                    placeholderTextColor="#3A3A3A"
                     onBlur={onBlur}
                     onChangeText={onChange}
                     value={value}
@@ -253,7 +253,7 @@ export default function ProfileEditScreen() {
                   <TextInput
                     className={`w-full rounded-xl border px-4 py-4 text-neutral-on-surface ${errors.username || usernameAvailability === 'taken' ? 'border-red-500' : 'border-neutral-outline-variant/15'} bg-surface-low`}
                     placeholder="usuario_123"
-                    placeholderTextColor="#3A3939"
+                    placeholderTextColor="#3A3A3A"
                     autoCapitalize="none"
                     autoCorrect={false}
                     onBlur={onBlur}
@@ -300,7 +300,7 @@ export default function ProfileEditScreen() {
 
             {/* POSITION */}
             <View>
-              <Text className="font-display text-xs uppercase tracking-widest text-[#BCCBB9] text-center mb-6 mt-4">Tu Posición Preferida</Text>
+              <Text className="font-display text-xs uppercase tracking-widest text-[#A0AEA3] text-center mb-6 mt-4">Tu Posición Preferida</Text>
               <Controller
                 control={control}
                 name="position"

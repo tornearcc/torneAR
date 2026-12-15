@@ -245,7 +245,7 @@ export default function TournamentTeamScreen() {
                     ) : asked ? (
                       <Badge label="Pedido enviado" tone="warning" />
                     ) : p.linked ? (
-                      <AppIcon name="check-decagram" size={18} color="#53E076" />
+                      <AppIcon name="check-decagram" size={18} color="#50D675" />
                     ) : canClaimPlayer ? (
                       <TouchableOpacity
                         onPress={() => setPending({ kind: 'claim', playerId: p.player_id, name: p.display_name })}

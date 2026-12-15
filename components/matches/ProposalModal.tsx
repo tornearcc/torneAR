@@ -455,7 +455,7 @@ export function ProposalModal({ visible, matchType = 'RANKING', onClose, onSubmi
               Complejo en {selectedZoneName}
             </Text>
             {loadingVenues ? (
-              <ActivityIndicator color="#53E076" style={{ marginBottom: 16, alignSelf: 'flex-start' }} />
+              <ActivityIndicator color="#50D675" style={{ marginBottom: 16, alignSelf: 'flex-start' }} />
             ) : venues.length === 0 ? (
               <View className="mb-1 rounded-xl bg-surface-high px-4 py-3">
                 <Text className="font-ui text-sm text-neutral-on-surface-variant">

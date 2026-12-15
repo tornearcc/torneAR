@@ -259,7 +259,7 @@ export default function RankingFullScreen() {
   const canLocate = kind === 'teams' ? myTeamIndex !== -1 : myProfileId !== null;
 
   const refreshControl = (
-    <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor="#53E076" colors={['#53E076']} />
+    <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor="#50D675" colors={['#50D675']} />
   );
 
   const emptyState = (
@@ -294,7 +294,7 @@ export default function RankingFullScreen() {
             accessibilityLabel="Filtros"
             className={`h-9 w-9 items-center justify-center rounded-xl border ${hasActiveFilters ? 'border-brand-primary/30 bg-brand-primary/10' : 'border-transparent bg-surface-low'}`}
           >
-            <AppIcon family="material-community" name="tune" size={18} color={hasActiveFilters ? '#53E076' : '#BCCBB9'} />
+            <AppIcon family="material-community" name="tune" size={18} color={hasActiveFilters ? '#50D675' : '#A0AEA3'} />
           </TouchableOpacity>
         }
       />
@@ -314,8 +314,8 @@ export default function RankingFullScreen() {
               className="mt-2 flex-row items-center gap-1 rounded-full bg-brand-primary/15 px-3 py-1.5"
             >
               {locating
-                ? <ActivityIndicator size="small" color="#53E076" />
-                : <AppIcon family="material-community" name="crosshairs-gps" size={13} color="#53E076" />}
+                ? <ActivityIndicator size="small" color="#50D675" />
+                : <AppIcon family="material-community" name="crosshairs-gps" size={13} color="#50D675" />}
               <Text className="font-uiBold text-[11px] text-brand-primary">
                 {kind === 'teams' ? 'Mi equipo' : 'Mi posición'}
               </Text>
@@ -376,7 +376,7 @@ export default function RankingFullScreen() {
           onScrollToIndexFailed={(info) => handleScrollToIndexFailed(playersListRef.current, info)}
           ListEmptyComponent={emptyState}
           ListFooterComponent={
-            loadingMore ? <View className="py-4"><ActivityIndicator color="#53E076" /></View> : null
+            loadingMore ? <View className="py-4"><ActivityIndicator color="#50D675" /></View> : null
           }
           refreshControl={refreshControl}
           contentContainerStyle={{ paddingBottom: 32 }}

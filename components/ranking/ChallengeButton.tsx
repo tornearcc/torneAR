@@ -161,7 +161,7 @@ export function ChallengeButton({
       className={`items-center rounded-xl py-3 ${isRanking ? 'bg-brand-primary' : 'border border-info-secondary/30 bg-transparent'}`}
     >
       {loading ? (
-        <ActivityIndicator color={isRanking ? '#131313' : '#8CCDFF'} size="small" />
+        <ActivityIndicator color={isRanking ? '#141414' : '#8CCDFF'} size="small" />
       ) : (
         <Text
           className={`font-displayBlack uppercase tracking-widest ${isRanking ? 'text-[13px] text-surface-base' : 'text-[12px] text-info-secondary'}`}

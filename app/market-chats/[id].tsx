@@ -274,8 +274,8 @@ export default function MarketChatScreen() {
     const time = formatTime(item.created_at);
 
     // Colors for code block adapt to bubble side
-    const codeColor = isMine ? '#003914' : '#53E076';
-    const copyBg = isMine ? 'rgba(0,57,20,0.2)' : 'rgba(83,224,118,0.12)';
+    const codeColor = isMine ? '#003914' : '#50D675';
+    const copyBg = isMine ? 'rgba(0,57,20,0.2)' : 'rgba(80,214,117,0.12)';
 
     const inviteHeaderText =
       item.message_type === 'TEAM_INVITE'
@@ -325,7 +325,7 @@ export default function MarketChatScreen() {
                     padding: 10,
                     backgroundColor: isMine
                       ? 'rgba(0,57,20,0.15)'
-                      : 'rgba(83,224,118,0.07)',
+                      : 'rgba(80,214,117,0.07)',
                   }}
                 >
                   <Text
@@ -490,13 +490,13 @@ export default function MarketChatScreen() {
               >
                 <Image
                   source={{ uri: chatAvatarUrl }}
-                  style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: '#53E076' }}
+                  style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: '#50D675' }}
                   contentFit="cover"
                 />
               </ExpandablePhoto>
             ) : (
               <View
-                style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: '#53E076', backgroundColor: '#2A2A2A', alignItems: 'center', justifyContent: 'center' }}
+                style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: '#50D675', backgroundColor: '#282828', alignItems: 'center', justifyContent: 'center' }}
               >
                 <Text className="text-brand-primary font-uiBold text-sm">
                   {getInitials(chatTitle)}

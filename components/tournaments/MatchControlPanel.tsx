@@ -65,7 +65,7 @@ export function MatchControlPanel({ detail, closed, onChanged, showError }: Prop
             const done = control.checkins.includes(t.side as 'A' | 'B');
             return (
               <View key={t.team_id} className="min-h-[32px] flex-row items-center gap-2">
-                <AppIcon name={done ? 'check-circle' : 'clock-outline'} size={18} color={done ? '#53E076' : '#869585'} />
+                <AppIcon name={done ? 'check-circle' : 'clock-outline'} size={18} color={done ? '#50D675' : '#869585'} />
                 <Text className="flex-1 font-ui text-[14px] text-neutral-on-surface" numberOfLines={1}>{t.name}</Text>
                 <Text className={`font-uiBold text-[12px] ${done ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
                   {done ? 'Llegó' : 'Sin check-in'}

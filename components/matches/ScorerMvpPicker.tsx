@@ -99,7 +99,7 @@ export function ScorerMvpPicker({
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     className="h-7 w-7 items-center justify-center rounded-full bg-surface-container"
                   >
-                    <AppIcon family="material-community" name="minus" size={14} color="#BCCBB9" />
+                    <AppIcon family="material-community" name="minus" size={14} color="#A0AEA3" />
                   </TouchableOpacity>
                   <Text className="font-uiBold w-5 text-center text-sm text-neutral-on-surface">
                     {scorers[p.profileId] ?? 0}

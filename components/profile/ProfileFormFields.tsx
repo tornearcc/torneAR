@@ -122,7 +122,7 @@ export function ProfileFormFields({
                     birthDateError ? 'border-red-500' : 'border-neutral-outline-variant/15'
                   } bg-surface-low`}
                   placeholder="DD/MM/AAAA"
-                  placeholderTextColor="#3A3939"
+                  placeholderTextColor="#3A3A3A"
                   keyboardType="numeric"
                   maxLength={10}
                   onBlur={onBlur}
@@ -138,7 +138,7 @@ export function ProfileFormFields({
                     birthDateError ? 'border-red-500' : 'border-neutral-outline-variant/15'
                   }`}
                 >
-                  <AppIcon family="material-community" name="calendar" size={22} color="#BCCBB9" />
+                  <AppIcon family="material-community" name="calendar" size={22} color="#A0AEA3" />
                 </TouchableOpacity>
               </View>
 
@@ -269,7 +269,7 @@ export function ProfileFormFields({
           >
             {selectedFavoriteTeam || 'Selecciona tu equipo'}
           </Text>
-          <AppIcon family="material-icons" name="keyboard-arrow-down" size={22} color="#BCCBB9" />
+          <AppIcon family="material-icons" name="keyboard-arrow-down" size={22} color="#A0AEA3" />
         </TouchableOpacity>
         {errors.favoriteTeam && (
           <Text className="text-red-500 text-xs mt-1">{errors.favoriteTeam.message}</Text>

@@ -11,14 +11,14 @@ interface HeroButtonProps extends TouchableOpacityProps {
 }
 
 /** Verde de marca. */
-const ACTIVE_COLORS = ['#53e076', '#1db954'] as const;
+const ACTIVE_COLORS = ['#50d675', '#1db954'] as const;
 /**
  * Gris apagado (`surface-high` → `surface-container`). Sin esto `disabled` sólo
  * bloqueaba el press: el botón seguía viéndose verde y llamando a tocarlo, que
  * es como se leía el botón «Crear cuenta» con el formulario inválido
  * (auditoría E2E, módulo 1.1).
  */
-const DISABLED_COLORS = ['#2A2A2A', '#201F1F'] as const;
+const DISABLED_COLORS = ['#282828', '#1C1C1C'] as const;
 
 export function HeroButton({ label, onPress, isLoading, style, ...props }: HeroButtonProps) {
   const scale = useSharedValue(1);

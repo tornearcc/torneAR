@@ -175,7 +175,7 @@ export function MarketTeamCard({
             accessibilityLabel="Opciones de la publicación"
             className="absolute right-2.5 top-9 h-7 w-7 items-center justify-center rounded-full bg-black/50"
           >
-            <AppIcon family="material-community" name="dots-vertical" size={16} color="#E5E2E1" />
+            <AppIcon family="material-community" name="dots-vertical" size={16} color="#F2F2F2" />
           </TouchableOpacity>
         )}
         {/* Team row at bottom of image */}
@@ -184,19 +184,19 @@ export function MarketTeamCard({
             <ExpandablePhoto uri={shieldImage} subject={{ kind: 'shield', teamId }} title={teamName}>
               <Image
                 source={{ uri: shieldImage }}
-                style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: '#53E076' }}
+                style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: '#50D675' }}
                 contentFit="cover"
               />
             </ExpandablePhoto>
           ) : shieldImage ? (
             <Image
               source={{ uri: shieldImage }}
-              style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: '#53E076' }}
+              style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: '#50D675' }}
               contentFit="cover"
             />
           ) : (
-            <View style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: '#53E076', backgroundColor: '#2A2A2A', alignItems: 'center', justifyContent: 'center' }}>
-              <AppIcon family="material-community" name="shield-account" size={20} color="#53E076" />
+            <View style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: '#50D675', backgroundColor: '#282828', alignItems: 'center', justifyContent: 'center' }}>
+              <AppIcon family="material-community" name="shield-account" size={20} color="#50D675" />
             </View>
           )}
           <View className="flex-1">
@@ -392,7 +392,7 @@ export function MarketPlayerCard({
             accessibilityLabel="Opciones de la publicación"
             className="absolute right-2.5 top-9 h-7 w-7 items-center justify-center rounded-full bg-black/50"
           >
-            <AppIcon family="material-community" name="dots-vertical" size={16} color="#E5E2E1" />
+            <AppIcon family="material-community" name="dots-vertical" size={16} color="#F2F2F2" />
           </TouchableOpacity>
         )}
         <View className="absolute bottom-2 left-3 right-3 flex-row items-center gap-2">
@@ -400,19 +400,19 @@ export function MarketPlayerCard({
             <ExpandablePhoto uri={avatarImage} subject={{ kind: 'avatar', profileId }} title={playerName}>
               <Image
                 source={{ uri: avatarImage }}
-                style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: '#53E076' }}
+                style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: '#50D675' }}
                 contentFit="cover"
               />
             </ExpandablePhoto>
           ) : avatarImage ? (
             <Image
               source={{ uri: avatarImage }}
-              style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: '#53E076' }}
+              style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: '#50D675' }}
               contentFit="cover"
             />
           ) : (
-            <View style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: '#53E076', backgroundColor: '#2A2A2A', alignItems: 'center', justifyContent: 'center' }}>
-              <AppIcon family="material-community" name="account" size={20} color="#53E076" />
+            <View style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: '#50D675', backgroundColor: '#282828', alignItems: 'center', justifyContent: 'center' }}>
+              <AppIcon family="material-community" name="account" size={20} color="#50D675" />
             </View>
           )}
           <View className="flex-1" style={{ minWidth: 0 }}>

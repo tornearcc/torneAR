@@ -242,9 +242,9 @@ export default function MatchesScreen() {
             activeOpacity={0.8}
             className="mt-3 w-full flex-row items-center gap-2 rounded-xl border border-neutral-outline/30 px-4 py-3"
           >
-            <AppIcon family="material-community" name="ticket-confirmation-outline" size={16} color="#BCCBB9" />
+            <AppIcon family="material-community" name="ticket-confirmation-outline" size={16} color="#A0AEA3" />
             <Text className="font-uiBold flex-1 text-sm text-neutral-on-surface-variant">Me invitaron a jugar un partido</Text>
-            <AppIcon family="material-community" name="chevron-right" size={18} color="#BCCBB9" />
+            <AppIcon family="material-community" name="chevron-right" size={18} color="#A0AEA3" />
           </TouchableOpacity>
         </View>
       )}
@@ -403,9 +403,9 @@ export default function MatchesScreen() {
             activeOpacity={0.8}
             className="mt-6 flex-row items-center gap-2 rounded-xl border border-brand-primary/20 bg-brand-primary/8 px-4 py-3"
           >
-            <AppIcon family="material-community" name="ticket-confirmation-outline" size={16} color="#53E076" />
+            <AppIcon family="material-community" name="ticket-confirmation-outline" size={16} color="#50D675" />
             <Text className="font-uiBold flex-1 text-sm text-brand-primary">¿Te invitaron a un partido? Ingresá el código</Text>
-            <AppIcon family="material-community" name="chevron-right" size={18} color="#53E076" />
+            <AppIcon family="material-community" name="chevron-right" size={18} color="#50D675" />
           </TouchableOpacity>
         </ScrollView>
       )}

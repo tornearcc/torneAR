@@ -133,7 +133,7 @@ export default function TournamentClaimScreen() {
                       <AppIcon
                         name={selected ? 'radiobox-marked' : 'radiobox-blank'}
                         size={20}
-                        color={selected ? '#53E076' : '#869585'}
+                        color={selected ? '#50D675' : '#869585'}
                       />
                     </TouchableOpacity>
                   );

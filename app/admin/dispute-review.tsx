@@ -185,7 +185,7 @@ export default function DisputeReviewScreen() {
         <GlobalLoader label="Cargando disputas" />
       ) : matches.length === 0 ? (
         <View className="flex-1 items-center justify-center px-6">
-          <AppIcon family="material-community" name="check-decagram" size={44} color="#53E076" />
+          <AppIcon family="material-community" name="check-decagram" size={44} color="#50D675" />
           <Text className="font-display mt-3 text-lg text-neutral-on-surface">Todo al día</Text>
           <Text className="font-ui mt-1 text-center text-neutral-on-surface-variant">
             No hay partidos en disputa esperando resolución.

@@ -24,7 +24,7 @@ export function MatchSectionHeader({ title, count, onToggle, expanded = true }: 
           family="material-community"
           name={expanded ? 'chevron-down' : 'chevron-right'}
           size={18}
-          color="#BCCBB9"
+          color="#A0AEA3"
         />
       )}
       <Text className="font-uiBold text-xs uppercase tracking-wider text-neutral-on-surface-variant">

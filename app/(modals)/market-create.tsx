@@ -373,7 +373,7 @@ export default function MarketCreateModal() {
                 <Text className="text-neutral-on-surface font-ui text-xs mb-1">Complejo (opcional)</Text>
                 {zone ? (
                   loadingVenues ? (
-                    <ActivityIndicator size="small" color="#53E076" style={{ alignSelf: 'flex-start', marginTop: 4 }} />
+                    <ActivityIndicator size="small" color="#50D675" style={{ alignSelf: 'flex-start', marginTop: 4 }} />
                   ) : venues.length === 0 ? (
                     <View className="gap-2">
                       <View className="bg-surface-high p-3 rounded-lg">

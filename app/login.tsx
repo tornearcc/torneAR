@@ -340,7 +340,7 @@ export default function LoginScreen() {
                 <TextInput
                   className={`w-full rounded-xl border px-4 py-4 text-neutral-on-surface ${errors.email ? 'border-red-500' : 'border-neutral-outline-variant/15'} bg-surface-low`}
                   placeholder="jugador@tornear.com"
-                  placeholderTextColor="#BCCBB9"
+                  placeholderTextColor="#A0AEA3"
                   onBlur={onBlur}
                   onChangeText={onChange}
                   value={value}
@@ -373,7 +373,7 @@ export default function LoginScreen() {
                   <TextInput
                     className={`w-full rounded-xl border py-4 pl-4 pr-12 text-neutral-on-surface ${errors.password ? 'border-red-500' : 'border-neutral-outline-variant/15'} bg-surface-low`}
                     placeholder="••••••••"
-                    placeholderTextColor="#BCCBB9"
+                    placeholderTextColor="#A0AEA3"
                     onBlur={onBlur}
                     onChangeText={onChange}
                     value={value}
@@ -389,7 +389,7 @@ export default function LoginScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                   >
-                    <AppIcon name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color="#BCCBB9" />
+                    <AppIcon name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color="#A0AEA3" />
                   </TouchableOpacity>
                 </View>
               )}
@@ -442,7 +442,7 @@ export default function LoginScreen() {
           isLoading={showAuthLoader}
           disabled={anyOAuthLoading || !canSubmit}
           label={isLogin ? 'Iniciar Sesión' : 'Crear Cuenta'}
-          style={{ marginBottom: 24, width: '100%', shadowColor: '#53E076', shadowOpacity: 0.2, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } }}
+          style={{ marginBottom: 24, width: '100%', shadowColor: '#50D675', shadowOpacity: 0.2, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } }}
         />
 
         <View className="mb-6 flex-row items-center gap-4">

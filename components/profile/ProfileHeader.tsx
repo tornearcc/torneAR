@@ -65,7 +65,7 @@ export function ProfileHeader({ profile, onAvatarUpdate, isEmbajador = false }: 
             className="items-center justify-center rounded-full bg-surface-high"
             style={{ height: '100%', width: '100%' }}
           >
-            <ActivityIndicator size="large" color="#53E076" />
+            <ActivityIndicator size="large" color="#50D675" />
           </View>
         ) : (
           // 112 = 128 − aro (4 × 2) − padding (4 × 2).
@@ -148,7 +148,7 @@ export function ProfileHeader({ profile, onAvatarUpdate, isEmbajador = false }: 
         </View>
 
         <View className="max-w-full flex-row items-center gap-1 rounded-full border border-brand-primary/25 bg-brand-primary-container/20 px-3 py-1">
-          <AppIcon family="material-community" name="soccer" size={12} color="#53E076" />
+          <AppIcon family="material-community" name="soccer" size={12} color="#50D675" />
           <Text
             className="font-display shrink text-xs uppercase text-brand-primary"
             numberOfLines={1}

@@ -16,13 +16,13 @@ interface Props {
  * del podio.
  */
 const COLORS = {
-  accent: '#53E076',
-  accentSoft: 'rgba(83, 224, 118, 0.15)',
-  accentBorder: 'rgba(83, 224, 118, 0.25)',
-  iconIdleBg: '#2A2A2A',
-  title: '#E5E2E1',
+  accent: '#50D675',
+  accentSoft: 'rgba(80, 214, 117, 0.15)',
+  accentBorder: 'rgba(80, 214, 117, 0.25)',
+  iconIdleBg: '#282828',
+  title: '#F2F2F2',
   subtitle: '#869585',
-  iconIdle: '#BCCBB9',
+  iconIdle: '#A0AEA3',
 } as const;
 
 /**

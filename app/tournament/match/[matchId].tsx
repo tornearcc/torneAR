@@ -21,7 +21,7 @@ import { formatMatchDay, formatMatchTime, formatScore, isMatchClosed, type Match
 import type { TournamentMatchDetail, TournamentMatchTeam } from '@/lib/schemas/tournament';
 
 const EVENT_LINES: { kind: 'GOL' | 'AMARILLA' | 'ROJA' | 'MVP'; icon: string; color: string; label: string }[] = [
-  { kind: 'GOL', icon: 'soccer', color: '#53E076', label: 'Goles' },
+  { kind: 'GOL', icon: 'soccer', color: '#50D675', label: 'Goles' },
   { kind: 'AMARILLA', icon: 'card', color: '#FABD32', label: 'Amarillas' },
   { kind: 'ROJA', icon: 'card', color: '#FF5449', label: 'Rojas' },
   { kind: 'MVP', icon: 'star-circle', color: '#8CCDFF', label: 'Figura' },

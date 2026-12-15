@@ -97,8 +97,8 @@ export function AmbassadorSignupForm({ fullName, email, submitting, onSubmit }: 
           <Switch
             value={showInRanking}
             onValueChange={setShowInRanking}
-            trackColor={{ false: '#3D4A3D', true: '#1DB954' }}
-            thumbColor="#E5E2E1"
+            trackColor={{ false: '#303030', true: '#1DB954' }}
+            thumbColor="#F2F2F2"
           />
         </View>
       </View>

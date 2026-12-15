@@ -47,7 +47,7 @@ export default function OrganizerHomeScreen() {
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            tintColor="#53E076"
+            tintColor="#50D675"
             onRefresh={async () => {
               setRefreshing(true);
               await load();
@@ -98,7 +98,7 @@ export default function OrganizerHomeScreen() {
 
         {isOrganizer ? (
           <View className="flex-row gap-2 rounded-2xl border border-brand-primary/30 bg-brand-primary/10 p-3">
-            <AppIcon name="account-group-outline" size={18} color="#53E076" />
+            <AppIcon name="account-group-outline" size={18} color="#50D675" />
             <Text className="flex-1 font-ui text-[12px] leading-4 text-neutral-on-surface">
               Sos organizador: podés crear torneos, sumar equipos con o sin cuenta y cargar los resultados.
             </Text>

@@ -94,7 +94,7 @@ export function SettingsTab({ detail, division, onOpenStaff, onOpenSanctions, ma
           <>
             {checks.map((c) => (
               <View key={c.label} className="flex-row items-center gap-2">
-                <AppIcon name={c.ok ? 'check' : 'alert-outline'} size={16} color={c.ok ? '#53E076' : '#FABD32'} />
+                <AppIcon name={c.ok ? 'check' : 'alert-outline'} size={16} color={c.ok ? '#50D675' : '#FABD32'} />
                 <Text className={`font-ui text-[13px] ${c.ok ? 'text-neutral-on-surface' : 'text-warning-tertiary'}`}>{c.label}</Text>
               </View>
             ))}

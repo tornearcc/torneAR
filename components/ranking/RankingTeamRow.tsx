@@ -51,7 +51,7 @@ export function RankingTeamRow({ entry, onPress, index = 0, animated = true, see
             {(isTop3 || entry.isMyTeam) && (
                 <View
                     className="absolute bottom-0 left-0 top-0 w-1 rounded-l-sm"
-                    style={{ backgroundColor: entry.isMyTeam && !isTop3 ? '#53E076' : posColor }}
+                    style={{ backgroundColor: entry.isMyTeam && !isTop3 ? '#50D675' : posColor }}
                 />
             )}
 
@@ -61,7 +61,7 @@ export function RankingTeamRow({ entry, onPress, index = 0, animated = true, see
                 resto de la columna. */}
             <View style={{ width: RANKING_COL.position }} className="flex-row items-center gap-0.5">
                 <Text
-                    style={{ color: entry.isMyTeam && !isTop3 ? '#53E076' : posColor }}
+                    style={{ color: entry.isMyTeam && !isTop3 ? '#50D675' : posColor }}
                     className="font-displayBlack text-base"
                 >
                     {entry.rankPosition}

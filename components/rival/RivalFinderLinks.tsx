@@ -24,7 +24,7 @@ export function RivalFinderLinks({ hasTeam, suggestions, loading, onPressRival, 
     <View className="mb-2">
       {hasTeam && <SuggestedRivalsCard rivals={suggestions} loading={loading} onPressRival={onPressRival} onSeeMore={onSearch} />}
       <TouchableOpacity onPress={onSearch} activeOpacity={0.85} className="mb-4 flex-row items-center gap-3 rounded-2xl bg-surface-container px-4 py-3.5">
-        <AppIcon family="material-community" name="magnify" size={22} color="#53E076" />
+        <AppIcon family="material-community" name="magnify" size={22} color="#50D675" />
         <Text className="font-uiBold flex-1 text-sm text-neutral-on-surface">Buscar un equipo por nombre</Text>
         <AppIcon family="material-community" name="chevron-right" size={18} color="#869585" />
       </TouchableOpacity>

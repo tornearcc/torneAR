@@ -261,9 +261,9 @@ export default function OrganizerFixtureScreen() {
                         accessibilityState={{ checked: on }}
                         className={`min-h-[48px] flex-row items-center gap-3 rounded-2xl border px-3 ${on ? 'border-brand-primary bg-brand-primary/10' : 'border-transparent bg-surface-container'}`}
                       >
-                        <AppIcon name="map-marker-outline" size={18} color={on ? '#53E076' : '#869585'} />
+                        <AppIcon name="map-marker-outline" size={18} color={on ? '#50D675' : '#869585'} />
                         <Text className="flex-1 font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>{v.name}</Text>
-                        {on ? <AppIcon name="check" size={18} color="#53E076" /> : null}
+                        {on ? <AppIcon name="check" size={18} color="#50D675" /> : null}
                       </TouchableOpacity>
                     );
                   })}
@@ -285,13 +285,13 @@ export default function OrganizerFixtureScreen() {
                     className="min-h-[36px] flex-row items-center gap-1 rounded-xl border border-brand-primary/40 px-3"
                   >
                     <Text className="font-uiBold text-[12px] text-brand-primary">{formatMatchDay(d.toISOString())}</Text>
-                    <AppIcon name="close" size={14} color="#53E076" />
+                    <AppIcon name="close" size={14} color="#50D675" />
                   </TouchableOpacity>
                 ))}
               </View>
             </View>
             <View className="flex-row items-center gap-2 rounded-2xl border border-brand-primary/30 bg-brand-primary/10 p-3">
-              <AppIcon name="check-circle-outline" size={18} color="#53E076" />
+              <AppIcon name="check-circle-outline" size={18} color="#50D675" />
               <Text className="flex-1 font-ui text-[13px] text-neutral-on-surface">
                 {preview.teams < 2
                   ? 'Hacen falta al menos 2 equipos aceptados para armar el fixture.'
@@ -337,7 +337,7 @@ export default function OrganizerFixtureScreen() {
                     </Text>
                     {!isMatchClosed(m.status) ? (
                       <View className="shrink-0 flex-row items-center gap-1">
-                        <AppIcon name="pencil-outline" size={13} color="#53E076" />
+                        <AppIcon name="pencil-outline" size={13} color="#50D675" />
                         <Text className="font-uiBold text-[12px] text-brand-primary">Editar</Text>
                       </View>
                     ) : (
@@ -452,7 +452,7 @@ function StepButton({ icon, label, disabled, onPress }: { icon: string; label: s
       accessibilityLabel={label}
       className={`h-10 w-10 items-center justify-center rounded-xl ${disabled ? 'bg-surface-high/40' : 'bg-brand-primary/20'}`}
     >
-      <AppIcon name={icon} size={18} color={disabled ? '#5E5A58' : '#53E076'} />
+      <AppIcon name={icon} size={18} color={disabled ? '#5E5A58' : '#50D675'} />
     </TouchableOpacity>
   );
 }

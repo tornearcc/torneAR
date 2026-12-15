@@ -160,7 +160,7 @@ export function UserActionsSheet({
             family="material-community"
             name={isBlocked ? 'account-check-outline' : 'account-cancel-outline'}
             size={20}
-            color={isBlocked ? '#53E076' : '#FFB4AB'}
+            color={isBlocked ? '#50D675' : '#FFB4AB'}
           />
           <View className="flex-1">
             <Text className="font-uiBold text-sm text-neutral-on-surface">

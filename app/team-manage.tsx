@@ -850,7 +850,7 @@ export default function TeamManageScreen() {
           activeOpacity={0.85}
           className="mt-4 flex-row items-center gap-3 rounded-2xl bg-surface-container px-4 py-3.5"
         >
-          <AppIcon family="material-community" name="cog-outline" size={20} color="#BCCBB9" />
+          <AppIcon family="material-community" name="cog-outline" size={20} color="#A0AEA3" />
           <View className="flex-1">
             <Text className="font-uiBold text-sm text-neutral-on-surface">Ajustes del equipo</Text>
             <Text className="font-ui mt-0.5 text-xs text-neutral-on-surface-variant">Embajador, historial de solicitudes, salir o dar de baja</Text>
@@ -899,14 +899,14 @@ export default function TeamManageScreen() {
                 className="flex-row items-center justify-center rounded-lg border border-neutral-outline/30 py-3"
               >
                 {togglingActive ? (
-                  <ActivityIndicator size="small" color="#BCCBB9" />
+                  <ActivityIndicator size="small" color="#A0AEA3" />
                 ) : (
                   <>
                     <AppIcon
                       family="material-community"
                       name={team.is_active ? 'archive-arrow-down-outline' : 'archive-arrow-up-outline'}
                       size={16}
-                      color="#BCCBB9"
+                      color="#A0AEA3"
                     />
                     <Text className="font-display ml-1.5 text-[11px] uppercase tracking-wide text-neutral-on-surface-variant">
                       {team.is_active ? 'Dar de baja el equipo' : 'Reactivar equipo'}
@@ -956,9 +956,9 @@ export default function TeamManageScreen() {
                   <View className="flex-row items-center justify-between">
                     <Text className={editZone ? 'text-neutral-on-surface' : 'text-surface-bright'}>{editZone || 'Selecciona una zona'}</Text>
                     {loadingZones ? (
-                      <ActivityIndicator size="small" color="#53E076" />
+                      <ActivityIndicator size="small" color="#50D675" />
                     ) : (
-                      <AppIcon family="material-icons" name="keyboard-arrow-down" size={20} color="#BCCBB9" />
+                      <AppIcon family="material-icons" name="keyboard-arrow-down" size={20} color="#A0AEA3" />
                     )}
                   </View>
                 </TouchableOpacity>
@@ -1027,7 +1027,7 @@ export default function TeamManageScreen() {
               <View className="w-full max-w-sm rounded-2xl border border-neutral-outline-variant/15 bg-surface-high p-4">
                 <Text className="font-display mb-3 text-lg text-neutral-on-surface">Selecciona una zona</Text>
                 {loadingZones ? (
-                  <View className="py-6"><ActivityIndicator size="small" color="#53E076" /></View>
+                  <View className="py-6"><ActivityIndicator size="small" color="#50D675" /></View>
                 ) : (
                   <FlatList
                     data={zones}

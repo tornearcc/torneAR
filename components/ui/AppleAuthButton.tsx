@@ -42,7 +42,7 @@ const BUTTON_HEIGHT = 52;
  *    reemplazar el botón por otra cosa mientras carga haría saltar el layout.
  *
  * `buttonStyle` es `WHITE` a propósito: la app es dark-only (`surface-base` es
- * #131313) y el botón negro se perdería contra el fondo.
+ * #141414) y el botón negro se perdería contra el fondo.
  *
  * Si la plataforma no lo soporta el componente nativo no renderiza nada, así
  * que el llamador tiene que preguntar antes por `isAppleSignInAvailable()`
@@ -74,7 +74,7 @@ export function AppleAuthButton({
 
       {isLoading && (
         <View className="absolute inset-0 items-center justify-center">
-          <ActivityIndicator size="small" color="#131313" />
+          <ActivityIndicator size="small" color="#141414" />
         </View>
       )}
     </View>

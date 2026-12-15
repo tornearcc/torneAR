@@ -108,7 +108,7 @@ const ZoneRowItem = memo(function ZoneRowItem({
         ) : null}
       </View>
       {selected ? (
-        <AppIcon family="material-icons" name="check" size={20} color="#53E076" />
+        <AppIcon family="material-icons" name="check" size={20} color="#50D675" />
       ) : null}
     </TouchableOpacity>
   );
@@ -312,7 +312,7 @@ export function ZoneSelectSheet({
               {item.label}
             </Text>
             {selectedValue === null ? (
-              <AppIcon family="material-icons" name="check" size={20} color="#53E076" />
+              <AppIcon family="material-icons" name="check" size={20} color="#50D675" />
             ) : null}
           </TouchableOpacity>
         );
@@ -374,7 +374,7 @@ export function ZoneSelectSheet({
       {/* Lista */}
       {loading ? (
         <View className="items-center justify-center" style={{ height: listHeight }}>
-          <ActivityIndicator size="small" color="#53E076" />
+          <ActivityIndicator size="small" color="#50D675" />
         </View>
       ) : catalog.failed && !options ? (
         <View className="items-center justify-center px-8" style={{ height: listHeight }}>
@@ -567,9 +567,9 @@ export function ZoneSelectTrigger({
           {value ?? placeholder}
         </Text>
         {loading ? (
-          <ActivityIndicator size="small" color="#53E076" />
+          <ActivityIndicator size="small" color="#50D675" />
         ) : (
-          <AppIcon family="material-icons" name="keyboard-arrow-down" size={22} color="#BCCBB9" />
+          <AppIcon family="material-icons" name="keyboard-arrow-down" size={22} color="#A0AEA3" />
         )}
       </TouchableOpacity>
       {error ? <Text className="font-ui mt-1 text-xs text-danger-error">{error}</Text> : null}

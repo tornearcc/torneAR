@@ -25,7 +25,7 @@ export function CensusEntryCard({ onPress, className = 'mb-5' }: Props) {
       className={`${className} flex-row items-center gap-3 rounded-2xl bg-surface-container p-4`}
     >
       <View className="h-12 w-12 items-center justify-center rounded-full bg-brand-primary/15">
-        <AppIcon family="material-community" name="chart-donut" size={24} color="#53E076" />
+        <AppIcon family="material-community" name="chart-donut" size={24} color="#50D675" />
       </View>
 
       <View className="flex-1">
@@ -37,7 +37,7 @@ export function CensusEntryCard({ onPress, className = 'mb-5' }: Props) {
         </Text>
       </View>
 
-      <AppIcon family="material-community" name="chevron-right" size={22} color="#53E076" />
+      <AppIcon family="material-community" name="chevron-right" size={22} color="#50D675" />
     </TouchableOpacity>
   );
 }

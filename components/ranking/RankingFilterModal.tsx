@@ -38,7 +38,7 @@ export function RankingFilterModal({ visible, onClose, filters, onApply }: Props
             visible={visible}
             onClose={onClose}
             dismissOnBackdropPress
-            surfaceClassName="bg-[#1C1B1B]"
+            surfaceClassName="bg-[#1C1C1C]"
             /* Hermano del sheet DENTRO del <Modal>: anidar dos Modal nativos
                rompe el back y el teclado en Android. */
             overlay={

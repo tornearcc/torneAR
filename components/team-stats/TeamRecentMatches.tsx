@@ -45,7 +45,7 @@ function ResultBadge({ result }: { result: FormResult | null }) {
   }
   return (
     <View className="h-10 w-10 items-center justify-center rounded-xl bg-surface-variant">
-      <AppIcon family="material-community" name="clock-outline" size={18} color="#BCCBB9" />
+      <AppIcon family="material-community" name="clock-outline" size={18} color="#A0AEA3" />
     </View>
   );
 }

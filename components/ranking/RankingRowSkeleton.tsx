@@ -13,7 +13,7 @@ export function RankingRowSkeleton() {
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#201F1F', // surface-container
+        backgroundColor: '#1C1C1C', // surface-container
         borderRadius: 12,
         paddingHorizontal: 12,
         paddingVertical: 12,

@@ -107,10 +107,10 @@ export default function SettingsScreen() {
               className="w-full flex-row items-center justify-between px-5 py-4"
             >
               <View className="flex-row items-center gap-4">
-                <AppIcon family="material-community" name="account-cancel-outline" size={18} color="#BCCBB9" />
+                <AppIcon family="material-community" name="account-cancel-outline" size={18} color="#A0AEA3" />
                 <Text className="font-ui text-sm text-neutral-on-surface">Usuarios bloqueados</Text>
               </View>
-              <AppIcon family="material-icons" name="chevron-right" size={18} color="#BCCBB9" />
+              <AppIcon family="material-icons" name="chevron-right" size={18} color="#A0AEA3" />
             </TouchableOpacity>
           </View>
         </View>
@@ -127,10 +127,10 @@ export default function SettingsScreen() {
               className="w-full flex-row items-center justify-between border-b border-neutral-outline-variant/35 px-5 py-4"
             >
               <View className="flex-row items-center gap-4">
-                <AppIcon family="material-community" name="file-document-outline" size={18} color="#BCCBB9" />
+                <AppIcon family="material-community" name="file-document-outline" size={18} color="#A0AEA3" />
                 <Text className="font-ui text-sm text-neutral-on-surface">Términos y Condiciones</Text>
               </View>
-              <AppIcon family="material-icons" name="chevron-right" size={18} color="#BCCBB9" />
+              <AppIcon family="material-icons" name="chevron-right" size={18} color="#A0AEA3" />
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -139,10 +139,10 @@ export default function SettingsScreen() {
               className="w-full flex-row items-center justify-between px-5 py-4"
             >
               <View className="flex-row items-center gap-4">
-                <AppIcon family="material-community" name="shield-check-outline" size={18} color="#BCCBB9" />
+                <AppIcon family="material-community" name="shield-check-outline" size={18} color="#A0AEA3" />
                 <Text className="font-ui text-sm text-neutral-on-surface">Política de Privacidad</Text>
               </View>
-              <AppIcon family="material-icons" name="chevron-right" size={18} color="#BCCBB9" />
+              <AppIcon family="material-icons" name="chevron-right" size={18} color="#A0AEA3" />
             </TouchableOpacity>
           </View>
         </View>

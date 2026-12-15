@@ -62,7 +62,7 @@ function Stepper({
           hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
           className="h-9 w-9 items-center justify-center rounded-full bg-surface-container"
         >
-          <AppIcon family="material-community" name="minus" size={18} color="#BCCBB9" />
+          <AppIcon family="material-community" name="minus" size={18} color="#A0AEA3" />
         </TouchableOpacity>
         <Text className="font-displayBlack w-8 text-center text-3xl text-neutral-on-surface">
           {value}

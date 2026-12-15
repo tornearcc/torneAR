@@ -101,7 +101,7 @@ export function RivalPostCard({ post, index = 0, onPress }: Props) {
             <Text className="font-uiBold text-xs text-brand-primary">
               {post.isOwn ? 'Editar' : 'Ver equipo'}
             </Text>
-            <AppIcon family="material-icons" name="chevron-right" size={16} color="#53E076" />
+            <AppIcon family="material-icons" name="chevron-right" size={16} color="#50D675" />
           </View>
         </View>
       </TouchableOpacity>

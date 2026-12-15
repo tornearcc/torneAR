@@ -61,7 +61,7 @@ export function StatsHeader({ profile, age, isEmbajador = false }: StatsHeaderPr
           </Text>
         </View>
         <View className="flex-row items-center gap-1 rounded-full border border-brand-primary/25 bg-brand-primary-container/20 px-3 py-1">
-          <AppIcon family="material-community" name="soccer" size={12} color="#53E076" />
+          <AppIcon family="material-community" name="soccer" size={12} color="#50D675" />
           <Text className="font-display text-xs uppercase text-brand-primary">
             {positionLabel(profile.preferred_position)}
           </Text>

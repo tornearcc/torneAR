@@ -26,7 +26,7 @@ export function MarketTabs({ activeTab, onTabChange, showTournaments = false }: 
           <TouchableOpacity
             key={tab.value}
             className="flex-1 py-3 items-center rounded-lg"
-            style={active ? { backgroundColor: '#53E076' } : undefined}
+            style={active ? { backgroundColor: '#50D675' } : undefined}
             onPress={() => onTabChange(tab.value)}
             activeOpacity={0.8}
             accessibilityRole="tab"
@@ -34,7 +34,7 @@ export function MarketTabs({ activeTab, onTabChange, showTournaments = false }: 
           >
             <Text
               className="font-uiBold text-[13px]"
-              style={{ color: active ? '#003914' : '#BCCBB9' }}
+              style={{ color: active ? '#003914' : '#A0AEA3' }}
               numberOfLines={1}
             >
               {tab.label}

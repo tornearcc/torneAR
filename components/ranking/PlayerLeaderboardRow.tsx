@@ -30,7 +30,7 @@ export function PlayerLeaderboardRow({ entry, statLabel, isPercent = false, inde
             onPress={() => router.push({ pathname: '/profile-stats', params: { profileId: entry.profileId } })}
             className={`flex-row items-center rounded-xl px-3 py-2.5 ${entry.isMyPlayer ? 'border border-brand-primary/20 bg-[#1e2a1e]' : 'bg-surface-container'}`}
         >
-            <Text style={{ color: entry.isMyPlayer && !isTop3 ? '#53E076' : posColor, width: 22 }} className="font-displayBlack text-sm">
+            <Text style={{ color: entry.isMyPlayer && !isTop3 ? '#50D675' : posColor, width: 22 }} className="font-displayBlack text-sm">
                 {entry.rankPosition}
             </Text>
 

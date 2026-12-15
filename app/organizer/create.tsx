@@ -168,12 +168,12 @@ export default function CreateTournamentScreen() {
                         accessibilityState={{ checked: selected }}
                         className={`min-h-[52px] flex-row items-center gap-3 rounded-2xl border px-3 py-2 ${selected ? 'border-brand-primary bg-brand-primary/10' : 'border-transparent bg-surface-container'}`}
                       >
-                        <AppIcon name="map-marker-outline" size={18} color={selected ? '#53E076' : '#869585'} />
+                        <AppIcon name="map-marker-outline" size={18} color={selected ? '#50D675' : '#869585'} />
                         <View className="flex-1">
                           <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>{v.name}</Text>
                           {v.address ? <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={2}>{v.address}</Text> : null}
                         </View>
-                        {selected ? <AppIcon name="check" size={18} color="#53E076" /> : null}
+                        {selected ? <AppIcon name="check" size={18} color="#50D675" /> : null}
                       </TouchableOpacity>
                     );
                   })}

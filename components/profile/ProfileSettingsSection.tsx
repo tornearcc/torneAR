@@ -22,10 +22,10 @@ function Row({
   return (
     <TouchableOpacity activeOpacity={0.85} onPress={onPress} className={`w-full flex-row items-center justify-between px-5 py-4 ${className ?? ''}`}>
       <View className="flex-row items-center gap-4">
-        <AppIcon family={family} name={icon} size={18} color="#BCCBB9" />
+        <AppIcon family={family} name={icon} size={18} color="#A0AEA3" />
         <Text className="font-ui text-sm text-neutral-on-surface">{title}</Text>
       </View>
-      <AppIcon family="material-icons" name="chevron-right" size={18} color="#BCCBB9" />
+      <AppIcon family="material-icons" name="chevron-right" size={18} color="#A0AEA3" />
     </TouchableOpacity>
   );
 }
@@ -44,10 +44,10 @@ export function ProfileSettingsSection({ isSigningOut, onSignOut }: ProfileSetti
           className="w-full flex-row items-center justify-between px-5 py-4 rounded-t-xl border-b border-neutral-outline-variant/35"
         >
           <View className="flex-row items-center gap-4">
-            <AppIcon family="material-community" name="account-edit-outline" size={18} color="#BCCBB9" />
+            <AppIcon family="material-community" name="account-edit-outline" size={18} color="#A0AEA3" />
             <Text className="font-ui text-sm text-neutral-on-surface">Editar Perfil</Text>
           </View>
-          <AppIcon family="material-icons" name="chevron-right" size={18} color="#BCCBB9" />
+          <AppIcon family="material-icons" name="chevron-right" size={18} color="#A0AEA3" />
         </TouchableOpacity>
         <Row
           family="material-community"

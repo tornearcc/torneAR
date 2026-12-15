@@ -30,7 +30,7 @@ export function TeamHeader({ header }: TeamHeaderProps) {
             />
           ) : (
             <View className="h-full w-full items-center justify-center rounded-xl bg-surface-high">
-              <AppIcon family="material-community" name="shield-outline" size={32} color="#BCCBB9" />
+              <AppIcon family="material-community" name="shield-outline" size={32} color="#A0AEA3" />
             </View>
           )}
         </View>

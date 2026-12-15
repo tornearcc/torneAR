@@ -17,7 +17,7 @@ export function MatchDetailSkeleton() {
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           className="p-1"
         >
-          <AppIcon family="material-community" name="arrow-left" size={24} color="#E5E2E1" />
+          <AppIcon family="material-community" name="arrow-left" size={24} color="#F2F2F2" />
         </TouchableOpacity>
         <Text className="font-uiBold flex-1 text-lg text-neutral-on-surface">Detalle del partido</Text>
         <Skeleton className="rounded-full" style={{ width: 88, height: 24 }} />

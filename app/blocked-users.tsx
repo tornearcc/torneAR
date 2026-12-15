@@ -133,7 +133,7 @@ export default function BlockedUsersScreen() {
                   }`}
                 >
                   {unblocking === user.profile_id ? (
-                    <ActivityIndicator size="small" color="#53E076" />
+                    <ActivityIndicator size="small" color="#50D675" />
                   ) : (
                     <Text className="font-uiBold text-xs text-brand-primary">Desbloquear</Text>
                   )}

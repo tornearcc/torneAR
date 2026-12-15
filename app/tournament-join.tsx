@@ -190,7 +190,7 @@ export default function TournamentJoinScreen() {
                     accessibilityState={{ selected: on }}
                     className={`min-h-[52px] flex-row items-center gap-3 rounded-2xl border px-3 ${on ? 'border-brand-primary bg-brand-primary/10' : 'border-transparent bg-surface-container'}`}
                   >
-                    <AppIcon name={on ? 'radiobox-marked' : 'radiobox-blank'} size={20} color={on ? '#53E076' : '#869585'} />
+                    <AppIcon name={on ? 'radiobox-marked' : 'radiobox-blank'} size={20} color={on ? '#50D675' : '#869585'} />
                     <View className="flex-1">
                       <Text className="font-uiBold text-[14px] text-neutral-on-surface">{d.name}</Text>
                       <Text className="font-ui text-[12px] text-neutral-on-surface-variant">
@@ -228,7 +228,7 @@ export default function TournamentJoinScreen() {
                         <Text className="flex-1 font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>
                           {t.name}
                         </Text>
-                        {on ? <AppIcon name="check" size={18} color="#53E076" /> : null}
+                        {on ? <AppIcon name="check" size={18} color="#50D675" /> : null}
                       </TouchableOpacity>
                     );
                   })

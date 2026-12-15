@@ -49,13 +49,13 @@ export function TeamManageHeader({
       <View className="border-4 border-brand-primary-container bg-surface-lowest p-1" style={{ height: 84, width: 84, borderRadius: 8 }}>
         {uploadingShield ? (
           <View className="h-full w-full items-center justify-center rounded-md bg-surface-high">
-            <ActivityIndicator size="small" color="#53E076" />
+            <ActivityIndicator size="small" color="#50D675" />
           </View>
         ) : shieldUrl ? (
           <Image source={{ uri: shieldUrl }} style={{ width: '100%', height: '100%', borderRadius: 6 }} contentFit="cover" />
         ) : (
           <View className="h-full w-full items-center justify-center rounded-md bg-surface-high">
-            <AppIcon family="material-community" name="shield-outline" size={24} color="#BCCBB9" />
+            <AppIcon family="material-community" name="shield-outline" size={24} color="#A0AEA3" />
           </View>
         )}
       </View>
@@ -73,7 +73,7 @@ export function TeamManageHeader({
         activeOpacity={0.9}
         className={`absolute right-3 top-3 z-10 h-8 w-8 items-center justify-center rounded-md ${canEditTeam ? 'bg-surface-high' : 'bg-surface-high/50'}`}
       >
-        <AppIcon family="material-community" name="pencil-outline" size={16} color={canEditTeam ? '#BCCBB9' : '#7B7A79'} />
+        <AppIcon family="material-community" name="pencil-outline" size={16} color={canEditTeam ? '#A0AEA3' : '#7B7A79'} />
       </TouchableOpacity>
 
       <View className="flex-row items-center gap-4 pr-10">
@@ -117,10 +117,10 @@ export function TeamManageHeader({
         </Text>
         <View className="flex-row items-center gap-1">
           <TouchableOpacity onPress={onCopyInviteCode} activeOpacity={0.9} accessibilityLabel="Copiar código" className="h-9 w-9 items-center justify-center rounded-md bg-surface-variant">
-            <AppIcon family="material-icons" name="content-copy" size={16} color="#BCCBB9" />
+            <AppIcon family="material-icons" name="content-copy" size={16} color="#A0AEA3" />
           </TouchableOpacity>
           <TouchableOpacity onPress={onShareInvite} activeOpacity={0.9} accessibilityLabel="Compartir invitación" className="h-9 w-9 items-center justify-center rounded-md bg-surface-variant">
-            <AppIcon family="material-community" name="share-variant" size={16} color="#BCCBB9" />
+            <AppIcon family="material-community" name="share-variant" size={16} color="#A0AEA3" />
           </TouchableOpacity>
         </View>
       </View>

@@ -48,7 +48,7 @@ function TeamPicker({
               family="material-community"
               name={selected ? 'radiobox-marked' : 'radiobox-blank'}
               size={20}
-              color={selected ? '#53E076' : '#869585'}
+              color={selected ? '#50D675' : '#869585'}
             />
             <Text className="font-uiBold flex-1 text-sm text-neutral-on-surface" numberOfLines={1}>
               {team.name}

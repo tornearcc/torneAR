@@ -387,7 +387,7 @@ export default function RankingScreen() {
               className={`h-[48px] w-[48px] items-center justify-center rounded-xl border ${hasActiveFilters ? 'border-brand-primary/30 bg-brand-primary/10' : 'border-transparent bg-surface-low'
                 }`}
             >
-              <AppIcon family="material-community" name="tune" size={20} color={hasActiveFilters ? '#53E076' : '#BCCBB9'} />
+              <AppIcon family="material-community" name="tune" size={20} color={hasActiveFilters ? '#50D675' : '#A0AEA3'} />
             </TouchableOpacity>
 
           </View>

@@ -43,7 +43,7 @@ export function ScoreStepper({ value, onChange, label, min = 0, max = 99, size =
         className={`items-center justify-center rounded-xl bg-brand-primary/20 ${canInc ? '' : 'opacity-40'}`}
         style={{ width: btn, height: btn }}
       >
-        <AppIcon name="plus" size={20} color="#53E076" />
+        <AppIcon name="plus" size={20} color="#50D675" />
       </TouchableOpacity>
     </View>
   );

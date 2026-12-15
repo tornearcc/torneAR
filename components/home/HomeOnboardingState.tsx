@@ -55,7 +55,7 @@ export function HomeOnboardingState({
           className="mb-5 w-full rounded-2xl border border-brand-primary bg-brand-primary/10 p-4"
         >
           <View className="flex-row items-center gap-3">
-            <AppIcon family="material-community" name="check-decagram" size={26} color="#53E076" />
+            <AppIcon family="material-community" name="check-decagram" size={26} color="#50D675" />
             <View className="flex-1">
               <Text className="font-uiBold text-base text-brand-primary">
                 {pendingTransfers === 1 ? '¡Un equipo te aceptó!' : `${pendingTransfers} equipos te aceptaron`}
@@ -64,7 +64,7 @@ export function HomeOnboardingState({
                 Confirmá el traspaso para entrar al plantel.
               </Text>
             </View>
-            <AppIcon family="material-community" name="chevron-right" size={22} color="#53E076" />
+            <AppIcon family="material-community" name="chevron-right" size={22} color="#50D675" />
           </View>
         </TouchableOpacity>
       )}
@@ -97,7 +97,7 @@ export function HomeOnboardingState({
         onAction={(target) => (target === 'team_create' ? onCreateTeam() : onJoinTeam())}
       />
 
-      <LinkRow icon="account-search" color="#53E076" title="Equipos a los que les falta uno" detail="Postulate y jugá en tu zona" onPress={onGoToMarket} />
+      <LinkRow icon="account-search" color="#50D675" title="Equipos a los que les falta uno" detail="Postulate y jugá en tu zona" onPress={onGoToMarket} />
       <LinkRow icon="trophy" color="#FABD32" title="Mirá el ranking de tu zona" onPress={onGoToRanking} />
       {onGoToCensus && <CensusEntryCard onPress={onGoToCensus} className="mb-2.5 w-full" />}
     </ScrollView>

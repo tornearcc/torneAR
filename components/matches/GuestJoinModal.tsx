@@ -233,9 +233,9 @@ export function GuestJoinModal({ visible, onClose, onJoined, onTeamCode }: Props
               className="items-center justify-center rounded-xl bg-surface-high px-4 border border-neutral-outline/30"
             >
               {lookupLoading ? (
-                <ActivityIndicator size="small" color="#53E076" />
+                <ActivityIndicator size="small" color="#50D675" />
               ) : (
-                <AppIcon family="material-community" name="magnify" size={22} color="#53E076" />
+                <AppIcon family="material-community" name="magnify" size={22} color="#50D675" />
               )}
             </TouchableOpacity>
           </View>

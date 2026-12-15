@@ -126,7 +126,7 @@ export function ProfileInviteCard({
             family="material-community"
             name="account-multiple-plus-outline"
             size={22}
-            color="#53E076"
+            color="#50D675"
           />
         </View>
         <View className="flex-1">
@@ -168,7 +168,7 @@ export function ProfileInviteCard({
             family="material-community"
             name={copied ? 'check-circle' : 'content-copy'}
             size={16}
-            color="#53E076"
+            color="#50D675"
           />
           <Text className="font-uiBold text-xs text-brand-primary">
             {copied ? '¡Copiado!' : 'Copiar'}

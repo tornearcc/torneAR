@@ -66,7 +66,7 @@ export function ProfileBadgesSection({ badges }: ProfileBadgesSectionProps) {
                   family="material-community"
                   name={badge.iconUrl || 'medal-outline'}
                   size={28}
-                  color={isGoldBadge(badge.slug) ? GOLD : '#53E076'}
+                  color={isGoldBadge(badge.slug) ? GOLD : '#50D675'}
                 />
               </View>
               <Text

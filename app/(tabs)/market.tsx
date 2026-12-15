@@ -514,7 +514,7 @@ export default function MarketScreen() {
             accessibilityLabel="Mis postulaciones"
             className="h-[44px] w-[44px] items-center justify-center rounded-xl border border-transparent bg-surface-low"
           >
-            <AppIcon family="material-community" name="send-check-outline" size={20} color="#BCCBB9" />
+            <AppIcon family="material-community" name="send-check-outline" size={20} color="#A0AEA3" />
           </TouchableOpacity>
           {/* Botón Filtro Cuadrado */}
           <TouchableOpacity
@@ -524,7 +524,7 @@ export default function MarketScreen() {
             className={`h-[44px] w-[44px] items-center justify-center rounded-xl border ${hasActiveFilters ? 'border-brand-primary/30 bg-brand-primary/10' : 'border-transparent bg-surface-low'
               }`}
           >
-            <AppIcon family="material-community" name="tune" size={20} color={hasActiveFilters ? '#53E076' : '#BCCBB9'} />
+            <AppIcon family="material-community" name="tune" size={20} color={hasActiveFilters ? '#50D675' : '#A0AEA3'} />
           </TouchableOpacity>
         </View>
       </View>

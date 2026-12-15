@@ -24,7 +24,7 @@ export function Skeleton({ className = '', style }: SkeletonProps) {
   return (
     <Animated.View
       className={className}
-      style={[{ backgroundColor: '#2A2A2A' }, style, animatedStyle]}
+      style={[{ backgroundColor: '#282828' }, style, animatedStyle]}
     />
   );
 }

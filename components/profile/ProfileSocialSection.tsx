@@ -109,9 +109,9 @@ export function ProfileSocialSection({ onError }: ProfileSocialSectionProps) {
                   aire por lado. */}
               <View className="h-8 w-8 items-center justify-center">
                 {opening === network.key ? (
-                  <ActivityIndicator size="small" color="#53E076" />
+                  <ActivityIndicator size="small" color="#50D675" />
                 ) : (
-                  <AppIcon family="ionicons" name={network.icon} size={18} color="#53E076" />
+                  <AppIcon family="ionicons" name={network.icon} size={18} color="#50D675" />
                 )}
               </View>
               <Text className="font-uiBold text-xs text-neutral-on-surface" numberOfLines={1}>

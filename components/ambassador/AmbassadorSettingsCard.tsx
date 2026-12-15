@@ -46,8 +46,8 @@ export function AmbassadorSettingsCard({
         <Switch
           value={rankingDraft}
           onValueChange={setRankingDraft}
-          trackColor={{ false: '#3D4A3D', true: '#1DB954' }}
-          thumbColor="#E5E2E1"
+          trackColor={{ false: '#303030', true: '#1DB954' }}
+          thumbColor="#F2F2F2"
           accessibilityLabel="Quiero aparecer en el ranking de la web"
         />
       </View>
@@ -83,7 +83,7 @@ export function AmbassadorSettingsCard({
           canSaveProfile ? '' : 'opacity-40'
         }`}
       >
-        {saving && <ActivityIndicator size="small" color="#53E076" />}
+        {saving && <ActivityIndicator size="small" color="#50D675" />}
         <Text className="font-uiBold text-xs text-brand-primary">Guardar cambios</Text>
       </TouchableOpacity>
 
@@ -113,7 +113,7 @@ export function AmbassadorSettingsCard({
               canSaveAlias ? '' : 'opacity-40'
             }`}
           >
-            {saving && <ActivityIndicator size="small" color="#53E076" />}
+            {saving && <ActivityIndicator size="small" color="#50D675" />}
             <Text className="font-uiBold text-xs text-brand-primary">Guardar alias</Text>
           </TouchableOpacity>
         </>

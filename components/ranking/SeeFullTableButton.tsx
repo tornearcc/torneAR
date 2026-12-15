@@ -19,7 +19,7 @@ export function SeeFullTableButton({ onPress, total }: Props) {
             <Text className="font-uiBold text-xs text-brand-primary">
                 Ver tabla completa{total !== undefined ? ` (${total})` : ''}
             </Text>
-            <AppIcon family="material-community" name="chevron-right" size={16} color="#53E076" />
+            <AppIcon family="material-community" name="chevron-right" size={16} color="#50D675" />
         </TouchableOpacity>
     );
 }

@@ -13,7 +13,7 @@ type AppIconProps = {
   color?: ColorValue;
 };
 
-export function AppIcon({ family = 'material-community', name, size = 22, color = '#E5E2E1' }: AppIconProps) {
+export function AppIcon({ family = 'material-community', name, size = 22, color = '#F2F2F2' }: AppIconProps) {
   if (family === 'material-community') {
     return <MaterialCommunityIcons name={name as never} size={size} color={color} />;
   }

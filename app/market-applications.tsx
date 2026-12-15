@@ -168,7 +168,7 @@ export default function MarketApplicationsScreen() {
                       family="material-community"
                       name={postType === 'TEAM' ? 'account' : 'shield-account'}
                       size={20}
-                      color="#53E076"
+                      color="#50D675"
                     />
                   </View>
                 )}

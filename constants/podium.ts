@@ -21,7 +21,7 @@ export const GOLD = '#FABD32';
 /** Bordes y fondos que acompañan al oro sin competirle. Igual que `brand-gold-dim`. */
 export const GOLD_DIM = '#C9962A';
 
-export const SILVER = '#BCCBB9';
+export const SILVER = '#A0AEA3';
 export const BRONZE = '#CD7F32';
 
 /**

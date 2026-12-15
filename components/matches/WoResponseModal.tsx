@@ -101,7 +101,7 @@ export function WoResponseModal({ visible, onClose, claimingTeamName, onSubmit }
             activeOpacity={0.8}
             className="flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-surface-high py-2.5"
           >
-            <AppIcon family="material-community" name="image-outline" size={18} color="#BCCBB9" />
+            <AppIcon family="material-community" name="image-outline" size={18} color="#A0AEA3" />
             <Text className="font-uiBold text-sm text-neutral-on-surface">Galería</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -109,7 +109,7 @@ export function WoResponseModal({ visible, onClose, claimingTeamName, onSubmit }
             activeOpacity={0.8}
             className="flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-surface-high py-2.5"
           >
-            <AppIcon family="material-community" name="camera-outline" size={18} color="#BCCBB9" />
+            <AppIcon family="material-community" name="camera-outline" size={18} color="#A0AEA3" />
             <Text className="font-uiBold text-sm text-neutral-on-surface">Cámara</Text>
           </TouchableOpacity>
         </View>

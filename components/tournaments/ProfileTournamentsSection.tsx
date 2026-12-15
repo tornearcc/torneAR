@@ -54,7 +54,7 @@ export function ProfileTournamentsSection({ profileId, className = 'mt-6' }: { p
             <AppIcon family="material-icons" name="chevron-right" size={20} color="#869585" />
           </View>
           <View className="flex-row flex-wrap gap-x-4 gap-y-1">
-            <Stat icon="soccer" color="#53E076" value={r.goals} label={r.goals === 1 ? 'gol' : 'goles'} />
+            <Stat icon="soccer" color="#50D675" value={r.goals} label={r.goals === 1 ? 'gol' : 'goles'} />
             <Stat icon="star-circle" color="#8CCDFF" value={r.mvps} label={r.mvps === 1 ? 'vez figura' : 'veces figura'} />
             {r.yellows > 0 ? <Stat icon="card" color="#FABD32" value={r.yellows} label={r.yellows === 1 ? 'amarilla' : 'amarillas'} /> : null}
             {r.reds > 0 ? <Stat icon="card" color="#FF5449" value={r.reds} label={r.reds === 1 ? 'roja' : 'rojas'} /> : null}

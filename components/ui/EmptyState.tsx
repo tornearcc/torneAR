@@ -23,8 +23,8 @@ type EmptyStateProps = {
  * siguiente paso — y lo unifica para que ninguna seccion quede en blanco sin
  * decirle al usuario por que esta vacia ni que hacer al respecto.
  *
- * Contraste: titulo en `neutral-on-surface` (#E5E2E1) y cuerpo en
- * `neutral-on-surface-variant` (#BCCBB9), ambos sobre fondos oscuros de la
+ * Contraste: titulo en `neutral-on-surface` (#F2F2F2) y cuerpo en
+ * `neutral-on-surface-variant` (#A0AEA3), ambos sobre fondos oscuros de la
  * paleta — muy por encima del minimo AA.
  */
 export function EmptyState({

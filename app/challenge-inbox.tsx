@@ -188,7 +188,7 @@ export default function ChallengesInboxScreen() {
                 </View>
 
                 {loading ? (
-                    <ActivityIndicator color="#53E076" className="mt-10" />
+                    <ActivityIndicator color="#50D675" className="mt-10" />
                 ) : filteredChallenges.length === 0 ? (
                     <View className="flex-1 items-center justify-center px-8 py-16">
                         <AppIcon family="material-community" name="sword-cross" size={64} color="#869585" />
@@ -247,7 +247,7 @@ export default function ChallengesInboxScreen() {
                                 {/* Antes había que salir a buscar al rival para saber quién te desafiaba (pedido de Agustín, 27/11). */}
                                 <TouchableOpacity onPress={() => openOpponentTeam(c.opponentTeamId)} className="flex-row items-center gap-1 py-1 pl-3" hitSlop={8}>
                                     <Text className="font-uiBold text-[11px] text-brand-primary">Ver equipo</Text>
-                                    <AppIcon family="material-community" name="chevron-right" size={14} color="#53E076" />
+                                    <AppIcon family="material-community" name="chevron-right" size={14} color="#50D675" />
                                 </TouchableOpacity>
                             </View>
 
@@ -257,7 +257,7 @@ export default function ChallengesInboxScreen() {
                                     <View className="flex-row gap-2">
                                         {actionLoading === c.challengeId ? (
                                             <View className="flex-1 items-center py-2.5">
-                                                <ActivityIndicator color="#53E076" size="small" />
+                                                <ActivityIndicator color="#50D675" size="small" />
                                             </View>
                                         ) : (
                                             <>

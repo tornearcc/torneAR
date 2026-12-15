@@ -29,7 +29,7 @@ export function ProfileFeedbackCard({ profileId }: ProfileFeedbackCardProps) {
         className="mt-6 flex-row items-center gap-3 rounded-2xl border border-brand-primary/40 bg-surface-container p-4"
       >
         <View className="h-11 w-11 items-center justify-center rounded-xl bg-brand-primary/15">
-          <AppIcon family="material-community" name="message-alert-outline" size={22} color="#53E076" />
+          <AppIcon family="material-community" name="message-alert-outline" size={22} color="#50D675" />
         </View>
         <View className="flex-1">
           <Text className="font-uiBold text-sm text-neutral-on-surface" numberOfLines={2}>

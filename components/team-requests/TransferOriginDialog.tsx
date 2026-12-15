@@ -163,7 +163,7 @@ export function TransferOriginDialog({
                 activeOpacity={0.8}
                 className="mt-4 flex-row items-center justify-center gap-2 rounded-xl bg-surface-high py-3"
               >
-                {submitting ? <ActivityIndicator size="small" color="#BCCBB9" /> : null}
+                {submitting ? <ActivityIndicator size="small" color="#A0AEA3" /> : null}
                 <Text className="font-display text-xs uppercase tracking-wider text-neutral-on-surface-variant">
                   {submitting ? 'Confirmando…' : 'Cancelar'}
                 </Text>

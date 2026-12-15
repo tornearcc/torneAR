@@ -139,7 +139,7 @@ export default function OrganizerPanelScreen() {
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            tintColor="#53E076"
+            tintColor="#50D675"
             onRefresh={async () => {
               setRefreshing(true);
               await load(divisionId);

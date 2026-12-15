@@ -88,20 +88,20 @@ export default function CensoScreen() {
               setRefreshing(true);
               void loadCensus();
             }}
-            tintColor="#53E076"
-            colors={['#53E076']}
+            tintColor="#50D675"
+            colors={['#50D675']}
           />
         }
         ListHeaderComponent={
           <View className="pt-4 pb-3">
             {data && data.totalFans > 0 && (
               <View className="flex-row items-center rounded-2xl bg-surface-container px-4 py-3">
-                <View className="h-8 w-8 items-center justify-center rounded-xl bg-[#53E076]/10">
+                <View className="h-8 w-8 items-center justify-center rounded-xl bg-[#50D675]/10">
                   <AppIcon
                     family="material-community"
                     name="account-group"
                     size={18}
-                    color="#53E076"
+                    color="#50D675"
                   />
                 </View>
 

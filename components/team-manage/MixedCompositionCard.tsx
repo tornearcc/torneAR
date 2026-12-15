@@ -36,7 +36,7 @@ export function MixedCompositionCard({ status }: Props) {
   });
 
   const blocking = !status.ok && status.enforced;
-  const color = status.ok ? '#53E076' : blocking ? '#FFB4AB' : '#FABD32';
+  const color = status.ok ? '#50D675' : blocking ? '#FFB4AB' : '#FABD32';
 
   return (
     <View

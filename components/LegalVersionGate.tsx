@@ -55,7 +55,7 @@ export function LegalVersionGate({ visible }: Props) {
         <View className="w-full max-w-sm rounded-3xl bg-surface-container p-6">
           <View className="items-center">
             <View className="h-16 w-16 items-center justify-center rounded-full bg-brand-primary/15">
-              <AppIcon family="material-community" name="file-document-outline" size={32} color="#53E076" />
+              <AppIcon family="material-community" name="file-document-outline" size={32} color="#50D675" />
             </View>
 
             <Text className="font-displayBlack mt-4 text-center text-2xl text-neutral-on-surface">

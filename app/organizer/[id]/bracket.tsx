@@ -208,7 +208,7 @@ export default function OrganizerBracketScreen() {
             ) : (
               <>
                 <View className="flex-row items-start gap-2 rounded-2xl border border-brand-primary/40 bg-brand-primary/10 p-3">
-                  <AppIcon name="auto-fix" size={18} color="#53E076" />
+                  <AppIcon name="auto-fix" size={18} color="#50D675" />
                   <Text className="flex-1 font-ui text-[13px] text-neutral-on-surface">
                     {league
                       ? 'Armamos la llave con la tabla: el 1.º de cada zona cruza con el 2.º de otra. Si las zonas no terminaron, es provisoria.'
@@ -279,7 +279,7 @@ function SlotRow({ slot, selected, onPress, divider }: { slot: BracketProposalSl
       <Text className={`flex-1 text-[14px] ${slot ? 'font-uiBold text-neutral-on-surface' : 'font-ui italic text-neutral-outline'}`} numberOfLines={1}>
         {slot?.team_name ?? 'Pasa directo'}
       </Text>
-      {selected ? <AppIcon name="swap-vertical" size={18} color="#53E076" /> : null}
+      {selected ? <AppIcon name="swap-vertical" size={18} color="#50D675" /> : null}
     </TouchableOpacity>
   );
 }

@@ -135,7 +135,7 @@ export function TeamsTab({ tournamentId, tournamentName, joinCode, division, ent
                   accessibilityLabel={`Rechazar a ${e.team_name}`}
                   className="h-11 w-11 items-center justify-center rounded-xl border border-neutral-outline/40"
                 >
-                  <AppIcon name="close" size={20} color="#BCCBB9" />
+                  <AppIcon name="close" size={20} color="#A0AEA3" />
                 </TouchableOpacity>
               </View>
             ))}

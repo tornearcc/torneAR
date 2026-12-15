@@ -311,7 +311,7 @@ export default function NotificationsScreen() {
             className={`rounded-md px-3 py-1.5 ${unreadCount > 0 ? 'bg-surface-low' : 'bg-surface-low/40'}`}
           >
             {markingAllRead ? (
-              <ActivityIndicator size="small" color="#BCCBB9" />
+              <ActivityIndicator size="small" color="#A0AEA3" />
             ) : (
               <Text className={`font-display text-[10px] uppercase tracking-wide ${unreadCount > 0 ? 'text-neutral-on-surface-variant' : 'text-neutral-on-surface-variant/50'}`}>
                 Marcar leidas

@@ -107,13 +107,13 @@ export function CourtRequestForm(props: Props) {
             className="flex-row items-center gap-3 rounded-xl bg-surface-low p-3"
           >
             {props.gpsLoading ? (
-              <ActivityIndicator size="small" color="#53E076" />
+              <ActivityIndicator size="small" color="#50D675" />
             ) : (
               <AppIcon
                 family="material-community"
                 name={props.gpsTaken ? 'check-circle' : 'crosshairs-gps'}
                 size={20}
-                color="#53E076"
+                color="#50D675"
               />
             )}
             <Text className="flex-1 font-ui text-sm text-neutral-on-surface">

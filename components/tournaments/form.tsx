@@ -109,8 +109,8 @@ export function ToggleRow({ label, value, onChange, hint }: { label: string; val
       <Switch
         value={value}
         onValueChange={onChange}
-        trackColor={{ false: '#3D4A3D', true: '#1DB954' }}
-        thumbColor="#E5E2E1"
+        trackColor={{ false: '#303030', true: '#1DB954' }}
+        thumbColor="#F2F2F2"
         accessibilityLabel={label}
       />
     </View>
@@ -138,7 +138,7 @@ export function PrimaryButton({
       : variant === 'danger'
         ? 'border border-danger-error/50 bg-danger-error/10'
         : 'border border-brand-primary/50';
-  const color = variant === 'solid' ? '#003914' : variant === 'danger' ? '#FFB4AB' : '#53E076';
+  const color = variant === 'solid' ? '#003914' : variant === 'danger' ? '#FFB4AB' : '#50D675';
   return (
     <TouchableOpacity
       onPress={onPress}

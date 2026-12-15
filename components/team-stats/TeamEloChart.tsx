@@ -8,13 +8,13 @@ const CHART_WIDTH = 300;
 const CHART_HEIGHT = 120;
 
 const TREND_COLOR: Record<EloTrend, string> = {
-  up: '#53E076', // brand-primary
+  up: '#50D675', // brand-primary
   down: '#FFB4AB', // danger-error
-  flat: '#BCCBB9', // neutral-on-surface-variant
+  flat: '#A0AEA3', // neutral-on-surface-variant
 };
 
 const TREND_BG: Record<EloTrend, string> = {
-  up: 'rgba(83,224,118,0.12)',
+  up: 'rgba(80,214,117,0.12)',
   down: 'rgba(255,180,171,0.12)',
   flat: 'rgba(188,203,185,0.12)',
 };
@@ -87,7 +87,7 @@ export function TeamEloChart({ history, currentElo }: TeamEloChartProps) {
               y1={referenceY}
               x2={CHART_WIDTH}
               y2={referenceY}
-              stroke="#353534"
+              stroke="#303030"
               strokeWidth={1}
               strokeDasharray="4,4"
             />
