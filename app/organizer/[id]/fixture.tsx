@@ -234,14 +234,14 @@ export default function OrganizerFixtureScreen() {
               <FieldButton label="Primer día" value={formatMatchDay(startDate.toISOString())} onPress={() => setPicker('start')} />
               <FieldButton label="Desde" value={formatMatchTime(startTime.toISOString())} onPress={() => setPicker('time')} />
             </View>
-            <View className="flex-row items-center gap-2 rounded-2xl bg-surface-container px-3 py-2">
+            <View className="flex-row items-center gap-2 rounded-lg bg-surface-container px-3 py-2">
               <View className="min-w-0 flex-1">
                 <Text className="font-ui text-[14px] text-neutral-on-surface">Duración del turno</Text>
                 <Text className="font-ui text-[12px] text-neutral-on-surface-variant">Entre un partido y el siguiente</Text>
               </View>
               <View className="flex-row items-center gap-2">
                 <StepButton icon="minus" label="Diez minutos menos" disabled={minutes <= 20} onPress={() => setMinutes((m) => Math.max(20, m - 10))} />
-                <Text className="w-[56px] text-center font-displayBlack text-[18px] text-neutral-on-surface">{minutes} min</Text>
+                <Text className="w-[56px] text-center font-uiBold text-base text-neutral-on-surface">{minutes} min</Text>
                 <StepButton icon="plus" label="Diez minutos más" disabled={minutes >= 240} onPress={() => setMinutes((m) => Math.min(240, m + 10))} />
               </View>
             </View>
@@ -259,7 +259,7 @@ export default function OrganizerFixtureScreen() {
                         onPress={() => setVenueIds(on ? selectedVenues.filter((x) => x !== v.id) : [...selectedVenues, v.id])}
                         accessibilityRole="checkbox"
                         accessibilityState={{ checked: on }}
-                        className={`min-h-[48px] flex-row items-center gap-3 rounded-2xl border px-3 ${on ? 'border-brand-primary bg-brand-primary/10' : 'border-transparent bg-surface-container'}`}
+                        className={`min-h-[48px] flex-row items-center gap-3 rounded-lg border px-3 ${on ? 'border-brand-primary bg-brand-primary/10' : 'border-transparent bg-surface-container'}`}
                       >
                         <AppIcon name="map-marker-outline" size={18} color={on ? '#50D675' : '#869585'} />
                         <Text className="flex-1 font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>{v.name}</Text>
@@ -282,7 +282,7 @@ export default function OrganizerFixtureScreen() {
                     onPress={() => setSkipDates((s) => s.filter((x) => x.getTime() !== d.getTime()))}
                     accessibilityRole="button"
                     accessibilityLabel={`Quitar ${formatMatchDay(d.toISOString())}`}
-                    className="min-h-[36px] flex-row items-center gap-1 rounded-xl border border-brand-primary/40 px-3"
+                    className="min-h-[36px] flex-row items-center gap-1 rounded-lg border border-brand-primary/40 px-3"
                   >
                     <Text className="font-uiBold text-[12px] text-brand-primary">{formatMatchDay(d.toISOString())}</Text>
                     <AppIcon name="close" size={14} color="#50D675" />
@@ -290,7 +290,7 @@ export default function OrganizerFixtureScreen() {
                 ))}
               </View>
             </View>
-            <View className="flex-row items-center gap-2 rounded-2xl border border-brand-primary/30 bg-brand-primary/10 p-3">
+            <View className="flex-row items-center gap-2 rounded-lg border border-brand-primary/30 bg-brand-primary/10 p-3">
               <AppIcon name="check-circle-outline" size={18} color="#50D675" />
               <Text className="flex-1 font-ui text-[13px] text-neutral-on-surface">
                 {preview.teams < 2
@@ -321,7 +321,7 @@ export default function OrganizerFixtureScreen() {
             ) : (
               <Text className="font-ui text-[13px] text-neutral-on-surface-variant">Todavía no hay partidos. Generalos en «Automático» o sumá uno a mano.</Text>
             )}
-            {round ? <Text className="font-uiBold text-[12px] uppercase tracking-wider text-neutral-on-surface-variant">{round.name}</Text> : null}
+            {round ? <Text className="font-uiBold text-sm text-neutral-on-surface">{round.name}</Text> : null}
             <View className="gap-2">
               {round?.matches.map((m) => (
                 <TouchableOpacity
@@ -329,7 +329,7 @@ export default function OrganizerFixtureScreen() {
                   onPress={() => (isMatchClosed(m.status) ? undefined : openEdit(m))}
                   disabled={isMatchClosed(m.status)}
                   accessibilityRole="button"
-                  className="rounded-2xl bg-surface-container px-3 py-2.5"
+                  className="border-b border-surface-variant pb-3 pt-1"
                 >
                   <View className="mb-1 flex-row items-center gap-2">
                     <Text className="min-w-0 flex-1 font-ui text-[11px] text-neutral-on-surface-variant" numberOfLines={2}>
@@ -349,7 +349,7 @@ export default function OrganizerFixtureScreen() {
                     teamB={{ name: m.team_b_name, shieldUrl: m.team_b_shield }}
                     shieldSize={24}
                   >
-                    <Text className="text-center font-displayBlack text-[18px] text-brand-primary">{formatMatchTime(m.scheduled_at)}</Text>
+                    <Text className="text-center font-uiBold text-base text-brand-primary">{formatMatchTime(m.scheduled_at)}</Text>
                   </MatchTeamsRow>
                 </TouchableOpacity>
               ))}
@@ -450,7 +450,7 @@ function StepButton({ icon, label, disabled, onPress }: { icon: string; label: s
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
-      className={`h-10 w-10 items-center justify-center rounded-xl ${disabled ? 'bg-surface-high/40' : 'bg-brand-primary/20'}`}
+      className={`h-10 w-10 items-center justify-center rounded-lg ${disabled ? 'bg-surface-high/40' : 'bg-brand-primary/20'}`}
     >
       <AppIcon name={icon} size={18} color={disabled ? '#5E5A58' : '#50D675'} />
     </TouchableOpacity>
@@ -459,9 +459,9 @@ function StepButton({ icon, label, disabled, onPress }: { icon: string; label: s
 
 function FieldButton({ label, value, onPress }: { label: string; value: string; onPress: () => void }) {
   return (
-    <TouchableOpacity onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} className="min-h-[56px] flex-1 justify-center rounded-2xl bg-surface-container px-3">
+    <TouchableOpacity onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} className="min-h-[56px] flex-1 justify-center rounded-lg bg-surface-container px-3">
       <Text className="font-ui text-[11px] text-neutral-on-surface-variant">{label}</Text>
-      <Text className="font-displayBlack text-[18px] text-neutral-on-surface">{value}</Text>
+      <Text className="font-uiBold text-base text-neutral-on-surface">{value}</Text>
     </TouchableOpacity>
   );
 }

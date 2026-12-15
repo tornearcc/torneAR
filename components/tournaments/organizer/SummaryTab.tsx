@@ -24,9 +24,9 @@ function Alert({ icon, color, title, detail, onPress }: { icon: string; color: s
       onPress={onPress}
       activeOpacity={0.85}
       accessibilityRole="button"
-      className="min-h-[60px] flex-row items-center gap-3 rounded-2xl bg-surface-container p-3"
+      className="min-h-[60px] flex-row items-center gap-3 border-b border-surface-variant pb-3 pt-1"
     >
-      <View className="h-9 w-9 items-center justify-center rounded-xl bg-surface-high">
+      <View className="h-9 w-9 items-center justify-center rounded-lg bg-surface-high">
         <AppIcon name={icon} size={18} color={color} />
       </View>
       <View className="flex-1">
@@ -40,7 +40,7 @@ function Alert({ icon, color, title, detail, onPress }: { icon: string; color: s
 
 function MiniMatch({ m, onPress }: { m: DivisionFixtureRow; onPress: () => void }) {
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.85} accessibilityRole="button" className="rounded-2xl bg-surface-container px-3 py-2.5">
+    <TouchableOpacity onPress={onPress} activeOpacity={0.85} accessibilityRole="button" className="border-b border-surface-variant pb-3 pt-1">
       <Text className="mb-1.5 font-ui text-[11px] text-neutral-on-surface-variant" numberOfLines={2}>
         {[formatMatchDay(m.scheduled_at), m.venue_name].filter(Boolean).join(' · ')}
       </Text>
@@ -49,7 +49,7 @@ function MiniMatch({ m, onPress }: { m: DivisionFixtureRow; onPress: () => void 
         teamB={{ name: m.team_b_name, shieldUrl: m.team_b_shield }}
         shieldSize={26}
       >
-        <Text className="text-center font-displayBlack text-[20px] text-brand-primary">{formatMatchTime(m.scheduled_at)}</Text>
+        <Text className="text-center font-uiBold text-lg text-brand-primary">{formatMatchTime(m.scheduled_at)}</Text>
       </MatchTeamsRow>
     </TouchableOpacity>
   );
@@ -117,7 +117,7 @@ export function SummaryTab({ summary, minRoster, onOpenResults, onOpenTeams, onO
             />
           ) : null}
           {nothing ? (
-            <View className="flex-row items-center gap-2 rounded-2xl bg-brand-primary/10 p-3">
+            <View className="flex-row items-center gap-2 rounded-lg bg-brand-primary/10 p-3">
               <AppIcon name="check-circle-outline" size={18} color="#50D675" />
               <Text className="flex-1 font-ui text-[13px] text-neutral-on-surface">Todo al día. No hay nada pendiente.</Text>
             </View>

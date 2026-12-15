@@ -73,18 +73,18 @@ export function TeamsTab({ tournamentId, tournamentName, joinCode, division, ent
   return (
     <View className="gap-5">
       {joinCode ? (
-        <View className="flex-row flex-wrap items-center gap-3 rounded-2xl border border-brand-primary/30 bg-surface-container p-3">
+        <View className="flex-row flex-wrap items-center gap-3 rounded-lg border border-brand-primary/30 bg-surface-container p-3">
           <View className="min-w-[150px] flex-1">
             <Text className="font-ui text-[11px] uppercase tracking-wider text-neutral-on-surface-variant">Código del torneo</Text>
-            <Text className="font-displayBlack text-[28px] tracking-widest text-brand-primary" numberOfLines={1} adjustsFontSizeToFit selectable>{joinCode}</Text>
+            <Text className="font-uiBold text-2xl tracking-widest text-brand-primary" numberOfLines={1} adjustsFontSizeToFit selectable>{joinCode}</Text>
           </View>
           <TouchableOpacity
             onPress={share}
             accessibilityRole="button"
-            className="min-h-[44px] flex-row items-center gap-1.5 rounded-xl bg-brand-primary px-3"
+            className="min-h-[44px] flex-row items-center gap-1.5 rounded-lg bg-brand-primary px-3"
           >
             <AppIcon name="share-variant" size={16} color="#003914" />
-            <Text className="font-displayBlack text-[14px] uppercase text-[#003914]">Compartir</Text>
+            <Text className="font-uiBold text-sm text-[#003914]">Compartir</Text>
           </TouchableOpacity>
         </View>
       ) : null}
@@ -100,7 +100,7 @@ export function TeamsTab({ tournamentId, tournamentName, joinCode, division, ent
             disabled={creating || newTeam.trim().length < 2}
             accessibilityRole="button"
             accessibilityLabel="Agregar equipo"
-            className={`h-[48px] w-[48px] items-center justify-center rounded-xl bg-brand-primary ${newTeam.trim().length < 2 ? 'opacity-40' : ''}`}
+            className={`h-[48px] w-[48px] items-center justify-center rounded-lg bg-brand-primary ${newTeam.trim().length < 2 ? 'opacity-40' : ''}`}
           >
             <AppIcon name="plus" size={22} color="#003914" />
           </TouchableOpacity>
@@ -113,7 +113,7 @@ export function TeamsTab({ tournamentId, tournamentName, joinCode, division, ent
           <SectionLabel>{`Pedidos (${requests.length})`}</SectionLabel>
           <View className="gap-2">
             {requests.map((e) => (
-              <View key={e.entry_id} className="flex-row items-center gap-3 rounded-2xl bg-surface-container p-3">
+              <View key={e.entry_id} className="flex-row items-center gap-3 border-b border-surface-variant pb-3 pt-1">
                 <TeamShield shieldUrl={resolveShieldUrl(e.shield_url)} size={36} name={e.team_name} />
                 <View className="flex-1">
                   <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>{e.team_name}</Text>
@@ -124,7 +124,7 @@ export function TeamsTab({ tournamentId, tournamentName, joinCode, division, ent
                   onPress={() => void act(e.entry_id, () => respondTournamentEntry(e.entry_id, true))}
                   accessibilityRole="button"
                   accessibilityLabel={`Aceptar a ${e.team_name}`}
-                  className="h-11 w-11 items-center justify-center rounded-xl bg-brand-primary"
+                  className="h-11 w-11 items-center justify-center rounded-lg bg-brand-primary"
                 >
                   <AppIcon name="check" size={20} color="#003914" />
                 </TouchableOpacity>
@@ -133,7 +133,7 @@ export function TeamsTab({ tournamentId, tournamentName, joinCode, division, ent
                   onPress={() => void act(e.entry_id, () => respondTournamentEntry(e.entry_id, false))}
                   accessibilityRole="button"
                   accessibilityLabel={`Rechazar a ${e.team_name}`}
-                  className="h-11 w-11 items-center justify-center rounded-xl border border-neutral-outline/40"
+                  className="h-11 w-11 items-center justify-center rounded-lg border border-neutral-outline/40"
                 >
                   <AppIcon name="close" size={20} color="#A0AEA3" />
                 </TouchableOpacity>
@@ -155,9 +155,9 @@ export function TeamsTab({ tournamentId, tournamentName, joinCode, division, ent
         {accepted.length === 0 ? (
           <Text className="font-ui text-[13px] text-neutral-on-surface-variant">Todavía no hay equipos. Sumalos sin cuenta, invitalos o compartí el código.</Text>
         ) : (
-          <View className="overflow-hidden rounded-2xl bg-surface-container">
+          <View>
             {accepted.map((e, i) => (
-              <View key={e.entry_id} className={`min-h-[60px] flex-row flex-wrap items-center gap-2 px-3 py-2 ${i > 0 ? 'border-t border-neutral-outline/10' : ''}`}>
+              <View key={e.entry_id} className={`min-h-[60px] flex-row flex-wrap items-center gap-2 py-2 ${i > 0 ? 'border-t border-surface-variant' : ''}`}>
                 <TouchableOpacity onPress={() => onOpenEntry(e)} accessibilityRole="button" className="min-w-[170px] flex-1 flex-row items-center gap-3">
                   <TeamShield shieldUrl={resolveShieldUrl(e.shield_url)} size={34} name={e.team_name} />
                   <View className="flex-1">
@@ -176,7 +176,7 @@ export function TeamsTab({ tournamentId, tournamentName, joinCode, division, ent
                     onPress={() => void act(e.entry_id, () => setEntryGroup(e.entry_id, nextGroup(e.group_label)))}
                     accessibilityRole="button"
                     accessibilityLabel={`Zona ${e.group_label ?? groups[0]}. Tocar para pasar a la zona ${nextGroup(e.group_label)}`}
-                    className="min-h-[40px] flex-row items-center gap-1 rounded-xl border border-neutral-outline/30 px-2.5"
+                    className="min-h-[40px] flex-row items-center gap-1 rounded-lg border border-neutral-outline/30 px-2.5"
                   >
                     <Text className="font-uiBold text-[12px] text-neutral-on-surface">Zona {e.group_label ?? groups[0]}</Text>
                     <AppIcon name="swap-horizontal" size={14} color="#869585" />
@@ -251,7 +251,7 @@ function InviteSheet({
             <View className="flex-1">
               <TextField value={query} onChangeText={setQuery} placeholder="Nombre del equipo" returnKeyType="search" onSubmitEditing={() => void search()} autoFocus />
             </View>
-            <TouchableOpacity onPress={() => void search()} accessibilityRole="button" accessibilityLabel="Buscar" className="h-[48px] w-[48px] items-center justify-center rounded-xl bg-brand-primary">
+            <TouchableOpacity onPress={() => void search()} accessibilityRole="button" accessibilityLabel="Buscar" className="h-[48px] w-[48px] items-center justify-center rounded-lg bg-brand-primary">
               <AppIcon name="magnify" size={22} color="#003914" />
             </TouchableOpacity>
           </View>
@@ -265,7 +265,7 @@ function InviteSheet({
             {rows.map((t) => {
               const done = alreadyIn.includes(t.team_id) || sent.includes(t.team_id);
               return (
-                <View key={t.team_id} className="flex-row items-center gap-3 rounded-2xl bg-surface-container p-3">
+                <View key={t.team_id} className="flex-row items-center gap-3 border-b border-surface-variant pb-3 pt-1">
                   <TeamShield shieldUrl={resolveShieldUrl(t.shield_url)} size={36} name={t.team_name} />
                   <View className="flex-1">
                     <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>{t.team_name}</Text>
@@ -277,7 +277,7 @@ function InviteSheet({
                       if (await onInvite(t)) setSent((s) => [...s, t.team_id]);
                     }}
                     accessibilityRole="button"
-                    className={`min-h-[40px] justify-center rounded-xl px-3 ${done ? 'bg-surface-high' : 'bg-brand-primary'}`}
+                    className={`min-h-[40px] justify-center rounded-lg px-3 ${done ? 'bg-surface-high' : 'bg-brand-primary'}`}
                   >
                     <Text className={`font-uiBold text-[13px] ${done ? 'text-neutral-on-surface-variant' : 'text-[#003914]'}`}>{done ? 'Invitado' : 'Invitar'}</Text>
                   </TouchableOpacity>

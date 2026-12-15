@@ -262,14 +262,14 @@ function ResultsList({
       onPress={() => (validate ? onValidate(m.match_id) : onPress(m.match_id))}
       accessibilityRole="button"
       activeOpacity={0.85}
-      className="min-h-[56px] justify-center rounded-2xl bg-surface-container px-3 py-2"
+      className="min-h-[56px] justify-center border-b border-surface-variant pb-3 pt-1"
     >
       <MatchTeamsRow
         teamA={{ name: m.team_a_name, shieldUrl: m.team_a_shield }}
         teamB={{ name: m.team_b_name, shieldUrl: m.team_b_shield }}
         shieldSize={26}
       >
-        <Text className={`text-center font-displayBlack text-[18px] ${validate ? 'text-info-secondary' : 'text-neutral-on-surface'}`}>
+        <Text className={`text-center font-uiBold text-base ${validate ? 'text-info-secondary' : 'text-neutral-on-surface'}`}>
           {isMatchClosed(m.status) ? formatScore(m) : validate ? 'Validar' : 'Cargar'}
         </Text>
         <Text className="text-center font-ui text-[10px] text-neutral-on-surface-variant">{formatMatchDay(m.scheduled_at)}</Text>
