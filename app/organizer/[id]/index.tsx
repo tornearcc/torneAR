@@ -205,7 +205,7 @@ export default function OrganizerPanelScreen() {
             entries={entries}
             onChanged={() => void load(divisionId)}
             onOpenEntry={(e) =>
-              router.push({ pathname: `/organizer/${t.id}/entry/${e.entry_id}` as never, params: { teamName: e.team_name, minRoster: String(division.min_roster ?? ''), divisionId: division.id } })
+              router.push({ pathname: `/organizer/${t.id}/entry/${e.entry_id}` as never, params: { teamName: e.team_name, divisionId: division.id } })
             }
             showError={showError}
           />

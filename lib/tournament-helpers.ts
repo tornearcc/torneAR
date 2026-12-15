@@ -232,6 +232,7 @@ export const TOURNAMENT_ERROR_MESSAGES: Record<string, string> = {
   INVALID_SHIELD: 'Elegí un escudo de TorneAR o subí una foto.',
   INVALID_NAME: 'El nombre tiene que tener entre 2 y 40 letras.',
   INVALID_DOCUMENT: 'El DNI tiene que tener entre 6 y 9 números.',
+  DOCUMENT_MAYBE_MINOR: 'Ese DNI puede ser de un menor de 18: no se carga. Dejalo vacío.',
   DOCUMENTS_DISABLED: 'Este torneo no usa DNI.',
   INVALID_CLAIM_CODE: 'No encontramos un equipo con ese código. Revisalo con el organizador.',
   ALREADY_LINKED: 'Ese jugador ya está unido a una cuenta.',
@@ -295,7 +296,11 @@ export const TOURNAMENT_ERROR_MESSAGES: Record<string, string> = {
   OWN_TEAM_MATCH: 'No podés cargar resultados de un partido de tu propio equipo.',
   PENALTIES_REQUIRED: 'En la llave un empate se define por penales: cargá los penales de cada equipo (no pueden empatar).',
   PLATA_REQUIRED: 'Elegí los equipos de la Copa de Plata.',
-  PLAYER_HAS_EVENTS: 'Ese jugador ya tiene goles o tarjetas cargados: no se puede quitar.',
+  PLAYER_NAME_LOCKED: 'Ese jugador ya tiene cuenta o partidos: su nombre no se cambia. Si es otra persona, agregala aparte.',
+  ROSTER_CLOSED: 'El plantel está cerrado. Si necesitás un cambio, hablá con el organizador.',
+  ROSTER_FULL: 'El plantel ya llegó al máximo de jugadores. Dá de baja a uno para sumar a otro.',
+  NOT_TEAM_MEMBER: 'Esa persona ya no está en tu equipo.',
+  ALREADY_IN_ROSTER: 'Ese jugador ya está en el plantel.',
   PLAYER_NOT_IN_MATCH: 'Uno de los jugadores no es de los equipos del partido.',
   QUALIFY_NOT_SET: 'Definí cuántos equipos clasifican por zona antes de armar la llave.',
   SAME_TEAM: 'Un equipo no puede jugar contra sí mismo.',
@@ -344,6 +349,17 @@ export function parseDocument(value: string): string | null {
   if (value.trim() === '') return '';
   const digits = value.replace(/\D/g, '');
   return digits.length >= 6 && digits.length <= 9 ? digits : null;
+}
+
+/**
+ * Código de error del DNI, o null si está bien o vacío. De 48,5 a 89,9 millones
+ * puede ser un menor (D-86). Mismo criterio que `set_tournament_player_document`.
+ */
+export function documentErrorCode(value: string): 'INVALID_DOCUMENT' | 'DOCUMENT_MAYBE_MINOR' | null {
+  const digits = parseDocument(value);
+  if (digits === null) return 'INVALID_DOCUMENT';
+  const n = Number(digits);
+  return n >= 48_500_000 && n <= 89_999_999 ? 'DOCUMENT_MAYBE_MINOR' : null;
 }
 
 export function formatMatchTime(iso: string | null): string {

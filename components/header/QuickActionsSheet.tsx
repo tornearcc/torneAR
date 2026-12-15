@@ -54,7 +54,7 @@ export function QuickActionsSheet({ visible, onClose }: Props) {
   };
 
   return (
-    <SafeAreaBottomSheet visible={visible} onClose={onClose} surfaceClassName="bg-surface-container">
+    <SafeAreaBottomSheet visible={visible} onClose={onClose} dismissOnBackdropPress surfaceClassName="bg-surface-container">
       <View className="px-5 pb-2 pt-3">
         <View className="mb-3 h-1 w-10 self-center rounded-full bg-surface-variant" />
         <Text className="mb-1 font-displayBlack text-xl uppercase text-neutral-on-surface">¿Qué hacemos hoy?</Text>

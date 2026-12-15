@@ -1,4 +1,7 @@
 /**
+ * 15/12/2026: el plantel y el DNI también los puede cargar el capitán, que no
+ * ve el número después (§3 y §8; D-88, migración 20261215190000).
+ *
  * 12/12/2026: se suma el DNI que un organizador puede cargar en el plantel de un
  * torneo (§3, §4 y §8). Lo respalda la migración 20261212126000 de la app: tabla
  * aparte, solo staff, y se borra con el jugador o con la cuenta.
@@ -54,7 +57,7 @@ import type { LegalSection } from './termsContent';
  * Se muestra bajo el título Y actúa como identificador de versión del
  * documento. Cambiarlo al publicar una versión nueva.
  */
-export const PRIVACY_LAST_UPDATED = '12 de Diciembre, 2026';
+export const PRIVACY_LAST_UPDATED = '15 de Diciembre, 2026';
 
 export const PRIVACY_INTRO =
   'En torneAR valoramos y respetamos la privacidad de nuestros usuarios. Esta política describe qué datos recopilamos, para qué los usamos, con quién se comparten y durante cuánto tiempo los conservamos.';
@@ -80,7 +83,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       'Datos opcionales y de uso: Fotografía de perfil (avatar), escudos de equipos, y el contenido que generes (mensajes en chats, reportes).',
       'Datos deportivos e historial: Resultados de partidos, cantidad de goles, reconocimientos (MVP), presencias, historial de equipos y estadísticas de juego.',
       'Datos técnicos: Identificadores internos (UUID) y tokens de notificaciones push (Expo Push Tokens) para enviarte alertas de partidos.',
-      'Datos de torneos: Si un organizador te anota en el plantel de un torneo, puede cargar tu nombre y tu número de camiseta, aunque no tengas cuenta en TorneAR. También puede cargar tu DNI, que es opcional y se usa únicamente para controlar tu identidad con la planilla del partido. Tu DNI lo ven solo el organizador del torneo, las personas que lo ayudan a administrarlo o arbitrarlo y, si hace falta para dar soporte, el equipo de TorneAR. Nunca se muestra en las páginas públicas ni a otros jugadores. El organizador tiene que contar con tu conformidad para cargarlo.',
+      'Datos de torneos: Si el organizador de un torneo o el capitán de tu equipo te anotan en el plantel, pueden cargar tu nombre y tu número de camiseta, aunque no tengas cuenta en TorneAR. También pueden cargar tu DNI, que es opcional y se usa únicamente para controlar tu identidad con la planilla del partido. El capitán no ve el número una vez cargado. Tu DNI lo ven solo el organizador del torneo, las personas que lo ayudan a administrarlo o arbitrarlo y, si hace falta para dar soporte, el equipo de TorneAR. Nunca se muestra en las páginas públicas ni a otros jugadores. Quien lo carga tiene que contar con tu conformidad.',
       'Aclaración importante: TorneAR no solicita ni recopila datos relativos a tu salud, aptitud física o historial médico. Las contraseñas son gestionadas de forma cifrada por nuestro proveedor de autenticación y nunca tenemos acceso a ellas en texto plano.',
     ],
   },
@@ -127,7 +130,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       'Podés solicitar la eliminación de tu cuenta en cualquier momento. Al hacerlo, aplicamos un procedimiento de anonimización irreversible (borrado lógico):',
       'Tus datos personales directos (nombre, username, fecha de nacimiento, género, pie hábil, token de dispositivo) son sobrescritos y eliminados. Tu avatar es borrado de nuestros servidores y el acceso a la cuenta queda bloqueado permanentemente.',
       'Datos que se conservan: Para mantener la integridad de los torneos, el sistema de estadísticas y no afectar a otros jugadores, conservaremos de forma anónima tu historial deportivo (resultados de partidos jugados, goles, MVPs, tu posición preferida en la cancha), los reportes de sistema y los mensajes de chat enviados previamente (los cuales aparecerán a nombre de "Usuario eliminado").',
-      'DNI cargado para un torneo: Se elimina cuando el organizador lo borra o te quita del plantel, y también cuando eliminás tu cuenta, si estaba vinculada a ese plantel. Si no tenés cuenta, podés pedirnos que lo eliminemos escribiendo a tornearcc@gmail.com.',
+      'DNI cargado para un torneo: Se elimina cuando el organizador lo borra, cuando el organizador o el capitán te quitan o te dan de baja del plantel, y también cuando eliminás tu cuenta, si estaba vinculada a ese plantel. Si no tenés cuenta, podés pedirnos que lo eliminemos escribiendo a tornearcc@gmail.com.',
     ],
   },
   {

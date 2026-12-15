@@ -89,7 +89,7 @@ select is((select count(*)::int from tournament_players where entry_id = (select
 insert into team_members (team_id, profile_id, role) values
   ('0c000000-0000-0000-0000-0000000000a0', '0b000000-0000-0000-0000-000000000010', 'JUGADOR');
 select is((select count(*)::int from tournament_players where entry_id = (select id from t_ids where k = 'e')),
-  6, 'Q-3 un integrante nuevo se suma solo al plantel');
+  5, 'Q-3 un integrante nuevo no se suma solo al plantel (D-88)');
 
 -- ── Q-4 invitación ─────────────────────────────────────────────────────────
 select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000010');

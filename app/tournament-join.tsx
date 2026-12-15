@@ -108,7 +108,7 @@ export default function TournamentJoinScreen() {
     if (r.error !== null) return showError(r.error);
     await loadSide();
     if (accept) {
-      showAlert('¡Adentro!', `${invite.team_name} ya juega ${invite.tournament_name}. El plantel se copió de tu equipo.`, () =>
+      showAlert('¡Adentro!', `${invite.team_name} ya juega ${invite.tournament_name}. Revisá el plantel del torneo: elegís quiénes juegan.`, () =>
         router.replace(`/tournament/${invite.tournament_id}` as never)
       );
     }
@@ -239,7 +239,7 @@ export default function TournamentJoinScreen() {
 
             <PrimaryButton label="Pedir lugar" loading={sending} disabled={!teamId} onPress={() => void send()} />
             <Text className="font-ui text-[12px] text-neutral-on-surface-variant">
-              El organizador acepta el pedido. Cuando entre, el plantel se copia de tu equipo y después lo podés ajustar.
+              El organizador acepta el pedido. Cuando entre, vos elegís quiénes de tu equipo juegan el torneo.
             </Text>
           </>
         ) : null}
