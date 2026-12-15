@@ -31,7 +31,7 @@ export function ProfileTournamentsSection({ profileId, className = 'mt-6' }: { p
   if (!canSee || rows.length === 0) return null;
 
   return (
-    <View className={`${className} gap-2`}>
+    <View className={className}>
       <Text className="font-displayBlack text-lg uppercase text-neutral-on-surface">Torneos</Text>
       {rows.map((r) => (
         <TouchableOpacity
@@ -39,7 +39,7 @@ export function ProfileTournamentsSection({ profileId, className = 'mt-6' }: { p
           onPress={() => router.push(`/tournament/${r.tournament_id}`)}
           activeOpacity={0.85}
           accessibilityRole="button"
-          className="gap-2 rounded-xl bg-surface-container p-3"
+          className="gap-2 border-b border-surface-variant py-3"
         >
           <View className="flex-row items-center gap-3">
             <TeamShield shieldUrl={resolveShieldUrl(r.shield_url)} size={40} name={r.tournament_name} />
@@ -65,7 +65,7 @@ export function ProfileTournamentsSection({ profileId, className = 'mt-6' }: { p
                 const honor = HONOR_LABEL[h];
                 if (!honor) return null;
                 return (
-                  <View key={h} className="flex-row items-center gap-1.5 rounded-full bg-surface-high px-3 py-1">
+                  <View key={h} className="flex-row items-center gap-1.5 rounded bg-surface-high px-2 py-0.5">
                     <AppIcon name={honor.icon} size={14} color={honor.color} />
                     <Text className="font-uiBold text-[12px] text-neutral-on-surface">{honor.label}</Text>
                   </View>

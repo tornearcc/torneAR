@@ -180,9 +180,9 @@ export default function TeamCreateScreen() {
                     key={option.value}
                     onPress={() => setCategory(option.value)}
                     activeOpacity={0.9}
-                    className={`rounded-lg border px-4 py-2 ${active ? 'border-brand-primary bg-brand-primary/20' : 'border-surface-variant bg-surface-low'}`}
+                    className={`min-h-[40px] justify-center rounded-lg border px-3.5 ${active ? 'border-brand-primary bg-brand-primary/15' : 'border-transparent bg-surface-high'}`}
                   >
-                    <Text className={`font-uiBold text-xs ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>{option.label}</Text>
+                    <Text className={`font-uiBold text-[13px] ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>{option.label}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -199,9 +199,9 @@ export default function TeamCreateScreen() {
                     key={option.value}
                     onPress={() => setFormat(option.value)}
                     activeOpacity={0.9}
-                    className={`rounded-lg border px-4 py-2 ${active ? 'border-info-secondary bg-info-secondary/15' : 'border-surface-variant bg-surface-low'}`}
+                    className={`min-h-[40px] justify-center rounded-lg border px-3.5 ${active ? 'border-brand-primary bg-brand-primary/15' : 'border-transparent bg-surface-high'}`}
                   >
-                    <Text className={`font-uiBold text-xs ${active ? 'text-info-secondary' : 'text-neutral-on-surface-variant'}`}>{option.label}</Text>
+                    <Text className={`font-uiBold text-[13px] ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>{option.label}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -224,7 +224,7 @@ export default function TeamCreateScreen() {
                 className="font-ui rounded-lg border border-surface-variant bg-surface-low px-4 py-3.5 text-[15px] text-neutral-on-surface"
                 maxLength={40}
               />
-              <Text className="mt-2 text-xs text-neutral-on-surface-variant">Si un embajador te pasó TorneAR, poné su usuario. Podés cargarlo ahora o en las próximas 24 horas desde la gestión del equipo, si todavía no jugaron.</Text>
+              <Text className="font-ui mt-2 text-xs text-neutral-on-surface-variant">Si un embajador te pasó TorneAR, poné su usuario. Podés cargarlo ahora o en las próximas 24 horas desde la gestión del equipo, si todavía no jugaron.</Text>
             </View>
           ) : null}
         </View>
@@ -233,7 +233,7 @@ export default function TeamCreateScreen() {
           disabled={isSubmitting}
           onPress={handleCreateTeam}
           activeOpacity={0.9}
-          className={`mt-8 flex-row items-center justify-center rounded-lg py-4 ${isSubmitting ? 'bg-brand-primary/45' : 'bg-brand-primary'}`}
+          className={`mt-7 min-h-[50px] flex-row items-center justify-center rounded-lg ${isSubmitting ? 'bg-brand-primary/45' : 'bg-brand-primary'}`}
         >
           {isSubmitting ? (
             <ActivityIndicator size="small" color="#003914" />

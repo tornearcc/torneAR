@@ -18,8 +18,8 @@ export function TeamAmbassadorLinkCard({ initialUsername, saving, onSave }: Team
   const canSave = username.trim().length > 0 && !saving;
 
   return (
-    <View className="mt-4 rounded-lg bg-surface-low p-4">
-      <Text className="font-uiBold text-xs text-neutral-on-surface-variant">
+    <View className="border-b border-surface-variant py-4">
+      <Text className="font-uiBold text-sm text-neutral-on-surface">
         ¿Quién los invitó? (opcional)
       </Text>
       <TextInput
@@ -31,7 +31,7 @@ export function TeamAmbassadorLinkCard({ initialUsername, saving, onSave }: Team
         autoCorrect={false}
         maxLength={40}
         accessibilityLabel="Usuario del embajador que los invitó"
-        className="font-ui mt-2 rounded-lg border border-surface-variant bg-surface-base px-4 py-3 text-neutral-on-surface"
+        className="font-ui mt-2 rounded-lg border border-surface-variant bg-surface-low px-4 py-3.5 text-[15px] text-neutral-on-surface"
       />
       <Text className="font-ui mt-2 text-xs text-neutral-on-surface-variant">
         Si un embajador te pasó TorneAR, poné su usuario. Se puede cargar hasta 24 horas después de crear el
@@ -43,12 +43,12 @@ export function TeamAmbassadorLinkCard({ initialUsername, saving, onSave }: Team
         onPress={() => onSave(username)}
         accessibilityRole="button"
         accessibilityState={{ disabled: !canSave }}
-        className={`mt-3 flex-row items-center justify-center gap-2 rounded-lg bg-brand-primary py-3 ${
+        className={`mt-3 min-h-[44px] flex-row items-center justify-center gap-2 rounded-lg bg-brand-primary ${
           canSave ? '' : 'opacity-40'
         }`}
       >
         {saving && <ActivityIndicator size="small" color="#003914" />}
-        <Text className="font-uiBold text-[11px] text-[#003914]">Guardar</Text>
+        <Text className="font-uiBold text-sm text-[#003914]">Guardar</Text>
       </TouchableOpacity>
     </View>
   );

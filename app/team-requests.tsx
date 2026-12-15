@@ -160,9 +160,9 @@ export default function TeamRequestsScreen() {
                 key={option}
                 activeOpacity={0.9}
                 onPress={() => setFilter(option)}
-                className={`rounded-md border px-3 py-2 ${active ? 'border-brand-primary bg-brand-primary/15' : 'border-surface-variant bg-surface-low'}`}
+                className={`min-h-[40px] justify-center rounded-lg border px-3.5 ${active ? 'border-brand-primary bg-brand-primary/15' : 'border-transparent bg-surface-high'}`}
               >
-                <Text className={`font-uiBold text-[11px] ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
+                <Text className={`font-uiBold text-[13px] ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
                   {optionLabels[option]}
                 </Text>
               </TouchableOpacity>
@@ -170,7 +170,7 @@ export default function TeamRequestsScreen() {
           })}
         </View>
 
-        <View className="mt-4 gap-3">
+        <View className="mt-2">
           <TeamRequestsList
             requests={filteredRequests}
             memberTeamIds={memberTeamIds}

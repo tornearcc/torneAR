@@ -15,10 +15,10 @@ export function TeamBadgesSection({ badges }: Props) {
   const locked = badges.filter((b) => !b.isEarned);
 
   return (
-    <View className="mt-8">
-      <View className="mb-4 flex-row items-center justify-between px-1">
-        <Text className="font-uiBold text-sm text-neutral-on-surface-variant">
-          Insignias del Equipo
+    <View className="mt-6">
+      <View className="mb-3 flex-row items-center justify-between gap-3">
+        <Text className="font-displayBlack text-lg uppercase text-neutral-on-surface">
+          Insignias del equipo
         </Text>
         <Text
           className="font-uiBold text-[11px] text-neutral-on-surface-variant"
@@ -28,7 +28,7 @@ export function TeamBadgesSection({ badges }: Props) {
       </View>
 
       {badges.length === 0 ? (
-        <View className="rounded-lg border border-dashed border-neutral-outline/15 bg-surface-high">
+        <View className="border-y border-surface-variant">
           <EmptyState
             compact
             icon="shield-star-outline"
@@ -40,7 +40,7 @@ export function TeamBadgesSection({ badges }: Props) {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 16, paddingHorizontal: 4 }}
+          contentContainerStyle={{ gap: 14 }}
         >
           {earned.map((badge) => (
             <TouchableOpacity
@@ -52,14 +52,14 @@ export function TeamBadgesSection({ badges }: Props) {
               {/* "Fair Play Oro" va dorada: se llama así en el catálogo y
                   pintarla del verde genérico contradecía su nombre. */}
               <View
-                className={`h-20 w-20 items-center justify-center rounded-full border-2 bg-surface-high ${
+                className={`h-16 w-16 items-center justify-center rounded-full border-2 bg-surface-low ${
                   isGoldBadge(badge.slug) ? 'border-brand-gold' : 'border-brand-primary'
                 }`}
               >
                 <AppIcon
                   family="material-community"
                   name={badge.iconUrl}
-                  size={28}
+                  size={24}
                   color={isGoldBadge(badge.slug) ? GOLD : '#50D675'}
                 />
               </View>
@@ -78,8 +78,8 @@ export function TeamBadgesSection({ badges }: Props) {
               className="items-center gap-2"
               onPress={() => setSelected(badge)}
             >
-              <View className="relative h-20 w-20 items-center justify-center rounded-full border-2 border-dashed border-neutral-outline/15 bg-surface-high opacity-40">
-                <AppIcon family="material-community" name={badge.iconUrl} size={28} color="#595959" />
+              <View className="relative h-16 w-16 items-center justify-center rounded-full border border-dashed border-neutral-outline bg-surface-low opacity-40">
+                <AppIcon family="material-community" name={badge.iconUrl} size={24} color="#595959" />
                 <View className="absolute h-6 w-6 items-center justify-center rounded-full bg-neutral-outline">
                   <AppIcon family="material-community" name="lock-outline" size={12} color="#8CCDFF" />
                 </View>
@@ -98,13 +98,13 @@ export function TeamBadgesSection({ badges }: Props) {
         <TouchableWithoutFeedback onPress={() => setSelected(null)}>
           <View className="flex-1 items-center justify-center bg-black/80 px-5">
             <TouchableWithoutFeedback>
-              <View className="w-full max-w-sm rounded-xl bg-surface-high p-5">
+              <View className="w-full max-w-sm rounded-xl border border-surface-variant bg-surface-container p-5">
                 {selected && (
                   <>
-                    <View className="mb-3 flex-row items-center justify-between">
-                      <Text className="font-uiBold text-lg text-neutral-on-surface">{selected.name}</Text>
+                    <View className="mb-3 flex-row items-center justify-between gap-3">
+                      <Text className="font-displayBlack flex-1 text-xl uppercase text-neutral-on-surface">{selected.name}</Text>
                       <View
-                        className={`rounded-full px-3 py-1 ${selected.isEarned ? 'bg-brand-primary/25' : 'bg-neutral-outline/20'}`}>
+                        className={`rounded px-2 py-0.5 ${selected.isEarned ? 'bg-brand-primary/25' : 'bg-neutral-outline/20'}`}>
                         <Text
                           className={`font-uiBold text-[11px] ${selected.isEarned ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
                           {selected.isEarned ? 'Ganada' : 'Bloqueada'}
@@ -117,7 +117,7 @@ export function TeamBadgesSection({ badges }: Props) {
                     <TouchableOpacity
                       activeOpacity={0.9}
                       onPress={() => setSelected(null)}
-                      className="mt-5 items-center rounded-lg bg-brand-primary py-3"
+                      className="mt-5 min-h-[44px] items-center justify-center rounded-lg bg-brand-primary"
                     >
                       <Text className="font-uiBold text-sm text-[#003914]">Entendido</Text>
                     </TouchableOpacity>

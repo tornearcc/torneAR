@@ -41,14 +41,14 @@ export function TeamEloChart({ history, currentElo }: TeamEloChartProps) {
 
   return (
     <View className="mt-6">
-      <Text className="font-uiBold mb-3 px-1 text-sm text-neutral-on-surface-variant">
+      <Text className="mb-2.5 font-displayBlack text-lg uppercase text-neutral-on-surface">
         Evolución del Rating
       </Text>
 
       {history.length < 2 ? (
-        <View className="items-center rounded-lg bg-surface-low px-4 py-6">
+        <View className="items-center border-y border-surface-variant py-5">
           <Text
-            className="font-displayBlack text-2xl text-neutral-on-surface"
+            className="font-uiBold text-xl text-neutral-on-surface"
             style={{ fontVariant: ['tabular-nums'] }}
           >
             {currentElo}
@@ -60,20 +60,20 @@ export function TeamEloChart({ history, currentElo }: TeamEloChartProps) {
           </Text>
         </View>
       ) : (
-        <View className="rounded-lg bg-surface-low p-4">
-          <View className="mb-3 flex-row items-center justify-between">
+        <View className="border-y border-surface-variant py-4">
+          <View className="mb-3 flex-row items-center justify-between gap-3">
             <View>
               <Text className="font-ui text-[11px] text-neutral-on-surface-variant">
                 Actual
               </Text>
               <Text
-                className="font-displayBlack mt-1 text-2xl text-neutral-on-surface"
+                className="font-uiBold mt-0.5 text-xl text-neutral-on-surface"
                 style={{ fontVariant: ['tabular-nums'] }}
               >
                 {currentElo}
               </Text>
             </View>
-            <View className="rounded-lg px-2.5 py-1" style={{ backgroundColor: TREND_BG[layout.trend] }}>
+            <View className="shrink rounded px-2 py-0.5" style={{ backgroundColor: TREND_BG[layout.trend] }}>
               <Text className="font-uiBold text-xs" style={{ color }}>
                 {layout.netDelta > 0 ? `+${layout.netDelta}` : layout.netDelta} en los últimos {history.length}
               </Text>

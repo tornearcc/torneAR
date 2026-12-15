@@ -23,20 +23,19 @@ export function TeamManageSkeleton() {
     // `edges={['bottom']}`: el inset superior ya lo aplica SecondaryHeader.
     <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-base">
       <SecondaryHeader
-        title="Gestión de equipo"
-        subtitle="Administracion y estado de tu plantel."
+        title="Tu equipo"
       />
 
       {/* `paddingTop: 18` = el del ScrollView de la pantalla. */}
       <View className="px-4" style={{ paddingTop: 18 }}>
         {/* TeamManageHeader: escudo + datos + codigo de invitacion */}
-        <Skeleton className="rounded-xl" style={{ height: 180 }} />
+        <Skeleton className="rounded-lg" style={{ height: 200 }} />
 
         {/* Solicitudes pendientes */}
         <Skeleton className="mt-4 rounded-lg" style={{ height: 96 }} />
 
         {/* Plantel */}
-        <View className="mt-4 rounded-lg bg-surface-low p-4">
+        <View className="mt-6">
           <Skeleton className="mb-3 rounded" style={{ height: 12, width: '35%' }} />
           <Skeleton className="mb-2 rounded-lg" style={{ height: 56 }} />
           <Skeleton className="mb-2 rounded-lg" style={{ height: 56 }} />

@@ -50,7 +50,7 @@ export function ChallengeButton({
       setLoading(true);
       const result = await sendChallenge(challengerTeamId, opponentTeamId, matchType);
       const extra = result.eloDiffWarning
-        ? '\n\n⚠️ Diferencia de Rating > 400 pts. Bajo impacto en el ranking.'
+        ? '\n\nDiferencia de Rating > 400 pts. Bajo impacto en el ranking.'
         : '';
       Logger.info('Desafío enviado', {
         scope: 'ChallengeButton.handleConfirm',
@@ -92,10 +92,10 @@ export function ChallengeButton({
   if (alreadyChallenged) {
     return (
       <View
-        className={`items-center rounded-lg py-3 ${isRanking ? 'bg-surface-high' : 'border border-neutral-outline/20 bg-transparent'}`}
+        className={`min-h-[46px] items-center justify-center rounded-lg ${isRanking ? 'bg-surface-high' : 'border border-surface-variant bg-transparent'}`}
       >
-        <Text className="font-uiBold text-[12px] text-neutral-on-surface-variant">
-          {isRanking ? '⏳ Desafío enviado' : '⏳ Amistoso enviado'}
+        <Text className="font-uiBold text-sm text-neutral-on-surface-variant">
+          {isRanking ? 'Desafío enviado' : 'Amistoso enviado'}
         </Text>
       </View>
     );
@@ -104,7 +104,7 @@ export function ChallengeButton({
   if (confirming) {
     return (
       <View
-        className={`rounded-lg px-4 py-3 ${isRanking ? 'border border-brand-primary/30 bg-brand-primary/10' : 'border border-info-secondary/20 bg-transparent'}`}
+        className={`rounded-lg border border-surface-variant px-4 py-3`}
       >
         <Text className="mb-2 text-center font-ui text-xs text-neutral-on-surface-variant">
           ¿Confirmar desafío {isRanking ? 'por el ranking' : 'amistoso'}?
@@ -113,9 +113,9 @@ export function ChallengeButton({
         {/* E1: aviso NO bloqueante. El freno duro está en la confirmación de la
             propuesta; acá sólo se adelanta para no llegar a esa pared. */}
         {readiness && !readiness.ok && (
-          <View className="mb-2 rounded-lg border border-warning-tertiary/30 bg-warning-tertiary/10 px-3 py-2">
+          <View className="mb-2 rounded-lg bg-warning-tertiary/10 px-3 py-2">
             <Text className="font-ui text-[11px] leading-4 text-warning-tertiary">
-              ⚠️ Tenés {readiness.memberCount} jugador{readiness.memberCount === 1 ? '' : 'es'} en el
+              Tenés {readiness.memberCount} jugador{readiness.memberCount === 1 ? '' : 'es'} en el
               plantel y para {FORMAT_SHORT[readiness.format] ?? readiness.format} necesitás al menos{' '}
               {readiness.minRequired}
               {readiness.guestSlots > 0
@@ -127,25 +127,25 @@ export function ChallengeButton({
           </View>
         )}
 
-        <View className="flex-row gap-2">
+        <View className="flex-row gap-2.5">
           <TouchableOpacity
             activeOpacity={0.7}
             onPress={() => setConfirming(false)}
-            className="flex-1 items-center rounded-lg border border-neutral-outline/30 py-2"
+            className="min-h-[42px] flex-1 items-center justify-center rounded-lg border border-surface-variant"
           >
-            <Text className="font-uiBold text-[11px] text-neutral-on-surface-variant">
+            <Text className="font-uiBold text-sm text-neutral-on-surface">
               Cancelar
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             activeOpacity={0.8}
             onPress={handleConfirm}
-            className={`flex-1 items-center rounded-lg py-2 ${isRanking ? 'bg-brand-primary' : 'bg-info-secondary/20'}`}
+            className={`min-h-[42px] flex-1 items-center justify-center rounded-lg bg-brand-primary`}
           >
             <Text
-              className={`font-uiBold text-[11px] ${isRanking ? 'text-surface-base' : 'text-info-secondary'}`}
+              className={`font-uiBold text-sm text-[#003914]`}
             >
-              ✓ Enviar
+              Enviar
             </Text>
           </TouchableOpacity>
         </View>
@@ -158,15 +158,15 @@ export function ChallengeButton({
       activeOpacity={0.8}
       disabled={loading}
       onPress={() => void handleInitiate()}
-      className={`items-center rounded-lg py-3 ${isRanking ? 'bg-brand-primary' : 'border border-info-secondary/30 bg-transparent'}`}
+      className={`min-h-[46px] items-center justify-center rounded-lg ${isRanking ? 'bg-brand-primary' : 'border border-surface-variant bg-transparent'}`}
     >
       {loading ? (
         <ActivityIndicator color={isRanking ? '#141414' : '#8CCDFF'} size="small" />
       ) : (
         <Text
-          className={`font-uiBold ${isRanking ? 'text-[13px] text-surface-base' : 'text-[12px] text-info-secondary'}`}
+          className={`font-uiBold ${isRanking ? 'text-sm text-[#003914]' : 'text-sm text-neutral-on-surface'}`}
         >
-          {isRanking ? '⚔️ Desafiar al ranking' : 'Desafiar amistoso'}
+          {isRanking ? 'Desafiar por el ranking' : 'Desafiar amistoso'}
         </Text>
       )}
     </TouchableOpacity>

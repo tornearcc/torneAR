@@ -24,16 +24,16 @@ interface Props {
  */
 export function FindTeamSection({ zone, posts, onOpenPost, onPublish, teamsMissing = [], onPickTeam }: Props) {
   return (
-    <View className="mt-7">
-      <View className="mb-5 flex-row items-center gap-3">
-        <View className="h-px flex-1 bg-surface-high" />
+    <View className="mt-6">
+      <View className="mb-4 flex-row items-center gap-3">
+        <View className="h-px flex-1 bg-surface-variant" />
         <Text className="font-ui text-[13px] text-neutral-outline">o buscá uno</Text>
-        <View className="h-px flex-1 bg-surface-high" />
+        <View className="h-px flex-1 bg-surface-variant" />
       </View>
 
       {posts.length > 0 && (
         <View className="mb-5">
-          <Text className="font-displayBlack mb-2.5 text-lg uppercase text-neutral-on-surface">
+          <Text className="font-displayBlack mb-1 text-lg uppercase text-neutral-on-surface">
             {zone ? `Les falta uno en ${zone}` : 'Les falta uno'}
           </Text>
           {posts.map((post) => (
@@ -41,11 +41,11 @@ export function FindTeamSection({ zone, posts, onOpenPost, onPublish, teamsMissi
               key={post.id}
               onPress={onOpenPost}
               activeOpacity={0.85}
-              className="mb-2.5 flex-row items-center gap-3 rounded-xl bg-surface-container p-3.5"
+              className="min-h-[64px] flex-row items-center gap-3 border-b border-surface-variant py-3"
             >
-              <TeamShield shieldUrl={resolveShieldUrl(post.teams?.shield_url)} size={44} name={post.teams?.name} />
+              <TeamShield shieldUrl={resolveShieldUrl(post.teams?.shield_url)} size={40} name={post.teams?.name} />
               <View className="flex-1">
-                <Text className="font-uiBold text-[15px] text-neutral-on-surface" numberOfLines={1}>{post.teams?.name ?? 'Equipo'}</Text>
+                <Text className="font-uiBold text-[15px] text-neutral-on-surface" numberOfLines={2}>{post.teams?.name ?? 'Equipo'}</Text>
                 <Text className="font-ui mt-0.5 text-[13px] text-neutral-on-surface-variant">{positionWantedLabel(post.position_wanted)}</Text>
               </View>
               <Text className="font-uiBold text-sm text-brand-primary">Ver</Text>
@@ -56,7 +56,7 @@ export function FindTeamSection({ zone, posts, onOpenPost, onPublish, teamsMissi
 
       {teamsMissing.length > 0 && onPickTeam && (
         <View className="mb-5">
-          <Text className="font-displayBlack mb-2.5 text-lg uppercase text-neutral-on-surface">
+          <Text className="font-displayBlack mb-1 text-lg uppercase text-neutral-on-surface">
             {zone ? `Equipos de ${zone} que necesitan jugadores` : 'Equipos que necesitan jugadores'}
           </Text>
           {teamsMissing.map((t) => (
@@ -64,11 +64,11 @@ export function FindTeamSection({ zone, posts, onOpenPost, onPublish, teamsMissi
               key={t.id}
               onPress={() => onPickTeam(t)}
               activeOpacity={0.85}
-              className="mb-2.5 flex-row items-center gap-3 rounded-xl bg-surface-container p-3.5"
+              className="min-h-[64px] flex-row items-center gap-3 border-b border-surface-variant py-3"
             >
-              <TeamShield shieldUrl={t.shieldUrl} size={44} name={t.name} />
+              <TeamShield shieldUrl={t.shieldUrl} size={40} name={t.name} />
               <View className="flex-1">
-                <Text className="font-uiBold text-[15px] text-neutral-on-surface" numberOfLines={1}>{t.name}</Text>
+                <Text className="font-uiBold text-[15px] text-neutral-on-surface" numberOfLines={2}>{t.name}</Text>
                 <Text className="font-ui mt-0.5 text-[13px] text-neutral-on-surface-variant">
                   {`${t.preferred_format.replace('FUTBOL_', 'F')} · son ${t.members}, ${t.missing === 1 ? 'falta 1' : `faltan ${t.missing}`}`}
                 </Text>
@@ -79,13 +79,13 @@ export function FindTeamSection({ zone, posts, onOpenPost, onPublish, teamsMissi
         </View>
       )}
 
-      <View className="rounded-xl border border-dashed border-brand-primary/50 bg-brand-primary/10 p-4">
+      <View className="rounded-lg bg-surface-container p-4">
         <Text className="font-uiBold text-[15px] text-neutral-on-surface">¿No ves uno que te sirva?</Text>
         <Text className="font-ui mt-1.5 text-[13px] leading-5 text-neutral-on-surface-variant">
           Publicá que buscás equipo. Los capitanes de tu zona te ven y te escriben.
         </Text>
-        <TouchableOpacity onPress={onPublish} activeOpacity={0.85} className="mt-3.5 h-12 items-center justify-center rounded-lg bg-brand-primary">
-          <Text className="font-uiBold text-[15px] text-surface-lowest">Publicar que busco equipo</Text>
+        <TouchableOpacity onPress={onPublish} activeOpacity={0.85} className="mt-3 min-h-[44px] items-center justify-center rounded-lg bg-brand-primary">
+          <Text className="font-uiBold text-sm text-[#003914]">Publicar que busco equipo</Text>
         </TouchableOpacity>
       </View>
     </View>

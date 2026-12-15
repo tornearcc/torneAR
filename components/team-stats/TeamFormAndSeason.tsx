@@ -5,21 +5,21 @@ import type { FormResult, TeamSeasonRecord } from './types';
 function FormBadge({ result }: { result: FormResult }) {
   if (result === 'V') {
     return (
-      <View className="h-9 w-9 items-center justify-center rounded-lg bg-brand-primary">
-        <Text className="font-uiBold text-base text-[#003914]">V</Text>
+      <View className="h-8 w-8 items-center justify-center rounded-md bg-brand-primary">
+        <Text className="font-uiBold text-sm text-[#003914]">V</Text>
       </View>
     );
   }
   if (result === 'E') {
     return (
-      <View className="h-9 w-9 items-center justify-center rounded-lg bg-warning-tertiary">
-        <Text className="font-uiBold text-base text-[#412D00]">E</Text>
+      <View className="h-8 w-8 items-center justify-center rounded-md bg-warning-tertiary">
+        <Text className="font-uiBold text-sm text-[#412D00]">E</Text>
       </View>
     );
   }
   return (
-    <View className="h-9 w-9 items-center justify-center rounded-lg bg-danger-error/75">
-      <Text className="font-uiBold text-base text-[#690005]">D</Text>
+    <View className="h-8 w-8 items-center justify-center rounded-md bg-danger-error/75">
+      <Text className="font-uiBold text-sm text-[#690005]">D</Text>
     </View>
   );
 }
@@ -33,17 +33,17 @@ export function TeamFormAndSeason({ form, season }: TeamFormAndSeasonProps) {
   return (
     <View className="mt-6">
       {/* Form strip */}
-      <Text className="font-uiBold mb-3 px-1 text-sm text-neutral-on-surface-variant">
+      <Text className="mb-2.5 font-displayBlack text-lg uppercase text-neutral-on-surface">
         Forma reciente
       </Text>
       {form.length === 0 ? (
-        <View className="rounded-lg bg-surface-low px-4 py-4">
+        <View>
           <Text className="font-ui text-sm text-neutral-on-surface-variant">
             Sin partidos finalizados aún.
           </Text>
         </View>
       ) : (
-        <View className="flex-row gap-2 rounded-lg bg-surface-low px-4 py-4">
+        <View className="flex-row gap-2">
           {form.map((result, i) => (
             <FormBadge key={i} result={result} />
           ))}
@@ -51,7 +51,7 @@ export function TeamFormAndSeason({ form, season }: TeamFormAndSeasonProps) {
       )}
 
       {/* Season record */}
-      <Text className="font-uiBold mb-3 mt-6 px-1 text-sm text-neutral-on-surface-variant">
+      <Text className="mb-1 mt-6 font-displayBlack text-lg uppercase text-neutral-on-surface">
         Temporada
       </Text>
       {/* Una metrica por card, igual que la grilla del perfil del jugador. Los

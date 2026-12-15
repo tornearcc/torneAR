@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
 /**
- * Tarjeta atomica de estadistica: **un** numero y su etiqueta, nada mas.
+ * Dato de estadistica en una fila: **un** numero y su etiqueta, nada mas.
  *
  * Vive en `components/ui` y no dentro de una carpeta de dominio porque la
  * grilla de stats del jugador y la de temporada del equipo tienen que verse
@@ -33,36 +33,28 @@ export function StatCard({
 
   return (
     <View
-      style={{ width: '48.5%' }}
-      className={`items-center justify-center rounded-lg bg-surface-low ${isLarge ? 'p-5' : 'p-4'}`}
+      style={{ width: '47.5%' }}
+      className={`flex-row items-center justify-between gap-2 border-b border-surface-variant ${isLarge ? 'min-h-[56px]' : 'min-h-[44px]'}`}
     >
-      {/* Un valor de 3 o 4 cifras (los 150 goles del usuario `goleador`, los
-          goles de temporada) raspa el ancho de la card: `adjustsFontSizeToFit`
-          achica solo cuando hace falta, asi que los numeros chicos siguen
-          viendose grandes. */}
+      <Text className="font-ui min-w-0 flex-1 text-[13px] text-neutral-on-surface-variant">{label}</Text>
       <Text
-        className={`font-displayBlack tracking-tighter ${isLarge ? 'text-5xl' : 'text-4xl'} ${colorClass}`}
+        className={`shrink-0 font-uiBold ${isLarge ? 'text-xl' : 'text-base'} ${colorClass}`}
         style={{ fontVariant: ['tabular-nums'] }}
         numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.5}
       >
         {value}
-      </Text>
-      <Text className="font-uiBold mt-1 text-center text-[11px] text-neutral-on-surface-variant">
-        {label}
       </Text>
     </View>
   );
 }
 
 /**
- * Contenedor de las `StatCard`. El ancho de la card (48.5%) lo define la card
- * misma, asi que la grilla solo aporta el wrap y el gap.
+ * Contenedor de las `StatCard`. El ancho (47.5%) lo define cada fila: la
+ * grilla las reparte en dos columnas parejas, con lineas finas en vez de cajas.
  */
 export function StatGrid({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <View className={className} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+    <View className={className} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
       {children}
     </View>
   );

@@ -30,7 +30,7 @@ export function ShieldPickerDialog({
       <TouchableWithoutFeedback onPress={onClose}>
         <View className="flex-1 items-center justify-center bg-black/80 px-6">
           <TouchableWithoutFeedback>
-            <View className="w-full max-w-sm rounded-xl border border-neutral-outline-variant/15 bg-surface-high p-4">
+            <View className="w-full max-w-sm rounded-xl border border-surface-variant bg-surface-container p-5">
               <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">Escudo del equipo</Text>
               <Text className="font-ui mb-3 mt-1 text-xs text-neutral-on-surface-variant">
                 Elegí uno de estos o subí el de tu equipo.
@@ -47,7 +47,7 @@ export function ShieldPickerDialog({
                         accessibilityState={{ selected }}
                         onPress={() => onSelectPreset(preset)}
                         className={`aspect-square items-center justify-center rounded-lg border-2 ${
-                          selected ? 'border-brand-primary bg-brand-primary/15' : 'border-transparent bg-surface-low'
+                          selected ? 'border-brand-primary bg-brand-primary/15' : 'border-transparent bg-surface-high'
                         }`}
                       >
                         <Image
@@ -64,14 +64,14 @@ export function ShieldPickerDialog({
               <TouchableOpacity
                 activeOpacity={0.9}
                 onPress={onUploadPhoto}
-                className="mt-4 flex-row items-center justify-center gap-2 rounded-lg bg-brand-primary py-3"
+                className="mt-4 min-h-[44px] flex-row items-center justify-center gap-2 rounded-lg bg-brand-primary"
               >
                 <AppIcon family="material-community" name="image-plus" size={18} color="#003914" />
                 <Text className="font-uiBold text-sm text-[#003914]">Subir una foto</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity activeOpacity={0.9} onPress={onClose} className="mt-2 items-center py-2.5">
-                <Text className="font-ui text-sm text-neutral-on-surface-variant">Cancelar</Text>
+              <TouchableOpacity activeOpacity={0.9} onPress={onClose} className="mt-2.5 min-h-[44px] items-center justify-center rounded-lg border border-surface-variant">
+                <Text className="font-uiBold text-sm text-neutral-on-surface">Cancelar</Text>
               </TouchableOpacity>
             </View>
           </TouchableWithoutFeedback>

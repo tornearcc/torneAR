@@ -66,9 +66,9 @@ export function ConfirmDialog({
         <View className="absolute inset-0" />
       </TouchableWithoutFeedback>
 
-      <View className="w-full max-w-sm rounded-xl border border-neutral-outline-variant/15 bg-surface-high p-6 shadow-2xl">
+      <View className="w-full max-w-sm rounded-xl border border-surface-variant bg-surface-container p-5 shadow-2xl">
         <Text className="mb-2 font-displayBlack text-xl uppercase text-neutral-on-surface">{title}</Text>
-        <Text className="font-ui mb-4 text-base leading-6 text-neutral-on-surface-variant">{message}</Text>
+        <Text className="font-ui mb-5 text-sm leading-5 text-neutral-on-surface-variant">{message}</Text>
 
         {showNotesInput && (
           <TextInput
@@ -78,16 +78,16 @@ export function ConfirmDialog({
             placeholderTextColor="#869585"
             multiline
             textAlignVertical="top"
-            className="font-ui mb-4 min-h-[64px] rounded-lg bg-surface-container p-3 text-sm text-neutral-on-surface"
+            className="font-ui mb-4 min-h-[64px] rounded-lg border border-surface-variant bg-surface-base p-3 text-sm text-neutral-on-surface"
           />
         )}
 
-        <View className="flex-row gap-2">
+        <View className="flex-row gap-2.5">
           <TouchableOpacity
             onPress={onCancel}
             disabled={loading}
             activeOpacity={0.8}
-            className="flex-1 items-center rounded-lg bg-surface-container py-3"
+            className="min-h-[44px] flex-1 items-center justify-center rounded-lg border border-surface-variant px-2"
           >
             <Text className="font-uiBold text-sm text-neutral-on-surface">{cancelLabel}</Text>
           </TouchableOpacity>
@@ -95,7 +95,7 @@ export function ConfirmDialog({
             onPress={() => onConfirm(notes)}
             disabled={loading}
             activeOpacity={0.9}
-            className={`flex-1 items-center rounded-lg py-3 ${confirmBg}`}
+            className={`min-h-[44px] flex-1 items-center justify-center rounded-lg px-2 ${confirmBg}`}
           >
             <Text className="font-uiBold text-sm text-surface-base">
               {loading ? 'Procesando…' : confirmLabel}

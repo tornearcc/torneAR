@@ -24,28 +24,28 @@ function statusLabel(status: string): string {
 function ResultBadge({ result }: { result: FormResult | null }) {
   if (result === 'V') {
     return (
-      <View className="h-10 w-10 items-center justify-center rounded-lg bg-brand-primary">
-        <Text className="font-displayBlack text-lg text-[#003914]">V</Text>
+      <View className="h-8 w-8 items-center justify-center rounded-md bg-brand-primary">
+        <Text className="font-uiBold text-sm text-[#003914]">V</Text>
       </View>
     );
   }
   if (result === 'E') {
     return (
-      <View className="h-10 w-10 items-center justify-center rounded-lg bg-warning-tertiary">
-        <Text className="font-displayBlack text-lg text-[#412D00]">E</Text>
+      <View className="h-8 w-8 items-center justify-center rounded-md bg-warning-tertiary">
+        <Text className="font-uiBold text-sm text-[#412D00]">E</Text>
       </View>
     );
   }
   if (result === 'D') {
     return (
-      <View className="h-10 w-10 items-center justify-center rounded-lg bg-danger-error/75">
-        <Text className="font-displayBlack text-lg text-[#690005]">D</Text>
+      <View className="h-8 w-8 items-center justify-center rounded-md bg-danger-error/75">
+        <Text className="font-uiBold text-sm text-[#690005]">D</Text>
       </View>
     );
   }
   return (
-    <View className="h-10 w-10 items-center justify-center rounded-lg bg-surface-variant">
-      <AppIcon family="material-community" name="clock-outline" size={18} color="#A0AEA3" />
+    <View className="h-8 w-8 items-center justify-center rounded-md bg-surface-variant">
+      <AppIcon family="material-community" name="clock-outline" size={16} color="#A0AEA3" />
     </View>
   );
 }
@@ -56,22 +56,22 @@ type TeamRecentMatchesProps = {
 
 export function TeamRecentMatches({ matches }: TeamRecentMatchesProps) {
   return (
-    <View className="mt-8">
-      <Text className="font-uiBold mb-3 px-1 text-sm text-neutral-on-surface-variant">
-        Últimos Partidos
+    <View className="mt-6">
+      <Text className="mb-1 font-displayBlack text-lg uppercase text-neutral-on-surface">
+        Últimos partidos
       </Text>
       {matches.length === 0 ? (
-        <View className="rounded-lg bg-surface-low px-4 py-5">
+        <View className="py-2">
           <Text className="font-ui text-sm text-neutral-on-surface-variant">
             Todavía no hay partidos para mostrar.
           </Text>
         </View>
       ) : (
-        <View className="gap-2">
+        <View>
           {matches.map((match) => (
             <View
               key={match.id}
-              className="flex-row items-center gap-3 rounded-lg bg-surface-low px-3 py-3"
+              className="flex-row items-center gap-3 border-b border-surface-variant py-3"
             >
               <ResultBadge result={match.result} />
 
@@ -80,10 +80,10 @@ export function TeamRecentMatches({ matches }: TeamRecentMatchesProps) {
                     Rival". El escudo delante partia la frase al medio. */}
                 <View className="flex-row items-center gap-2">
                   <Text className="font-ui text-sm text-neutral-on-surface-variant">vs</Text>
-                  <TeamShield shieldUrl={match.rivalShieldUrl} name={match.rivalName} size={28} teamId={match.rivalTeamId} expandable />
+                  <TeamShield shieldUrl={match.rivalShieldUrl} name={match.rivalName} size={24} teamId={match.rivalTeamId} expandable />
                   <Text
                     className="font-uiBold flex-1 text-sm text-neutral-on-surface"
-                    numberOfLines={1}
+                    numberOfLines={2}
                   >
                     {match.rivalName}
                   </Text>
@@ -109,7 +109,7 @@ export function TeamRecentMatches({ matches }: TeamRecentMatchesProps) {
                       className="font-uiBold rounded bg-brand-gold/15 px-1.5 py-0.5 text-[11px] text-brand-gold"
                       numberOfLines={1}
                     >
-                      ⭐ MVP · {match.mvpName}
+                      MVP · {match.mvpName}
                     </Text>
                   </View>
                 )}
@@ -118,7 +118,7 @@ export function TeamRecentMatches({ matches }: TeamRecentMatchesProps) {
               <View className="items-end gap-1">
                 {match.goalsFor !== null && match.goalsAgainst !== null ? (
                   <Text
-                    className="font-displayBlack text-xl text-neutral-on-surface"
+                    className="font-uiBold text-lg text-neutral-on-surface"
                     style={{ fontVariant: ['tabular-nums'] }}
                   >
                     {match.goalsFor}-{match.goalsAgainst}

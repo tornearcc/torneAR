@@ -1,9 +1,9 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { TeamJoinRequestRow } from './types';
-import { positionLabel } from '@/lib/team-helpers';
+import { positionLabel, firstLetterUpper } from '@/lib/team-helpers';
 import { Avatar } from '@/components/ui/Avatar';
 import { resolveAvatarUrl } from '@/lib/supabase-storage';
 
@@ -22,10 +22,10 @@ export function TeamManagePendingRequests({
 }: TeamManagePendingRequestsProps) {
   if (requests.length === 0) {
     return (
-      <View className="mt-4 rounded-lg bg-surface-low p-4">
-        <View className="mb-3 flex-row items-center justify-between">
-          <Text className="font-uiBold text-xs text-neutral-on-surface-variant">Solicitudes pendientes</Text>
-          <Text className="font-ui text-xs text-neutral-on-surface-variant" style={{ fontVariant: ['tabular-nums'] }}>0</Text>
+      <View className="mt-6">
+        <View className="flex-row items-center justify-between border-b border-surface-variant pb-2.5">
+          <Text className="font-displayBlack text-lg uppercase text-neutral-on-surface">Solicitudes pendientes</Text>
+          <Text className="font-uiBold text-sm text-neutral-on-surface-variant" style={{ fontVariant: ['tabular-nums'] }}>0</Text>
         </View>
         <EmptyState
           compact
@@ -38,14 +38,13 @@ export function TeamManagePendingRequests({
   }
 
   return (
-    <View className="mt-4 rounded-lg bg-surface-low p-4">
-      <View className="mb-3 flex-row items-center justify-between">
-        <Text className="font-uiBold text-xs text-neutral-on-surface-variant">Solicitudes pendientes</Text>
-        <Text className="font-ui text-xs text-neutral-on-surface-variant" style={{ fontVariant: ['tabular-nums'] }}>{requests.length}</Text>
+    <View className="mt-6">
+      <View className="flex-row items-center justify-between border-b border-surface-variant pb-2.5">
+        <Text className="font-displayBlack text-lg uppercase text-neutral-on-surface">Solicitudes pendientes</Text>
+        <Text className="font-uiBold text-sm text-neutral-on-surface-variant" style={{ fontVariant: ['tabular-nums'] }}>{requests.length}</Text>
       </View>
 
-      {requests.length > 1 ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
+      <View>
           {requests.map((request) => (
             <RequestCard
               key={request.id}
@@ -53,24 +52,9 @@ export function TeamManagePendingRequests({
               processing={processingRequestId === request.id}
               onApprove={() => onApprove(request)}
               onReject={() => onReject(request)}
-              isWide
-            />
-          ))}
-        </ScrollView>
-      ) : (
-        <View className="gap-2">
-          {requests.map((request) => (
-            <RequestCard
-              key={request.id}
-              request={request}
-              processing={processingRequestId === request.id}
-              onApprove={() => onApprove(request)}
-              onReject={() => onReject(request)}
-              isWide={false}
             />
           ))}
         </View>
-      )}
     </View>
   );
 }
@@ -80,17 +64,15 @@ function RequestCard({
   processing,
   onApprove,
   onReject,
-  isWide,
 }: {
   request: TeamJoinRequestRow;
   processing: boolean;
   onApprove: () => void;
   onReject: () => void;
-  isWide: boolean;
 }) {
   return (
-    <View className={`${isWide ? 'w-[280px]' : ''} rounded-lg bg-surface-high px-3 py-3`}>
-      <View className="flex-row items-start gap-3">
+    <View className="border-b border-surface-variant py-3.5">
+      <View className="flex-row items-center gap-3">
         <Avatar
           uri={resolveAvatarUrl(request.profiles?.avatar_url)}
           size={40}
@@ -107,14 +89,14 @@ function RequestCard({
             @{request.profiles?.username ?? 'sin_usuario'}
           </Text>
         </View>
-        <Text className="font-uiBold rounded bg-brand-primary/15 px-2 py-1 text-[11px] text-brand-primary">
-          {positionLabel(request.profiles?.preferred_position ?? 'CUALQUIERA')}
+        <Text className="font-uiBold rounded bg-surface-high px-2 py-0.5 text-[11px] text-neutral-on-surface-variant">
+          {firstLetterUpper(positionLabel(request.profiles?.preferred_position ?? 'CUALQUIERA'))}
         </Text>
       </View>
 
-      <View className="mt-3 flex-row gap-2">
+      <View className="mt-3 flex-row gap-2.5">
         {processing ? (
-          <View className="w-full flex-row items-center justify-center rounded-md bg-surface-variant py-2.5">
+          <View className="min-h-[42px] w-full flex-row items-center justify-center rounded-lg bg-surface-high">
             <ActivityIndicator size="small" color="#A0AEA3" />
             <Text className="font-uiBold ml-2 text-[11px] text-neutral-on-surface-variant">
               Procesando...
@@ -125,10 +107,10 @@ function RequestCard({
             <TouchableOpacity
               onPress={onReject}
               activeOpacity={0.9}
-              className="flex-1 flex-row items-center justify-center rounded-md border border-surface-variant py-2.5"
+              className="min-h-[42px] flex-1 flex-row items-center justify-center rounded-lg border border-surface-variant"
             >
               <AppIcon family="material-community" name="close" size={16} color="#A0AEA3" />
-              <Text className="font-uiBold ml-1.5 text-[11px] text-neutral-on-surface-variant">
+              <Text className="font-uiBold ml-1.5 text-sm text-neutral-on-surface">
                 Rechazar
               </Text>
             </TouchableOpacity>
@@ -136,10 +118,10 @@ function RequestCard({
             <TouchableOpacity
               onPress={onApprove}
               activeOpacity={0.9}
-              className="flex-1 flex-row items-center justify-center rounded-md bg-brand-primary py-2.5"
+              className="min-h-[42px] flex-1 flex-row items-center justify-center rounded-lg bg-brand-primary"
             >
               <AppIcon family="material-community" name="check" size={16} color="#003914" />
-              <Text className="font-uiBold ml-1.5 text-[11px] text-[#003914]">
+              <Text className="font-uiBold ml-1.5 text-sm text-[#003914]">
                 Aprobar
               </Text>
             </TouchableOpacity>
