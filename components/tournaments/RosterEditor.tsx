@@ -1,29 +1,27 @@
 import { useRef, useState } from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { AppIcon } from '@/components/ui/AppIcon';
-import type { EntryPlayerRow } from '@/lib/tournaments-api';
+import type { EntryRoster, RosterPlayer } from '@/lib/schemas/tournament';
 import { parseShirtNumber } from '@/lib/tournament-helpers';
 import { SectionLabel } from './form';
 
 interface Props {
-  players: EntryPlayerRow[];
-  /** DNI por jugador (`player_id`). */
-  documents: Record<string, string>;
-  /** El torneo usa DNI: si no, el campo no aparece. */
-  usesDocuments: boolean;
-  minRoster?: number | null;
+  roster: EntryRoster;
   onAdd: (name: string, shirt: number | null, document: string) => Promise<boolean>;
-  onUpdate: (player: EntryPlayerRow, name: string, shirt: number | null, document: string) => Promise<boolean>;
-  onRemove: (player: EntryPlayerRow) => void;
+  onAddMember: (profileId: string) => Promise<boolean>;
+  onUpdate: (player: RosterPlayer, name: string, shirt: number | null, document: string) => Promise<boolean>;
+  onRemove: (player: RosterPlayer) => void;
+  onRestore: (player: RosterPlayer) => Promise<boolean>;
 }
 
 /**
  * Plantel de un equipo del torneo. Alta rápida: nombre → «siguiente» salta al
  * número → DNI (opcional) → «listo» agrega y vuelve al nombre, para cargar 10
  * jugadores seguidos sin tocar la pantalla. Los que tienen cuenta en TorneAR
- * llevan una marca. El DNI lo ve solo el staff del torneo.
+ * llevan una marca. El número de DNI lo ve solo el staff: al capitán la base le
+ * manda nada más que está cargado. Con el plantel cerrado, el capitán solo mira.
  */
-export function RosterEditor({ players, documents, usesDocuments, minRoster, onAdd, onUpdate, onRemove }: Props) {
+export function RosterEditor({ roster, onAdd, onAddMember, onUpdate, onRemove, onRestore }: Props) {
   const [name, setName] = useState('');
   const [shirt, setShirt] = useState('');
   const [document, setDocument] = useState('');
@@ -34,6 +32,24 @@ export function RosterEditor({ players, documents, usesDocuments, minRoster, onA
   const nameRef = useRef<TextInput>(null);
   const shirtRef = useRef<TextInput>(null);
   const documentRef = useRef<TextInput>(null);
+  const [adding, setAdding] = useState<string | null>(null);
+
+  const { uses_documents: usesDocuments, min_roster: min, max_roster: max, members } = roster;
+  const isStaff = roster.access === 'STAFF';
+  const canEdit = roster.access !== 'CERRADO';
+  const players = roster.players.filter((p) => !p.left);
+  const left = roster.players.filter((p) => p.left);
+  const full = max !== null && players.length >= max;
+  const canAdd = canEdit && (isStaff || !full);
+  const nameLocked = (p: RosterPlayer) => !!p.profile_id || (!isStaff && p.has_history);
+
+  /** Un toque por vez: la fila queda ocupada hasta que responde. */
+  const once = async (id: string, action: () => Promise<boolean>) => {
+    if (adding) return;
+    setAdding(id);
+    await action();
+    setAdding(null);
+  };
 
   const add = async () => {
     if (name.trim().length < 2) return;
@@ -47,7 +63,10 @@ export function RosterEditor({ players, documents, usesDocuments, minRoster, onA
   };
 
   const sorted = [...players].sort((a, b) => (a.shirt_number ?? 999) - (b.shirt_number ?? 999) || a.display_name.localeCompare(b.display_name));
-  const short = !!minRoster && players.length < minRoster;
+  const short = min !== null && players.length < min;
+  const over = max !== null && players.length > max;
+  const count =
+    max !== null ? `${players.length} de ${max}` : short ? `${players.length} de ${min} mínimo` : `${players.length} ${players.length === 1 ? 'jugador' : 'jugadores'}`;
 
   const addButton = (
     <TouchableOpacity
@@ -63,8 +82,38 @@ export function RosterEditor({ players, documents, usesDocuments, minRoster, onA
 
   return (
     <View className="gap-4">
+      {canEdit && !canAdd ? (
+        <Text className="font-ui text-[13px] text-neutral-on-surface-variant">
+          {`Ya tenés ${players.length} jugadores, el máximo del torneo. Para sumar a otro, quitá a uno.`}
+        </Text>
+      ) : null}
+
+      {canAdd && members.length > 0 ? (
+        <View>
+          <SectionLabel>Integrantes del equipo</SectionLabel>
+          {members.map((m, i) => (
+            <View key={m.profile_id} className={`min-h-[52px] flex-row items-center gap-3 py-1.5 ${i > 0 ? 'border-t border-surface-variant' : ''}`}>
+              <View className="min-w-0 flex-1">
+                <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>{m.name}</Text>
+                {m.username ? <Text className="font-ui text-[11px] text-neutral-on-surface-variant">{`@${m.username}`}</Text> : null}
+              </View>
+              <TouchableOpacity
+                onPress={() => void once(m.profile_id, () => onAddMember(m.profile_id))}
+                disabled={adding !== null}
+                accessibilityRole="button"
+                accessibilityLabel={`Sumar a ${m.name} al plantel`}
+                className={`min-h-[44px] justify-center rounded-lg border border-brand-primary/40 px-4 ${adding !== null ? 'opacity-40' : ''}`}
+              >
+                <Text className="font-uiBold text-[13px] text-brand-primary">Sumar</Text>
+              </TouchableOpacity>
+            </View>
+          ))}
+        </View>
+      ) : null}
+
+      {canAdd ? (
       <View>
-        <SectionLabel>Agregar jugador</SectionLabel>
+        <SectionLabel>{members.length > 0 ? 'Agregar a alguien sin cuenta' : 'Agregar jugador'}</SectionLabel>
         <View className="gap-2">
           <View className="flex-row gap-2">
             <TextInput
@@ -115,24 +164,27 @@ export function RosterEditor({ players, documents, usesDocuments, minRoster, onA
           ) : null}
           {usesDocuments ? (
             <Text className="font-ui text-[12px] text-neutral-on-surface-variant">
-              El DNI sale en la planilla para imprimir. Lo ven solo vos y tu equipo organizador, nunca el público.
+              {isStaff
+                ? 'El DNI sale en la planilla para imprimir. Lo ven solo vos y tu equipo organizador, nunca el público.'
+                : 'Cargalo solo si la persona está de acuerdo. Después el número lo ve el organizador; vos vas a ver que está cargado.'}
             </Text>
           ) : null}
         </View>
       </View>
+      ) : null}
 
       <View>
         <SectionLabel
           right={
-            <Text className={`font-uiBold text-[12px] ${short ? 'text-warning-tertiary' : 'text-neutral-on-surface-variant'}`}>
-              {minRoster ? `${players.length} de ${minRoster} mínimo` : `${players.length} jugadores`}
+            <Text className={`font-uiBold text-[12px] ${short || over ? 'text-warning-tertiary' : 'text-neutral-on-surface-variant'}`}>
+              {count}
             </Text>
           }
         >
           Plantel
         </SectionLabel>
         {sorted.length === 0 ? (
-          <Text className="font-ui text-[13px] text-neutral-on-surface-variant">Todavía no hay jugadores. Cargalos arriba, uno atrás de otro.</Text>
+          <Text className="font-ui text-[13px] text-neutral-on-surface-variant">{canAdd ? 'Todavía no hay jugadores. Sumalos arriba.' : 'Todavía no hay jugadores.'}</Text>
         ) : (
           <View>
             {sorted.map((p, i) =>
@@ -149,20 +201,25 @@ export function RosterEditor({ players, documents, usesDocuments, minRoster, onA
                     <TextInput
                       value={editName}
                       onChangeText={setEditName}
-                      editable={!p.profile_id}
+                      editable={!nameLocked(p)}
                       accessibilityLabel="Nombre"
                       className="min-h-[44px] min-w-0 flex-1 rounded-lg bg-surface-low px-3 font-ui text-neutral-on-surface"
                     />
                   </View>
+                  {nameLocked(p) ? (
+                    <Text className="font-ui text-[11px] text-neutral-on-surface-variant">
+                      {p.profile_id ? 'El nombre sale de su cuenta.' : 'Ya tiene partidos o sanciones: el nombre no se cambia.'}
+                    </Text>
+                  ) : null}
                   <View className="flex-row items-center gap-2">
                     {usesDocuments ? (
                       <TextInput
                         value={editDocument}
                         onChangeText={(v) => setEditDocument(v.replace(/\D/g, '').slice(0, 9))}
-                        placeholder="DNI (opcional)"
+                        placeholder={!isStaff && p.has_document ? 'DNI cargado · escribí otro para cambiarlo' : 'DNI (opcional)'}
                         placeholderTextColor="#869585"
                         keyboardType="number-pad"
-                        accessibilityLabel="DNI, opcional"
+                        accessibilityLabel={!isStaff && p.has_document ? 'DNI cargado. Escribí otro para cambiarlo' : 'DNI, opcional'}
                         className="min-h-[44px] min-w-0 flex-1 rounded-lg bg-surface-low px-3 font-ui text-neutral-on-surface"
                       />
                     ) : null}
@@ -185,17 +242,18 @@ export function RosterEditor({ players, documents, usesDocuments, minRoster, onA
                     <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>{p.display_name}</Text>
                     <Text className="font-ui text-[11px] text-neutral-on-surface-variant">
                       {p.profile_id ? 'Con cuenta en TorneAR' : 'Sin cuenta'}
-                      {documents[p.player_id] ? ` · DNI ${documents[p.player_id]}` : ''}
+                      {p.document ? ` · DNI ${p.document}` : p.has_document ? ' · DNI cargado' : ''}
                       {p.goals > 0 ? ` · ${p.goals} ${p.goals === 1 ? 'gol' : 'goles'}` : ''}
                     </Text>
                   </View>
                   {p.profile_id ? <AppIcon name="account-check" size={18} color="#50D675" /> : null}
+                  {canEdit ? (
                   <TouchableOpacity
                     onPress={() => {
                       setEditing(p.player_id);
                       setEditName(p.display_name);
                       setEditShirt(p.shirt_number?.toString() ?? '');
-                      setEditDocument(documents[p.player_id] ?? '');
+                      setEditDocument(p.document ?? '');
                     }}
                     accessibilityRole="button"
                     accessibilityLabel={`Editar a ${p.display_name}`}
@@ -203,11 +261,12 @@ export function RosterEditor({ players, documents, usesDocuments, minRoster, onA
                   >
                     <AppIcon name="pencil-outline" size={18} color="#A0AEA3" />
                   </TouchableOpacity>
-                  {!p.profile_id ? (
+                  ) : null}
+                  {canEdit ? (
                     <TouchableOpacity
                       onPress={() => onRemove(p)}
                       accessibilityRole="button"
-                      accessibilityLabel={`Quitar a ${p.display_name}`}
+                      accessibilityLabel={`${p.has_history ? 'Dar de baja' : 'Quitar'} a ${p.display_name}`}
                       className="h-11 w-11 items-center justify-center"
                     >
                       <AppIcon name="trash-can-outline" size={18} color="#FFB4AB" />
@@ -219,6 +278,33 @@ export function RosterEditor({ players, documents, usesDocuments, minRoster, onA
           </View>
         )}
       </View>
+
+      {left.length > 0 ? (
+        <View>
+          <SectionLabel>{`Dados de baja (${left.length})`}</SectionLabel>
+          {left.map((p, i) => (
+            <View key={p.player_id} className={`min-h-[52px] flex-row items-center gap-3 py-1.5 ${i > 0 ? 'border-t border-surface-variant' : ''}`}>
+              <View className="min-w-0 flex-1">
+                <Text className="font-uiBold text-[14px] text-neutral-on-surface-variant" numberOfLines={2}>{p.display_name}</Text>
+                <Text className="font-ui text-[11px] text-neutral-on-surface-variant">
+                  {p.goals > 0 ? `${p.goals} ${p.goals === 1 ? 'gol' : 'goles'}` : 'Conserva su historial'}
+                </Text>
+              </View>
+              {canAdd ? (
+                <TouchableOpacity
+                  onPress={() => void once(p.player_id, () => onRestore(p))}
+                  disabled={adding !== null}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Volver a sumar a ${p.display_name}`}
+                  className={`min-h-[44px] justify-center rounded-lg border border-surface-variant px-4 ${adding !== null ? 'opacity-40' : ''}`}
+                >
+                  <Text className="font-uiBold text-[13px] text-neutral-on-surface">Volver a sumar</Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+          ))}
+        </View>
+      ) : null}
     </View>
   );
 }

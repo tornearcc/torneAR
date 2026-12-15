@@ -3571,6 +3571,7 @@ export type Database = {
           double_yellow_suspension: number
           format: Database["public"]["Enums"]["team_format"]
           id: string
+          max_roster: number | null
           min_roster: number | null
           name: string
           points_draw: number
@@ -3579,6 +3580,7 @@ export type Database = {
           position: number
           red_suspension: number
           result_mode: string
+          roster_open: boolean
           tiebreakers: string[]
           tournament_id: string
           yellow_limit: number | null
@@ -3591,6 +3593,7 @@ export type Database = {
           double_yellow_suspension?: number
           format: Database["public"]["Enums"]["team_format"]
           id?: string
+          max_roster?: number | null
           min_roster?: number | null
           name: string
           points_draw?: number
@@ -3599,6 +3602,7 @@ export type Database = {
           position?: number
           red_suspension?: number
           result_mode?: string
+          roster_open?: boolean
           tiebreakers?: string[]
           tournament_id: string
           yellow_limit?: number | null
@@ -3611,6 +3615,7 @@ export type Database = {
           double_yellow_suspension?: number
           format?: Database["public"]["Enums"]["team_format"]
           id?: string
+          max_roster?: number | null
           min_roster?: number | null
           name?: string
           points_draw?: number
@@ -3619,6 +3624,7 @@ export type Database = {
           position?: number
           red_suspension?: number
           result_mode?: string
+          roster_open?: boolean
           tiebreakers?: string[]
           tournament_id?: string
           yellow_limit?: number | null
@@ -4072,6 +4078,7 @@ export type Database = {
           display_name: string
           entry_id: string
           id: string
+          left_at: string | null
           profile_id: string | null
           shirt_number: number | null
         }
@@ -4080,6 +4087,7 @@ export type Database = {
           display_name: string
           entry_id: string
           id?: string
+          left_at?: string | null
           profile_id?: string | null
           shirt_number?: number | null
         }
@@ -4088,6 +4096,7 @@ export type Database = {
           display_name?: string
           entry_id?: string
           id?: string
+          left_at?: string | null
           profile_id?: string | null
           shirt_number?: number | null
         }
@@ -5215,6 +5224,10 @@ export type Database = {
         Args: { p_match_id: string; p_team_id: string }
         Returns: undefined
       }
+      add_member_to_roster: {
+        Args: { p_entry_id: string; p_profile_id: string }
+        Returns: string
+      }
       add_tournament_player: {
         Args: {
           p_display_name: string
@@ -5421,6 +5434,8 @@ export type Database = {
         Args: { p_own_team_id: string; p_rival_team_id: string }
         Returns: undefined
       }
+      assert_roster_edit: { Args: { p_entry_id: string }; Returns: string }
+      assert_roster_slot: { Args: { p_entry_id: string }; Returns: undefined }
       assert_team_zone_change_allowed: {
         Args: { p_is_update: boolean; p_team_id: string; p_zone: string }
         Returns: undefined
@@ -6095,6 +6110,7 @@ export type Database = {
           shirt_number: number
         }[]
       }
+      get_entry_roster: { Args: { p_entry_id: string }; Returns: Json }
       get_favorite_team_census: {
         Args: never
         Returns: {
@@ -6770,6 +6786,10 @@ export type Database = {
         Args: { p_claim_id: string; p_photo_url?: string; p_text: string }
         Returns: undefined
       }
+      restore_tournament_player: {
+        Args: { p_player_id: string }
+        Returns: undefined
+      }
       retry_pending_pushes: { Args: { p_limit?: number }; Returns: number }
       revert_bracket_advance: {
         Args: { p_match_id: string }
@@ -6788,6 +6808,7 @@ export type Database = {
         }
         Returns: string
       }
+      roster_access: { Args: { p_entry_id: string }; Returns: string }
       sanction_served: {
         Args: {
           p_before?: string
@@ -7018,6 +7039,10 @@ export type Database = {
       tournament_match_moment: {
         Args: { p_m: Database["public"]["Tables"]["matches"]["Row"] }
         Returns: string
+      }
+      tournament_player_has_history: {
+        Args: { p_player_id: string }
+        Returns: boolean
       }
       tournament_role: {
         Args: { p_tournament_id: string }

@@ -1,5 +1,5 @@
 -- Planilla de partido y DNI de los jugadores (20261212126000).
---   D-x  el DNI lo carga y lo lee solo el staff; nunca sale en las lecturas públicas.
+--   D-x  el DNI lo lee solo el staff (el capitán carga los suyos: 761); nunca sale en las lecturas públicas.
 --   S-x  la planilla trae torneo, fecha, equipos y planteles con DNI.
 --   B-x  el DNI se borra al quitar al jugador y al dar de baja la cuenta.
 -- Perfiles: …10 organizador, …02 capitán de Alfa, …04 jugador de Alfa, …05 árbitro, …11 usuario común.
@@ -55,7 +55,7 @@ select public.set_tournament_player_document(pg_temp.i('p04'), '40111222');
 -- El capitán de Alfa ve el torneo pero no los DNI, ni siquiera los de su equipo.
 select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000002');
 select throws_ok(format('select * from public.get_entry_documents(%L)', pg_temp.i('eA')), 'NOT_STAFF', 'D-9 un capitán no lee los DNI');
-select throws_ok(format('select public.set_tournament_player_document(%L, %L)', pg_temp.i('p04'), '40111223'), 'NOT_STAFF', 'D-10 ni los cambia');
+select throws_ok(format('select public.set_tournament_player_document(%L, %L)', pg_temp.i('nico'), '40111223'), 'NOT_STAFF', 'D-10 ni carga los de otro equipo');
 select throws_ok(format('select public.get_match_sheets(array[%L]::uuid[])', pg_temp.i('m')), 'NOT_STAFF', 'D-11 ni saca la planilla');
 select throws_ok('select * from public.tournament_player_documents', '42501', null, 'D-12 la tabla no se lee directo');
 select ok(public.get_tournament_match(pg_temp.i('m'))::text not like '%40111222%', 'D-13 la ficha pública del partido no trae DNI');
