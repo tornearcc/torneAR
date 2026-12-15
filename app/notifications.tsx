@@ -286,7 +286,7 @@ export default function NotificationsScreen() {
   if (!profile && !loading) {
     return (
       <View className="flex-1 items-center justify-center bg-surface-base px-6">
-        <Text className="font-display text-xl text-neutral-on-surface">No disponible</Text>
+        <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">No disponible</Text>
         {AlertComponent}
       </View>
     );
@@ -309,13 +309,13 @@ export default function NotificationsScreen() {
             onPress={markAllAsRead}
             disabled={markingAllRead || unreadCount === 0}
             activeOpacity={0.9}
-            className={`rounded-md px-3 py-1.5 ${unreadCount > 0 ? 'bg-surface-low' : 'bg-surface-low/40'}`}
+            className={`min-h-[32px] justify-center ${unreadCount > 0 ? '' : 'opacity-50'}`}
           >
             {markingAllRead ? (
               <ActivityIndicator size="small" color="#A0AEA3" />
             ) : (
-              <Text className={`font-uiBold text-[11px] ${unreadCount > 0 ? 'text-neutral-on-surface-variant' : 'text-neutral-on-surface-variant/50'}`}>
-                Marcar leidas
+              <Text className={`font-uiBold text-[13px] ${unreadCount > 0 ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
+                Marcar leídas
               </Text>
             )}
           </TouchableOpacity>
@@ -328,16 +328,12 @@ export default function NotificationsScreen() {
             mostramos un "0 sin leer" en verde — ahi el mensaje tranquilizador
             es el correcto. */}
         {unreadCount > 0 ? (
-          <View className="self-start rounded-full border border-brand-primary/40 bg-brand-primary/15 px-3 py-1">
-            <Text className="font-uiBold text-xs text-brand-primary">
-              {unreadCount} sin leer
-            </Text>
-          </View>
+          <Text className="font-uiBold text-sm text-brand-primary">{unreadCount} sin leer</Text>
         ) : (
-          <Text className="font-ui text-sm text-neutral-on-surface-variant">Estas al dia</Text>
+          <Text className="font-ui text-sm text-neutral-on-surface-variant">Estás al día</Text>
         )}
 
-        <View className="mt-5 gap-2">
+        <View className="mt-2">
           <NotificationsListSection
             notifications={notifications}
             openingNotificationId={openingNotificationId}

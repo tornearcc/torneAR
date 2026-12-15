@@ -33,6 +33,7 @@ import {
 } from '@/lib/chat-api';
 import { fetchTeamInviteCode } from '@/lib/market-api';
 import { useKeyboardAwareBottomInset } from '@/hooks/useKeyboardAwareBottomInset';
+import { PADDED_WIDTH, TABLE_WIDTH } from '@/constants/layout';
 
 function formatRole(role: 'CAPITAN' | 'SUBCAPITAN' | 'JUGADOR' | null): string {
   if (!role) return '';
@@ -282,10 +283,10 @@ export default function MarketChatScreen() {
         ? '¡Queremos que te unas a nuestro equipo!'
         : 'Te invitamos a jugar un partido con nosotros.';
     const codeLabel =
-      item.message_type === 'TEAM_INVITE' ? '🛡️ Código de equipo' : '⚽ Código de partido';
+      item.message_type === 'TEAM_INVITE' ? 'Código de equipo' : 'Código de partido';
 
     return (
-      <View className={`mb-4 px-4 flex-row ${isMine ? 'justify-end' : 'justify-start'}`}>
+      <View className={`mb-3 px-4 flex-row ${isMine ? 'justify-end' : 'justify-start'}`}>
         {/* Long-press para denunciar, sólo sobre mensajes ajenos y ya
             confirmados por el servidor: uno optimista todavía tiene id `temp-`
             y no existe como fila, así que la denuncia fallaría con
@@ -305,9 +306,9 @@ export default function MarketChatScreen() {
             </Text>
           ) : null}
           <View
-            className={`p-3 rounded-xl border ${isMine
-              ? 'bg-brand-primary border-brand-primary rounded-tr-sm'
-              : 'bg-surface-high border-surface-variant rounded-tl-sm'
+            className={`rounded-lg border px-3 py-2.5 ${isMine
+              ? 'bg-brand-primary border-brand-primary rounded-br-sm'
+              : 'bg-surface-high border-surface-high rounded-bl-sm'
               } ${isInFlight ? 'opacity-60' : ''} ${hasFailed ? 'border-danger-error/60' : ''}`}
           >
             {isSpecial ? (
@@ -317,54 +318,22 @@ export default function MarketChatScreen() {
                 >
                   {inviteHeaderText}
                 </Text>
-                <View
-                  style={{
-                    borderWidth: 1,
-                    borderColor: codeColor,
-                    borderRadius: 10,
-                    padding: 10,
-                    backgroundColor: isMine
-                      ? 'rgba(0,57,20,0.15)'
-                      : 'rgba(80,214,117,0.07)',
-                  }}
-                >
-                  <Text
-                    style={{
-                      color: codeColor,
-                      fontSize: 10,
-                      textTransform: 'uppercase',
-                      letterSpacing: 1,
-                      marginBottom: 6,
-                      opacity: 0.7,
-                    }}
-                  >
+                <View className={`border-t pt-2 ${isMine ? 'border-[#003914]/25' : 'border-surface-variant'}`}>
+                  <Text className="font-ui mb-1 text-xs opacity-70" style={{ color: codeColor }}>
                     {codeLabel}
                   </Text>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <Text
-                      style={{
-                        color: codeColor,
-                        fontSize: 20,
-                        fontWeight: '900',
-                        letterSpacing: 4,
-                        flex: 1,
-                      }}
-                    >
+                    <Text className="font-uiBold shrink text-lg" style={{ color: codeColor }} selectable>
                       {item.content}
                     </Text>
                     <TouchableOpacity
                       onPress={() => void Clipboard.setStringAsync(item.content)}
-                      style={{
-                        backgroundColor: copyBg,
-                        borderWidth: 1,
-                        borderColor: codeColor,
-                        borderRadius: 6,
-                        paddingHorizontal: 8,
-                        paddingVertical: 4,
-                      }}
+                      activeOpacity={0.8}
+                      className="min-h-[36px] justify-center rounded-lg px-3"
+                      style={{ backgroundColor: copyBg }}
                     >
-                      <Text style={{ color: codeColor, fontSize: 10, fontWeight: 'bold' }}>
-                        COPIAR
+                      <Text className="font-uiBold text-[13px]" style={{ color: codeColor }}>
+                        Copiar
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -490,13 +459,13 @@ export default function MarketChatScreen() {
               >
                 <Image
                   source={{ uri: chatAvatarUrl }}
-                  style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: '#50D675' }}
+                  style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: '#303030' }}
                   contentFit="cover"
                 />
               </ExpandablePhoto>
             ) : (
               <View
-                style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: '#50D675', backgroundColor: '#282828', alignItems: 'center', justifyContent: 'center' }}
+                style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: '#303030', backgroundColor: '#282828', alignItems: 'center', justifyContent: 'center' }}
               >
                 <Text className="text-brand-primary font-uiBold text-sm">
                   {getInitials(chatTitle)}
@@ -511,7 +480,7 @@ export default function MarketChatScreen() {
 
       {isLoading ? (
         <View className="flex-1 justify-center items-center">
-          <ActivityIndicator size="large" color="#00E65B" />
+          <ActivityIndicator size="large" color="#50D675" />
         </View>
       ) : (
         // Sin KeyboardAvoidingView: el empuje lo hace el padding de la barra de
@@ -525,7 +494,7 @@ export default function MarketChatScreen() {
             data={messages}
             renderItem={renderMessage}
             keyExtractor={(item) => item.id}
-            contentContainerStyle={{ paddingVertical: 16 }}
+            contentContainerStyle={{ ...PADDED_WIDTH, paddingVertical: 16 }}
             onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: false })}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={
@@ -541,46 +510,47 @@ export default function MarketChatScreen() {
               hook es el único dueño del espacio inferior — aire sobre la gesture
               bar en reposo, y el alto del teclado cuando está abierto. */}
           <View
-            className="px-4 pt-4 bg-surface-low border-t border-surface-high"
+            className="border-t border-surface-variant bg-surface-low px-4 pt-3"
             style={{ paddingBottom: inputBottomInset }}
           >
+            <View style={TABLE_WIDTH}>
             {isCaptainMode && (
-              <View className="flex-row gap-2 mb-3">
+              <View className="mb-3 flex-row gap-2.5">
                 {isLoadingCodes ? (
                   <View className="flex-1 items-center py-2">
-                    <ActivityIndicator size="small" color="#00E65B" />
+                    <ActivityIndicator size="small" color="#50D675" />
                   </View>
                 ) : (
                   <>
                     <TouchableOpacity
-                      className={`flex-1 py-2 rounded-lg items-center border ${teamInviteCode
-                        ? 'bg-brand-primary/10 border-brand-primary/20'
-                        : 'bg-surface-high border-transparent opacity-40'
+                      className={`min-h-[40px] flex-1 items-center justify-center rounded-lg border border-surface-variant px-1 ${teamInviteCode
+                        ? ''
+                        : 'opacity-40'
                         }`}
                       onPress={handleInviteToTeam}
                       disabled={!teamInviteCode || isSending}
                       activeOpacity={0.7}
                     >
                       <Text
-                        className={`text-xs font-uiBold ${teamInviteCode ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}
+                        className={`text-center font-uiBold text-[13px] ${teamInviteCode ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}
                       >
-                        Invitar a Equipo
+                        Invitar al equipo
                       </Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
-                      className={`flex-1 py-2 rounded-lg items-center border ${matchCode
-                        ? 'bg-surface-high border-surface-variant'
-                        : 'bg-surface-high border-transparent opacity-40'
+                      className={`min-h-[40px] flex-1 items-center justify-center rounded-lg border border-surface-variant px-1 ${matchCode
+                        ? ''
+                        : 'opacity-40'
                         }`}
                       onPress={handleInviteToMatch}
                       disabled={!matchCode || isSending}
                       activeOpacity={0.7}
                     >
                       <Text
-                        className={`text-xs font-ui ${matchCode ? 'text-neutral-on-surface' : 'text-neutral-on-surface-variant'}`}
+                        className={`text-center font-uiBold text-[13px] ${matchCode ? 'text-neutral-on-surface' : 'text-neutral-on-surface-variant'}`}
                       >
-                        {matchCode ? 'Invitar a Partido' : 'Sin partido confirmado'}
+                        {matchCode ? 'Invitar al partido' : 'Sin partido confirmado'}
                       </Text>
                     </TouchableOpacity>
                   </>
@@ -589,10 +559,10 @@ export default function MarketChatScreen() {
             )}
 
             {/* Input de mensaje */}
-            <View className="flex-row items-center gap-2">
+            <View className="flex-row items-center gap-2.5">
               <TextInput
-                className="flex-1 bg-surface-high text-neutral-on-surface p-4 rounded-full font-ui"
-                placeholder="Escribe un mensaje..."
+                className="font-ui min-h-[46px] flex-1 rounded-lg border border-surface-variant bg-surface-base px-4 py-3 text-[15px] text-neutral-on-surface"
+                placeholder="Escribí un mensaje..."
                 placeholderTextColor="#869585"
                 value={inputText}
                 onChangeText={setInputText}
@@ -600,23 +570,24 @@ export default function MarketChatScreen() {
                 maxLength={500}
               />
               <TouchableOpacity
-                className={`w-12 h-12 rounded-full items-center justify-center ${inputText.trim() && !isSending ? 'bg-brand-primary' : 'bg-surface-high'
+                className={`h-[46px] w-[46px] items-center justify-center rounded-lg ${inputText.trim() && !isSending ? 'bg-brand-primary' : 'bg-surface-high'
                   }`}
                 onPress={() => handleSend()}
                 disabled={!inputText.trim() || isSending}
                 activeOpacity={0.8}
               >
                 {isSending ? (
-                  <ActivityIndicator size="small" color="#00E65B" />
+                  <ActivityIndicator size="small" color="#50D675" />
                 ) : (
                   <AppIcon
                     family="material-icons"
                     name="send"
-                    size={24}
-                    color={inputText.trim() ? '#003914' : '#88998D'}
+                    size={20}
+                    color={inputText.trim() ? '#003914' : '#869585'}
                   />
                 )}
               </TouchableOpacity>
+            </View>
             </View>
           </View>
         </View>
@@ -628,27 +599,27 @@ export default function MarketChatScreen() {
         onRequestClose={() => setShowInviteConfirmModal(false)}
       >
         <View className="flex-1 bg-black/65 items-center justify-center px-6">
-          <View className="w-full rounded-xl border border-surface-high bg-surface-container p-5">
-            <Text className="text-neutral-on-surface font-displayBlack text-lg mb-2">
+          <View className="w-full max-w-sm rounded-xl border border-surface-variant bg-surface-container p-5">
+            <Text className="mb-2 font-displayBlack text-xl uppercase text-neutral-on-surface">
               Invitar a tu equipo
             </Text>
             <Text className="text-neutral-on-surface-variant font-ui text-sm mb-5">
               ¿Confirmás que querés invitar a este jugador? Se le va a enviar el código de invitación.
             </Text>
-            <View className="flex-row gap-3">
+            <View className="flex-row gap-2.5">
               <TouchableOpacity
                 onPress={() => setShowInviteConfirmModal(false)}
                 activeOpacity={0.8}
-                className="flex-1 py-3 rounded-lg bg-surface-high items-center"
+                className="min-h-[44px] flex-1 items-center justify-center rounded-lg border border-surface-variant"
               >
-                <Text className="text-neutral-on-surface font-uiBold">Cancelar</Text>
+                <Text className="font-uiBold text-sm text-neutral-on-surface">Cancelar</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={confirmInviteToTeam}
                 activeOpacity={0.8}
-                className="flex-1 py-3 rounded-lg bg-brand-primary items-center"
+                className="min-h-[44px] flex-1 items-center justify-center rounded-lg bg-brand-primary"
               >
-                <Text className="font-uiBold" style={{ color: '#003914' }}>Sí, invitar</Text>
+                <Text className="font-uiBold text-sm" style={{ color: '#003914' }}>Sí, invitar</Text>
               </TouchableOpacity>
             </View>
           </View>

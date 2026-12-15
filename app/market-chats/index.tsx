@@ -22,7 +22,8 @@ import {
 } from '@/lib/chat-api';
 import { getSupabaseStorageUrl } from '@/lib/supabase-storage';
 import { Logger } from '@/lib/logger';
-import { PADDED_WIDTH } from '@/constants/layout';
+import { PADDED_WIDTH, TABLE_WIDTH } from '@/constants/layout';
+import { ScrollTabs } from '@/components/tournaments/ScrollTabs';
 
 type ChatFilter = 'ALL' | 'TEAMS' | 'PLAYERS';
 
@@ -114,8 +115,7 @@ export default function MarketInboxScreen() {
 
     return (
       <TouchableOpacity
-        className="flex-row items-center px-4 py-3 mb-2 rounded-xl"
-        style={{ backgroundColor: '#1A1F1A' }}
+        className="min-h-[72px] flex-row items-center border-b border-surface-variant py-3"
         onPress={() => router.push(`/market-chats/${item.id}` as any)}
         activeOpacity={0.7}
       >
@@ -146,25 +146,25 @@ export default function MarketInboxScreen() {
               family="material-community"
               name={asCaptain ? 'account' : 'shield-account'}
               size={24}
-              color="#88998D"
+              color="#869585"
             />
           </View>
         )}
 
-        <View className="ml-4 flex-1">
+        <View className="ml-3 min-w-0 flex-1">
           <View className="flex-row items-center justify-between gap-2">
-            <Text className="text-neutral-on-surface font-uiBold text-base" numberOfLines={1}>
+            <Text className="flex-1 font-uiBold text-[15px] text-neutral-on-surface" numberOfLines={1}>
               {title}
             </Text>
             <View className="flex-row items-center gap-1">
-              <Text className="text-brand-primary text-[12px] font-uiBold">{dateLabel}</Text>
+              <Text className="font-ui text-xs text-neutral-on-surface-variant">{dateLabel}</Text>
               {item.unread && (
                 <View className="w-2 h-2 rounded-full bg-brand-primary ml-1 mt-0.5 shrink-0" />
               )}
             </View>
           </View>
 
-          <Text className="text-neutral-on-surface-variant text-sm font-ui" numberOfLines={1}>
+          <Text className="mt-0.5 font-ui text-[13px] text-neutral-on-surface-variant" numberOfLines={1}>
             {previewText}
           </Text>
         </View>
@@ -175,31 +175,18 @@ export default function MarketInboxScreen() {
   return (
     <View className="flex-1 bg-surface-base">
       {/* `pt-10` fijo reemplazado por el inset real que aplica SecondaryHeader. */}
-      <SecondaryHeader title="Mis Chats de Mercado" rightSlot={<ActiveTeamSelector />} />
+      <SecondaryHeader title="Mensajes" rightSlot={<ActiveTeamSelector />} />
 
-      <View className="px-4 pt-3 pb-3">
-        <View className="flex-row gap-2 p-1 bg-surface-low rounded-lg">
-          {([
+      <View className="px-4" style={TABLE_WIDTH}>
+        <ScrollTabs
+          tabs={[
             { key: 'ALL', label: 'Todos' },
             { key: 'TEAMS', label: 'Equipos' },
             { key: 'PLAYERS', label: 'Jugadores' },
-          ] as const).map((item) => {
-            const active = chatFilter === item.key;
-            return (
-              <TouchableOpacity
-                key={item.key}
-                onPress={() => setChatFilter(item.key)}
-                className="flex-1 py-2.5 rounded-lg items-center"
-                style={active ? { backgroundColor: '#50D675' } : undefined}
-                activeOpacity={0.8}
-              >
-                <Text className="font-uiBold text-sm" style={{ color: active ? '#003914' : '#A0AEA3' }}>
-                  {item.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+          ]}
+          active={chatFilter}
+          onChange={(key) => setChatFilter(key as typeof chatFilter)}
+        />
       </View>
 
       {isLoading ? (
@@ -208,8 +195,8 @@ export default function MarketInboxScreen() {
         </View>
       ) : displayedChats.length === 0 ? (
         <View className="flex-1 justify-center items-center px-6">
-          <AppIcon family="material-community" name="chat-outline" size={48} color="#3F4943" />
-          <Text className="text-neutral-on-surface-variant font-ui text-base text-center mt-4">
+          <AppIcon family="material-community" name="chat-outline" size={40} color="#869585" />
+          <Text className="text-neutral-on-surface-variant mt-3 text-center font-ui text-sm">
             No tenés chats activos.
           </Text>
         </View>
@@ -224,8 +211,8 @@ export default function MarketInboxScreen() {
             <RefreshControl
               refreshing={isRefreshing}
               onRefresh={onRefresh}
-              tintColor="#00E65B"
-              colors={['#00E65B']}
+              tintColor="#50D675"
+              colors={['#50D675']}
             />
           }
         />
