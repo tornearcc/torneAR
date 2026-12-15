@@ -7,7 +7,7 @@
 -- ============================================================
 
 begin;
-select plan(17);
+select plan(18);
 
 alter table team_join_requests disable trigger team_join_requests_updated_at;
 delete from team_join_requests where status = 'PENDIENTE';
@@ -85,6 +85,13 @@ select results_eq(
   $$ select schedule, command from cron.job where jobname = 'remind-join-requests' $$,
   $$ values ('0 14,21 * * *'::text, 'SELECT public.remind_join_requests()'::text) $$,
   'R-17 el cron corre a las 14 y 21 UTC (11 y 18 h)');
+
+-- PostgREST toma como puente a una tabla con claves foráneas a dos tablas, y
+-- `team_join_requests` → `profiles(...)` (gestión del equipo) queda ambiguo.
+select is(
+  (select count(*)::int from pg_constraint
+    where contype = 'f' and conrelid = 'public.join_request_nudges'::regclass and confrelid = 'public.profiles'::regclass),
+  0, 'R-18 no abre un segundo camino entre pedidos y perfiles (20261215170000)');
 
 select * from finish();
 rollback;
