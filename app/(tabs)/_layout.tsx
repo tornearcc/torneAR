@@ -88,16 +88,20 @@ export default function TabLayout() {
          */
         tabBarStyle: {
           position: 'absolute',
-          // Rediseño (spec §10): fondo más oscuro que las tarjetas, para que la barra no compita con ellas.
-          backgroundColor: '#0E0E0E', // surface-lowest
-          borderTopColor: 'rgba(134, 149, 133, 0.15)', // neutral-outline / 15
+          // Rediseño de Juani (14/12): mismo fondo que la app y una línea finita arriba.
+          backgroundColor: '#141414', // surface-base
+          borderTopColor: '#303030', // separadores
           borderTopWidth: StyleSheet.hairlineWidth,
           elevation: 0,
           height: TAB_BAR_CONTENT_HEIGHT + insets.bottom,
           paddingTop: 8,
         },
         tabBarActiveTintColor: Colors.dark.tint,
+        // Rediseño de Juani: solo la pestaña activa en verde; el resto en gris claro.
         tabBarInactiveTintColor: Colors.dark.tabIconDefault,
+        // En tablet React Navigation pone el nombre AL LADO del ícono y el círculo
+        // de Ranking quedaba encima de su nombre (captura de Juani, iPad): siempre abajo.
+        tabBarLabelPosition: 'below-icon',
         // Con la letra grande del sistema, Inter no entra en 1/5 de pantalla y se
         // cortaba («Partid…», prueba del 25/11): la barra no escala con el sistema.
         tabBarAllowFontScaling: false,
@@ -136,20 +140,19 @@ export default function TabLayout() {
       {/*
         Ranking va en el CENTRO y resaltado (P3-25, idea de Juani, 25/11/2026): es
         lo que diferencia a TorneAR, y el botón del medio en verde lo comunica
-        como el botón principal de un juego. El label queda siempre en verde.
+        como el botón principal de un juego. Rediseño de Juani (14/12): se pinta
+        de verde solo cuando está elegido, como las demás pestañas.
       */}
       <Tabs.Screen
         name="ranking"
         options={{
           title: 'Ranking',
-          tabBarActiveTintColor: Colors.dark.tint,
-          tabBarInactiveTintColor: Colors.dark.tint,
           tabBarIcon: ({ focused }) => (
             <View
-              className={`items-center justify-center rounded-full bg-brand-primary ${focused ? 'shadow-glow-primary' : ''}`}
+              className={`items-center justify-center rounded-full ${focused ? 'bg-brand-primary shadow-glow-primary' : 'bg-surface-high'}`}
               style={{ width: 46, height: 46, marginTop: -14 }}
             >
-              <AppIcon family="material-community" name="trophy" size={focused ? 24 : 22} color="#0E0E0E" />
+              <AppIcon family="material-community" name="trophy" size={focused ? 24 : 22} color={focused ? '#0E0E0E' : Colors.dark.tabIconDefault} />
             </View>
           ),
         }}

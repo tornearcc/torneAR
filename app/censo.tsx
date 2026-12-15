@@ -10,6 +10,7 @@ import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { getGenericSupabaseErrorMessage } from '@/lib/auth-error-messages';
 import { fetchFavoriteTeamCensus, type CensusViewData } from '@/lib/census-data';
 import { Logger } from '@/lib/logger';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 /**
  * Censo del fútbol argentino — cuántos usuarios hinchan de cada club.
@@ -76,10 +77,10 @@ export default function CensoScreen() {
       />
 
       <FlatList
-        className="px-2"
+        className="px-4"
         data={entries}
         keyExtractor={(entry) => entry.teamName}
-        contentContainerStyle={{ paddingBottom: 52 }}
+        contentContainerStyle={{ ...TABLE_WIDTH, paddingBottom: 52 }}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -88,20 +89,20 @@ export default function CensoScreen() {
               setRefreshing(true);
               void loadCensus();
             }}
-            tintColor="#53E076"
-            colors={['#53E076']}
+            tintColor="#50D675"
+            colors={['#50D675']}
           />
         }
         ListHeaderComponent={
-          <View className="pt-4 pb-3">
+          <View className="pt-[18px]">
             {data && data.totalFans > 0 && (
-              <View className="flex-row items-center rounded-2xl bg-surface-container px-4 py-3">
-                <View className="h-8 w-8 items-center justify-center rounded-xl bg-[#53E076]/10">
+              <View className="flex-row items-center">
+                <View className="h-8 w-8 items-center justify-center rounded-lg bg-brand-primary/15">
                   <AppIcon
                     family="material-community"
                     name="account-group"
                     size={18}
-                    color="#53E076"
+                    color="#50D675"
                   />
                 </View>
 
@@ -119,15 +120,7 @@ export default function CensoScreen() {
             )}
 
             {entries.length > 0 && (
-              <View className="mt-5 mb-1 flex-row items-center">
-                <View className="h-px flex-1 bg-neutral-outline/10" />
-
-                <Text className="font-uiBold mx-3 text-[10px] uppercase tracking-[1.2px] text-neutral-on-surface-variant">
-                  Ranking
-                </Text>
-
-                <View className="h-px flex-1 bg-neutral-outline/10" />
-              </View>
+              <Text className="mt-5 font-displayBlack text-lg uppercase text-neutral-on-surface">Ranking</Text>
             )}
           </View>
         }
@@ -140,16 +133,14 @@ export default function CensoScreen() {
         )}
         ListEmptyComponent={
           <View className="flex-1 items-center px-8 pt-16">
-            <View className="h-20 w-20 items-center justify-center rounded-3xl bg-surface-container">
-              <AppIcon
+            <AppIcon
                 family="material-community"
                 name="account-question"
-                size={38}
+                size={40}
                 color="#869585"
               />
-            </View>
 
-            <Text className="font-displayBlack mt-5 text-center text-lg uppercase tracking-tight text-neutral-on-surface">
+            <Text className="font-displayBlack mt-4 text-center text-lg uppercase text-neutral-on-surface">
               El censo está vacío
             </Text>
 

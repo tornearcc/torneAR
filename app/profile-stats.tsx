@@ -20,6 +20,7 @@ import { BadgesSection } from '@/components/profile-stats/BadgesSection';
 import { TeamsSection } from '@/components/profile-stats/TeamsSection';
 import { ProfileTournamentsSection } from '@/components/tournaments/ProfileTournamentsSection';
 import { CareerTimeline } from '@/components/profile/CareerTimeline';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 export default function ProfileStatsScreen() {
   const { profile } = useAuth();
@@ -107,7 +108,7 @@ export default function ProfileStatsScreen() {
   if (!viewData) {
     return (
       <View className="flex-1 items-center justify-center bg-surface-base px-6">
-        <Text className="font-display text-xl text-neutral-on-surface">Perfil no disponible</Text>
+        <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">Perfil no disponible</Text>
         {AlertComponent}
       </View>
     );
@@ -116,7 +117,7 @@ export default function ProfileStatsScreen() {
   return (
     <View className="flex-1 bg-surface-base">
       <SecondaryHeader
-        title="Stats"
+        title="Perfil"
         // Sólo tiene sentido moderar el perfil de OTRO: no te podés denunciar
         // ni bloquear a vos mismo, así que el botón directamente no existe en
         // isOwnProfile — no es una validación que haga falta llevar al menú.
@@ -134,7 +135,7 @@ export default function ProfileStatsScreen() {
           ) : null
         }
       />
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 16, paddingBottom: 114 }}>
+      <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 48 }}>
         <StatsHeader
           profile={viewData.profile}
           age={viewData.age}

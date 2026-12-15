@@ -12,7 +12,7 @@ interface Props {
 function ScoreCenter({ scoreA, scoreB }: { scoreA: number; scoreB: number }) {
   return (
     <View className="items-center">
-      <Text className="font-displayBlack text-5xl text-neutral-on-surface">
+      <Text className="font-uiBold text-4xl text-neutral-on-surface">
         {scoreA} – {scoreB}
       </Text>
     </View>
@@ -29,12 +29,12 @@ function ScoreCenter({ scoreA, scoreB }: { scoreA: number; scoreB: number }) {
 function VenueBadge({ isHome }: { isHome: boolean }) {
   return (
     <View
-      className={`rounded-full px-2 py-0.5 ${
+      className={`rounded px-2 py-0.5 ${
         isHome ? 'bg-info-secondary/15' : 'bg-neutral-outline/15'
       }`}
     >
       <Text
-        className={`font-uiBold text-[9px] uppercase tracking-widest ${
+        className={`font-uiBold text-[11px] ${
           isHome ? 'text-info-secondary' : 'text-neutral-on-surface-variant'
         }`}
       >
@@ -64,10 +64,10 @@ function LiveBadge() {
   return (
     <Animated.View
       style={{ opacity: pulse }}
-      className="mt-2 rounded-full bg-danger-error/20 px-3 py-1"
+      className="mt-2 rounded bg-danger-error/20 px-2 py-0.5"
     >
-      <Text className="font-uiBold text-xs uppercase tracking-widest text-danger-error">
-        EN VIVO
+      <Text className="font-uiBold text-xs text-danger-error">
+        En vivo
       </Text>
     </Animated.View>
   );
@@ -103,7 +103,7 @@ export function MatchDetailHero({ match, myTeamId }: Props) {
           {match.startedAt && (
             <LiveTimer
               startedAt={match.startedAt}
-              className="font-displayBlack text-lg text-danger-error/80"
+              className="font-uiBold text-base text-danger-error"
             />
           )}
         </View>
@@ -120,18 +120,18 @@ export function MatchDetailHero({ match, myTeamId }: Props) {
           <ScoreCenter scoreA={sA} scoreB={sB} />
           {!isDraw && (
             <View
-              className={`rounded-full px-3 py-1 ${iWon ? 'bg-brand-primary/20' : 'bg-danger-error/20'}`}
+              className={`rounded px-2 py-0.5 ${iWon ? 'bg-brand-primary/20' : 'bg-danger-error/20'}`}
             >
               <Text
-                className={`font-uiBold text-xs uppercase tracking-widest ${iWon ? 'text-brand-primary' : 'text-danger-error'}`}
+                className={`font-uiBold text-xs ${iWon ? 'text-brand-primary' : 'text-danger-error'}`}
               >
                 {iWon ? 'Victoria' : 'Derrota'}
               </Text>
             </View>
           )}
           {isDraw && (
-            <View className="rounded-full bg-neutral-outline/20 px-3 py-1">
-              <Text className="font-uiBold text-xs uppercase tracking-widest text-neutral-on-surface-variant">
+            <View className="rounded bg-neutral-outline/20 px-2 py-0.5">
+              <Text className="font-uiBold text-xs text-neutral-on-surface-variant">
                 Empate
               </Text>
             </View>
@@ -143,9 +143,9 @@ export function MatchDetailHero({ match, myTeamId }: Props) {
     if (status === 'EN_DISPUTA') {
       return (
         <View className="items-center">
-          <Text className="font-displayBlack text-5xl text-warning-tertiary">? – ?</Text>
-          <View className="mt-2 rounded-full bg-warning-tertiary/20 px-3 py-1">
-            <Text className="font-uiBold text-xs uppercase tracking-widest text-warning-tertiary">
+          <Text className="font-uiBold text-4xl text-warning-tertiary">? – ?</Text>
+          <View className="mt-2 rounded bg-warning-tertiary/20 px-2 py-0.5">
+            <Text className="font-uiBold text-xs text-warning-tertiary">
               En disputa
             </Text>
           </View>
@@ -161,8 +161,8 @@ export function MatchDetailHero({ match, myTeamId }: Props) {
       return (
         <View className="items-center gap-1">
           <ScoreCenter scoreA={myWoScore} scoreB={theirWoScore} />
-          <View className="rounded-full bg-warning-tertiary/20 px-3 py-1">
-            <Text className="font-uiBold text-xs uppercase tracking-widest text-warning-tertiary">
+          <View className="rounded bg-warning-tertiary/20 px-2 py-0.5">
+            <Text className="font-uiBold text-xs text-warning-tertiary">
               WO
             </Text>
           </View>
@@ -172,46 +172,42 @@ export function MatchDetailHero({ match, myTeamId }: Props) {
 
     // PENDIENTE / CONFIRMADO
     return (
-      <Text className="font-displayBlack text-3xl italic text-neutral-outline">VS</Text>
+      <Text className="font-displayBlack text-2xl text-neutral-outline">VS</Text>
     );
   }
 
-  const isFinalized = status === 'FINALIZADO';
-
   return (
     <View
-      className={`items-center rounded-2xl px-6 py-8 ${
-        isFinalized ? 'bg-brand-primary/5' : 'bg-surface-container'
-      }`}
+      className="border-b border-surface-variant pb-5 pt-2"
     >
-      <View className="flex-row items-center justify-center gap-6">
+      <View className="flex-row items-start">
         {/* My team — local si mi equipo es teamA (localía absoluta) */}
-        <View className="flex-1 items-center gap-2">
-          <TeamShield shieldUrl={myTeam.shieldUrl} size={72} isMyTeam teamId={myTeam.id} viewerTitle={myTeam.name} expandable />
+        <View className="min-w-0 flex-1 items-center gap-1.5">
+          <TeamShield shieldUrl={myTeam.shieldUrl} size={64} isMyTeam teamId={myTeam.id} viewerTitle={myTeam.name} expandable />
           <VenueBadge isHome={isMyTeamA} />
           <Text
-            className="font-uiBold text-center text-sm text-neutral-on-surface"
+            className="text-center font-uiBold text-[15px] leading-5 text-neutral-on-surface"
             numberOfLines={2}
           >
             {myTeam.name}
           </Text>
-          <Text className="font-ui text-xs text-neutral-outline">{myTeam.eloRating} Rating</Text>
+          <Text className="text-center font-ui text-xs text-neutral-on-surface-variant">Rating {myTeam.eloRating}</Text>
         </View>
 
         {/* Center */}
-        <View className="items-center">{renderCenter()}</View>
+        <View className="min-h-[64px] min-w-[84px] items-center justify-center px-1">{renderCenter()}</View>
 
         {/* Opponent team — la localía inversa a la mía */}
-        <View className="flex-1 items-center gap-2">
-          <TeamShield shieldUrl={opponentTeam.shieldUrl} size={72} teamId={opponentTeam.id} viewerTitle={opponentTeam.name} expandable />
+        <View className="min-w-0 flex-1 items-center gap-1.5">
+          <TeamShield shieldUrl={opponentTeam.shieldUrl} size={64} teamId={opponentTeam.id} viewerTitle={opponentTeam.name} expandable />
           <VenueBadge isHome={!isMyTeamA} />
           <Text
-            className="font-uiBold text-center text-sm text-neutral-on-surface"
+            className="text-center font-uiBold text-[15px] leading-5 text-neutral-on-surface"
             numberOfLines={2}
           >
             {opponentTeam.name}
           </Text>
-          <Text className="font-ui text-xs text-neutral-outline">{opponentTeam.eloRating} Rating</Text>
+          <Text className="text-center font-ui text-xs text-neutral-on-surface-variant">Rating {opponentTeam.eloRating}</Text>
         </View>
       </View>
     </View>

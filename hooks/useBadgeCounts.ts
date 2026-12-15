@@ -12,6 +12,13 @@ import { supabase } from '@/lib/supabase';
  * `GlobalHeader`. Cadena de promesas y no `async`: se llaman desde un efecto.
  */
 
+/**
+ * Número propio por suscripción: `supabase.channel()` devuelve el canal viejo si
+ * todavía se está cerrando uno con el mismo nombre, y sumarle un `.on()` a un canal
+ * ya suscripto tira un error que se lleva puesta la pantalla.
+ */
+let channelSeq = 0;
+
 export function useReceivedChallengesCount(activeTeamId: string | null): number {
   const [count, setCount] = useState(0);
 
@@ -29,7 +36,7 @@ export function useReceivedChallengesCount(activeTeamId: string | null): number 
     if (!activeTeamId) return;
     load();
     const channel = supabase
-      .channel(`challenges-badge-${activeTeamId}`)
+      .channel(`challenges-badge-${activeTeamId}-${++channelSeq}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'challenges', filter: `to_team_id=eq.${activeTeamId}` }, () => load())
       .subscribe();
     return () => {
@@ -57,7 +64,7 @@ export function useUnreadChatsCount(profileId: string | null): number {
     if (!profileId) return;
     load();
     const channel = supabase
-      .channel(`market-messages-badge-${profileId}`)
+      .channel(`market-messages-badge-${profileId}-${++channelSeq}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => load())
       .subscribe();
     return () => {

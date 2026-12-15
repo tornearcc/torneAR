@@ -23,8 +23,8 @@ type EmptyStateProps = {
  * siguiente paso — y lo unifica para que ninguna seccion quede en blanco sin
  * decirle al usuario por que esta vacia ni que hacer al respecto.
  *
- * Contraste: titulo en `neutral-on-surface` (#E5E2E1) y cuerpo en
- * `neutral-on-surface-variant` (#BCCBB9), ambos sobre fondos oscuros de la
+ * Contraste: titulo en `neutral-on-surface` (#F2F2F2) y cuerpo en
+ * `neutral-on-surface-variant` (#A0AEA3), ambos sobre fondos oscuros de la
  * paleta — muy por encima del minimo AA.
  */
 export function EmptyState({
@@ -40,7 +40,7 @@ export function EmptyState({
     <View className={`items-center px-6 ${compact ? 'py-6' : 'py-12'}`}>
       <AppIcon family={family} name={icon} size={compact ? 30 : 44} color="#869585" />
 
-      <Text className="font-displayBlack mt-3 text-center text-[18px] uppercase tracking-wide text-neutral-on-surface">
+      <Text className="font-displayBlack mt-3 text-center text-[18px] uppercase text-neutral-on-surface">
         {title}
       </Text>
 
@@ -53,9 +53,9 @@ export function EmptyState({
           onPress={onAction}
           activeOpacity={0.85}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          className="mt-4 rounded-xl bg-surface-high px-5 py-3"
+          className="mt-4 rounded-lg bg-surface-high px-5 py-3"
         >
-          <Text className="font-display text-xs uppercase tracking-wider text-brand-primary">
+          <Text className="font-uiBold text-xs text-brand-primary">
             {actionLabel}
           </Text>
         </TouchableOpacity>

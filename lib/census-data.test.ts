@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { assignPositions, fetchFavoriteTeamCensus, mapCensusRow } from './census-data';
+import { assignPositions, fetchFavoriteTeamCensus, findMyClub, mapCensusRow } from './census-data';
 
 const { supabaseMock } = vi.hoisted(() => ({
   supabaseMock: { from: vi.fn(), rpc: vi.fn() },
@@ -98,5 +98,27 @@ describe('fetchFavoriteTeamCensus', () => {
     supabaseMock.rpc.mockResolvedValue({ data: null, error: { message: 'boom' } });
 
     await expect(fetchFavoriteTeamCensus()).rejects.toEqual({ message: 'boom' });
+  });
+});
+
+describe('findMyClub', () => {
+  const entry = (teamName: string, fans: number, position: number) => ({ teamName, fans, position, percentage: 0, logoUrl: null });
+  const entries = [entry('Boca', 300, 1), entry('River', 250, 2), entry('San Lorenzo', 112, 3), entry('Racing', 100, 4), entry('Huracán', 100, 4)];
+
+  it('sin club cargado o club fuera del censo devuelve null', () => {
+    expect(findMyClub(entries, null)).toBeNull();
+    expect(findMyClub(entries, 'Atlanta')).toBeNull();
+  });
+
+  it('calcula cuántos faltan para superar al de arriba (uno más que la diferencia)', () => {
+    expect(findMyClub(entries, 'Racing')?.next).toEqual({ teamName: 'San Lorenzo', gap: 13 });
+  });
+
+  it('en un empate compara con el primero que tiene más hinchas, no con el empatado', () => {
+    expect(findMyClub(entries, 'Huracán')?.next).toEqual({ teamName: 'San Lorenzo', gap: 13 });
+  });
+
+  it('el primero no tiene a quién superar', () => {
+    expect(findMyClub(entries, 'Boca')?.next).toBeNull();
   });
 });

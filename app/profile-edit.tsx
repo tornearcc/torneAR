@@ -26,6 +26,7 @@ import { toDisplayDate } from '@/lib/date-mask';
 import { userProfileSchema, UserProfileFormData } from '@/lib/schemas/userSchema';
 import { Logger } from '@/lib/logger';
 import type { Database } from '@/types/supabase';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 type ProfilePos = UserProfileFormData['position'];
 type ProfileRow = Database['public']['Tables']['profiles']['Row'];
@@ -151,7 +152,7 @@ export default function ProfileEditScreen() {
             scope: 'profile-edit.onSubmit',
             profileId: profile.id,
           });
-          showAlert('Error al actualizar', 'Ese nombre de usuario ya está en uso. Por favor, elige otro.');
+          showAlert('Error al actualizar', 'Ese nombre de usuario ya está en uso. Elegí otro.');
         } else {
           Logger.error('No se pudo actualizar el perfil', {
             scope: 'profile-edit.onSubmit',
@@ -178,8 +179,8 @@ export default function ProfileEditScreen() {
           teclado la cabecera se comprimia junto con el formulario y el boton de
           retroceso se iba debajo de la barra de estado. */}
       <SecondaryHeader
-        title="Editar Perfil"
-        subtitle="Modifica tus datos personales y tu posicion preferida en la cancha."
+        title="Editar perfil"
+        subtitle="Tus datos personales y tu posición en la cancha."
       />
 
       <KeyboardAvoidingView
@@ -188,10 +189,10 @@ export default function ProfileEditScreen() {
       >
         <ScrollView
           className="px-4"
-          contentContainerStyle={{ paddingTop: 18, paddingBottom: 36 }}
+          contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 36 }}
           keyboardShouldPersistTaps="handled"
         >
-          <View className="gap-4">
+          <View className="gap-5">
             {/* FOTO DE PERFIL */}
             {profile ? (
               <View className="flex-row items-center gap-4">
@@ -208,12 +209,12 @@ export default function ProfileEditScreen() {
                   disabled={uploadingAvatar}
                   activeOpacity={0.8}
                   accessibilityRole="button"
-                  className="flex-row items-center gap-2 rounded-xl bg-surface-high px-4 py-3"
+                  className="min-h-[44px] flex-row items-center gap-2 rounded-lg border border-surface-variant px-4"
                 >
                   {uploadingAvatar ? (
-                    <ActivityIndicator size="small" color="#53E076" />
+                    <ActivityIndicator size="small" color="#50D675" />
                   ) : (
-                    <AppIcon family="material-community" name="camera-outline" size={18} color="#53E076" />
+                    <AppIcon family="material-community" name="camera-outline" size={18} color="#50D675" />
                   )}
                   <Text className="font-uiBold text-sm text-neutral-on-surface">
                     {profile.avatar_url ? 'Cambiar foto' : 'Agregar foto'}
@@ -224,15 +225,15 @@ export default function ProfileEditScreen() {
 
             {/* FULL NAME */}
             <View>
-              <Text className="font-display text-xs uppercase tracking-wider mb-2 text-neutral-on-surface-variant">Nombre y Apellido</Text>
+              <Text className="font-uiBold text-sm mb-2 text-neutral-on-surface">Nombre y apellido</Text>
               <Controller
                 control={control}
                 name="fullName"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <TextInput
-                    className={`w-full rounded-xl border px-4 py-4 text-neutral-on-surface ${errors.fullName ? 'border-red-500' : 'border-neutral-outline-variant/15'} bg-surface-low`}
+                    className={`font-ui w-full rounded-lg border px-4 py-3.5 text-[15px] text-neutral-on-surface ${errors.fullName ? 'border-danger-error' : 'border-surface-variant'} bg-surface-low`}
                     placeholder="Ej. Lionel Messi"
-                    placeholderTextColor="#3A3939"
+                    placeholderTextColor="#869585"
                     onBlur={onBlur}
                     onChangeText={onChange}
                     value={value}
@@ -240,20 +241,20 @@ export default function ProfileEditScreen() {
                   />
                 )}
               />
-              {errors.fullName && <Text className="text-red-500 text-xs mt-1">{errors.fullName.message}</Text>}
+              {errors.fullName && <Text className="font-ui mt-1 text-xs text-danger-error">{errors.fullName.message}</Text>}
             </View>
 
             {/* USERNAME */}
             <View>
-              <Text className="font-display text-xs uppercase tracking-wider mb-2 text-neutral-on-surface-variant">Nombre de usuario</Text>
+              <Text className="font-uiBold text-sm mb-2 text-neutral-on-surface">Nombre de usuario</Text>
               <Controller
                 control={control}
                 name="username"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <TextInput
-                    className={`w-full rounded-xl border px-4 py-4 text-neutral-on-surface ${errors.username || usernameAvailability === 'taken' ? 'border-red-500' : 'border-neutral-outline-variant/15'} bg-surface-low`}
+                    className={`font-ui w-full rounded-lg border px-4 py-3.5 text-[15px] text-neutral-on-surface ${errors.username || usernameAvailability === 'taken' ? 'border-danger-error' : 'border-surface-variant'} bg-surface-low`}
                     placeholder="usuario_123"
-                    placeholderTextColor="#3A3939"
+                    placeholderTextColor="#869585"
                     autoCapitalize="none"
                     autoCorrect={false}
                     onBlur={onBlur}
@@ -263,13 +264,13 @@ export default function ProfileEditScreen() {
                 )}
               />
               {errors.username ? (
-                <Text className="text-red-500 text-xs mt-1">{errors.username.message}</Text>
+                <Text className="font-ui mt-1 text-xs text-danger-error">{errors.username.message}</Text>
               ) : usernameAvailability === 'checking' ? (
                 <Text className="font-ui text-xs mt-1 text-neutral-on-surface-variant">
                   Verificando disponibilidad...
                 </Text>
               ) : usernameAvailability === 'taken' ? (
-                <Text className="text-red-500 text-xs mt-1">
+                <Text className="font-ui mt-1 text-xs text-danger-error">
                   Ese usuario ya está en uso, probá con otro.
                 </Text>
               ) : usernameAvailability === 'available' ? (
@@ -279,7 +280,7 @@ export default function ProfileEditScreen() {
 
             {/* ZONE */}
             <ZoneSelectField
-              label="Zona de Juego Principal"
+              label="Zona de juego principal"
               value={selectedZone || null}
               onChange={(zone) => setValue('zone', zone ?? '', { shouldValidate: true })}
               error={errors.zone?.message}
@@ -300,7 +301,7 @@ export default function ProfileEditScreen() {
 
             {/* POSITION */}
             <View>
-              <Text className="font-display text-xs uppercase tracking-widest text-[#BCCBB9] text-center mb-6 mt-4">Tu Posición Preferida</Text>
+              <Text className="font-uiBold mb-3 text-sm text-neutral-on-surface">Tu posición preferida</Text>
               <Controller
                 control={control}
                 name="position"
@@ -310,27 +311,28 @@ export default function ProfileEditScreen() {
               />
 
               {/* Opción Flexible como lo pide el diseño */}
-              <View className="flex-row items-center justify-center mt-6 mb-2">
+              <View className="flex-row items-center justify-center">
                 <TouchableOpacity
                   activeOpacity={0.9}
                   onPress={() => setValue('position', 'CUALQUIERA', { shouldValidate: true })}
-                  className={`px-8 py-3.5 rounded-full border ${selectedPosition === 'CUALQUIERA' ? 'bg-brand-primary border-[#003914]' : 'bg-surface-low border-neutral-outline-variant/15'}`}
+                  className={`min-h-[44px] justify-center rounded-lg border px-6 ${selectedPosition === 'CUALQUIERA' ? 'border-brand-primary bg-brand-primary/15' : 'bg-surface-low border-surface-variant'}`}
                 >
-                  <Text className={`font-display uppercase tracking-widest text-sm ${selectedPosition === 'CUALQUIERA' ? 'text-[#003914]' : 'text-neutral-on-surface-variant'}`}>
-                    {selectedPosition === 'CUALQUIERA' && <AppIcon family="material-community" name="check-circle" size={14} color="#003914" />} Soy Flexible
+                  <Text className={`font-uiBold text-sm ${selectedPosition === 'CUALQUIERA' ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
+                    {selectedPosition === 'CUALQUIERA' && <AppIcon family="material-community" name="check-circle" size={14} color="#50D675" />}
+                    {selectedPosition === 'CUALQUIERA' ? ' Soy flexible' : 'Soy flexible'}
                   </Text>
                 </TouchableOpacity>
               </View>
 
-              {errors.position && <Text className="font-ui mt-1 text-xs text-red-500 text-center">{errors.position.message}</Text>}
+              {errors.position && <Text className="font-ui mt-1 text-xs text-danger-error text-center">{errors.position.message}</Text>}
             </View>
           </View>
 
-          <View className="mt-8">
+          <View className="mt-6">
             {/* SAVE BUTTON */}
             <HeroButton
               onPress={handleSubmit(onSubmit)}
-              label={loading ? 'Guardando...' : 'Guardar Cambios'}
+              label={loading ? 'Guardando...' : 'Guardar cambios'}
               isLoading={loading}
               disabled={!canSubmit}
             />

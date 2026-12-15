@@ -138,18 +138,20 @@ return <View className="flex-1 bg-surface-base">...</View>;
 
 | Token | Usage |
 |-------|-------|
-| `brand-primary` (#53E076) | Primary green accent |
+| `brand-primary` (#50D675) | Primary green accent (verde funcional: botones, selección) |
 | `brand-primary-container` (#1DB954) | Darker green for filled elements |
 | `surface-lowest` (#0E0E0E) | Darkest background |
-| `surface-base` (#131313) | Default screen background |
-| `surface-container` (#201F1F) | Card backgrounds |
-| `surface-high` (#2A2A2A) | Elevated surfaces |
-| `neutral-on-surface` (#E5E2E1) | Primary text |
-| `neutral-on-surface-variant` (#BCCBB9) | Secondary/muted text |
+| `surface-base` (#141414) | Default screen background |
+| `surface-container` (#1C1C1C) | Card backgrounds |
+| `surface-high` (#282828) | Filters, secondary buttons |
+| `neutral-on-surface` (#F2F2F2) | Primary text |
+| `neutral-on-surface-variant` (#A0AEA3) | Secondary/muted text |
 | `neutral-outline` (#869585) | Borders and dividers |
 | `info-secondary` (#8CCDFF) | Info/secondary actions |
 | `warning-tertiary` (#FABD32) | Warnings |
 | `danger-error` (#FFB4AB) | Errors |
+
+Paleta del rediseño de Juani (14/12/2026): separadores #303030 (`neutral-outline-variant` y `surface-variant`); verde de marca #80F329 solo en el logo.
 
 Custom shadows: `shadow-ambient-sm`, `shadow-ambient-lg`, `shadow-glow-primary`.
 

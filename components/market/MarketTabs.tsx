@@ -16,26 +16,26 @@ const TABS: { value: TabType; label: string }[] = [
   { value: 'TEAMS_LOOKING', label: 'Equipo' },
 ];
 
+/** Texto suelto sobre el fondo; la activa en verde con una rayita (rediseño de Juani, 14/12). */
 export function MarketTabs({ activeTab, onTabChange, showTournaments = false }: MarketTabsProps) {
   const tabs = showTournaments ? [...TABS, { value: 'TOURNAMENTS' as TabType, label: 'Torneos' }] : TABS;
   return (
-    <View className="flex-row gap-1 p-1 bg-surface-low rounded-xl">
+    <View className="flex-row border-b border-surface-variant">
       {tabs.map((tab) => {
         const active = activeTab === tab.value;
         return (
           <TouchableOpacity
             key={tab.value}
-            className="flex-1 py-3 items-center rounded-lg"
-            style={active ? { backgroundColor: '#53E076' } : undefined}
+            className={`min-h-[44px] flex-1 items-center justify-center border-b-2 ${active ? 'border-brand-primary' : 'border-transparent'}`}
             onPress={() => onTabChange(tab.value)}
             activeOpacity={0.8}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
           >
             <Text
-              className="font-uiBold text-[13px]"
-              style={{ color: active ? '#003914' : '#BCCBB9' }}
+              className={`text-sm ${active ? 'font-uiBold text-brand-primary' : 'font-ui text-neutral-on-surface-variant'}`}
               numberOfLines={1}
+              adjustsFontSizeToFit
             >
               {tab.label}
             </Text>

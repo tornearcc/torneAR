@@ -85,7 +85,7 @@ export function SettingsTab({ detail, division, onOpenStaff, onOpenSanctions, ma
 
   return (
     <View className="gap-5">
-      <View className="gap-3 rounded-2xl bg-surface-container p-3">
+      <View className="gap-3 rounded-lg border border-surface-variant p-4">
         <View className="flex-row items-center justify-between">
           <Text className="font-uiBold text-[14px] text-neutral-on-surface">Estado</Text>
           <Badge label={status.label} tone={status.tone} />
@@ -94,7 +94,7 @@ export function SettingsTab({ detail, division, onOpenStaff, onOpenSanctions, ma
           <>
             {checks.map((c) => (
               <View key={c.label} className="flex-row items-center gap-2">
-                <AppIcon name={c.ok ? 'check' : 'alert-outline'} size={16} color={c.ok ? '#53E076' : '#FABD32'} />
+                <AppIcon name={c.ok ? 'check' : 'alert-outline'} size={16} color={c.ok ? '#50D675' : '#FABD32'} />
                 <Text className={`font-ui text-[13px] ${c.ok ? 'text-neutral-on-surface' : 'text-warning-tertiary'}`}>{c.label}</Text>
               </View>
             ))}
@@ -166,7 +166,7 @@ export function SettingsTab({ detail, division, onOpenStaff, onOpenSanctions, ma
         <View className="gap-3">
           <SectionLabel>Divisiones</SectionLabel>
           {newDiv ? (
-            <View className="gap-3 rounded-2xl bg-surface-container p-3">
+            <View className="gap-3 rounded-lg border border-surface-variant p-4">
               <ChipGroup options={TEAM_CATEGORY_OPTIONS} value={newDiv.category} onChange={(category) => setNewDiv({ ...newDiv, category })} />
               <ChipGroup
                 options={TEAM_FORMAT_OPTIONS.map((o) => ({ ...o, label: o.label.replace('Fútbol ', 'F') }))}

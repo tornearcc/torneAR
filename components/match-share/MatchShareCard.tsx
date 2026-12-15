@@ -122,7 +122,7 @@ function DataBlocksSection({ eloDelta, mvp, scorers, outcome }: DataBlocksSectio
             />
           ) : (
             <View className="h-[72px] w-[72px] items-center justify-center rounded-full bg-surface-high">
-              <AppIcon family="material-community" name="account" size={38} color="#BCCBB9" />
+              <AppIcon family="material-community" name="account" size={38} color="#A0AEA3" />
             </View>
           )}
           <View className="gap-1">

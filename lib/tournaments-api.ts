@@ -126,7 +126,7 @@ async function runParsed<T>(
   const parsed = parse(result.data);
   if (!parsed.success) {
     Logger.warn(`Torneos: ${label} llegó con una forma inesperada`);
-    return { data: null, error: 'No se pudo leer el torneo. Intentalo de nuevo.' };
+    return { data: null, error: 'No se pudo leer el torneo. Intentá de nuevo.' };
   }
   return { data: parsed.data, error: null };
 }
@@ -593,6 +593,13 @@ export const cancelTournamentLive = (matchId: string) =>
 
 export const getTournamentLive = (tournamentId: string) =>
   run<TournamentLiveRow[]>('get_tournament_live', supabase.rpc('get_tournament_live', { p_tournament_id: tournamentId }));
+
+/** Perfil detrás de un jugador con cuenta: el plantel del torneo trae el usuario, no el id. */
+export async function getProfileIdByUsername(username: string): Promise<string | null> {
+  const { data, error } = await supabase.from('profiles').select('id').eq('username', username).maybeSingle();
+  if (error) Logger.warn('No se pudo abrir el perfil del jugador', { error: error.message });
+  return data?.id ?? null;
+}
 
 // ── Etapa 4: insignias ──────────────────────────────────────────────────────
 export const getTeamTournamentHonors = (teamId: string) =>

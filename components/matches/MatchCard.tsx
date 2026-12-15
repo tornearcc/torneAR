@@ -55,11 +55,11 @@ export function MatchCard({
   const isMyTeamB = entry.teamB.id === myTeamId;
 
   return (
-    <Animated.View entering={FadeInUp.delay(index * 60).springify()} style={{ marginBottom: 12 }}>
+    <Animated.View entering={FadeInUp.delay(index * 60).springify()} >
     <TouchableOpacity
       activeOpacity={0.85}
       onPress={() => onPress(entry.id)}
-      className="rounded-2xl bg-surface-container p-4"
+      className="border-b border-surface-variant py-4"
     >
       {/* Header — dos filas.
           Antes eran cinco elementos en un solo `flex-row` sin `flex-wrap`:
@@ -69,44 +69,44 @@ export function MatchCard({
           quedaba DESPUÉS del `ml-auto` de la fecha, rompiendo la alineación.
           Separar metadatos (arriba) de lugar y hora (abajo) hace que quepan por
           diseño, no por truncado agresivo. */}
-      <View className="mb-2 flex-row flex-wrap items-center gap-2">
+      <View className="mb-1.5 flex-row flex-wrap items-center gap-x-2 gap-y-1.5">
         <MatchStatusBadge status={entry.status} />
         {entry.hasPendingCancellation && (
           <View className="shrink-0 flex-row items-center rounded bg-warning-tertiary/20 px-2 py-0.5">
-            <Text className="font-displayBlack text-[9px] uppercase tracking-wide text-warning-tertiary">
+            <Text className="font-uiBold text-[11px] text-warning-tertiary">
               Cancelación pendiente
             </Text>
           </View>
         )}
         {entry.tournamentName ? (
-          <View className="shrink flex-row items-center gap-1 rounded bg-warning-tertiary/15 px-2 py-0.5" style={{ maxWidth: 170 }}>
+          <View className="shrink flex-row items-center gap-1 rounded bg-warning-tertiary/15 px-2 py-0.5" style={{ maxWidth: 190 }}>
             <AppIcon name="trophy-outline" size={11} color="#FABD32" />
-            <Text className="font-uiBold text-[10px] text-warning-tertiary" numberOfLines={1}>
+            <Text className="font-uiBold text-[11px] text-warning-tertiary" numberOfLines={1}>
               {entry.tournamentName}
             </Text>
           </View>
         ) : null}
-        <Text className="font-uiBold shrink-0 text-[11px] text-neutral-on-surface-variant">
+        <Text className="font-uiBold shrink-0 text-xs text-neutral-on-surface-variant">
           {MATCH_TYPE_LABEL[entry.matchType] ?? entry.matchType}
           {entry.format ? ` · ${FORMAT_SHORT[entry.format] ?? entry.format}` : ''}
         </Text>
       </View>
 
       {(entry.scheduledAt || entry.venue) && (
-        <View className="mb-3 flex-row items-center gap-2">
+        <View className="mb-3 flex-row items-center gap-1">
           {entry.scheduledAt && (
-            <Text className="font-ui shrink-0 text-[10px] text-neutral-outline">
+            <Text className="font-ui shrink-0 text-xs text-neutral-on-surface-variant">
               {formatDate(entry.scheduledAt)}
             </Text>
           )}
           {entry.venue && (
             <View className="flex-1" style={{ minWidth: 0 }}>
               <Text
-                className="font-ui text-[10px] text-neutral-outline"
+                className="font-ui text-xs text-neutral-on-surface-variant"
                 numberOfLines={1}
                 ellipsizeMode="tail"
               >
-                {entry.venue}
+                {entry.scheduledAt ? `· ${entry.venue}` : entry.venue}
               </Text>
             </View>
           )}
@@ -114,22 +114,21 @@ export function MatchCard({
       )}
 
       {/* Body: Team A | Center | Team B */}
-      <View className="flex-row items-center">
+      <View className="flex-row items-start">
         {/* Team A */}
         <View className="flex-1 items-center gap-1.5">
           <TeamShield shieldUrl={entry.teamA.shieldUrl} size={48} isMyTeam={isMyTeamA} teamId={entry.teamA.id} viewerTitle={entry.teamA.name} expandable />
           <Text
-            className="font-uiBold text-[12px] text-neutral-on-surface"
-            numberOfLines={1}
-            style={{ maxWidth: 90 }}
+            className="text-center font-uiBold text-[13px] leading-[17px] text-neutral-on-surface"
+            numberOfLines={2}
           >
             {entry.teamA.name}
           </Text>
-          <Text className="font-ui text-[10px] text-neutral-outline">{entry.teamA.eloRating}</Text>
+          <Text className="font-ui text-xs text-neutral-on-surface-variant">{entry.teamA.eloRating}</Text>
         </View>
 
         {/* Center */}
-        <View className="w-20 items-center">
+        <View className="h-12 w-20 items-center justify-center">
           <MatchCardCenter entry={entry} />
         </View>
 
@@ -137,13 +136,12 @@ export function MatchCard({
         <View className="flex-1 items-center gap-1.5">
           <TeamShield shieldUrl={entry.teamB.shieldUrl} size={48} isMyTeam={isMyTeamB} teamId={entry.teamB.id} viewerTitle={entry.teamB.name} expandable />
           <Text
-            className="font-uiBold text-[12px] text-neutral-on-surface"
-            numberOfLines={1}
-            style={{ maxWidth: 90 }}
+            className="text-center font-uiBold text-[13px] leading-[17px] text-neutral-on-surface"
+            numberOfLines={2}
           >
             {entry.teamB.name}
           </Text>
-          <Text className="font-ui text-[10px] text-neutral-outline">{entry.teamB.eloRating}</Text>
+          <Text className="font-ui text-xs text-neutral-on-surface-variant">{entry.teamB.eloRating}</Text>
         </View>
       </View>
 

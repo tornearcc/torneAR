@@ -40,7 +40,7 @@ function LiveDot() {
   return (
     <Animated.View
       style={[
-        { width: 5, height: 5, borderRadius: 3, backgroundColor: '#53E076', marginRight: 4 },
+        { width: 5, height: 5, borderRadius: 3, backgroundColor: '#50D675', marginRight: 4 },
         animatedStyle,
       ]}
     />

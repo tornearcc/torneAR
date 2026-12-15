@@ -9,6 +9,8 @@ import type { BracketRound, BracketSlot, DivisionBracket } from '@/lib/schemas/t
 import { ScrollTabs } from './ScrollTabs';
 
 const CARD_WIDTH = 164;
+const MAX_CARD_WIDTH = 280;
+const COLUMN_GAP = 12;
 /** Alto reservado por casillero de la primera ronda (tarjeta + aire). */
 const SLOT_HEIGHT = 92;
 
@@ -23,6 +25,7 @@ interface Props {
 /** La llave: una columna por ronda, deslizable de costado; selector de copa con Oro y Plata. */
 export function BracketView({ bracket, onPressMatch, highlightTeamIds = [], emptyDescription }: Props) {
   const [picked, setPicked] = useState<string | null>(null);
+  const [width, setWidth] = useState(0);
 
   if (!bracket || bracket.brackets.length === 0) {
     return (
@@ -40,9 +43,14 @@ export function BracketView({ bracket, onPressMatch, highlightTeamIds = [], empt
   const thirdRound = current.rounds.find((r) => r.is_third_place);
   const firstCount = Math.max(mainRounds[0]?.slots.length ?? 1, 1);
   const columnHeight = firstCount * SLOT_HEIGHT;
+  // En tablet las rondas se reparten el ancho; en el celular se desliza de costado.
+  const columns = mainRounds.length + (thirdRound ? 1 : 0);
+  const fitWidth = Math.floor((width - COLUMN_GAP * (columns - 1)) / columns);
+  const scrolls = fitWidth < CARD_WIDTH;
+  const columnWidth = Math.min(Math.max(fitWidth, CARD_WIDTH), MAX_CARD_WIDTH);
 
   return (
-    <View className="gap-3">
+    <View className="gap-3" onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       {bracket.brackets.length > 1 ? (
         <ScrollTabs
           variant="pill"
@@ -53,34 +61,37 @@ export function BracketView({ bracket, onPressMatch, highlightTeamIds = [], empt
       ) : null}
 
       {current.champion ? (
-        <View className="flex-row items-center gap-3 rounded-2xl border border-warning-tertiary/40 bg-warning-tertiary/10 px-3 py-3">
+        <View className="flex-row items-center gap-3 rounded-lg border border-brand-gold/40 bg-brand-gold/10 px-3 py-3">
           <AppIcon name="trophy" size={26} color="#FABD32" />
           <TeamShield shieldUrl={resolveShieldUrl(current.champion.shield_url)} size={36} name={current.champion.name} />
           <View className="flex-1">
-            <Text className="font-uiBold text-[11px] uppercase tracking-wider text-warning-tertiary">
+            <Text className="font-uiBold text-[12px] text-brand-gold">
               {current.bracket === 'PRINCIPAL' ? 'Campeón' : `Campeón · ${bracketLabel(current.bracket)}`}
             </Text>
-            <Text className="font-displayBlack text-[20px] uppercase text-neutral-on-surface" numberOfLines={1}>
+            <Text className="font-uiBold text-lg text-neutral-on-surface" numberOfLines={2}>
               {current.champion.name}
             </Text>
           </View>
         </View>
       ) : null}
 
-      <Text className="font-ui text-[12px] text-neutral-on-surface-variant">Deslizá de costado para ver todas las rondas.</Text>
+      {width > 0 && scrolls ? (
+        <Text className="font-ui text-[12px] text-neutral-on-surface-variant">Deslizá de costado para ver todas las rondas.</Text>
+      ) : null}
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingRight: 16 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: COLUMN_GAP, paddingRight: scrolls ? 16 : 0 }}>
         {mainRounds.map((round) => (
           <RoundColumn
             key={round.number}
             round={round}
+            width={columnWidth}
             height={columnHeight}
             onPressMatch={onPressMatch}
             highlightTeamIds={highlightTeamIds}
           />
         ))}
         {thirdRound ? (
-          <RoundColumn round={thirdRound} height={SLOT_HEIGHT} onPressMatch={onPressMatch} highlightTeamIds={highlightTeamIds} />
+          <RoundColumn round={thirdRound} width={columnWidth} height={SLOT_HEIGHT} onPressMatch={onPressMatch} highlightTeamIds={highlightTeamIds} />
         ) : null}
       </ScrollView>
     </View>
@@ -89,18 +100,20 @@ export function BracketView({ bracket, onPressMatch, highlightTeamIds = [], empt
 
 function RoundColumn({
   round,
+  width,
   height,
   onPressMatch,
   highlightTeamIds,
 }: {
   round: BracketRound;
+  width: number;
   height: number;
   onPressMatch: (matchId: string) => void;
   highlightTeamIds: string[];
 }) {
   return (
-    <View style={{ width: CARD_WIDTH }} className="gap-2">
-      <Text className="font-uiBold text-[12px] uppercase tracking-wider text-neutral-on-surface-variant" numberOfLines={1}>
+    <View style={{ width }} className="gap-2">
+      <Text className="font-uiBold text-[13px] text-neutral-on-surface-variant" numberOfLines={1}>
         {round.name}
       </Text>
       <View style={{ height }} className="justify-around">
@@ -143,9 +156,9 @@ function SlotCard({
       activeOpacity={0.85}
       accessibilityRole={matchId ? 'button' : undefined}
       accessibilityLabel={`${slot.team_a?.name ?? 'A definir'} contra ${slot.team_b?.name ?? 'A definir'}, ${caption}`}
-      className={`rounded-xl border bg-surface-container px-2.5 py-2 ${highlight ? 'border-brand-primary/50' : 'border-transparent'}`}
+      className={`rounded-lg border px-2.5 py-2 ${highlight ? 'border-brand-primary/50 bg-brand-primary/10' : 'border-surface-variant'}`}
     >
-      <Text className="mb-1 font-ui text-[10px] text-neutral-on-surface-variant" numberOfLines={1}>
+      <Text className="mb-1 font-ui text-[11px] text-neutral-on-surface-variant" numberOfLines={1}>
         {caption}
       </Text>
       <TeamLine
@@ -191,7 +204,7 @@ function TeamLine({
         {team?.name ?? 'A definir'}
       </Text>
       {goals !== null ? (
-        <Text className={`font-displayBlack text-[15px] ${state === 'won' ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
+        <Text className={`font-uiBold text-sm ${state === 'won' ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
           {goals}
           {penalties !== null ? <Text className="font-ui text-[11px]"> ({penalties})</Text> : null}
         </Text>

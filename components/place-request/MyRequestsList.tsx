@@ -1,7 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 
-import { SectionLabel } from '@/components/place-request/FormParts';
 import type { MyVenueRequest } from '@/lib/venue-requests-api';
 
 function statusText(request: MyVenueRequest): { label: string; tone: string } {
@@ -26,13 +25,13 @@ export function MyRequestsList({ requests }: { requests: MyVenueRequest[] }) {
   if (requests.length === 0) return null;
 
   return (
-    <View className="mt-2">
-      <SectionLabel>Mis pedidos</SectionLabel>
-      <View className="gap-2">
+    <View>
+      <Text className="mb-1 font-displayBlack text-lg uppercase text-neutral-on-surface">Mis pedidos</Text>
+      <View>
         {requests.map((request) => {
           const status = statusText(request);
           return (
-            <View key={request.id} className="rounded-xl bg-surface-container p-3">
+            <View key={request.id} className="border-b border-surface-variant py-3">
               <Text className="font-uiBold text-sm text-neutral-on-surface">
                 {request.kind === 'CIUDAD' ? 'Ciudad' : 'Cancha'}: {request.name}
               </Text>

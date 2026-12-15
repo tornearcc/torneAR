@@ -30,14 +30,14 @@ interface Props {
   onNotesChange: (value: string) => void;
 }
 
-const inputClass = 'rounded-xl bg-surface-low p-3 font-ui text-neutral-on-surface';
+const inputClass = 'min-h-[48px] rounded-lg border border-surface-variant bg-surface-low px-4 py-3 font-ui text-[15px] text-neutral-on-surface';
 
 export function CourtRequestForm(props: Props) {
   const { locationMode } = props;
 
   return (
     <>
-      <View className="mb-6">
+      <View className="mb-5">
         <SectionLabel>Nombre de la cancha</SectionLabel>
         <TextInput
           value={props.name}
@@ -49,7 +49,7 @@ export function CourtRequestForm(props: Props) {
         />
       </View>
 
-      <View className="mb-6">
+      <View className="mb-5">
         <SectionLabel>Formatos</SectionLabel>
         <View className="flex-row flex-wrap gap-2">
           {TEAM_FORMATS.map((format) => (
@@ -63,7 +63,7 @@ export function CourtRequestForm(props: Props) {
         </View>
       </View>
 
-      <View className="mb-6">
+      <View className="mb-5">
         <ZoneSelectField
           value={props.zone}
           onChange={props.onZoneChange}
@@ -75,26 +75,17 @@ export function CourtRequestForm(props: Props) {
         />
       </View>
 
-      <View className="mb-6">
+      <View className="mb-5">
         <SectionLabel>¿Dónde queda?</SectionLabel>
-        <View className="mb-3 flex-row gap-1 rounded-xl bg-surface-low p-1">
+        <View className="mb-2.5 flex-row gap-2.5">
           {(['GPS', 'MAPS_LINK'] as const).map((mode) => (
-            <TouchableOpacity
+            <ChoiceChip
               key={mode}
+              grow
+              label={mode === 'GPS' ? 'Estoy en la cancha' : 'Link de Google Maps'}
+              active={locationMode === mode}
               onPress={() => props.onLocationModeChange(mode)}
-              activeOpacity={0.8}
-              accessibilityRole="button"
-              accessibilityState={{ selected: locationMode === mode }}
-              className={`flex-1 items-center rounded-lg py-2.5 ${locationMode === mode ? 'bg-brand-primary' : ''}`}
-            >
-              <Text
-                className={`font-uiBold text-xs ${
-                  locationMode === mode ? 'text-[#003914]' : 'text-neutral-on-surface-variant'
-                }`}
-              >
-                {mode === 'GPS' ? 'Estoy en la cancha' : 'Link de Google Maps'}
-              </Text>
-            </TouchableOpacity>
+            />
           ))}
         </View>
 
@@ -104,16 +95,16 @@ export function CourtRequestForm(props: Props) {
             disabled={props.gpsLoading}
             activeOpacity={0.8}
             accessibilityRole="button"
-            className="flex-row items-center gap-3 rounded-xl bg-surface-low p-3"
+            className="min-h-[48px] flex-row items-center gap-3 rounded-lg border border-surface-variant bg-surface-low px-4 py-3"
           >
             {props.gpsLoading ? (
-              <ActivityIndicator size="small" color="#53E076" />
+              <ActivityIndicator size="small" color="#50D675" />
             ) : (
               <AppIcon
                 family="material-community"
                 name={props.gpsTaken ? 'check-circle' : 'crosshairs-gps'}
                 size={20}
-                color="#53E076"
+                color="#50D675"
               />
             )}
             <Text className="flex-1 font-ui text-sm text-neutral-on-surface">
@@ -139,7 +130,7 @@ export function CourtRequestForm(props: Props) {
         )}
       </View>
 
-      <View className="mb-6">
+      <View className="mb-5">
         <SectionLabel>Notas (opcional)</SectionLabel>
         <TextInput
           value={props.notes}
@@ -148,7 +139,7 @@ export function CourtRequestForm(props: Props) {
           multiline
           placeholder="Ej: la entrada es por la calle de atrás"
           placeholderTextColor="#869585"
-          className={`${inputClass} min-h-[72px]`}
+          className={`${inputClass} min-h-[88px]`}
           textAlignVertical="top"
         />
       </View>

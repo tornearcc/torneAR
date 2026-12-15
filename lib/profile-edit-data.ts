@@ -53,7 +53,7 @@ export async function uploadProfileAvatar(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    throw new Error('No hay sesion activa para subir avatar.');
+    throw new Error('No hay sesión activa para subir avatar.');
   }
 
   const folderOwnerId = profileAuthUserId || user.id;

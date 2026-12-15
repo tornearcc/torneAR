@@ -13,6 +13,7 @@ import { getGenericSupabaseErrorMessage } from '@/lib/auth-error-messages';
 import { fetchMyBlocks, unblockUser, type BlockedUser } from '@/lib/blocks-data';
 import { Logger } from '@/lib/logger';
 import { resolveAvatarUrl } from '@/lib/supabase-storage';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 /**
  * «Usuarios bloqueados», accesible desde Perfil → Preferencias.
@@ -88,8 +89,8 @@ export default function BlockedUsersScreen() {
     <View className="flex-1 bg-surface-base">
       <SecondaryHeader title="Usuarios bloqueados" />
 
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 18, paddingBottom: 60 }}>
-        <Text className="font-ui mb-5 px-1 text-xs leading-5 text-neutral-on-surface-variant">
+      <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 60 }}>
+        <Text className="font-ui mb-2 text-[13px] leading-5 text-neutral-on-surface-variant">
           No ves las publicaciones ni los mensajes de estas personas, y ellas no pueden escribirte ni
           postularse a tus búsquedas. Desbloquear deshace las dos cosas.
         </Text>
@@ -102,11 +103,11 @@ export default function BlockedUsersScreen() {
             description="Cuando bloquees a alguien desde su perfil, un chat o el Mercado, va a aparecer acá."
           />
         ) : (
-          <View className="gap-2">
+          <View>
             {blocks.map((user) => (
               <View
                 key={user.profile_id}
-                className="flex-row items-center gap-3 rounded-xl bg-surface-container p-4"
+                className="min-h-[64px] flex-row items-center gap-3 border-b border-surface-variant py-3"
               >
                 {/* Sin visor: son justamente las personas bloqueadas. El path se
                     resuelve contra el bucket; antes se usaba crudo como URL y
@@ -114,7 +115,7 @@ export default function BlockedUsersScreen() {
                 <Avatar uri={resolveAvatarUrl(user.avatar_url)} size={40} />
 
                 <View className="flex-1">
-                  <Text className="font-uiBold text-sm text-neutral-on-surface" numberOfLines={1}>
+                  <Text className="font-uiBold text-sm text-neutral-on-surface" numberOfLines={2}>
                     {user.full_name}
                   </Text>
                   <Text className="font-ui text-xs text-neutral-on-surface-variant" numberOfLines={1}>
@@ -128,14 +129,14 @@ export default function BlockedUsersScreen() {
                   activeOpacity={0.8}
                   accessibilityRole="button"
                   accessibilityLabel={`Desbloquear a ${user.full_name}`}
-                  className={`rounded-lg border border-brand-primary/40 px-3 py-2 ${
+                  className={`min-h-[40px] justify-center rounded-lg border border-surface-variant px-3 ${
                     unblocking ? 'opacity-40' : ''
                   }`}
                 >
                   {unblocking === user.profile_id ? (
-                    <ActivityIndicator size="small" color="#53E076" />
+                    <ActivityIndicator size="small" color="#50D675" />
                   ) : (
-                    <Text className="font-uiBold text-xs text-brand-primary">Desbloquear</Text>
+                    <Text className="font-uiBold text-[13px] text-brand-primary">Desbloquear</Text>
                   )}
                 </TouchableOpacity>
               </View>

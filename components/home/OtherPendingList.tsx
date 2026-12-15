@@ -17,14 +17,14 @@ export function OtherPendingList({ actions, onPress }: Props) {
   if (actions.length === 0) return null;
   return (
     <View className="mb-5">
-      <Text className="font-uiBold mb-2 text-xs uppercase tracking-wider text-neutral-on-surface-variant">También tenés pendiente</Text>
-      <View className="rounded-2xl bg-surface-container">
-        {actions.map((a, i) => (
+      <Text className="font-uiBold mb-1 text-[13px] text-neutral-on-surface-variant">También tenés pendiente</Text>
+      <View>
+        {actions.map((a) => (
           <TouchableOpacity
-            key={a.type}
+            key={`${a.type}-${a.postType ?? ''}`}
             onPress={() => onPress(a)}
             activeOpacity={0.85}
-            className={`flex-row items-center gap-3 px-4 py-3.5 ${i > 0 ? 'border-t border-surface-high' : ''}`}
+            className={`flex-row items-center gap-3 border-b border-surface-variant py-3.5`}
           >
             <View className="h-2 w-2 rounded-full bg-warning-tertiary" />
             <Text className="font-ui flex-1 text-sm text-neutral-on-surface">{a.label}</Text>

@@ -1,9 +1,9 @@
 import { Text, View } from 'react-native';
-import { AppIcon } from '@/components/ui/AppIcon';
 import { Avatar } from '@/components/ui/Avatar';
 import { resolveAvatarUrl } from '@/lib/supabase-storage';
 import { formatAge } from '@/lib/age';
 import type { PublicProfileRow } from './types';
+import { firstLetterUpper } from '@/lib/team-helpers';
 
 function positionLabel(pos: string): string {
   return pos.replaceAll('_', ' ');
@@ -29,43 +29,29 @@ export function StatsHeader({ profile, age, isEmbajador = false }: StatsHeaderPr
   const ageLabel = formatAge(age);
 
   return (
-    <View className="items-center pb-2 pt-4">
+    <View className="flex-row items-center gap-4">
       <View
-        className={`rounded-full border-4 bg-surface-lowest p-1 ${
-          isEmbajador ? 'border-brand-gold' : 'border-brand-primary-container'
+        className={`rounded-full border-2 bg-surface-lowest p-0.5 ${
+          isEmbajador ? 'border-brand-gold' : 'border-surface-variant'
         }`}
-        style={{ height: 128, width: 128 }}
+        style={{ height: 88, width: 88 }}
       >
-        {/* 112 = 128 − aro (4 × 2) − padding (4 × 2). */}
-        <Avatar uri={avatarUrl} size={112} profileId={profile.id} name={profile.full_name} expandable />
+        {/* 80 = 88 − aro (2 × 2) − padding (2 × 2). */}
+        <Avatar uri={avatarUrl} size={80} profileId={profile.id} name={profile.full_name} expandable />
       </View>
 
-      <Text className="font-uiBold mt-4 text-3xl text-neutral-on-surface">
-        {profile.full_name}
-      </Text>
-      <Text className="font-ui mt-1 text-base text-neutral-on-surface-variant">
-        @{profile.username}
-      </Text>
-
-      <View className="mt-3 flex-row flex-wrap items-center justify-center gap-3">
-        {ageLabel && (
-          <View className="flex-row items-center gap-1 rounded-full bg-surface-high px-3 py-1">
-            <AppIcon family="material-community" name="cake-variant-outline" size={12} color="#FABD32" />
-            <Text className="font-uiBold text-xs text-neutral-on-surface">{ageLabel}</Text>
-          </View>
-        )}
-        <View className="flex-row items-center gap-1 rounded-full bg-surface-high px-3 py-1">
-          <AppIcon family="material-community" name="map-marker-outline" size={12} color="#8CCDFF" />
-          <Text className="font-uiBold text-xs text-neutral-on-surface">
-            {profile.zone ?? 'Sin zona'}
-          </Text>
-        </View>
-        <View className="flex-row items-center gap-1 rounded-full border border-brand-primary/25 bg-brand-primary-container/20 px-3 py-1">
-          <AppIcon family="material-community" name="soccer" size={12} color="#53E076" />
-          <Text className="font-display text-xs uppercase text-brand-primary">
-            {positionLabel(profile.preferred_position)}
-          </Text>
-        </View>
+      <View className="min-w-0 flex-1">
+        <Text className="font-displayBlack text-[26px] uppercase leading-7 text-neutral-on-surface" numberOfLines={3}>
+          {profile.full_name}
+        </Text>
+        <Text className="font-ui mt-0.5 text-sm text-neutral-on-surface-variant" numberOfLines={1}>
+          @{profile.username}
+        </Text>
+        <Text className="font-ui mt-1.5 text-[13px] leading-[18px] text-neutral-on-surface-variant">
+          {[profile.zone ?? 'Sin zona', firstLetterUpper(positionLabel(profile.preferred_position)), ageLabel]
+            .filter(Boolean)
+            .join(' · ')}
+        </Text>
       </View>
     </View>
   );

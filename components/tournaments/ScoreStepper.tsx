@@ -24,14 +24,14 @@ export function ScoreStepper({ value, onChange, label, min = 0, max = 99, size =
         disabled={!canDec}
         accessibilityRole="button"
         accessibilityLabel={`Restar uno a ${label}`}
-        className={`items-center justify-center rounded-xl bg-surface-high ${canDec ? '' : 'opacity-40'}`}
+        className={`items-center justify-center rounded-lg bg-surface-high ${canDec ? '' : 'opacity-40'}`}
         style={{ width: btn, height: btn }}
       >
         <AppIcon name="minus" size={20} />
       </TouchableOpacity>
       <Text
-        className={`text-center font-displayBlack text-neutral-on-surface ${size === 'md' ? 'text-[34px]' : 'text-[22px]'}`}
-        style={{ minWidth: size === 'md' ? 44 : 28 }}
+        className={`text-center font-uiBold text-neutral-on-surface ${size === 'md' ? 'text-3xl' : 'text-xl'}`}
+        style={{ minWidth: size === 'md' ? 44 : 28, fontVariant: ['tabular-nums'] }}
       >
         {value}
       </Text>
@@ -40,10 +40,10 @@ export function ScoreStepper({ value, onChange, label, min = 0, max = 99, size =
         disabled={!canInc}
         accessibilityRole="button"
         accessibilityLabel={`Sumar uno a ${label}`}
-        className={`items-center justify-center rounded-xl bg-brand-primary/20 ${canInc ? '' : 'opacity-40'}`}
+        className={`items-center justify-center rounded-lg bg-brand-primary/20 ${canInc ? '' : 'opacity-40'}`}
         style={{ width: btn, height: btn }}
       >
-        <AppIcon name="plus" size={20} color="#53E076" />
+        <AppIcon name="plus" size={20} color="#50D675" />
       </TouchableOpacity>
     </View>
   );

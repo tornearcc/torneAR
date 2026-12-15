@@ -971,6 +971,56 @@ export type Database = {
         }
         Relationships: []
       }
+      join_request_nudges: {
+        Row: {
+          profile_id: string
+          request_id: string
+          sent_at: string
+          stage: number
+        }
+        Insert: {
+          profile_id: string
+          request_id: string
+          sent_at?: string
+          stage: number
+        }
+        Update: {
+          profile_id?: string
+          request_id?: string
+          sent_at?: string
+          stage?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "join_request_nudges_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "join_request_nudges_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "join_request_nudges_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "v_player_stats"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "join_request_nudges_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "team_join_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       link_clicks: {
         Row: {
           channel: string
@@ -4540,10 +4590,10 @@ export type Database = {
       }
       tournaments: {
         Row: {
-          documents_enabled: boolean
           contact: string | null
           created_at: string
           description: string | null
+          documents_enabled: boolean
           id: string
           instagram: string | null
           is_demo: boolean
@@ -4561,10 +4611,10 @@ export type Database = {
           zone: string
         }
         Insert: {
-          documents_enabled?: boolean
           contact?: string | null
           created_at?: string
           description?: string | null
+          documents_enabled?: boolean
           id?: string
           instagram?: string | null
           is_demo?: boolean
@@ -4582,10 +4632,10 @@ export type Database = {
           zone: string
         }
         Update: {
-          documents_enabled?: boolean
           contact?: string | null
           created_at?: string
           description?: string | null
+          documents_enabled?: boolean
           id?: string
           instagram?: string | null
           is_demo?: boolean
@@ -5448,6 +5498,10 @@ export type Database = {
         Args: { loser_elo: number; winner_elo: number }
         Returns: number
       }
+      can_see_player_names: {
+        Args: { p_team_id: string; p_tournament_id: string }
+        Returns: boolean
+      }
       can_see_tournaments: { Args: never; Returns: boolean }
       can_upload_tournament_shield: { Args: never; Returns: boolean }
       can_view_tournament: {
@@ -5889,6 +5943,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      entry_documents_enabled: {
+        Args: { p_entry_id: string }
+        Returns: boolean
+      }
       entry_sheet_players: {
         Args: { p_entry_id: string; p_match_id: string }
         Returns: Json
@@ -6040,10 +6098,6 @@ export type Database = {
           team_name: string
           won: number
         }[]
-      }
-      entry_documents_enabled: {
-        Args: { p_entry_id: string }
-        Returns: boolean
       }
       get_entry_documents: {
         Args: { p_entry_id: string }
@@ -6536,6 +6590,10 @@ export type Database = {
         Args: { p_team_side: string; p_unique_code: string }
         Returns: Json
       }
+      join_team_if_free: {
+        Args: { p_profile_id: string; p_team_id: string }
+        Returns: boolean
+      }
       leave_team_as_member: { Args: { p_team_id: string }; Returns: Json }
       list_my_blocks: {
         Args: never
@@ -6673,6 +6731,7 @@ export type Database = {
         Args: { p_match_id: string }
         Returns: undefined
       }
+      remind_join_requests: { Args: never; Returns: number }
       remind_pending_challenges: { Args: never; Returns: number }
       remove_team_member: {
         Args: { p_profile_id: string; p_team_id: string }
@@ -6869,6 +6928,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      short_player_name: { Args: { p_name: string }; Returns: string }
       social_snapshot_upsert: {
         Args: {
           p_account_id: string

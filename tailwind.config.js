@@ -14,7 +14,7 @@ module.exports = {
       },
       colors: {
         brand: {
-          primary: "#53E076",
+          primary: "#50D675",
           "primary-container": "#1DB954",
           "primary-fixed": "#72FE8F",
           "inverse-primary": "#006E2D",
@@ -36,19 +36,19 @@ module.exports = {
         },
         surface: {
           lowest: "#0E0E0E",
-          base: "#131313",
-          low: "#1C1B1B",
-          container: "#201F1F",
-          high: "#2A2A2A",
-          variant: "#353534",
-          bright: "#3A3939",
+          base: "#141414",
+          low: "#1C1C1C",
+          container: "#1C1C1C",
+          high: "#282828",
+          variant: "#303030",
+          bright: "#3A3A3A",
         },
         neutral: {
-          "on-surface": "#E5E2E1",
-          "on-surface-variant": "#BCCBB9",
+          "on-surface": "#F2F2F2",
+          "on-surface-variant": "#A0AEA3",
           outline: "#869585",
-          "outline-variant": "#3D4A3D",
-          "inverse-surface": "#E5E2E1",
+          "outline-variant": "#303030",
+          "inverse-surface": "#F2F2F2",
           "inverse-on-surface": "#313030",
         },
         info: {
@@ -80,7 +80,7 @@ module.exports = {
       boxShadow: {
         "ambient-sm": "0 4px 20px rgba(0,0,0,0.4)",
         "ambient-lg": "0 20px 40px rgba(0,0,0,0.4)",
-        "glow-primary": "0 0 20px rgba(83,224,118,0.3)",
+        "glow-primary": "0 0 20px rgba(80,214,117,0.3)",
       },
     },
   },

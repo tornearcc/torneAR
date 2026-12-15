@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { TeamShield } from '@/components/ui/TeamShield';
 import { resolveShieldUrl } from '@/lib/supabase-storage';
@@ -10,7 +11,7 @@ interface Props {
   qualifyCount?: number | null;
 }
 
-const COL = 36;
+const MIN_COL = 36;
 const ROW_H = 44;
 const FIXED_W = 156;
 // Pts primero: en 360 dp es la que tiene que verse sin deslizar.
@@ -32,24 +33,31 @@ function fmt(key: keyof StandingRow, value: StandingRow[keyof StandingRow]): str
 
 /**
  * Tabla de posiciones de una zona. En 360 dp no entran 8 columnas al lado del
- * nombre: la columna del equipo queda fija y los números se deslizan.
+ * nombre: la columna del equipo queda fija y los números se deslizan. En tablet
+ * las columnas se estiran hasta ocupar todo el ancho.
  */
 export function StandingsTable({ rows, highlightTeamIds = [], qualifyCount }: Props) {
+  const [width, setWidth] = useState(0);
+  // Si las 8 columnas entran con aire, el equipo se lleva hasta el 40 % y el resto se reparte parejo.
+  const fits = width >= FIXED_W + MIN_COL * COLUMNS.length;
+  const fixedWidth = fits ? Math.max(FIXED_W, Math.min(Math.floor(width * 0.4), width - MIN_COL * COLUMNS.length)) : FIXED_W;
+  const col = fits ? (width - fixedWidth) / COLUMNS.length : MIN_COL;
+
   const rowBg = (row: StandingRow) =>
     highlightTeamIds.includes(row.team_id) ? 'bg-brand-primary/10' : '';
   const qualifies = (row: StandingRow) => !!qualifyCount && row.position <= qualifyCount;
 
   return (
-    <View>
-      <View className="flex-row overflow-hidden rounded-2xl bg-surface-container">
-        <View style={{ width: FIXED_W }}>
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      <View className="flex-row overflow-hidden">
+        <View style={{ width: fixedWidth }}>
           <View className="h-8 justify-center px-3">
-            <Text className="font-ui text-[11px] text-neutral-on-surface-variant">Equipo</Text>
+            <Text className="font-uiBold text-xs text-neutral-on-surface-variant">Equipo</Text>
           </View>
           {rows.map((row) => (
             <View
               key={row.team_id}
-              className={`flex-row items-center gap-2 border-t border-neutral-outline/10 pr-2 ${rowBg(row)}`}
+              className={`flex-row items-center gap-2 border-t border-surface-variant pr-2 ${rowBg(row)}`}
               style={{ height: ROW_H }}
               accessible
               accessibilityLabel={`${row.position}. ${row.team_name}, ${row.points} puntos, ${row.played} jugados`}
@@ -57,7 +65,7 @@ export function StandingsTable({ rows, highlightTeamIds = [], qualifyCount }: Pr
               <View className={`h-full w-[3px] ${qualifies(row) ? 'bg-brand-primary' : 'bg-transparent'}`} />
               <Text className="w-5 text-center font-uiBold text-[12px] text-neutral-on-surface-variant">{row.position}</Text>
               <TeamShield shieldUrl={resolveShieldUrl(row.shield_url)} size={24} name={row.team_name} />
-              <Text className="flex-1 font-uiBold text-[12px] leading-[14px] text-neutral-on-surface" numberOfLines={2}>
+              <Text className="flex-1 font-uiBold text-[13px] leading-4 text-neutral-on-surface" numberOfLines={2}>
                 {row.team_name}
               </Text>
             </View>
@@ -70,8 +78,8 @@ export function StandingsTable({ rows, highlightTeamIds = [], qualifyCount }: Pr
               {COLUMNS.map((c) => (
                 <Text
                   key={c.key}
-                  className="text-center font-ui text-[11px] text-neutral-on-surface-variant"
-                  style={{ width: COL }}
+                  className="text-center font-uiBold text-xs text-neutral-on-surface-variant"
+                  style={{ width: col }}
                   accessibilityLabel={c.a11y}
                 >
                   {c.label}
@@ -81,7 +89,7 @@ export function StandingsTable({ rows, highlightTeamIds = [], qualifyCount }: Pr
             {rows.map((row) => (
               <View
                 key={row.team_id}
-                className={`flex-row items-center border-t border-neutral-outline/10 ${rowBg(row)}`}
+                className={`flex-row items-center border-t border-surface-variant ${rowBg(row)}`}
                 style={{ height: ROW_H }}
                 importantForAccessibility="no-hide-descendants"
               >
@@ -89,9 +97,9 @@ export function StandingsTable({ rows, highlightTeamIds = [], qualifyCount }: Pr
                   <Text
                     key={c.key}
                     className={`text-center text-[13px] ${
-                      c.key === 'points' ? 'font-uiBlack text-brand-primary' : 'font-ui text-neutral-on-surface'
+                      c.key === 'points' ? 'font-uiBold text-brand-primary' : 'font-ui text-neutral-on-surface'
                     }`}
-                    style={{ width: COL }}
+                    style={{ width: col, fontVariant: ['tabular-nums'] }}
                   >
                     {fmt(c.key, row[c.key])}
                   </Text>

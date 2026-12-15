@@ -8,7 +8,8 @@ import { useAuth } from '@/context/AuthContext';
 import { useTeamStore } from '@/stores/teamStore';
 import { getGenericSupabaseErrorMessage } from '@/lib/auth-error-messages';
 import { TEAM_CATEGORY_OPTIONS, TEAM_FORMAT_OPTIONS, TeamCategory, TeamFormat } from '@/lib/team-options';
-import { createTeam } from '@/lib/team-create-data';
+import { createTeam, type CreatedTeam } from '@/lib/team-create-data';
+import { TeamCreatedInvite } from '@/components/team-create/TeamCreatedInvite';
 import { ZoneSelectField } from '@/components/ui/ZoneSelect';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { Logger } from '@/lib/logger';
@@ -18,6 +19,7 @@ import {
   setTeamAmbassador,
   teamAmbassadorOutcomeMessage,
 } from '@/lib/ambassador-data';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 export default function TeamCreateScreen() {
   const router = useRouter();
@@ -30,6 +32,8 @@ export default function TeamCreateScreen() {
   const [category, setCategory] = useState<TeamCategory>('MIXTO');
   const [format, setFormat] = useState<TeamFormat>('FUTBOL_7');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Con el equipo creado, la pantalla pasa a «invitá a tus amigos» (P3-52).
+  const [created, setCreated] = useState<{ team: CreatedTeam; note: string | null } | null>(null);
   const [ambassadorEnabled, setAmbassadorEnabled] = useState(false);
   const [ambassadorUsername, setAmbassadorUsername] = useState('');
   // Si el usuario ya escribió algo, el prefill (que llega async) no lo pisa.
@@ -75,7 +79,7 @@ export default function TeamCreateScreen() {
 
   const handleCreateTeam = async () => {
     if (!profile) {
-      showAlert('Perfil no disponible', 'Necesitas completar tu perfil para crear un equipo.');
+      showAlert('Perfil no disponible', 'Necesitás completar tu perfil para crear un equipo.');
       return;
     }
 
@@ -87,7 +91,7 @@ export default function TeamCreateScreen() {
       return;
     }
     if (!sanitizedZone) {
-      showAlert('Zona requerida', 'Ingresa una zona para el equipo.');
+      showAlert('Zona requerida', 'Ingresá una zona para el equipo.');
       return;
     }
 
@@ -105,21 +109,16 @@ export default function TeamCreateScreen() {
       });
 
       // El equipo ya existe: si el embajador no se puede vincular, sólo se avisa.
-      let ambassadorNote = '';
+      let ambassadorNote: string | null = null;
       if (ambassadorEnabled && ambassadorUsername.trim()) {
         const outcome = await setTeamAmbassador(teamData.id, ambassadorUsername);
-        const message = teamAmbassadorOutcomeMessage(outcome);
-        if (message) ambassadorNote = ` ${message}`;
+        ambassadorNote = teamAmbassadorOutcomeMessage(outcome) || null;
       }
 
-      // Rediseño, etapa 2 (spec §9): al crear, a Inicio, donde el próximo paso es
-      // «Completá tu equipo · 1 de N» con «Invitar a mis amigos».
-      showAlert('Equipo creado', `Tu equipo ${teamData.name} ya está listo. Ahora sumá a tus amigos.${ambassadorNote}`, async () => {
-        if (profile?.id) {
-          await fetchMyTeams(profile.id);
-        }
-        router.replace('/(tabs)');
-      });
+      // Invitar se ofrece acá, en el momento: 835 de 996 equipos tienen un solo
+      // jugador. Al salir va a Inicio, donde sigue «Completá tu equipo».
+      setCreated({ team: teamData, note: ambassadorNote });
+      void fetchMyTeams(profile.id);
     } catch (error: unknown) {
       Logger.error('No se pudo crear el equipo', {
         scope: 'team-create.handleCreateTeam',
@@ -131,13 +130,17 @@ export default function TeamCreateScreen() {
         error,
       });
       const fallbackMessage = (error as { code?: string }).code === '42501'
-        ? 'No tienes permisos para crear equipos. Revisa las politicas de RLS para teams y team_members.'
-        : 'No se pudo crear el equipo. Intentalo nuevamente.';
+        ? 'No tenés permisos para crear equipos. Cerrá sesión, volvé a entrar e intentá de nuevo.'
+        : 'No se pudo crear el equipo. Intentá de nuevo.';
       showAlert('Error al crear equipo', getGenericSupabaseErrorMessage(error, fallbackMessage));
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  if (created) {
+    return <TeamCreatedInvite team={created.team} note={created.note} profile={profile ?? null} onDone={() => router.replace('/(tabs)')} />;
+  }
 
   return (
     // `edges={['bottom']}`: el inset superior ya lo aplica SecondaryHeader.
@@ -147,16 +150,16 @@ export default function TeamCreateScreen() {
         subtitle="Definí la identidad de tu equipo y empezá a competir."
       />
 
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 18, paddingBottom: 36 }}>
+      <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 36 }}>
         <View className="gap-5">
           <View>
-            <Text className="font-display mb-2 text-xs uppercase tracking-wider text-neutral-on-surface-variant">Nombre del equipo</Text>
+            <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">Nombre del equipo</Text>
             <TextInput
               value={name}
               onChangeText={setName}
               placeholder="Ej: Barrio FC"
-              placeholderTextColor="#5E5A58"
-              className="rounded-xl border border-neutral-outline-variant/15 bg-surface-low px-4 py-4 text-neutral-on-surface"
+              placeholderTextColor="#869585"
+              className="font-ui rounded-lg border border-surface-variant bg-surface-low px-4 py-3.5 text-[15px] text-neutral-on-surface"
               maxLength={36}
             />
           </View>
@@ -170,7 +173,7 @@ export default function TeamCreateScreen() {
           />
 
           <View>
-            <Text className="font-display mb-2 text-xs uppercase tracking-wider text-neutral-on-surface-variant">Categoría</Text>
+            <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">Categoría</Text>
             <View className="flex-row flex-wrap gap-2">
               {TEAM_CATEGORY_OPTIONS.map((option) => {
                 const active = category === option.value;
@@ -179,9 +182,9 @@ export default function TeamCreateScreen() {
                     key={option.value}
                     onPress={() => setCategory(option.value)}
                     activeOpacity={0.9}
-                    className={`rounded-lg border px-4 py-2 ${active ? 'border-brand-primary bg-brand-primary/20' : 'border-neutral-outline-variant/15 bg-surface-low'}`}
+                    className={`min-h-[40px] justify-center rounded-lg border px-3.5 ${active ? 'border-brand-primary bg-brand-primary/15' : 'border-transparent bg-surface-high'}`}
                   >
-                    <Text className={`font-display text-xs uppercase tracking-wide ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>{option.label}</Text>
+                    <Text className={`font-uiBold text-[13px] ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>{option.label}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -189,7 +192,7 @@ export default function TeamCreateScreen() {
           </View>
 
           <View>
-            <Text className="font-display mb-2 text-xs uppercase tracking-wider text-neutral-on-surface-variant">Formato principal</Text>
+            <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">Formato principal</Text>
             <View className="flex-row flex-wrap gap-2">
               {TEAM_FORMAT_OPTIONS.map((option) => {
                 const active = format === option.value;
@@ -198,9 +201,9 @@ export default function TeamCreateScreen() {
                     key={option.value}
                     onPress={() => setFormat(option.value)}
                     activeOpacity={0.9}
-                    className={`rounded-lg border px-4 py-2 ${active ? 'border-info-secondary bg-info-secondary/15' : 'border-neutral-outline-variant/15 bg-surface-low'}`}
+                    className={`min-h-[40px] justify-center rounded-lg border px-3.5 ${active ? 'border-brand-primary bg-brand-primary/15' : 'border-transparent bg-surface-high'}`}
                   >
-                    <Text className={`font-display text-xs uppercase tracking-wide ${active ? 'text-info-secondary' : 'text-neutral-on-surface-variant'}`}>{option.label}</Text>
+                    <Text className={`font-uiBold text-[13px] ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>{option.label}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -209,7 +212,7 @@ export default function TeamCreateScreen() {
 
           {ambassadorEnabled ? (
             <View>
-              <Text className="font-display mb-2 text-xs uppercase tracking-wider text-neutral-on-surface-variant">¿Quién los invitó? (opcional)</Text>
+              <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">¿Quién los invitó? (opcional)</Text>
               <TextInput
                 value={ambassadorUsername}
                 onChangeText={(text) => {
@@ -217,13 +220,13 @@ export default function TeamCreateScreen() {
                   setAmbassadorUsername(text);
                 }}
                 placeholder="Usuario del embajador"
-                placeholderTextColor="#5E5A58"
+                placeholderTextColor="#869585"
                 autoCapitalize="none"
                 autoCorrect={false}
-                className="rounded-xl border border-neutral-outline-variant/15 bg-surface-low px-4 py-4 text-neutral-on-surface"
+                className="font-ui rounded-lg border border-surface-variant bg-surface-low px-4 py-3.5 text-[15px] text-neutral-on-surface"
                 maxLength={40}
               />
-              <Text className="mt-2 text-xs text-neutral-on-surface-variant">Si un embajador te pasó TorneAR, poné su usuario. Podés cargarlo ahora o en las próximas 24 horas desde la gestión del equipo, si todavía no jugaron.</Text>
+              <Text className="font-ui mt-2 text-xs text-neutral-on-surface-variant">Si un embajador te pasó TorneAR, poné su usuario. Podés cargarlo ahora o en las próximas 24 horas desde la gestión del equipo, si todavía no jugaron.</Text>
             </View>
           ) : null}
         </View>
@@ -232,14 +235,14 @@ export default function TeamCreateScreen() {
           disabled={isSubmitting}
           onPress={handleCreateTeam}
           activeOpacity={0.9}
-          className={`mt-8 flex-row items-center justify-center rounded-xl py-4 ${isSubmitting ? 'bg-brand-primary/45' : 'bg-brand-primary'}`}
+          className={`mt-7 min-h-[50px] flex-row items-center justify-center rounded-lg ${isSubmitting ? 'bg-brand-primary/45' : 'bg-brand-primary'}`}
         >
           {isSubmitting ? (
             <ActivityIndicator size="small" color="#003914" />
           ) : (
             <>
               <AppIcon family="material-community" name="shield-plus" size={18} color="#003914" />
-              <Text className="font-display ml-2 text-base uppercase tracking-wider text-[#003914]">Crear equipo</Text>
+              <Text className="font-uiBold ml-2 text-base text-[#003914]">Crear equipo</Text>
             </>
           )}
         </TouchableOpacity>

@@ -4,7 +4,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 
 /**
  * Skeleton que espeja la estructura de RankingTeamRow y PlayerLeaderboardRow.
- * Dimensiones igualadas: py-3 (12px) + shield 34px = ~58px de alto total.
+ * Dimensiones igualadas: py-2.5 (10px) + escudo 39px = ~59px de alto total.
  * Reutilizable para la tabla de equipos y el leaderboard de jugadores.
  */
 export function RankingRowSkeleton() {
@@ -13,18 +13,17 @@ export function RankingRowSkeleton() {
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#201F1F', // surface-container
-        borderRadius: 12,
-        paddingHorizontal: 12,
-        paddingVertical: 12,
-        marginBottom: 6,
+        borderBottomWidth: 1,
+        borderBottomColor: '#303030', // surface-variant
+        paddingHorizontal: 8,
+        paddingVertical: 10,
       }}
     >
       {/* Posición (w-7 = 28px en el real, text-base ~18px de alto) */}
       <Skeleton style={{ width: 20, height: 18, borderRadius: 4, marginRight: 8 }} />
 
-      {/* Escudo / avatar (34x34 circle) */}
-      <Skeleton style={{ width: 34, height: 34, borderRadius: 17, marginRight: 10 }} />
+      {/* Escudo / avatar (39x39 circle) */}
+      <Skeleton style={{ width: 39, height: 39, borderRadius: 19.5, marginRight: 10 }} />
 
       {/* Nombre + subtítulo */}
       <View style={{ flex: 1 }}>

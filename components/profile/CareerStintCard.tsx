@@ -32,18 +32,18 @@ function getLeaveReasonLabel(reason: StintLeaveReason, isReconstructed: boolean)
 
 function StatChip({ label, value }: { label: string; value: string }) {
   return (
-    <View className="flex-row items-baseline gap-1 rounded-md bg-surface-high px-2 py-1">
+    <View className="flex-row items-baseline gap-1">
       <Text className="font-uiBold text-xs text-neutral-on-surface" style={{ fontVariant: ['tabular-nums'] }}>
         {value}
       </Text>
-      <Text className="font-display text-[9px] uppercase tracking-wide text-neutral-on-surface-variant">{label}</Text>
+      <Text className="font-ui text-xs text-neutral-on-surface-variant">{label}</Text>
     </View>
   );
 }
 
 function SeasonRow({ season }: { season: SeasonBreakdown }) {
   return (
-    <View className="flex-row items-center justify-between border-t border-neutral-outline/10 py-2.5">
+    <View className="flex-row items-center justify-between border-t border-surface-variant py-2.5">
       <View className="flex-1 pr-2">
         <Text className="font-ui text-sm text-neutral-on-surface">{season.season_name ?? 'Sin temporada'}</Text>
         <Text className="font-ui mt-0.5 text-xs text-neutral-on-surface-variant" style={{ fontVariant: ['tabular-nums'] }}>
@@ -75,27 +75,27 @@ export function CareerStintCard({ stint }: CareerStintCardProps) {
     <TouchableOpacity
       activeOpacity={0.88}
       onPress={() => setExpanded((prev) => !prev)}
-      className={`rounded-xl bg-surface-low p-3 ${stint.is_current ? 'border border-brand-primary/35' : ''}`}
+      className={"border-b border-surface-variant py-3"}
     >
       <View className="flex-row items-center gap-3">
         <ExpandablePhoto uri={shieldUrl || null} subject={{ kind: 'shield', teamId: stint.team_id }} title={stint.team_name}>
-          <View className="h-12 w-12 items-center justify-center rounded-lg bg-surface-variant">
+          <View className="h-11 w-11 items-center justify-center rounded-lg bg-surface-high">
             {shieldUrl ? (
               <Image source={{ uri: shieldUrl }} className="h-8 w-8" resizeMode="contain" />
             ) : (
-              <AppIcon family="material-community" name="shield-outline" size={18} color="#BCCBB9" />
+              <AppIcon family="material-community" name="shield-outline" size={18} color="#A0AEA3" />
             )}
           </View>
         </ExpandablePhoto>
 
         <View className="flex-1">
           <View className="flex-row items-center gap-2">
-            <Text className="font-display text-lg text-neutral-on-surface" numberOfLines={1}>
+            <Text className="font-uiBold shrink text-[15px] text-neutral-on-surface" numberOfLines={2}>
               {stint.team_name}
             </Text>
             {stint.is_current && (
               <View className="rounded bg-brand-primary/15 px-1.5 py-0.5">
-                <Text className="font-uiBold text-[9px] uppercase tracking-wide text-brand-primary">Actual</Text>
+                <Text className="font-uiBold text-[11px] text-brand-primary">Actual</Text>
               </View>
             )}
           </View>
@@ -111,10 +111,10 @@ export function CareerStintCard({ stint }: CareerStintCardProps) {
           </View>
         </View>
 
-        <AppIcon family="material-icons" name={expanded ? 'expand-less' : 'expand-more'} size={20} color="#BCCBB9" />
+        <AppIcon family="material-icons" name={expanded ? 'expand-less' : 'expand-more'} size={20} color="#A0AEA3" />
       </View>
 
-      <View className="mt-3 flex-row flex-wrap gap-1.5">
+      <View className="mt-2.5 flex-row flex-wrap gap-x-3.5 gap-y-1 pl-14">
         <StatChip label="PJ Ranking" value={String(total.pj_ranking)} />
         <StatChip label="Amistosos" value={String(total.pj_amistoso)} />
         <StatChip label="Goles" value={String(total.goals)} />
@@ -124,9 +124,9 @@ export function CareerStintCard({ stint }: CareerStintCardProps) {
       </View>
 
       {expanded && (
-        <View className="mt-3">
+        <View className="mt-3 pl-14">
           {stint.stats.by_season.length === 0 ? (
-            <Text className="font-ui border-t border-neutral-outline/10 pt-2.5 text-xs text-neutral-on-surface-variant">
+            <Text className="font-ui border-t border-surface-variant pt-2.5 text-xs text-neutral-on-surface-variant">
               Sin partidos registrados en este ciclo.
             </Text>
           ) : (

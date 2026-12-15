@@ -14,12 +14,12 @@ export function SeeFullTableButton({ onPress, total }: Props) {
             activeOpacity={0.8}
             onPress={onPress}
             accessibilityRole="button"
-            className="mt-1 flex-row items-center justify-center gap-1 rounded-xl py-2.5"
+            className="mt-1 flex-row items-center justify-center gap-1 rounded-lg py-2.5"
         >
             <Text className="font-uiBold text-xs text-brand-primary">
                 Ver tabla completa{total !== undefined ? ` (${total})` : ''}
             </Text>
-            <AppIcon family="material-community" name="chevron-right" size={16} color="#53E076" />
+            <AppIcon family="material-community" name="chevron-right" size={16} color="#50D675" />
         </TouchableOpacity>
     );
 }

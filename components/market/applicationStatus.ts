@@ -32,6 +32,8 @@ export const APPLICATION_STATUS_CLASS: Record<ApplicationStatus, { bg: string; t
 export function getApplicationStatusHint(
   status: ApplicationStatus,
   postType: 'TEAM' | 'PLAYER',
+  /** Ya está en el plantel del equipo que lo aceptó (sin equipo se entra directo, P3-52). */
+  alreadyMember = false,
 ): string {
   switch (status) {
     case 'PENDIENTE':
@@ -41,6 +43,7 @@ export function getApplicationStatusHint(
     case 'VISTA':
       return 'Ya vieron tu postulación. Falta que la respondan.';
     case 'ACEPTADA':
+      if (postType === 'TEAM' && alreadyMember) return 'Ya sos parte del equipo.';
       // El aviso de EQUIPO conserva el paso del traspaso: entrar al plantel
       // exige confirmarlo desde "Mis solicitudes", y sin esa frase el jugador
       // queda aceptado pero afuera, esperando algo que nadie le pidió hacer.

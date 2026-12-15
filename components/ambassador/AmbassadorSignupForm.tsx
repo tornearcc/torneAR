@@ -58,8 +58,8 @@ export function AmbassadorSignupForm({ fullName, email, submitting, onSubmit }: 
 
   return (
     <View>
-      <View className="rounded-2xl border border-brand-primary/40 bg-surface-container p-4">
-        <Text className="font-displayBlack text-2xl uppercase text-neutral-on-surface">
+      <View className="border-b border-surface-variant pb-4">
+        <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">
           ¿Querés ganar plata jugando al fútbol?
         </Text>
         <Text className="font-ui mt-2 text-sm leading-5 text-neutral-on-surface-variant">
@@ -67,15 +67,15 @@ export function AmbassadorSignupForm({ fullName, email, submitting, onSubmit }: 
         </Text>
       </View>
 
-      <View className="mt-4 rounded-2xl bg-surface-container p-4">
-        <Text className="font-ui text-[10px] uppercase tracking-widest text-neutral-outline">Tu cuenta</Text>
+      <View className="border-b border-surface-variant py-4">
+        <Text className="font-ui text-xs text-neutral-on-surface-variant">Tu cuenta</Text>
         <Text className="font-uiBold mt-1 text-sm text-neutral-on-surface">{fullName ?? '-'}</Text>
         <Text className="font-ui text-xs text-neutral-on-surface-variant">{email ?? '-'}</Text>
 
-        <Text className="font-ui mt-4 text-[10px] uppercase tracking-widest text-neutral-outline">
+        <Text className="font-uiBold mt-4 text-sm text-neutral-on-surface">
           Tu Instagram (obligatorio)
         </Text>
-        <View className="mt-1 flex-row items-center rounded-xl border border-neutral-outline-variant bg-surface-low px-3">
+        <View className="mt-2 min-h-[50px] flex-row items-center rounded-lg border border-surface-variant bg-surface-low px-4">
           <Text className="font-uiBold text-sm text-neutral-outline">@</Text>
           <TextInput
             value={instagram}
@@ -86,7 +86,7 @@ export function AmbassadorSignupForm({ fullName, email, submitting, onSubmit }: 
             autoCorrect={false}
             maxLength={31}
             accessibilityLabel="Tu usuario de Instagram"
-            className="font-ui flex-1 px-2 py-3 text-sm text-neutral-on-surface"
+            className="font-ui min-w-0 flex-1 px-2 py-3 text-[15px] text-neutral-on-surface"
           />
         </View>
 
@@ -97,13 +97,13 @@ export function AmbassadorSignupForm({ fullName, email, submitting, onSubmit }: 
           <Switch
             value={showInRanking}
             onValueChange={setShowInRanking}
-            trackColor={{ false: '#3D4A3D', true: '#1DB954' }}
-            thumbColor="#E5E2E1"
+            trackColor={{ false: '#303030', true: '#1DB954' }}
+            thumbColor="#F2F2F2"
           />
         </View>
       </View>
 
-      <View className="mt-4 gap-4 rounded-2xl bg-surface-container p-4">
+      <View className="gap-4 border-b border-surface-variant py-4">
         <Checkbox checked={confirmAdult} onToggle={() => setConfirmAdult((v) => !v)}>
           <Text className="font-ui text-xs leading-5 text-neutral-on-surface-variant">Soy mayor de 18</Text>
         </Checkbox>
@@ -121,7 +121,7 @@ export function AmbassadorSignupForm({ fullName, email, submitting, onSubmit }: 
         </Checkbox>
       </View>
 
-      <View className="mt-4 rounded-2xl border border-warning-tertiary/40 bg-surface-container p-4">
+      <View className="py-4">
         <View className="flex-row items-center gap-2">
           <AppIcon family="material-community" name="instagram" size={18} color="#FABD32" />
           <Text className="font-uiBold flex-1 text-sm text-warning-tertiary">
@@ -132,9 +132,9 @@ export function AmbassadorSignupForm({ fullName, email, submitting, onSubmit }: 
           activeOpacity={0.85}
           onPress={() => void Linking.openURL(TORNEAR_INSTAGRAM_URL)}
           accessibilityRole="link"
-          className="mt-3 items-center rounded-xl border border-warning-tertiary/50 py-2.5"
+          className="mt-3 min-h-[44px] items-center justify-center rounded-lg border border-surface-variant"
         >
-          <Text className="font-uiBold text-xs text-warning-tertiary">Abrir el Instagram de TorneAR</Text>
+          <Text className="font-uiBold text-sm text-neutral-on-surface">Abrir el Instagram de TorneAR</Text>
         </TouchableOpacity>
       </View>
 
@@ -144,12 +144,12 @@ export function AmbassadorSignupForm({ fullName, email, submitting, onSubmit }: 
         onPress={() => onSubmit({ instagram: handle, showInRanking, acceptTerms, confirmAdult })}
         accessibilityRole="button"
         accessibilityState={{ disabled: !canSubmit }}
-        className={`mt-5 flex-row items-center justify-center gap-2 rounded-xl bg-brand-primary py-3.5 ${
+        className={`mt-2 min-h-[50px] flex-row items-center justify-center gap-2 rounded-lg bg-brand-primary ${
           canSubmit ? '' : 'opacity-40'
         }`}
       >
         {submitting && <ActivityIndicator size="small" color="#003914" />}
-        <Text className="font-displayBlack text-sm uppercase tracking-wide text-[#003914]">
+        <Text className="font-uiBold text-sm text-[#003914]">
           Quiero ser embajador
         </Text>
       </TouchableOpacity>

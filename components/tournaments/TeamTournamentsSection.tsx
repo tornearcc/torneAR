@@ -32,15 +32,15 @@ export function TeamTournamentsSection({ teamId }: { teamId: string }) {
   if (!canSee || rows.length === 0) return null;
 
   return (
-    <View className="mt-6 gap-2">
-      <Text className="font-uiBold text-[12px] uppercase tracking-wider text-neutral-on-surface-variant">Torneos</Text>
+    <View className="mt-6">
+      <Text className="font-displayBlack text-lg uppercase text-neutral-on-surface">Torneos</Text>
       {honors.length > 0 ? (
-        <View className="flex-row flex-wrap gap-2">
+        <View className="mt-2 flex-row flex-wrap gap-2">
           {honors.map((h) => {
             const honor = HONOR_LABEL[h.kind];
             if (!honor) return null;
             return (
-              <View key={`${h.tournament_id}-${h.division_name}-${h.kind}`} className="flex-row items-center gap-1.5 rounded-full bg-surface-high px-3 py-1.5">
+              <View key={`${h.tournament_id}-${h.division_name}-${h.kind}`} className="flex-row items-center gap-1.5 rounded bg-surface-high px-2 py-1">
                 <AppIcon name={honor.icon} size={15} color={honor.color} />
                 <Text className="font-uiBold text-[12px] text-neutral-on-surface">{`${honor.label} · ${h.tournament_name}`}</Text>
               </View>
@@ -54,7 +54,7 @@ export function TeamTournamentsSection({ teamId }: { teamId: string }) {
           onPress={() => router.push(`/tournament/${r.tournament_id}`)}
           activeOpacity={0.85}
           accessibilityRole="button"
-          className="min-h-[64px] flex-row items-center gap-3 rounded-2xl bg-surface-container p-3"
+          className="min-h-[64px] flex-row items-center gap-3 border-b border-surface-variant py-3"
         >
           <TeamShield shieldUrl={resolveShieldUrl(r.shield_url)} size={40} name={r.tournament_name} isMyTeam />
           <View className="flex-1">

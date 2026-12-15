@@ -19,7 +19,7 @@ const emailField = z
   .string()
   .trim()
   .toLowerCase()
-  .email('Ingresa un correo electrónico válido');
+  .email('Ingresá un correo electrónico válido');
 
 /**
  * LOGIN — no revalida el largo a proposito.
@@ -31,7 +31,7 @@ const emailField = z
  */
 export const signInSchema = z.object({
   email: emailField,
-  password: z.string().min(1, 'Ingresa tu contraseña'),
+  password: z.string().min(1, 'Ingresá tu contraseña'),
 });
 
 /**

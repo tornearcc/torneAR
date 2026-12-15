@@ -10,6 +10,8 @@ import { AppIcon } from '@/components/ui/AppIcon';
 import { SafeAreaBottomSheet } from '@/components/ui/SafeAreaBottomSheet';
 import { HeroButton } from '@/components/ui/HeroButton';
 import { ZoneSelectSheet, ZoneSelectTrigger } from '@/components/ui/ZoneSelect';
+import { RivalFilterFields } from '@/components/rival/RivalFilterFields';
+import type { RivalFilters } from '@/lib/rival-compat';
 import { MarketSortBy, TabType } from './types';
 
 const DAYS_OF_WEEK = [
@@ -28,7 +30,9 @@ interface FilterModalProps {
   zone: string | null;
   selectedDays: string[];
   sortBy: MarketSortBy;
-  onApply: (zone: string | null, days: string[], sortBy: MarketSortBy) => void;
+  /** Solo se muestran en Rival, donde el orden se elige en la pantalla. */
+  rivalFilters: RivalFilters;
+  onApply: (zone: string | null, days: string[], sortBy: MarketSortBy, rivalFilters: RivalFilters) => void;
   onClose: () => void;
 }
 
@@ -38,12 +42,14 @@ export function FilterModal({
   zone,
   selectedDays,
   sortBy,
+  rivalFilters,
   onApply,
   onClose,
 }: FilterModalProps) {
   const [localZone, setLocalZone] = useState<string | null>(zone);
   const [localDays, setLocalDays] = useState<string[]>(selectedDays);
   const [localSortBy, setLocalSortBy] = useState<MarketSortBy>(sortBy);
+  const [localRival, setLocalRival] = useState<RivalFilters>(rivalFilters);
   const [zonePickerOpen, setZonePickerOpen] = useState(false);
 
   // El estado local se re-inicializa desde las props en el flanco de apertura,
@@ -62,6 +68,7 @@ export function FilterModal({
       setLocalZone(zone);
       setLocalDays(selectedDays);
       setLocalSortBy(sortBy);
+      setLocalRival(rivalFilters);
     }
   }
 
@@ -72,7 +79,7 @@ export function FilterModal({
   }
 
   function handleApply() {
-    onApply(localZone, localDays, localSortBy);
+    onApply(localZone, localDays, localSortBy, localRival);
     onClose();
   }
 
@@ -98,8 +105,8 @@ export function FilterModal({
       }
     >
       {/* Header */}
-      <View className="flex-row items-center justify-between px-5 pt-5 pb-4">
-        <Text className="text-neutral-on-surface text-xl font-semibold">
+      <View className="flex-row items-center justify-between px-5 py-4">
+        <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">
           Filtros
         </Text>
         <TouchableOpacity
@@ -108,7 +115,7 @@ export function FilterModal({
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           className="p-1"
         >
-          <AppIcon family="material-icons" name="close" size={20} color="#E5E2E1" />
+          <AppIcon family="material-icons" name="close" size={20} color="#F2F2F2" />
         </TouchableOpacity>
       </View>
 
@@ -120,7 +127,7 @@ export function FilterModal({
             Antes: un chip por zona. Con 245 zonas activas eran 245 vistas
             montadas de una dentro del ScrollView del sheet, y el filtro más
             usado quedaba a varias pantallas de scroll de distancia. */}
-        <View className="px-5 mb-6">
+        <View className="px-5 mb-5">
           <ZoneSelectTrigger
             label="Zona"
             value={localZone}
@@ -131,8 +138,8 @@ export function FilterModal({
 
         {/* Day Section — publicaciones de equipo y Buscan rival */}
         {activeTab !== 'PLAYERS_LOOKING' && activeTab !== 'TOURNAMENTS' && (
-          <View className="px-5 mb-6">
-            <Text className="text-neutral-on-surface-variant text-sm font-medium mb-3 uppercase tracking-wider">
+          <View className="px-5 mb-5">
+            <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">
               Día del partido
             </Text>
             <View className="flex-row flex-wrap gap-2">
@@ -143,15 +150,15 @@ export function FilterModal({
                     key={day}
                     activeOpacity={0.7}
                     onPress={() => toggleDay(day)}
-                    className={`px-4 py-2 rounded-full border ${
+                    className={`min-h-[40px] justify-center rounded-lg border px-3.5 ${
                       isSelected
-                        ? 'bg-brand-primary border-brand-primary'
-                        : 'bg-surface-high border-surface-high'
+                        ? 'border-brand-primary bg-brand-primary/15'
+                        : 'border-transparent bg-surface-high'
                     }`}
                   >
                     <Text
-                      className={`text-sm font-medium ${
-                        isSelected ? 'text-black' : 'text-neutral-on-surface'
+                      className={`font-uiBold text-[13px] ${
+                        isSelected ? 'text-brand-primary' : 'text-neutral-on-surface-variant'
                       }`}
                     >
                       {day}
@@ -163,21 +170,23 @@ export function FilterModal({
           </View>
         )}
 
-        {/* Sort Section — los torneos se filtran solo por zona */}
-        {activeTab !== 'TOURNAMENTS' && (
-        <View className="px-5 mb-6">
-          <Text className="text-neutral-on-surface-variant text-sm font-medium mb-3 uppercase tracking-wider">
+        {activeTab === 'RIVALS_LOOKING' && <RivalFilterFields value={localRival} onChange={setLocalRival} />}
+
+        {/* Sort Section — los torneos se filtran solo por zona y en Rival el orden se elige afuera */}
+        {activeTab !== 'TOURNAMENTS' && activeTab !== 'RIVALS_LOOKING' && (
+        <View className="px-5 mb-5">
+          <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">
             Ordenar por
           </Text>
-          <View className="gap-2">
+          <View className="gap-2.5">
             {/* Recent option */}
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={() => setLocalSortBy('recent')}
-              className={`flex-row items-center px-4 py-3 rounded-xl border ${
+              className={`min-h-[48px] flex-row items-center rounded-lg border px-4 ${
                 localSortBy === 'recent'
-                  ? 'border-brand-primary bg-surface-high'
-                  : 'border-surface-high bg-surface-high'
+                  ? 'border-brand-primary bg-brand-primary/10'
+                  : 'border-surface-variant'
               }`}
             >
               {/* Radio circle */}
@@ -190,7 +199,7 @@ export function FilterModal({
                   <View className="w-2.5 h-2.5 rounded-full bg-brand-primary" />
                 )}
               </View>
-              <Text className="text-neutral-on-surface text-base">
+              <Text className="font-ui flex-1 text-sm text-neutral-on-surface">
                 Más reciente
               </Text>
             </TouchableOpacity>
@@ -199,10 +208,10 @@ export function FilterModal({
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={() => setLocalSortBy('nearest')}
-              className={`flex-row items-center px-4 py-3 rounded-xl border ${
+              className={`min-h-[48px] flex-row items-center rounded-lg border px-4 ${
                 localSortBy === 'nearest'
-                  ? 'border-brand-primary bg-surface-high'
-                  : 'border-surface-high bg-surface-high'
+                  ? 'border-brand-primary bg-brand-primary/10'
+                  : 'border-surface-variant'
               }`}
             >
               <View
@@ -214,7 +223,7 @@ export function FilterModal({
                   <View className="w-2.5 h-2.5 rounded-full bg-brand-primary" />
                 )}
               </View>
-              <Text className="text-neutral-on-surface text-base">
+              <Text className="font-ui flex-1 text-sm text-neutral-on-surface">
                 Partido más cercano
               </Text>
             </TouchableOpacity>
@@ -224,7 +233,7 @@ export function FilterModal({
 
         {/* Apply Button */}
         <View className="px-5">
-          <HeroButton label="Aplicar Filtros" onPress={handleApply} />
+          <HeroButton label="Aplicar filtros" onPress={handleApply} />
         </View>
       </ScrollView>
     </SafeAreaBottomSheet>

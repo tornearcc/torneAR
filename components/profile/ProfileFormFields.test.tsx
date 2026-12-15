@@ -125,7 +125,7 @@ describe('ProfileFormFields · selección visible después de reset()', () => {
     let apply: UseFormSetValue<UserProfileFormData> | undefined;
     render(<Harness onSetValue={(setValue) => { apply = setValue; }} />);
 
-    expect(screen.getByText('Selecciona tu equipo')).toBeTruthy();
+    expect(screen.getByText('Seleccioná tu equipo')).toBeTruthy();
 
     // act(): el setValue viene de "afuera" de React (lo dispara el picker de la
     // pantalla), así que hay que dejar que se procese la actualización.
@@ -134,7 +134,7 @@ describe('ProfileFormFields · selección visible después de reset()', () => {
     });
 
     expect(screen.getByText('Boca Juniors')).toBeTruthy();
-    expect(screen.queryByText('Selecciona tu equipo')).toBeNull();
+    expect(screen.queryByText('Seleccioná tu equipo')).toBeNull();
   });
 });
 

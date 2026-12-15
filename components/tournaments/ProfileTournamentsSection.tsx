@@ -31,15 +31,15 @@ export function ProfileTournamentsSection({ profileId, className = 'mt-6' }: { p
   if (!canSee || rows.length === 0) return null;
 
   return (
-    <View className={`${className} gap-2`}>
-      <Text className="font-uiBold text-[12px] uppercase tracking-wider text-neutral-on-surface-variant">Torneos</Text>
+    <View className={className}>
+      <Text className="font-displayBlack text-lg uppercase text-neutral-on-surface">Torneos</Text>
       {rows.map((r) => (
         <TouchableOpacity
           key={r.entry_id}
           onPress={() => router.push(`/tournament/${r.tournament_id}`)}
           activeOpacity={0.85}
           accessibilityRole="button"
-          className="gap-2 rounded-2xl bg-surface-container p-3"
+          className="gap-2 border-b border-surface-variant py-3"
         >
           <View className="flex-row items-center gap-3">
             <TeamShield shieldUrl={resolveShieldUrl(r.shield_url)} size={40} name={r.tournament_name} />
@@ -54,7 +54,7 @@ export function ProfileTournamentsSection({ profileId, className = 'mt-6' }: { p
             <AppIcon family="material-icons" name="chevron-right" size={20} color="#869585" />
           </View>
           <View className="flex-row flex-wrap gap-x-4 gap-y-1">
-            <Stat icon="soccer" color="#53E076" value={r.goals} label={r.goals === 1 ? 'gol' : 'goles'} />
+            <Stat icon="soccer" color="#50D675" value={r.goals} label={r.goals === 1 ? 'gol' : 'goles'} />
             <Stat icon="star-circle" color="#8CCDFF" value={r.mvps} label={r.mvps === 1 ? 'vez figura' : 'veces figura'} />
             {r.yellows > 0 ? <Stat icon="card" color="#FABD32" value={r.yellows} label={r.yellows === 1 ? 'amarilla' : 'amarillas'} /> : null}
             {r.reds > 0 ? <Stat icon="card" color="#FF5449" value={r.reds} label={r.reds === 1 ? 'roja' : 'rojas'} /> : null}
@@ -65,7 +65,7 @@ export function ProfileTournamentsSection({ profileId, className = 'mt-6' }: { p
                 const honor = HONOR_LABEL[h];
                 if (!honor) return null;
                 return (
-                  <View key={h} className="flex-row items-center gap-1.5 rounded-full bg-surface-high px-3 py-1">
+                  <View key={h} className="flex-row items-center gap-1.5 rounded bg-surface-high px-2 py-0.5">
                     <AppIcon name={honor.icon} size={14} color={honor.color} />
                     <Text className="font-uiBold text-[12px] text-neutral-on-surface">{honor.label}</Text>
                   </View>

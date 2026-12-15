@@ -17,7 +17,7 @@ interface Props {
 /** Oro / plata / bronce para el podio; el resto va en el gris de siempre. */
 const PODIUM_COLOR: Record<number, string> = {
   1: '#FABD32',
-  2: '#BCCBB9',
+  2: '#A0AEA3',
   3: '#E0A46A',
 };
 
@@ -29,12 +29,10 @@ export function CensusRow({ entry, leaderPercentage, isMine }: Props) {
 
   return (
     <View
-      className={`mb-2 flex-row items-center gap-3 rounded-2xl px-3 py-3 ${
-        isMine ? 'border border-brand-primary/40 bg-brand-primary/10' : 'bg-surface-container'
-      }`}
+      className={"min-h-[64px] flex-row items-center gap-3 border-b border-surface-variant py-3"}
     >
       <Text
-        className="w-6 text-center font-displayBlack text-base"
+        className="w-6 text-center font-uiBold text-base"
         style={{ color: positionColor }}
       >
         {entry.position}
@@ -47,13 +45,13 @@ export function CensusRow({ entry, leaderPercentage, isMine }: Props) {
           className={`font-uiBold text-[14px] ${
             isMine ? 'text-brand-primary' : 'text-neutral-on-surface'
           }`}
-          numberOfLines={1}
+          numberOfLines={2}
         >
           {entry.teamName}
         </Text>
 
         {/* Barra proporcional: el número solo no transmite la brecha. */}
-        <View className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-high">
+        <View className="mt-1.5 h-1 overflow-hidden rounded-full bg-surface-high">
           <View
             className={`h-full rounded-full ${isMine ? 'bg-brand-primary' : 'bg-brand-primary/45'}`}
             style={{ width: `${barWidth}%` }}
@@ -62,10 +60,10 @@ export function CensusRow({ entry, leaderPercentage, isMine }: Props) {
       </View>
 
       <View className="items-end">
-        <Text className="font-displayBlack text-lg text-neutral-on-surface">
+        <Text className="font-uiBold text-base text-neutral-on-surface">
           {entry.percentage.toFixed(1)}%
         </Text>
-        <Text className="font-ui text-[10px] uppercase tracking-wider text-neutral-outline">
+        <Text className="font-ui text-xs text-neutral-on-surface-variant">
           {entry.fans} {entry.fans === 1 ? 'hincha' : 'hinchas'}
         </Text>
       </View>

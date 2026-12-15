@@ -71,7 +71,7 @@ function ShieldCircle({ shieldUrl, size, isMyTeam, name }: Required<Pick<Props, 
           family="material-community"
           name="shield"
           size={size * 0.55}
-          color={isMyTeam ? '#53E076' : '#869585'}
+          color={isMyTeam ? '#50D675' : '#869585'}
         />
       )}
     </View>

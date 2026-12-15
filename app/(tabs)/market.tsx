@@ -7,9 +7,11 @@ import { AppIcon } from '@/components/ui/AppIcon';
 import { MarketTabs } from '@/components/market/MarketTabs';
 import { MarketListSection } from '@/components/market/MarketListSection';
 import { RivalPostsSection } from '@/components/rival/RivalPostsSection';
-import { fetchRivalPosts, fetchSuggestedRivals, type RivalPost, type SuggestedRival } from '@/lib/rival-posts-api';
-import { RivalFinderLinks } from '@/components/rival/RivalFinderLinks';
-import { filterRivalPostsByDay } from '@/lib/rival-posts-utils';
+import { ChallengeSheet } from '@/components/rival/ChallengeSheet';
+import { fetchRivalPosts, fetchTeamRivalPost, type RivalPost } from '@/lib/rival-posts-api';
+import { applyRivalFilters, hasRivalFilters, NO_RIVAL_FILTERS, type RivalFilters } from '@/lib/rival-compat';
+import { fetchActiveTeamRankingInfo } from '@/lib/ranking-data';
+import { PADDED_WIDTH } from '@/constants/layout';
 import { FilterModal } from '@/components/market/FilterModal';
 import { UserActionsSheet } from '@/components/moderation/UserActionsSheet';
 import { ReportModal } from '@/components/reports/ReportModal';
@@ -35,10 +37,9 @@ import {
 } from '@/lib/market-applications-api';
 
 /** Bajo las pestañas: qué hay en la lista activa y qué hacer con ella. */
-const TAB_HINTS: Record<TabType, { title: string; detail: string }> = {
+const TAB_HINTS: Record<Exclude<TabType, 'RIVALS_LOOKING'>, { title: string; detail: string }> = {
   // Un nombre por cosa (rediseño, glosario de la spec §7).
   TOURNAMENTS: { title: 'Torneos', detail: 'Torneos de tu zona: mirá el fixture y la tabla, o anotá a tu equipo.' },
-  RIVALS_LOOKING: { title: 'Buscan rival', detail: 'Equipos que quieren jugar. Desafialos o publicá que ustedes también buscan.' },
   PLAYERS_LOOKING: { title: 'Buscan equipo', detail: 'Jugadores sin equipo. Sumalos al tuyo.' },
   TEAMS_LOOKING: { title: 'Les falta uno', detail: 'Equipos que buscan jugadores. Postulate y jugá.' },
 }
@@ -57,8 +58,7 @@ export default function MarketScreen() {
   // no existe y un `?tab=torneos` cae en Rival.
   const tournamentsAccess = useTournamentsAccess();
   const visibleTab: TabType = activeTab === 'TOURNAMENTS' && !tournamentsAccess.canSee ? 'RIVALS_LOOKING' : activeTab;
-  const [suggestedRivals, setSuggestedRivals] = useState<SuggestedRival[]>([]);
-  const [suggestedLoading, setSuggestedLoading] = useState(true);
+  const myTeams = useTeamStore((state) => state.myTeams);
 
   const [filterZone, setFilterZone] = useState<string | null>(null);
 
@@ -80,7 +80,13 @@ export default function MarketScreen() {
   }
 
   const [rivalPosts, setRivalPosts] = useState<RivalPost[]>([]);
+  const [ownRivalPost, setOwnRivalPost] = useState<RivalPost | null>(null);
+  const [myRating, setMyRating] = useState<number | null>(null);
   const [rivalLoading, setRivalLoading] = useState(true);
+  const [rivalFilters, setRivalFilters] = useState<RivalFilters>(NO_RIVAL_FILTERS);
+  // El destino no se limpia al cerrar, solo se apaga `visible`: así la hoja
+  // se cierra con su animación (mismo criterio que `moderationTarget`).
+  const [challenge, setChallenge] = useState<{ post: RivalPost; team: { id: string; name: string }; visible: boolean } | null>(null);
 
   const [filterDays, setFilterDays] = useState<string[]>([]);
   const [filterSort, setFilterSort] = useState<'nearest' | 'recent'>('recent');
@@ -151,7 +157,7 @@ export default function MarketScreen() {
         filterSort,
         error: err,
       });
-      showAlert('Error', 'No se pudo cargar la informacion del mercado.');
+      showAlert('Error', 'No se pudo cargar la información del mercado.');
     } finally {
       setLoading(false);
       setIsRefreshing(false);
@@ -173,16 +179,23 @@ export default function MarketScreen() {
   const loadRivalPosts = useCallback(async () => {
     if (!profile) return;
     try {
-      const suggestions = activeTeamId
-        ? fetchSuggestedRivals(activeTeamId, 3).catch((suggestionsError: unknown) => {
-            Logger.warn('No se pudieron cargar los rivales sugeridos de Buscar', { scope: 'market.loadSuggestedRivals', activeTeamId, error: suggestionsError });
-            return [] as SuggestedRival[];
-          })
-        : Promise.resolve([] as SuggestedRival[]);
-      const posts = await fetchRivalPosts(activeTeamId, { zone: filterZone });
-      setRivalPosts(posts);
-      setSuggestedRivals(await suggestions);
-      setSuggestedLoading(false);
+      // La propia se pide aparte: con un filtro de zona la lista puede no
+      // traerla, y sin ella no hay con qué calcular la compatibilidad.
+      const [posts, own, rating] = await Promise.all([
+        fetchRivalPosts(activeTeamId, { zone: filterZone }),
+        activeTeamId ? fetchTeamRivalPost(activeTeamId, activeTeamId) : Promise.resolve(null),
+        activeTeamId
+          ? fetchActiveTeamRankingInfo(activeTeamId)
+              .then((info) => info?.eloRating ?? null)
+              .catch((ratingError: unknown) => {
+                Logger.warn('No se pudo leer el rating del equipo para Buscar', { scope: 'market.loadRivalPosts', activeTeamId, error: ratingError });
+                return null;
+              })
+          : Promise.resolve(null),
+      ]);
+      setRivalPosts(posts.filter((post) => !post.isOwn));
+      setOwnRivalPost(own);
+      setMyRating(rating);
     } catch (err) {
       Logger.error('No se pudo cargar Buscan rival', {
         scope: 'market.loadRivalPosts',
@@ -199,13 +212,13 @@ export default function MarketScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      if (activeTab === 'RIVALS_LOOKING') void loadRivalPosts();
-    }, [activeTab, loadRivalPosts])
+      if (visibleTab === 'RIVALS_LOOKING') void loadRivalPosts();
+    }, [visibleTab, loadRivalPosts])
   );
 
   const onRefresh = () => {
     setIsRefreshing(true);
-    if (activeTab === 'RIVALS_LOOKING') {
+    if (visibleTab === 'RIVALS_LOOKING') {
       void loadRivalPosts();
       return;
     }
@@ -235,23 +248,33 @@ export default function MarketScreen() {
     router.push({ pathname: '/(modals)/rival-post-create', params: { teamId: team.id } });
   };
 
-  const handlePressRivalPost = (post: RivalPost) => {
-    if (post.isOwn) {
-      router.push({ pathname: '/(modals)/rival-post-create', params: { teamId: post.teamId } });
-      return;
-    }
+  const handleViewRival = (post: RivalPost) => {
     router.push({
       pathname: '/team-stats',
       params: { teamId: post.teamId, viewerTeamId: activeTeamId ?? '' },
     });
   };
 
-  const handleCreatePost = () => {
-    if (activeTab === 'RIVALS_LOOKING') {
-      handlePublishRivalPost();
+  const handleEditRivalPost = () => {
+    if (!ownRivalPost) return;
+    // Un jugador ve que su equipo publicó, pero no la puede editar.
+    if (!viewData?.managedTeams.some((team) => team.id === ownRivalPost.teamId)) {
+      showCaptainOnlyNotice();
       return;
     }
+    router.push({ pathname: '/(modals)/rival-post-create', params: { teamId: ownRivalPost.teamId } });
+  };
 
+  const handleChallengeRival = (post: RivalPost) => {
+    const team = viewData ? resolveApplicantTeam(viewData.managedTeams, activeTeamId, activeCaptainTeamId) : null;
+    if (!team) {
+      showCaptainOnlyNotice();
+      return;
+    }
+    setChallenge({ post, team: { id: team.id, name: team.name }, visible: true });
+  };
+
+  const handleCreatePost = () => {
     const isTeamCreationFlow = activeTab === 'TEAMS_LOOKING';
     const canCreateTeamPost = (viewData?.managedTeams?.length ?? 0) > 0;
 
@@ -470,7 +493,7 @@ export default function MarketScreen() {
   if (!profile && !loading) {
     return (
       <View className="flex-1 items-center justify-center bg-surface-base px-6">
-        <Text className="font-display text-xl text-neutral-on-surface">Mercado no disponible</Text>
+        <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">Mercado no disponible</Text>
       </View>
     );
   }
@@ -479,29 +502,30 @@ export default function MarketScreen() {
   const teamPosts = filterDays.length > 0 ? filterPostsByDay(rawTeamPosts, filterDays) : rawTeamPosts;
   const posts = activeTab === 'TEAMS_LOOKING' ? teamPosts : (viewData?.playerPosts ?? []);
   const canCreateTeamPost = (viewData?.managedTeams?.length ?? 0) > 0;
-  // En Buscan rival el + se ve siempre: sin rango, explica por qué no puede.
-  const showCreateButton = activeTab === 'TEAMS_LOOKING' ? canCreateTeamPost : true;
-  const visibleRivalPosts = filterRivalPostsByDay(rivalPosts, filterDays);
+  // En Rival no hay botón flotante: publicar es la primera fila de la lista.
+  const showCreateButton = visibleTab === 'PLAYERS_LOOKING' || (visibleTab === 'TEAMS_LOOKING' && canCreateTeamPost);
+  const visibleRivalPosts = applyRivalFilters(rivalPosts, rivalFilters, filterDays, myRating);
+  const rivalFiltersOn = filterZone !== null || filterDays.length > 0 || hasRivalFilters(rivalFilters);
 
   const hasActiveFilters = filterZone !== null || filterDays.length > 0 || filterSort !== 'recent';
 
   return (
     <View className="flex-1 bg-surface-base">
       <GlobalHeader />
-      <View className="px-4 pt-4 pb-2 z-10">
+      <View className="px-4 pt-1 z-10" style={PADDED_WIDTH}>
         {/* Con tres pestañas, compartir la fila con los botones cortaba
             «Buscan jugador» y «Buscan equipo»: las pestañas van solas y los
             botones bajan a la línea que explica la lista activa. */}
         <MarketTabs activeTab={visibleTab} onTabChange={setActiveTab} showTournaments={tournamentsAccess.canSee} />
-        <View className="mb-4 mt-3 flex-row items-center gap-2">
+        {visibleTab !== 'RIVALS_LOOKING' && (
+        <View className="mb-5 mt-4 flex-row items-center gap-2">
           <View className="flex-1">
-            <View className="flex-row items-center gap-1.5">
-              <View className="h-2 w-2 rounded-full bg-brand-primary" />
+            <View>
               <Text className="font-displayBlack text-xl uppercase leading-6 text-neutral-on-surface" numberOfLines={1}>
                 {TAB_HINTS[visibleTab].title}
               </Text>
             </View>
-            <Text className="font-ui text-xs text-neutral-on-surface-variant" numberOfLines={2}>
+            <Text className="font-ui text-xs text-neutral-on-surface-variant" numberOfLines={3}>
               {TAB_HINTS[visibleTab].detail}
             </Text>
           </View>
@@ -512,44 +536,47 @@ export default function MarketScreen() {
             activeOpacity={0.8}
             onPress={() => router.push('/market-my-applications')}
             accessibilityLabel="Mis postulaciones"
-            className="h-[44px] w-[44px] items-center justify-center rounded-xl border border-transparent bg-surface-low"
+            className="h-[44px] w-[44px] items-center justify-center rounded-lg border border-transparent bg-surface-high"
           >
-            <AppIcon family="material-community" name="send-check-outline" size={20} color="#BCCBB9" />
+            <AppIcon family="material-community" name="send-check-outline" size={20} color="#A0AEA3" />
           </TouchableOpacity>
           {/* Botón Filtro Cuadrado */}
           <TouchableOpacity
             activeOpacity={0.8}
             onPress={() => setShowFilterModal(true)}
             accessibilityLabel="Filtros"
-            className={`h-[44px] w-[44px] items-center justify-center rounded-xl border ${hasActiveFilters ? 'border-brand-primary/30 bg-brand-primary/10' : 'border-transparent bg-surface-low'
+            className={`h-[44px] w-[44px] items-center justify-center rounded-lg border ${hasActiveFilters ? 'border-brand-primary/30 bg-brand-primary/10' : 'border-transparent bg-surface-high'
               }`}
           >
-            <AppIcon family="material-community" name="tune" size={20} color={hasActiveFilters ? '#53E076' : '#BCCBB9'} />
+            <AppIcon family="material-community" name="tune" size={20} color={hasActiveFilters ? '#50D675' : '#A0AEA3'} />
           </TouchableOpacity>
         </View>
+        )}
       </View>
 
-      <View className="flex-1 px-4 z-0">
+      <View className="flex-1 px-4 z-0" style={PADDED_WIDTH}>
         {visibleTab === 'TOURNAMENTS' ? (
           <TournamentsMarketSection zone={filterZone} />
-        ) : activeTab === 'RIVALS_LOOKING' ? (
+        ) : visibleTab === 'RIVALS_LOOKING' ? (
           <RivalPostsSection
             posts={visibleRivalPosts}
+            own={ownRivalPost}
+            myTeamIds={myTeams.map((team) => team.id)}
+            hasFilters={rivalFiltersOn}
             isLoading={rivalLoading && !isRefreshing}
             isRefreshing={isRefreshing}
-            canPublish={canCreateTeamPost}
             onRefresh={onRefresh}
-            onPressPost={handlePressRivalPost}
+            onOpenFilters={() => setShowFilterModal(true)}
+            onClearFilters={() => {
+              setFilterZone(null);
+              setFilterDays([]);
+              setRivalFilters(NO_RIVAL_FILTERS);
+            }}
+            onViewTeam={handleViewRival}
+            onChallenge={handleChallengeRival}
             onPublish={handlePublishRivalPost}
-            extraHeader={
-              <RivalFinderLinks
-                hasTeam={!!activeTeamId}
-                suggestions={suggestedRivals}
-                loading={suggestedLoading}
-                onPressRival={(teamId) => router.push({ pathname: '/team-stats', params: { teamId, viewerTeamId: activeTeamId ?? '' } })}
-                onSearch={() => router.push('/rival-search')}
-              />
-            }
+            onEditOwn={handleEditRivalPost}
+            onSearchAll={() => router.push('/rival-search')}
           />
         ) : (
         <MarketListSection
@@ -573,7 +600,7 @@ export default function MarketScreen() {
         )}
       </View>
 
-      {showCreateButton && visibleTab !== 'TOURNAMENTS' ? (
+      {showCreateButton ? (
         <TouchableOpacity
           onPress={handleCreatePost}
           activeOpacity={0.9}
@@ -594,17 +621,30 @@ export default function MarketScreen() {
 
       <FilterModal
         visible={showFilterModal}
-        activeTab={activeTab}
+        activeTab={visibleTab}
         zone={filterZone}
         selectedDays={filterDays}
         sortBy={filterSort}
-        onApply={(zone, days, sortBy) => {
+        rivalFilters={rivalFilters}
+        onApply={(zone, days, sortBy, rival) => {
+          setRivalFilters(rival);
           setFilterZone(zone);
           setFilterDays(days);
           setFilterSort(sortBy);
         }}
         onClose={() => setShowFilterModal(false)}
       />
+
+      {challenge && (
+        <ChallengeSheet
+          key={challenge.post.teamId}
+          post={challenge.post}
+          team={challenge.team}
+          visible={challenge.visible}
+          onClose={() => setChallenge((current) => (current ? { ...current, visible: false } : current))}
+          showAlert={showAlert}
+        />
+      )}
 
       <Modal
         visible={!!postPendingDelete}
@@ -613,26 +653,26 @@ export default function MarketScreen() {
         onRequestClose={() => setPostPendingDelete(null)}
       >
         <View className="flex-1 bg-black/65 items-center justify-center px-6">
-          <View className="w-full rounded-2xl border border-surface-high bg-surface-container p-5">
-            <Text className="text-neutral-on-surface font-displayBlack text-lg mb-2">Cancelar publicación</Text>
+          <View className="w-full max-w-sm rounded-xl border border-surface-variant bg-surface-container p-5">
+            <Text className="mb-2 font-displayBlack text-xl uppercase text-neutral-on-surface">Cancelar publicación</Text>
             <Text className="text-neutral-on-surface-variant font-ui text-sm mb-5">
               ¿Seguro que querés cancelar tu publicación? Esta acción la va a sacar del mercado.
             </Text>
-            <View className="flex-row gap-3">
+            <View className="flex-row gap-2.5">
               <TouchableOpacity
                 onPress={() => setPostPendingDelete(null)}
                 activeOpacity={0.8}
-                className="flex-1 py-3 rounded-xl bg-surface-high items-center"
+                className="min-h-[44px] flex-1 items-center justify-center rounded-lg border border-surface-variant"
               >
-                <Text className="text-neutral-on-surface font-uiBold">Volver</Text>
+                <Text className="font-uiBold text-sm text-neutral-on-surface">Volver</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={confirmDeletePost}
                 activeOpacity={0.8}
-                className="flex-1 py-3 rounded-xl items-center"
+                className="min-h-[44px] flex-1 items-center justify-center rounded-lg"
                 style={{ backgroundColor: 'rgba(255,84,73,0.2)', borderWidth: 1, borderColor: 'rgba(255,84,73,0.5)' }}
               >
-                <Text className="text-[#FF8A80] font-uiBold">Sí, cancelar</Text>
+                <Text className="font-uiBold text-sm text-[#FF8A80]">Sí, cancelar</Text>
               </TouchableOpacity>
             </View>
           </View>

@@ -1,9 +1,11 @@
+import React from 'react';
 import { ScrollView, View, Text, TouchableOpacity } from 'react-native';
 import { AppIcon } from '@/components/ui/AppIcon';
-import { CensusEntryCard } from '@/components/home/CensusEntryCard';
+import { CensusClubCard } from '@/components/home/CensusClubCard';
 import { JourneyBar } from '@/components/home/JourneyBar';
 import { NextStepCard } from '@/components/home/NextStepCard';
 import type { PendingAction } from '@/components/home/types';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 interface Props {
   onCreateTeam: () => void;
@@ -22,6 +24,8 @@ interface Props {
   /** Equipos que se postularon a mi «busco equipo» y esperan respuesta (26/11). */
   marketApplication?: PendingAction | null;
   onOpenApplication?: (action: PendingAction) => void;
+  /** Aviso para activar las notificaciones, si corresponde (lo arma la pantalla). */
+  pushPrompt?: React.ReactNode;
 }
 
 /**
@@ -39,12 +43,13 @@ export function HomeOnboardingState({
   onConfirmTransfer,
   marketApplication,
   onOpenApplication,
+  pushPrompt,
 }: Props) {
   const hasPendingTransfer = pendingTransfers > 0 && !!onConfirmTransfer;
   const application = marketApplication && onOpenApplication ? marketApplication : null;
 
   return (
-    <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 18, paddingBottom: 114 }} showsVerticalScrollIndicator={false}>
+    <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 114 }} showsVerticalScrollIndicator={false}>
       {/* Un equipo ya te aceptó y falta un paso tuyo: es lo primero que tenés que
           ver. Sin esto, la confirmación del traspaso vivía enterrada en
           Perfil → Solicitudes y el jugador no se enteraba de que existía. */}
@@ -52,10 +57,10 @@ export function HomeOnboardingState({
         <TouchableOpacity
           activeOpacity={0.85}
           onPress={onConfirmTransfer}
-          className="mb-5 w-full rounded-2xl border border-brand-primary bg-brand-primary/10 p-4"
+          className="mb-5 w-full rounded-lg border border-brand-primary bg-brand-primary/10 p-4"
         >
           <View className="flex-row items-center gap-3">
-            <AppIcon family="material-community" name="check-decagram" size={26} color="#53E076" />
+            <AppIcon family="material-community" name="check-decagram" size={26} color="#50D675" />
             <View className="flex-1">
               <Text className="font-uiBold text-base text-brand-primary">
                 {pendingTransfers === 1 ? '¡Un equipo te aceptó!' : `${pendingTransfers} equipos te aceptaron`}
@@ -64,7 +69,7 @@ export function HomeOnboardingState({
                 Confirmá el traspaso para entrar al plantel.
               </Text>
             </View>
-            <AppIcon family="material-community" name="chevron-right" size={22} color="#53E076" />
+            <AppIcon family="material-community" name="chevron-right" size={22} color="#50D675" />
           </View>
         </TouchableOpacity>
       )}
@@ -75,7 +80,7 @@ export function HomeOnboardingState({
         <TouchableOpacity
           activeOpacity={0.85}
           onPress={() => onOpenApplication?.(application)}
-          className="mb-5 w-full rounded-2xl border border-warning-tertiary/60 bg-warning-tertiary/10 p-4"
+          className="mb-5 w-full rounded-lg border border-warning-tertiary/60 bg-warning-tertiary/10 p-4"
         >
           <View className="flex-row items-center gap-3">
             <AppIcon family="material-community" name="account-group" size={26} color="#FABD32" />
@@ -97,16 +102,18 @@ export function HomeOnboardingState({
         onAction={(target) => (target === 'team_create' ? onCreateTeam() : onJoinTeam())}
       />
 
-      <LinkRow icon="account-search" color="#53E076" title="Equipos a los que les falta uno" detail="Postulate y jugá en tu zona" onPress={onGoToMarket} />
+      {pushPrompt}
+
+      <LinkRow icon="account-search" color="#50D675" title="Equipos a los que les falta uno" detail="Postulate y jugá en tu zona" onPress={onGoToMarket} />
       <LinkRow icon="trophy" color="#FABD32" title="Mirá el ranking de tu zona" onPress={onGoToRanking} />
-      {onGoToCensus && <CensusEntryCard onPress={onGoToCensus} className="mb-2.5 w-full" />}
+      {onGoToCensus && <CensusClubCard onPress={onGoToCensus} className="mt-5 w-full" />}
     </ScrollView>
   );
 }
 
 function LinkRow({ icon, color, title, detail, onPress }: { icon: string; color: string; title: string; detail?: string; onPress: () => void }) {
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.85} className="mb-2.5 flex-row items-center gap-3 rounded-2xl bg-surface-container px-4 py-3.5">
+    <TouchableOpacity onPress={onPress} activeOpacity={0.85} className="flex-row items-center gap-3 border-b border-surface-variant py-3.5">
       <AppIcon family="material-community" name={icon} size={22} color={color} />
       <View className="flex-1">
         <Text className="font-uiBold text-sm text-neutral-on-surface">{title}</Text>

@@ -459,7 +459,7 @@ describe('getProposalErrorMessage', () => {
 
   it('cae al genérico ante un error desconocido', () => {
     expect(getProposalErrorMessage({ message: 'boom' })).toBe(
-      'No se pudo completar la operacion. Intentalo nuevamente.',
+      'No se pudo completar la operación. Intentá de nuevo.',
     );
   });
 

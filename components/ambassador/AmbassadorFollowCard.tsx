@@ -5,7 +5,7 @@ import { TORNEAR_INSTAGRAM_URL } from '@/components/ambassador/format';
 /** Aviso mientras TorneAR no verificó que el embajador siga a @tornear.app. */
 export function AmbassadorFollowCard() {
   return (
-    <View className="mt-4 rounded-2xl border border-warning-tertiary/40 bg-surface-container p-4">
+    <View className="border-b border-surface-variant py-4">
       <View className="flex-row items-center gap-2">
         <AppIcon family="material-community" name="instagram" size={18} color="#FABD32" />
         <Text className="font-uiBold flex-1 text-sm text-warning-tertiary">Falta verificar que sigas a @tornear.app</Text>
@@ -17,9 +17,9 @@ export function AmbassadorFollowCard() {
         activeOpacity={0.85}
         onPress={() => void Linking.openURL(TORNEAR_INSTAGRAM_URL)}
         accessibilityRole="link"
-        className="mt-3 items-center rounded-xl border border-warning-tertiary/50 py-2.5"
+        className="mt-3 min-h-[44px] items-center justify-center rounded-lg border border-surface-variant"
       >
-        <Text className="font-uiBold text-xs text-warning-tertiary">Abrir el Instagram de TorneAR</Text>
+        <Text className="font-uiBold text-sm text-neutral-on-surface">Abrir el Instagram de TorneAR</Text>
       </TouchableOpacity>
     </View>
   );

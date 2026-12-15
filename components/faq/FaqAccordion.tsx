@@ -16,13 +16,13 @@ interface Props {
  * del podio.
  */
 const COLORS = {
-  accent: '#53E076',
-  accentSoft: 'rgba(83, 224, 118, 0.15)',
-  accentBorder: 'rgba(83, 224, 118, 0.25)',
-  iconIdleBg: '#2A2A2A',
-  title: '#E5E2E1',
+  accent: '#50D675',
+  accentSoft: 'rgba(80, 214, 117, 0.15)',
+  accentBorder: 'rgba(80, 214, 117, 0.25)',
+  iconIdleBg: '#282828',
+  title: '#F2F2F2',
   subtitle: '#869585',
-  iconIdle: '#BCCBB9',
+  iconIdle: '#A0AEA3',
 } as const;
 
 /**
@@ -42,7 +42,7 @@ function FactRow({ label, value }: { label: string; value: string }) {
 
 function FaqEntryBlock({ entry, isLast }: { entry: FaqEntry; isLast: boolean }) {
   return (
-    <View className={isLast ? '' : 'mb-4 border-b border-neutral-outline-variant/30 pb-4'}>
+    <View className={isLast ? '' : 'mb-4 border-b border-surface-variant pb-4'}>
       <Text className="font-uiBold mb-1.5 text-sm leading-5 text-neutral-on-surface">
         {entry.question}
       </Text>
@@ -51,7 +51,7 @@ function FaqEntryBlock({ entry, isLast }: { entry: FaqEntry; isLast: boolean }) 
       </Text>
 
       {entry.facts && entry.facts.length > 0 && (
-        <View className="mt-3 rounded-xl bg-surface-lowest px-3 py-1.5">
+        <View className="mt-3 border-l-2 border-surface-variant pl-3">
           {entry.facts.map((fact) => (
             <FactRow key={fact.label} label={fact.label} value={fact.value} />
           ))}
@@ -101,13 +101,7 @@ function FaqEntryBlock({ entry, isLast }: { entry: FaqEntry; isLast: boolean }) 
 export function FaqAccordion({ category, expanded, onToggle }: Props) {
   return (
     <View
-      className="mb-3 overflow-hidden rounded-2xl bg-surface-container"
-      // Borde siempre presente y sólo cambia de color: alternar `borderWidth`
-      // movería el layout un píxel en cada toggle.
-      style={{
-        borderWidth: 1,
-        borderColor: expanded ? COLORS.accentBorder : 'transparent',
-      }}
+      className="border-b border-surface-variant"
     >
       {/* Encabezado: montado siempre, sin animación y sin clases condicionales.
           Es el nodo que desaparecía. */}
@@ -117,10 +111,10 @@ export function FaqAccordion({ category, expanded, onToggle }: Props) {
         accessibilityRole="button"
         accessibilityState={{ expanded }}
         accessibilityLabel={`${category.title}. ${expanded ? 'Tocá para contraer' : 'Tocá para desplegar'}`}
-        className="flex-row items-center gap-3 px-4 py-4"
+        className="min-h-[64px] flex-row items-center gap-3 py-3"
       >
         <View
-          className="h-10 w-10 items-center justify-center rounded-xl"
+          className="h-10 w-10 items-center justify-center rounded-lg"
           style={{ backgroundColor: expanded ? COLORS.accentSoft : COLORS.iconIdleBg }}
         >
           <AppIcon
@@ -133,13 +127,13 @@ export function FaqAccordion({ category, expanded, onToggle }: Props) {
 
         <View className="flex-1">
           <Text
-            className="font-display text-base uppercase tracking-wide"
+            className="font-uiBold text-[15px]"
             style={{ color: expanded ? COLORS.accent : COLORS.title }}
           >
             {category.title}
           </Text>
           <Text
-            className="font-ui mt-0.5 text-[11px]"
+            className="font-ui mt-0.5 text-xs"
             style={{ color: COLORS.subtitle }}
             numberOfLines={2}
           >
@@ -158,7 +152,7 @@ export function FaqAccordion({ category, expanded, onToggle }: Props) {
       </TouchableOpacity>
 
       {expanded && (
-        <View className="border-t border-neutral-outline-variant/30 px-4 pb-4 pt-4">
+        <View className="pb-4 pt-1">
           {category.entries.map((entry, index) => (
             <FaqEntryBlock
               key={entry.question}

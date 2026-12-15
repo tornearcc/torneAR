@@ -46,37 +46,39 @@ export function TeamManageHeader({
 
   const shieldBox = (
     <View className="relative">
-      <View className="border-4 border-brand-primary-container bg-surface-lowest p-1" style={{ height: 84, width: 84, borderRadius: 8 }}>
+      <View className="border border-surface-variant bg-surface-low p-1" style={{ height: 76, width: 76, borderRadius: 8 }}>
         {uploadingShield ? (
           <View className="h-full w-full items-center justify-center rounded-md bg-surface-high">
-            <ActivityIndicator size="small" color="#53E076" />
+            <ActivityIndicator size="small" color="#50D675" />
           </View>
         ) : shieldUrl ? (
           <Image source={{ uri: shieldUrl }} style={{ width: '100%', height: '100%', borderRadius: 6 }} contentFit="cover" />
         ) : (
           <View className="h-full w-full items-center justify-center rounded-md bg-surface-high">
-            <AppIcon family="material-community" name="shield-outline" size={24} color="#BCCBB9" />
+            <AppIcon family="material-community" name="shield-outline" size={24} color="#A0AEA3" />
           </View>
         )}
       </View>
-      <View className="absolute bottom-1.5 right-1.5 rounded-md border-2 border-surface-base bg-brand-primary p-1">
+      <View className="absolute -bottom-1 -right-1 rounded-md border-2 border-surface-base bg-brand-primary p-1">
         <AppIcon family="material-icons" name={shieldUrl ? 'verified' : 'add'} size={12} color="#003914" />
       </View>
     </View>
   );
 
   return (
-    <View className="relative mt-6 rounded-xl border border-neutral-outline-variant/35 bg-surface-low p-4">
+    <View className="relative">
       <TouchableOpacity
         onPress={onEditTeam}
+        accessibilityRole="button"
+        accessibilityLabel="Editar equipo"
         disabled={!canEditTeam}
         activeOpacity={0.9}
-        className={`absolute right-3 top-3 z-10 h-8 w-8 items-center justify-center rounded-md ${canEditTeam ? 'bg-surface-high' : 'bg-surface-high/50'}`}
+        className={`absolute right-0 top-0 z-10 h-10 w-10 items-center justify-center rounded-lg ${canEditTeam ? 'bg-surface-high' : 'hidden'}`}
       >
-        <AppIcon family="material-community" name="pencil-outline" size={16} color={canEditTeam ? '#BCCBB9' : '#7B7A79'} />
+        <AppIcon family="material-community" name="pencil-outline" size={16} color={canEditTeam ? '#A0AEA3' : '#7B7A79'} />
       </TouchableOpacity>
 
-      <View className="flex-row items-center gap-4 pr-10">
+      <View className="flex-row items-center gap-4 pr-12">
         {/* Con escudo, tocarlo lo abre en el visor; quien puede editar el equipo
             ve ahí "Cambiar escudo". Sin escudo el toque va directo al selector,
             como antes (mismo criterio que la foto del perfil propio). */}
@@ -96,7 +98,7 @@ export function TeamManageHeader({
         )}
 
         <View className="flex-1">
-          <Text className="font-display text-2xl text-neutral-on-surface">{team.name}</Text>
+          <Text className="font-displayBlack text-[26px] uppercase leading-7 text-neutral-on-surface">{team.name}</Text>
           <Text className="font-ui mt-1 text-sm text-neutral-on-surface-variant">{team.zone}</Text>
         </View>
       </View>
@@ -111,16 +113,16 @@ export function TeamManageHeader({
         {`Rating ${team.elo_rating} · ${team.matches_played} PJ · Fair play ${Number(team.fair_play_score).toFixed(0)}${squadAge ? ` · ${String(squadAge.average).replace('.', ',')} años de promedio` : ''}`}
       </Text>
 
-      <View className="mt-4 flex-row items-center justify-between rounded-lg bg-surface-high px-3 py-2.5">
+      <View className="mt-4 min-h-[52px] flex-row items-center justify-between gap-3 border-y border-surface-variant py-1.5">
         <Text className="font-ui text-[13px] text-neutral-on-surface-variant">
-          Código <Text className="font-displayBlack text-xl tracking-[1px] text-brand-primary">{team.invite_code}</Text>
+          Código <Text className="font-uiBold text-base text-brand-primary">{team.invite_code}</Text>
         </Text>
-        <View className="flex-row items-center gap-1">
-          <TouchableOpacity onPress={onCopyInviteCode} activeOpacity={0.9} accessibilityLabel="Copiar código" className="h-9 w-9 items-center justify-center rounded-md bg-surface-variant">
-            <AppIcon family="material-icons" name="content-copy" size={16} color="#BCCBB9" />
+        <View className="flex-row items-center gap-2">
+          <TouchableOpacity onPress={onCopyInviteCode} activeOpacity={0.9} accessibilityLabel="Copiar código" className="h-10 w-10 items-center justify-center rounded-lg bg-surface-high">
+            <AppIcon family="material-icons" name="content-copy" size={16} color="#A0AEA3" />
           </TouchableOpacity>
-          <TouchableOpacity onPress={onShareInvite} activeOpacity={0.9} accessibilityLabel="Compartir invitación" className="h-9 w-9 items-center justify-center rounded-md bg-surface-variant">
-            <AppIcon family="material-community" name="share-variant" size={16} color="#BCCBB9" />
+          <TouchableOpacity onPress={onShareInvite} activeOpacity={0.9} accessibilityLabel="Compartir invitación" className="h-10 w-10 items-center justify-center rounded-lg bg-surface-high">
+            <AppIcon family="material-community" name="share-variant" size={16} color="#A0AEA3" />
           </TouchableOpacity>
         </View>
       </View>
@@ -128,10 +130,11 @@ export function TeamManageHeader({
       <TouchableOpacity
         activeOpacity={0.9}
         onPress={() => router.push({ pathname: '/team-stats', params: { teamId: team.id } })}
-        className="mt-3 flex-row items-center justify-center gap-2 py-1.5"
+        className="min-h-[48px] flex-row items-center gap-3 border-b border-surface-variant"
       >
-        <AppIcon family="material-community" name="chart-timeline-variant" size={15} color="#8CCDFF" />
-        <Text className="font-uiBold text-[13px] text-info-secondary">Ver stats del equipo</Text>
+        <AppIcon family="material-community" name="chart-timeline-variant" size={18} color="#A0AEA3" />
+        <Text className="font-uiBold flex-1 text-sm text-neutral-on-surface">Ver stats del equipo</Text>
+        <AppIcon family="material-icons" name="chevron-right" size={20} color="#869585" />
       </TouchableOpacity>
     </View>
   );

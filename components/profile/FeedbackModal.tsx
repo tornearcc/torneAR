@@ -69,8 +69,8 @@ export function FeedbackModal({ visible, onClose, profileId }: Props) {
       avoidKeyboard
       overlay={AlertComponent}
     >
-      <View className="flex-row items-center justify-between px-5 py-4">
-        <Text className="font-uiBold text-lg text-neutral-on-surface">
+      <View className="flex-row items-center justify-between gap-3 px-5 py-4">
+        <Text className="font-displayBlack flex-1 text-xl uppercase text-neutral-on-surface">
           Sugerencias o reportar un error
         </Text>
         <TouchableOpacity onPress={handleClose} activeOpacity={0.7} disabled={submitting}>
@@ -91,7 +91,7 @@ export function FeedbackModal({ visible, onClose, profileId }: Props) {
           maxLength={MAX_LENGTH}
           placeholder="Escribí acá tu sugerencia o el problema que encontraste..."
           placeholderTextColor="#869585"
-          className="mb-2 rounded-xl bg-surface-high px-4 py-3 text-sm text-neutral-on-surface"
+          className="font-ui mb-2 rounded-lg border border-surface-variant bg-surface-base px-4 py-3 text-[15px] text-neutral-on-surface"
           style={{ height: 140, textAlignVertical: 'top' }}
         />
         <Text className="font-ui mb-4 text-right text-xs text-neutral-outline">
@@ -102,7 +102,7 @@ export function FeedbackModal({ visible, onClose, profileId }: Props) {
           onPress={() => void handleSubmit()}
           disabled={!canSubmit || submitting}
           activeOpacity={0.8}
-          className={`rounded-xl py-3.5 ${canSubmit ? 'bg-brand-primary' : 'bg-surface-high'}`}
+          className={`min-h-[46px] justify-center rounded-lg ${canSubmit ? 'bg-brand-primary' : 'bg-surface-high'}`}
         >
           <Text
             className={`font-uiBold text-center text-sm ${

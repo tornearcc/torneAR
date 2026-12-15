@@ -29,6 +29,16 @@ export const WORDMARK_INTRINSIC = { width: 1981, height: 605 } as const;
  * terminaba con 0 de ancho. Mismo criterio que el resto de las imágenes locales
  * de la app (`TeamShield`, `MarketCards`): las dos dimensiones, explícitas.
  */
+/**
+ * Solo el nombre, sin el escudo (encabezado del rediseño de Juani, 14/12).
+ * Recortado de `TorneAR_Logo_Nombre_1.png` sin bordes transparentes.
+ */
+export const WORDMARK_TEXT_INTRINSIC = { width: 1322, height: 145 } as const;
+
+export function wordmarkTextWidthFor(height: number): number {
+  return Math.round(height * (WORDMARK_TEXT_INTRINSIC.width / WORDMARK_TEXT_INTRINSIC.height));
+}
+
 export function wordmarkWidthFor(height: number): number {
   return Math.round(height * (WORDMARK_INTRINSIC.width / WORDMARK_INTRINSIC.height));
 }

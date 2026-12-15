@@ -26,10 +26,10 @@ export function ProfileFeedbackCard({ profileId }: ProfileFeedbackCardProps) {
         activeOpacity={0.9}
         disabled={!profileId}
         onPress={() => setVisible(true)}
-        className="mt-6 flex-row items-center gap-3 rounded-2xl border border-brand-primary/40 bg-surface-container p-4"
+        className="mt-6 min-h-[60px] flex-row items-center gap-3 border-y border-surface-variant py-3"
       >
-        <View className="h-11 w-11 items-center justify-center rounded-xl bg-brand-primary/15">
-          <AppIcon family="material-community" name="message-alert-outline" size={22} color="#53E076" />
+        <View className="h-10 w-10 items-center justify-center rounded-lg bg-brand-primary/15">
+          <AppIcon family="material-community" name="message-alert-outline" size={22} color="#50D675" />
         </View>
         <View className="flex-1">
           <Text className="font-uiBold text-sm text-neutral-on-surface" numberOfLines={2}>

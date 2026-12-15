@@ -14,6 +14,7 @@ import { ChipGroup, PrimaryButton, RadioCard, SectionLabel, StepBar, TextField, 
 import { ShieldEditor } from '@/components/tournaments/ShieldEditor';
 import { ScoreStepper } from '@/components/tournaments/ScoreStepper';
 import { CATEGORY_LABEL } from '@/components/tournaments/types';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 const TEMPLATES: { value: DivisionTemplate; title: string; subtitle: string; soon?: boolean }[] = [
   { value: 'LIGA', title: 'Liga', subtitle: 'Todos contra todos' },
@@ -133,7 +134,7 @@ export default function CreateTournamentScreen() {
       <ScrollView
         className="px-4"
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset, gap: 18 }}
+        contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 16, paddingBottom: bottomInset, gap: 18 }}
       >
         <StepBar step={step} total={3} />
 
@@ -166,14 +167,14 @@ export default function CreateTournamentScreen() {
                         onPress={() => toggleVenue(v.id)}
                         accessibilityRole="checkbox"
                         accessibilityState={{ checked: selected }}
-                        className={`min-h-[52px] flex-row items-center gap-3 rounded-2xl border px-3 py-2 ${selected ? 'border-brand-primary bg-brand-primary/10' : 'border-transparent bg-surface-container'}`}
+                        className={`min-h-[52px] flex-row items-center gap-3 rounded-lg border px-3 py-2 ${selected ? 'border-brand-primary bg-brand-primary/10' : 'border-surface-variant bg-surface-container'}`}
                       >
-                        <AppIcon name="map-marker-outline" size={18} color={selected ? '#53E076' : '#869585'} />
+                        <AppIcon name="map-marker-outline" size={18} color={selected ? '#50D675' : '#869585'} />
                         <View className="flex-1">
                           <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>{v.name}</Text>
                           {v.address ? <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={2}>{v.address}</Text> : null}
                         </View>
-                        {selected ? <AppIcon name="check" size={18} color="#53E076" /> : null}
+                        {selected ? <AppIcon name="check" size={18} color="#50D675" /> : null}
                       </TouchableOpacity>
                     );
                   })}
@@ -206,7 +207,7 @@ export default function CreateTournamentScreen() {
           <>
             <View>
               <SectionLabel>Puntos</SectionLabel>
-              <View className="gap-2 rounded-2xl bg-surface-container p-3">
+              <View className="gap-2 rounded-lg border border-surface-variant p-4">
                 {[
                   { label: 'Ganado', value: pointsWin, set: setPointsWin },
                   { label: 'Empate', value: pointsDraw, set: setPointsDraw },
@@ -225,15 +226,15 @@ export default function CreateTournamentScreen() {
               value={countsForRanking}
               onChange={setCountsForRanking}
             />
-            <View className="flex-row items-center justify-between rounded-2xl bg-surface-container px-3 py-2">
+            <View className="flex-row items-center justify-between rounded-lg border border-surface-variant px-4 py-2">
               <View className="flex-1">
                 <Text className="font-ui text-[14px] text-neutral-on-surface">Plantel mínimo</Text>
                 <Text className="font-ui text-[12px] text-neutral-on-surface-variant">{minRoster > 0 ? `${minRoster} jugadores` : 'Sin mínimo'}</Text>
               </View>
               <ScoreStepper size="sm" value={minRoster} onChange={setMinRoster} label="Plantel mínimo" max={30} />
             </View>
-            <View className="rounded-2xl bg-surface-container p-3">
-              <Text className="font-ui text-[13px] text-neutral-on-surface">Desempate: diferencia de gol, goles a favor, entre ellos, fair play y sorteo.</Text>
+            <View>
+              <Text className="font-ui text-[13px] leading-5 text-neutral-on-surface-variant">Desempate: diferencia de gol, goles a favor, entre ellos, fair play y sorteo.</Text>
             </View>
             <TextField label="Reglamento" value={rules} onChangeText={setRules} placeholder="Ej: 2 tiempos de 25'. 5 amarillas = 1 fecha." multiline maxLength={2000} />
             <TextField label="Premios" value={prizes} onChangeText={setPrizes} placeholder="Ej: Campeón: camisetas + $200.000" multiline maxLength={500} />

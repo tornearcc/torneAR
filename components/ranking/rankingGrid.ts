@@ -1,3 +1,5 @@
+import { useWindowDimensions } from 'react-native';
+
 /**
  * Anchos de columna de la tabla de ranking, en px.
  *
@@ -18,16 +20,27 @@
  */
 export const RANKING_COL = {
   /** Posicion (#). Entra un 3 digitos sin empujar al escudo. */
-  position: 32,
+  position: 34,
   /** Escudo circular + su aire a la derecha. */
-  shield: 44,
+  shield: 49,
   /** Efectividad (EF%). Fijo para que "100%" y "0%" ocupen lo mismo. */
-  efficiency: 64,
+  efficiency: 44,
   /** Rating. Fijo para que "1500" y "980" ocupen lo mismo. */
-  rating: 64,
+  rating: 54,
   /** Chevron de la fila. En el encabezado es un hueco del mismo ancho. */
-  chevron: 20,
+  chevron: 16,
 } as const;
 
 /** Padding horizontal de la fila. El encabezado lo replica para alinear. */
-export const RANKING_ROW_PX = 12;
+export const RANKING_ROW_PX = 8;
+
+
+/**
+ * Con menos de 350 puntos útiles (pantalla de 320, o letra agrandada) EF% se
+ * esconde: si no, al nombre del equipo le quedan 70 px. Lo leen el encabezado
+ * y la fila, para que sigan alineados.
+ */
+export function useShowEfficiency(): boolean {
+  const { width, fontScale } = useWindowDimensions();
+  return width / Math.max(1, fontScale) >= 350;
+}

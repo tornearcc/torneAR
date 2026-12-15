@@ -52,8 +52,8 @@ export function ScorerMvpPicker({
       {/* Goleadores */}
       {showScorers && (
         <>
-          <View className="mb-2 flex-row items-center justify-between">
-            <Text className="font-ui text-xs uppercase tracking-widest text-neutral-outline">
+          <View className="mb-1 flex-row items-center justify-between gap-3">
+            <Text className="font-uiBold text-sm text-neutral-on-surface">
               {scorersLabel}
             </Text>
             {goalCap !== undefined && (
@@ -62,11 +62,11 @@ export function ScorerMvpPicker({
               </Text>
             )}
           </View>
-          <View className="mb-4 gap-2">
+          <View className="mb-4">
             {participants.map((p) => (
               <View
                 key={p.profileId}
-                className="flex-row items-center justify-between rounded-xl bg-surface-high px-4 py-2"
+                className="min-h-[52px] flex-row items-center justify-between border-b border-surface-variant py-2"
               >
                 <View className="flex-1 flex-row items-center gap-2" style={{ minWidth: 0 }}>
                   <Text
@@ -81,7 +81,7 @@ export function ScorerMvpPicker({
                       capitán tiene que verlo explícitamente. */}
                   {p.inSquad === false && (
                     <View className="shrink-0 rounded-full bg-warning-tertiary/15 px-2 py-0.5">
-                      <Text className="font-ui text-[9px] uppercase tracking-wide text-warning-tertiary">
+                      <Text className="font-ui text-[11px] text-warning-tertiary">
                         Fuera de lista
                       </Text>
                     </View>
@@ -97,9 +97,9 @@ export function ScorerMvpPicker({
                     onPress={() => decrement(p.profileId)}
                     activeOpacity={0.7}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                    className="h-7 w-7 items-center justify-center rounded-full bg-surface-container"
+                    className="h-7 w-7 items-center justify-center rounded-full bg-surface-high"
                   >
-                    <AppIcon family="material-community" name="minus" size={14} color="#BCCBB9" />
+                    <AppIcon family="material-community" name="minus" size={14} color="#A0AEA3" />
                   </TouchableOpacity>
                   <Text className="font-uiBold w-5 text-center text-sm text-neutral-on-surface">
                     {scorers[p.profileId] ?? 0}
@@ -125,7 +125,7 @@ export function ScorerMvpPicker({
       {/* MVP */}
       {showMvp && (
         <>
-          <Text className="font-ui mb-2 text-xs uppercase tracking-widest text-neutral-outline">
+          <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">
             {mvpLabel}
           </Text>
           <View className="mb-4 flex-row flex-wrap gap-2">
@@ -139,7 +139,7 @@ export function ScorerMvpPicker({
                 hitSlop={{ top: 4, bottom: 4 }}
                 // max-w-full: el chip nunca excede el ancho de la fila; el nombre
                 // se trunca dentro del chip en vez de estirarlo fuera del modal.
-                className={`max-w-full rounded-xl px-3 py-2 ${
+                className={`max-w-full rounded-lg px-3 py-2 ${
                   mvpId === p.profileId ? 'bg-warning-tertiary/20' : 'bg-surface-high'
                 }`}
               >

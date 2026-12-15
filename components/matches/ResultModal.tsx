@@ -49,22 +49,22 @@ function Stepper({
   onChange: (v: number) => void;
 }) {
   return (
-    <View className="flex-1 items-center rounded-xl bg-surface-high p-4">
-      <Text className="font-ui mb-3 text-xs uppercase tracking-widest text-neutral-outline">
+    <View className="min-w-0 flex-1 items-center rounded-lg border border-surface-variant px-2 py-4">
+      <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">
         {label}
       </Text>
-      <View className="flex-row items-center gap-4">
+      <View className="flex-row items-center gap-2">
         {/* 36x36 visual + hitSlop 4 = 44x44 tactil. No se agranda el pill porque
             las dos tarjetas de stepper ya ocupan el ancho completo del modal. */}
         <TouchableOpacity
           onPress={() => onChange(Math.max(0, value - 1))}
           activeOpacity={0.7}
           hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
-          className="h-9 w-9 items-center justify-center rounded-full bg-surface-container"
+          className="h-9 w-9 items-center justify-center rounded-full bg-surface-high"
         >
-          <AppIcon family="material-community" name="minus" size={18} color="#BCCBB9" />
+          <AppIcon family="material-community" name="minus" size={18} color="#A0AEA3" />
         </TouchableOpacity>
-        <Text className="font-displayBlack w-8 text-center text-3xl text-neutral-on-surface">
+        <Text className="w-10 text-center font-uiBold text-3xl text-neutral-on-surface">
           {value}
         </Text>
         <TouchableOpacity
@@ -196,7 +196,7 @@ export function ResultModal({ visible, onClose, onSubmit, myParticipants }: Prop
       submittingRef.current = false;
       showAlert(
         'No se pudo cargar el resultado',
-        getGenericSupabaseErrorMessage(err, 'No pudimos guardar el resultado. Intenta de nuevo.'),
+        getGenericSupabaseErrorMessage(err, 'No pudimos guardar el resultado. Intentá de nuevo.'),
       );
     } finally {
       setLoading(false);
@@ -217,7 +217,7 @@ export function ResultModal({ visible, onClose, onSubmit, myParticipants }: Prop
       {/* Header: paso actual + barra de progreso */}
       <View className="px-5 pb-3 pt-4">
         <View className="flex-row items-center justify-between">
-          <Text className="font-ui text-xs uppercase tracking-widest text-neutral-outline">
+          <Text className="font-ui text-xs text-neutral-outline">
             Cargar resultado · Paso {stepIndex + 1} de {steps.length}
           </Text>
           <TouchableOpacity
@@ -228,7 +228,7 @@ export function ResultModal({ visible, onClose, onSubmit, myParticipants }: Prop
             <AppIcon family="material-community" name="close" size={22} color="#869585" />
           </TouchableOpacity>
         </View>
-        <Text className="font-uiBold mt-1 text-lg text-neutral-on-surface">{STEP_TITLES[step]}</Text>
+        <Text className="mt-1 font-displayBlack text-xl uppercase text-neutral-on-surface">{STEP_TITLES[step]}</Text>
         <View className="mt-3 flex-row gap-1.5">
           {steps.map((s, i) => (
             <View
@@ -245,15 +245,15 @@ export function ResultModal({ visible, onClose, onSubmit, myParticipants }: Prop
         showsVerticalScrollIndicator={false}
       >
         {step === 'result' ? (
-          <View className="mb-4 flex-row gap-3">
+          <View className="mb-4 flex-row gap-2.5">
             <Stepper label="Mis goles" value={goalsScored} onChange={setGoalsScored} />
             <Stepper label="Goles rival" value={goalsAgainst} onChange={setGoalsAgainst} />
           </View>
         ) : (
           // Recordatorio del marcador en los pasos siguientes.
-          <View className="mb-4 flex-row items-center justify-center gap-3 rounded-xl bg-surface-high py-2.5">
-            <Text className="font-ui text-xs uppercase tracking-widest text-neutral-outline">Resultado</Text>
-            <Text className="font-displayBlack text-xl text-neutral-on-surface" style={{ fontVariant: ['tabular-nums'] }}>
+          <View className="mb-4 flex-row items-center justify-center gap-3 border-y border-surface-variant py-2.5">
+            <Text className="font-ui text-xs text-neutral-outline">Resultado</Text>
+            <Text className="font-uiBold text-xl text-neutral-on-surface" style={{ fontVariant: ['tabular-nums'] }}>
               {goalsScored} - {goalsAgainst}
             </Text>
           </View>
@@ -289,7 +289,7 @@ export function ResultModal({ visible, onClose, onSubmit, myParticipants }: Prop
               onPress={goBack}
               disabled={loading}
               activeOpacity={0.8}
-              className="rounded-xl bg-surface-high px-5 py-3.5"
+              className="rounded-lg border border-surface-variant px-5 py-3.5"
             >
               <Text className="font-uiBold text-center text-sm text-neutral-on-surface-variant">Atrás</Text>
             </TouchableOpacity>
@@ -298,7 +298,7 @@ export function ResultModal({ visible, onClose, onSubmit, myParticipants }: Prop
             onPress={goNext}
             disabled={loading}
             activeOpacity={0.8}
-            className="flex-1 rounded-xl bg-brand-primary py-3.5"
+            className="flex-1 rounded-lg bg-brand-primary py-3.5"
           >
             <Text className="font-uiBold text-center text-sm text-[#003914]">
               {nextLabel}

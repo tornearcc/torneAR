@@ -29,6 +29,7 @@ import {
   type UpsertAmbassadorOutcome,
 } from '@/lib/ambassador-data';
 import type { AmbassadorOverview } from '@/lib/schemas/ambassador';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 const UPSERT_MESSAGES: Partial<Record<UpsertAmbassadorOutcome, string>> = {
   noop_disabled: 'El programa todavía no arrancó.',
@@ -173,7 +174,7 @@ export default function AmbassadorScreen() {
             activeOpacity={0.85}
             onPress={() => void load()}
             accessibilityRole="button"
-            className="mt-4 rounded-xl border border-brand-primary/50 px-5 py-2.5"
+            className="mt-4 rounded-lg border border-brand-primary/50 px-5 py-2.5"
           >
             <Text className="font-uiBold text-xs text-brand-primary">Reintentar</Text>
           </TouchableOpacity>
@@ -268,7 +269,7 @@ export default function AmbassadorScreen() {
       ) : (
         <ScrollView
           className="px-4"
-          contentContainerStyle={{ paddingTop: 18, paddingBottom: 48 }}
+          contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 48 }}
           showsVerticalScrollIndicator={false}
         >
           {renderBody()}

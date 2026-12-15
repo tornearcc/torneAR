@@ -35,6 +35,7 @@ import { PrintRoundButton } from '@/components/tournaments/organizer/PrintRoundB
 import { TeamsTab } from '@/components/tournaments/organizer/TeamsTab';
 import { SettingsTab } from '@/components/tournaments/organizer/SettingsTab';
 import { shortFormat } from '@/components/tournaments/types';
+import { PADDED_WIDTH } from '@/constants/layout';
 
 type TabKey = 'resumen' | 'fixture' | 'resultados' | 'equipos' | 'torneo';
 
@@ -133,13 +134,12 @@ export default function OrganizerPanelScreen() {
     <View className="flex-1 bg-surface-base">
       <SecondaryHeader title={t.name} subtitle={`Panel del organizador${division ? ` · ${shortFormat(division.format)} ${division.name}` : ''}`} />
       <ScrollView
-        className="px-4"
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingTop: 12, paddingBottom: bottomInset, gap: 14 }}
+        contentContainerStyle={{ ...PADDED_WIDTH, paddingHorizontal: 16, paddingTop: 12, paddingBottom: bottomInset, gap: 14 }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            tintColor="#53E076"
+            tintColor="#50D675"
             onRefresh={async () => {
               setRefreshing(true);
               await load(divisionId);
@@ -262,14 +262,14 @@ function ResultsList({
       onPress={() => (validate ? onValidate(m.match_id) : onPress(m.match_id))}
       accessibilityRole="button"
       activeOpacity={0.85}
-      className="min-h-[56px] justify-center rounded-2xl bg-surface-container px-3 py-2"
+      className="min-h-[56px] justify-center border-b border-surface-variant pb-3 pt-1"
     >
       <MatchTeamsRow
         teamA={{ name: m.team_a_name, shieldUrl: m.team_a_shield }}
         teamB={{ name: m.team_b_name, shieldUrl: m.team_b_shield }}
         shieldSize={26}
       >
-        <Text className={`text-center font-displayBlack text-[18px] ${validate ? 'text-info-secondary' : 'text-neutral-on-surface'}`}>
+        <Text className={`text-center font-uiBold text-base ${validate ? 'text-info-secondary' : 'text-neutral-on-surface'}`}>
           {isMatchClosed(m.status) ? formatScore(m) : validate ? 'Validar' : 'Cargar'}
         </Text>
         <Text className="text-center font-ui text-[10px] text-neutral-on-surface-variant">{formatMatchDay(m.scheduled_at)}</Text>

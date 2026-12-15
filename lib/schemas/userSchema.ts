@@ -31,7 +31,7 @@ export const userProfileSchema = z.object({
     .string()
     .min(3, 'El usuario debe tener al menos 3 caracteres')
     .regex(/^[a-z0-9_]+$/, 'Solo minúsculas, números y guiones bajos (_) sin espacios'),
-  zone: z.string().min(1, 'Debes seleccionar una zona'),
+  zone: z.string().min(1, 'Elegí una zona'),
   position: z.enum(['CUALQUIERA', 'ARQUERO', 'DEFENSOR', 'MEDIOCAMPISTA', 'DELANTERO']),
   dateOfBirth: z
     .string()
@@ -75,10 +75,10 @@ export const userProfileSchema = z.object({
 
       const age = calculateAgeFromDate(date);
       return age !== null && age >= MINIMUM_SIGNUP_AGE;
-    }, `Debes ser mayor de ${MINIMUM_SIGNUP_AGE} años para usar torneAR.`),
-  gender: z.enum(['M', 'F', 'X'], { error: 'Selecciona un género' }),
+    }, `Tenés que ser mayor de ${MINIMUM_SIGNUP_AGE} años para usar torneAR.`),
+  gender: z.enum(['M', 'F', 'X'], { error: 'Elegí un género' }),
   strongFoot: z.enum(['RIGHT', 'LEFT', 'BOTH'], {
-    error: 'Selecciona tu pierna hábil',
+    error: 'Elegí tu pierna hábil',
   }),
   /**
    * Obligatorio y acotado al catalogo.
@@ -92,8 +92,8 @@ export const userProfileSchema = z.object({
    */
   favoriteTeam: z
     .string()
-    .min(1, 'Selecciona tu cuadro favorito')
-    .refine(isValidFavoriteTeam, { message: 'Selecciona un equipo de la lista' }),
+    .min(1, 'Elegí tu cuadro favorito')
+    .refine(isValidFavoriteTeam, { message: 'Elegí un equipo de la lista' }),
 });
 
 export type UserProfileFormData = z.infer<typeof userProfileSchema>;

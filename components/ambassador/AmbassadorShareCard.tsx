@@ -35,9 +35,9 @@ export function AmbassadorShareCard({ profileId, username, onError }: Ambassador
   }, [sharing, username, profileId, onError]);
 
   return (
-    <View className="mt-4 rounded-2xl bg-surface-container p-4">
+    <View className="border-b border-surface-variant py-4">
       <View className="flex-row items-center gap-2">
-        <AppIcon family="material-community" name="account-group-outline" size={20} color="#53E076" />
+        <AppIcon family="material-community" name="account-group-outline" size={20} color="#50D675" />
         <Text className="font-uiBold text-sm text-neutral-on-surface">Invitá a un equipo</Text>
       </View>
       <Text className="font-ui mt-1 text-xs leading-5 text-neutral-on-surface-variant">
@@ -48,10 +48,10 @@ export function AmbassadorShareCard({ profileId, username, onError }: Ambassador
         disabled={sharing}
         onPress={() => void handleShare()}
         accessibilityRole="button"
-        className="mt-3 flex-row items-center justify-center gap-2 rounded-xl bg-brand-primary py-3.5"
+        className="mt-3 min-h-[44px] flex-row items-center justify-center gap-2 rounded-lg bg-brand-primary"
       >
         <AppIcon family="material-community" name="share-variant" size={18} color="#003914" />
-        <Text className="font-displayBlack text-sm uppercase tracking-wide text-[#003914]">
+        <Text className="font-uiBold text-sm text-[#003914]">
           Compartir invitación
         </Text>
       </TouchableOpacity>

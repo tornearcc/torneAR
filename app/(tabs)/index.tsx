@@ -8,6 +8,7 @@ import { GlobalHeader } from '@/components/GlobalHeader';
 import { HomeSkeleton } from '@/components/home/HomeSkeleton';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { useAppFonts } from '@/hooks/useAppFonts';
+import { usePushPrompt } from '@/hooks/usePushPrompt';
 import { useEngagedReviewPrompt } from '@/hooks/useEngagedReviewPrompt';
 import { getGenericSupabaseErrorMessage } from '@/lib/auth-error-messages';
 import { fetchHomeViewData } from '@/lib/home-data';
@@ -15,14 +16,16 @@ import { otherPendingActions, resolveHomeNextStep, resolveJourney } from '@/lib/
 import { Logger } from '@/lib/logger';
 import type { HomeViewData, PendingAction } from '@/components/home/types';
 import { HomeOnboardingState } from '@/components/home/HomeOnboardingState';
-import { CensusEntryCard } from '@/components/home/CensusEntryCard';
+import { CensusClubCard } from '@/components/home/CensusClubCard';
 import { JourneyBar } from '@/components/home/JourneyBar';
 import { NextStepCard, type NextStepTarget } from '@/components/home/NextStepCard';
+import { PushPromptCard } from '@/components/home/PushPromptCard';
 import { OtherPendingList } from '@/components/home/OtherPendingList';
-import { TeamSummaryRow } from '@/components/home/TeamSummaryRow';
+import { MyTeamsSection } from '@/components/home/MyTeamsSection';
 import { shareTeamInvite } from '@/lib/share-team-invite';
 import { SuggestedRivalsCard } from '@/components/rival/SuggestedRivalsCard';
 import { fetchSuggestedRivals, type SuggestedRival } from '@/lib/rival-posts-api';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 /**
  * Inicio (rediseño, etapa 1; spec docs/superpowers/specs/2026-11-25-rediseno-design.md §8).
@@ -44,6 +47,7 @@ export default function HomeScreen() {
   const { profile } = useAuth();
   // D-63: pedido de valoración al volver a Inicio, desde el 5.º día de uso.
   useEngagedReviewPrompt();
+  const pushPrompt = usePushPrompt(profile?.id ?? null, profile?.expo_push_token ?? null);
   const activeTeamId = useTeamStore((state) => state.activeTeamId);
   const fontsReady = useAppFonts();
   const [loading, setLoading] = useState(true);
@@ -152,7 +156,7 @@ export default function HomeScreen() {
       await shareTeamInvite({ team, profile: profile ?? null, surface: 'home_next_step' });
     } catch (error) {
       Logger.error('No se pudo compartir la invitación del equipo desde Inicio', { scope: 'tabs.index.handleInvite', teamId: team.id, error });
-      showAlert('No se pudo compartir', getGenericSupabaseErrorMessage(error, 'Intenta nuevamente en unos segundos.'));
+      showAlert('No se pudo compartir', getGenericSupabaseErrorMessage(error, 'Intentá de nuevo en unos segundos.'));
     } finally {
       setSharingInvite(false);
     }
@@ -189,7 +193,13 @@ export default function HomeScreen() {
         if ('action' in next) handlePendingAction(next.action);
         break;
       case 'match':
-        if (next.kind === 'NEXT_MATCH') router.push({ pathname: '/match-detail', params: { matchId: next.match.id } });
+        if (next.kind !== 'NEXT_MATCH') break;
+        if (next.match.tournamentId) router.push(`/tournament/match/${next.match.id}` as never);
+        else router.push({ pathname: '/match-detail', params: { matchId: next.match.id } });
+        break;
+      case 'propose_match':
+        // Abre el partido con el formulario de propuesta ya desplegado.
+        if (next.kind === 'NEXT_MATCH') router.push({ pathname: '/match-detail', params: { matchId: next.match.id, openProposalModal: 'true' } });
         break;
       case 'find_rival':
         router.navigate({ pathname: '/(tabs)/market', params: { tab: 'rivales', ts: String(Date.now()) } });
@@ -213,6 +223,15 @@ export default function HomeScreen() {
   const matchDateLabel = nextMatch ? (nextMatch.scheduledAt ? formatMatchDate(nextMatch.scheduledAt) : 'Sin fecha todavía') : undefined;
   const showRivals = next?.kind === 'FIND_RIVAL' || next?.kind === 'NEXT_MATCH' || next?.kind === 'ASK_CAPTAIN';
 
+  const pushCard = pushPrompt.visible ? (
+    <PushPromptCard
+      managesTeam={!!viewData?.myTeams.some((t) => t.role === 'CAPITAN' || t.role === 'SUBCAPITAN')}
+      needsSettings={pushPrompt.needsSettings}
+      onActivate={() => void pushPrompt.activate()}
+      onDismiss={pushPrompt.dismiss}
+    />
+  ) : null;
+
   return (
     <View className="flex-1 bg-surface-base">
       <GlobalHeader />
@@ -230,19 +249,19 @@ export default function HomeScreen() {
           onConfirmTransfer={() => router.push('/team-requests')}
           marketApplication={viewData?.pendingActions.find((a) => a.type === 'MARKET_APPLICATION') ?? null}
           onOpenApplication={handlePendingAction}
+          pushPrompt={pushCard}
         />
       ) : (
-        <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 18, paddingBottom: 114 }} showsVerticalScrollIndicator={false}>
+        <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 114 }} showsVerticalScrollIndicator={false}>
           {journey && <JourneyBar step={journey.step} teamProgress={journey.teamProgress} />}
           {next && <NextStepCard next={next} onAction={handleNextStep} matchDateLabel={matchDateLabel} />}
+          {pushCard}
           <OtherPendingList actions={others} onPress={handlePendingAction} />
 
-          {viewData.myTeams.map((team) => (
-            <TeamSummaryRow key={team.id} team={team} onPress={() => router.push({ pathname: '/team-manage', params: { teamId: team.id } })} />
-          ))}
+          <MyTeamsSection teams={viewData.myTeams} onPressTeam={(teamId) => router.push({ pathname: '/team-manage', params: { teamId } })} />
 
           {showRivals && (
-            <View className="mt-2.5">
+            <View className="mt-5">
               <SuggestedRivalsCard
                 rivals={suggestedRivals}
                 loading={suggestedLoading}
@@ -252,7 +271,7 @@ export default function HomeScreen() {
             </View>
           )}
 
-          <CensusEntryCard onPress={goToCensus} className="mt-2.5" />
+          <CensusClubCard onPress={goToCensus} className="mt-5" />
         </ScrollView>
       )}
 

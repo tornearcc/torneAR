@@ -63,9 +63,9 @@ export default function CustomAlert({ visible, title, message, onClose, type = '
         </TouchableWithoutFeedback>
 
         <TouchableWithoutFeedback>
-          <View className="w-full max-w-sm rounded-2xl border border-neutral-outline-variant/15 bg-surface-high p-6 shadow-2xl">
-            <Text className="font-display mb-2 text-xl text-neutral-on-surface">{title}</Text>
-            <Text className="font-ui mb-6 text-base leading-6 text-neutral-on-surface-variant">{message}</Text>
+          <View className="w-full max-w-sm rounded-xl border border-surface-variant bg-surface-container p-5">
+            <Text className="mb-2 font-displayBlack text-xl uppercase text-neutral-on-surface">{title}</Text>
+            <Text className="font-ui mb-5 text-sm leading-5 text-neutral-on-surface-variant">{message}</Text>
 
             {action ? (
               <>
@@ -75,23 +75,23 @@ export default function CustomAlert({ visible, title, message, onClose, type = '
                     action.onPress();
                   }}
                   activeOpacity={0.9}
-                  className="w-full rounded-xl bg-brand-primary py-3 items-center"
+                  className="min-h-[44px] items-center justify-center rounded-lg bg-brand-primary px-4 py-2.5"
                 >
-                  <Text className="font-display text-base uppercase tracking-wider text-[#003914]">
+                  <Text className="text-center font-uiBold text-sm text-[#003914]">
                     {action.label}
                   </Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={onClose} activeOpacity={0.7} className="mt-3 w-full py-2 items-center">
-                  <Text className="font-ui text-base text-neutral-on-surface-variant">Ahora no</Text>
+                <TouchableOpacity onPress={onClose} activeOpacity={0.7} className="mt-2.5 min-h-[44px] items-center justify-center rounded-lg border border-surface-variant px-4 py-2.5">
+                  <Text className="font-uiBold text-sm text-neutral-on-surface">Ahora no</Text>
                 </TouchableOpacity>
               </>
             ) : (
               <TouchableOpacity
                 onPress={onClose}
                 activeOpacity={0.9}
-                className="w-full rounded-xl bg-brand-primary py-3 items-center"
+                className="min-h-[44px] items-center justify-center rounded-lg bg-brand-primary px-4 py-2.5"
               >
-                <Text className="font-display text-base uppercase tracking-wider text-[#003914]">
+                <Text className="text-center font-uiBold text-sm text-[#003914]">
                   Aceptar
                 </Text>
               </TouchableOpacity>

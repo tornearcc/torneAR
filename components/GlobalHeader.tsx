@@ -1,10 +1,12 @@
+import { useState } from 'react';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { AppIcon } from './ui/AppIcon';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { QuickActionsSheet } from './header/QuickActionsSheet';
 import { useAuth } from '@/context/AuthContext';
-import { wordmarkWidthFor } from '@/constants/brand';
+import { wordmarkTextWidthFor } from '@/constants/brand';
 
 type GlobalHeaderProps = {
   onNotificationPress?: () => void;
@@ -16,88 +18,83 @@ type GlobalHeaderProps = {
  *
  * Se suma al inset real en vez de reemplazarlo: `insets.top` es exactamente lo
  * que ocupa el sistema (24 en Android sin notch, ~59 con Dynamic Island), así
- * que solo evita la superposición — sin este extra los íconos quedan pegados al
- * borde de la hora y la batería, que es lo que se reportó en el testing.
+ * que solo evita la superposición. Rediseño de Juani (14/12): de 12 a 6, el
+ * encabezado es más bajo.
  */
-const HEADER_BREATHING_ROOM = 12;
+const HEADER_BREATHING_ROOM = 6;
+
+/** Alto de la fila de íconos: fija el alto del encabezado en todos los tamaños. */
+const ROW_HEIGHT = 44;
 
 /**
- * Altura óptica del wordmark: ahora es la altura del logo, no la de su lienzo.
- *
- * Con el asset sin recortar, `LOGO_HEIGHT = 40` pintaba una caja de 40 px de la
- * que el logo ocupaba 33,4 (605/725) y el resto era aire transparente — de ahí
- * que no alineara. 34 conserva ese tamaño visible y elimina el aire, así que el
- * header no cambia de peso óptico: lo único que se va es el padding fantasma.
- *
- * El ancho sale del ratio real del asset (`constants/brand.ts`) y no de un
- * literal: es el mismo wordmark que usa `MatchShareCard`, y tener el ratio
- * escrito dos veces fue lo que dejó una de las dos copias desactualizada.
+ * Solo el nombre, sin escudo (rediseño de Juani). 20 px de alto ≈ 182 de ancho:
+ * entra centrado entre el «+» y la campanita aun en un celular de 320.
  */
-const LOGO_HEIGHT = 45;
-const LOGO_WIDTH = wordmarkWidthFor(LOGO_HEIGHT);
+const WORDMARK_HEIGHT = 20;
+const WORDMARK_WIDTH = wordmarkTextWidthFor(WORDMARK_HEIGHT);
 
+/**
+ * Encabezado de las pestañas (rediseño de Juani, 14/12, como Instagram):
+ * mismo fondo que la app, «TORNEAR» centrado, «+» a la izquierda con los
+ * atajos y la campanita de contorno a la derecha. Una línea finita lo separa.
+ *
+ * Íconos de 26 px con hitSlop de 9: área táctil de 44 px.
+ */
 export function GlobalHeader({ onNotificationPress, notificationCount }: GlobalHeaderProps) {
   const insets = useSafeAreaInsets();
   const { unreadNotificationCount } = useAuth();
+  const [actionsOpen, setActionsOpen] = useState(false);
 
   const resolvedNotificationCount = notificationCount ?? unreadNotificationCount;
   const handleNotificationPress = onNotificationPress ?? (() => router.push('/notifications'));
 
   return (
-    /**
-     * `pt-12` fijo (48 px) era el bug: el inset real va de 24 a ~62 según el
-     * dispositivo, así que en unos equipos sobraba y en otros los íconos se
-     * metían debajo de la barra de estado.
-     *
-     * El fondo pasa a `surface-container` (más claro que el `surface-base` de
-     * las pantallas) con borde inferior: es lo que despega al header del fondo.
-     * De paso se va el `backdrop-blur-md`, que en React Native no hace nada —
-     * NativeWind no lo traduce a ningún efecto nativo.
-     */
     <View
-      className="relative z-50 flex-row items-center justify-between border-b border-neutral-outline/15 bg-surface-container px-5 pb-2 shadow-ambient-sm"
-      style={{ paddingTop: insets.top + HEADER_BREATHING_ROOM }}
+      className="relative z-50 bg-surface-base px-4"
+      style={{ paddingTop: insets.top + HEADER_BREATHING_ROOM, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#303030' }}
     >
-      {/* Logo TorneAR */}
-      <Image
-        source={require('@/assets/new-images/TorneAR_Logo_Nombre_1.png')}
-        contentFit="contain"
-        style={{ height: LOGO_HEIGHT, width: LOGO_WIDTH }}
-      />
+      <View className="flex-row items-center justify-between" style={{ height: ROW_HEIGHT }}>
+        <TouchableOpacity
+          onPress={() => setActionsOpen(true)}
+          activeOpacity={0.7}
+          hitSlop={9}
+          accessibilityRole="button"
+          accessibilityLabel="Acciones rápidas"
+        >
+          <AppIcon name="plus" size={28} color="#F2F2F2" />
+        </TouchableOpacity>
 
-      {/* Rediseño (pendiente del 25/11): el selector de equipo salió del header.
-          Se cambia desde Perfil › Mis equipos («Usar este») y desde Partidos. */}
+        <Image
+          source={require('@/assets/new-images/TorneAR_Wordmark_Texto.png')}
+          contentFit="contain"
+          accessibilityLabel="TorneAR"
+          style={{ height: WORDMARK_HEIGHT, width: WORDMARK_WIDTH }}
+        />
 
-      {/* gap-6 (24px) y no gap-4: con hitSlop de 12 por lado, 16px de separacion
-          hacia que las areas tactiles de dos iconos vecinos se solaparan y el tap
-          en la banda intermedia disparara el handler equivocado.
-
-          Los iconos pasaron de 20/21 a 26px, asi que el hitSlop baja de 12 a 8:
-          24px de gap menos 8+8 de expansion deja 8px de aire entre areas
-          tactiles. Con el hitSlop viejo (12+12 = 24) volvian a tocarse justo y
-          se reintroducia aquel bug. El area tactil total por icono queda en
-          26+16 = 42px, arriba del minimo de 44 recomendado contando el padding
-          vertical del header. */}
-      <View className="flex-row items-center gap-6">
-        {/* Rediseño, etapa 5: chats y desafíos salieron del header (Perfil › Mensajes y
-            el badge de la pestaña Partidos). Queda la campanita. */}
-        {/* Notification Bell */}
         <TouchableOpacity
           onPress={handleNotificationPress}
           activeOpacity={0.7}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          hitSlop={9}
           className="relative"
+          accessibilityRole="button"
+          accessibilityLabel="Avisos"
         >
-          <AppIcon family="material-community" name="bell" size={26} />
+          <AppIcon name="bell-outline" size={26} color="#F2F2F2" />
           {resolvedNotificationCount > 0 && (
             <View className="absolute -right-1 -top-1 h-[18px] w-[18px] items-center justify-center rounded-full bg-brand-primary">
-              <Text className="font-uiBold text-[10px] text-[#003914]" style={{ fontVariant: ['tabular-nums'] }}>
+              <Text
+                allowFontScaling={false}
+                className="font-uiBold text-[10px] text-[#003914]"
+                style={{ fontVariant: ['tabular-nums'] }}
+              >
                 {resolvedNotificationCount > 9 ? '9+' : resolvedNotificationCount}
               </Text>
             </View>
           )}
         </TouchableOpacity>
       </View>
+
+      <QuickActionsSheet visible={actionsOpen} onClose={() => setActionsOpen(false)} />
     </View>
   );
 }

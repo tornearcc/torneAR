@@ -14,7 +14,7 @@ export function AppIntroSplash() {
       </View>
 
       <Text className="mt-4 text-4xl font-black italic tracking-tighter text-brand-primary">TorneAR</Text>
-      <Text className="mt-2 text-sm uppercase tracking-[0.25em] text-neutral-on-surface-variant">
+      <Text className="mt-2 text-sm text-neutral-on-surface-variant">
         Cargando experiencia
       </Text>
     </View>

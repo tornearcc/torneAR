@@ -29,6 +29,7 @@ import { LegalConsentCheckbox } from '@/components/ui/LegalConsentCheckbox';
 import { useUsernameAvailability } from '@/hooks/useUsernameAvailability';
 import { useReferralStore } from '@/stores/referralStore';
 import { Logger } from '@/lib/logger';
+import { FORM_WIDTH as PADDED_FORM } from '@/constants/layout';
 
 const STEP_WIDTH = ['w-1/3', 'w-2/3', 'w-full'] as const;
 
@@ -251,7 +252,7 @@ export default function OnboardingScreen() {
           userId: user.id,
         });
         setStep(1);
-        showAlert('Error', 'Ese nombre de usuario ya está en uso. Por favor, elige otro.');
+        showAlert('Error', 'Ese nombre de usuario ya está en uso. Elegí otro.');
       } else {
         Logger.error('No se pudo guardar el perfil del onboarding', {
           scope: 'onboarding.onSubmit',
@@ -262,7 +263,7 @@ export default function OnboardingScreen() {
           'Error al guardar',
           getGenericSupabaseErrorMessage(
             error,
-            'No se pudo guardar tu perfil. Intentalo nuevamente.',
+            'No se pudo guardar tu perfil. Intentá de nuevo.',
           ),
         );
       }
@@ -274,12 +275,12 @@ export default function OnboardingScreen() {
   return (
     <SafeAreaView className="flex-1 bg-surface-base">
       {step > 1 && (
-        <View className="px-6 pt-4 pb-2">
+        <View className="px-4 pt-2" style={PADDED_FORM}>
           <TouchableOpacity
-            className="flex-row items-center gap-1 active:opacity-70"
+            className="min-h-[40px] flex-row items-center gap-1 self-start active:opacity-70"
             onPress={() => setStep((s) => s - 1)}
           >
-            <AppIcon family="material-icons" name="arrow-back-ios-new" size={20} color="#BCCBB9" />
+            <AppIcon family="material-icons" name="arrow-back-ios-new" size={17} color="#A0AEA3" />
             <Text className="font-uiBold text-sm text-neutral-on-surface-variant">Atrás</Text>
           </TouchableOpacity>
         </View>
@@ -288,26 +289,26 @@ export default function OnboardingScreen() {
       <ScrollView
         ref={scrollRef}
         contentContainerStyle={{
-          padding: 24,
-          paddingBottom: 60,
-          paddingTop: step === 1 ? 24 : 8,
+          ...PADDED_FORM,
+          paddingHorizontal: 16,
+          paddingBottom: 40,
+          paddingTop: step === 1 ? 20 : 8,
         }}
         keyboardShouldPersistTaps="handled"
       >
         {/* Progress bar */}
-        <View className="mb-8">
-          <View className="flex-row justify-between items-end mb-3">
-            <Text className="font-display text-xl uppercase tracking-widest text-brand-primary">
+        <View className="mb-6">
+          <View className="mb-2.5 flex-row items-baseline justify-between">
+            <Text className="font-uiBold text-sm text-brand-primary">
               Paso {step} de 3
             </Text>
             <Text className="font-ui text-sm text-neutral-on-surface-variant">
-              {step === 1 ? 'Datos Base' : step === 2 ? 'Datos Personales' : 'Tu Cancha'}
+              {step === 1 ? 'Datos base' : step === 2 ? 'Datos personales' : 'Tu cancha'}
             </Text>
           </View>
-          <View className="h-1.5 w-full rounded-full overflow-hidden flex-row bg-surface-high">
+          <View className="h-1 w-full rounded-full overflow-hidden flex-row bg-surface-high">
             <View
               className={`h-full bg-brand-primary ${STEP_WIDTH[step - 1]}`}
-              style={{ shadowColor: '#53E076', shadowOpacity: 0.4, shadowRadius: 12 }}
             />
           </View>
         </View>
@@ -315,29 +316,29 @@ export default function OnboardingScreen() {
         {/* ── PASO 1: Datos Base ─────────────────────────────────── */}
         {step === 1 && (
           <View>
-            <View className="mb-6">
-              <Text className="font-displayBlack text-3xl text-neutral-on-surface mb-2">
+            <View className="mb-5">
+              <Text className="font-displayBlack mb-1 text-[26px] uppercase leading-[30px] text-neutral-on-surface">
                 Datos Personales
               </Text>
-              <Text className="font-ui text-neutral-on-surface-variant">
+              <Text className="font-ui text-[15px] leading-[22px] text-neutral-on-surface-variant">
                 Contanos cómo te llamás y dónde preferís jugar.
               </Text>
             </View>
 
-            <View className="gap-4 mb-8">
+            <View className="mb-6 gap-4">
               {/* FULL NAME */}
               <View>
-                <Text className="font-display text-xs uppercase tracking-wider mb-2 text-neutral-on-surface-variant">
-                  Nombre Completo
+                <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">
+                  Nombre completo
                 </Text>
                 <Controller
                   control={control}
                   name="fullName"
                   render={({ field: { onChange, onBlur, value } }) => (
                     <TextInput
-                      className={`w-full rounded-xl border px-4 py-4 text-neutral-on-surface ${errors.fullName ? 'border-red-500' : 'border-neutral-outline-variant/15'} bg-surface-low`}
+                      className={`font-ui w-full rounded-lg border px-4 py-3.5 text-[15px] text-neutral-on-surface ${errors.fullName ? 'border-danger-error' : 'border-surface-variant'} bg-surface-low`}
                       placeholder="Ej: Lionel Messi"
-                      placeholderTextColor="#3A3939"
+                      placeholderTextColor="#869585"
                       onBlur={onBlur}
                       onChangeText={onChange}
                       value={value}
@@ -345,23 +346,23 @@ export default function OnboardingScreen() {
                   )}
                 />
                 {errors.fullName && (
-                  <Text className="text-red-500 text-xs mt-1">{errors.fullName.message}</Text>
+                  <Text className="font-ui mt-1 text-xs text-danger-error">{errors.fullName.message}</Text>
                 )}
               </View>
 
               {/* USERNAME */}
               <View>
-                <Text className="font-display text-xs uppercase tracking-wider mb-2 text-neutral-on-surface-variant">
-                  Nombre de Usuario
+                <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">
+                  Nombre de usuario
                 </Text>
                 <Controller
                   control={control}
                   name="username"
                   render={({ field: { onChange, onBlur, value } }) => (
                     <TextInput
-                      className={`w-full rounded-xl border px-4 py-4 text-neutral-on-surface ${usernameError || usernameAvailability === 'taken' ? 'border-red-500' : 'border-neutral-outline-variant/15'} bg-surface-low`}
+                      className={`font-ui w-full rounded-lg border px-4 py-3.5 text-[15px] text-neutral-on-surface ${usernameError || usernameAvailability === 'taken' ? 'border-danger-error' : 'border-surface-variant'} bg-surface-low`}
                       placeholder="Ej: leomessi"
-                      placeholderTextColor="#3A3939"
+                      placeholderTextColor="#869585"
                       autoCapitalize="none"
                       onBlur={onBlur}
                       onChangeText={(text) => onChange(text.toLowerCase())}
@@ -370,13 +371,13 @@ export default function OnboardingScreen() {
                   )}
                 />
                 {usernameError ? (
-                  <Text className="text-red-500 text-xs mt-1">{usernameError}</Text>
+                  <Text className="font-ui mt-1 text-xs text-danger-error">{usernameError}</Text>
                 ) : usernameAvailability === 'checking' ? (
                   <Text className="font-ui text-xs mt-1 text-neutral-on-surface-variant">
                     Verificando disponibilidad...
                   </Text>
                 ) : usernameAvailability === 'taken' ? (
-                  <Text className="text-red-500 text-xs mt-1">
+                  <Text className="font-ui mt-1 text-xs text-danger-error">
                     Ese usuario ya está en uso, probá con otro.
                   </Text>
                 ) : usernameAvailability === 'available' ? (
@@ -388,7 +389,7 @@ export default function OnboardingScreen() {
 
               {/* ZONE */}
               <ZoneSelectField
-                label="Zona de Juego Principal"
+                label="Zona de juego principal"
                 value={selectedZone || null}
                 onChange={(zone) => setValue('zone', zone ?? '', { shouldValidate: true })}
                 error={errors.zone?.message}
@@ -402,16 +403,16 @@ export default function OnboardingScreen() {
         {/* ── PASO 2: Datos Personales ───────────────────────────── */}
         {step === 2 && (
           <View>
-            <View className="mb-6">
-              <Text className="font-displayBlack text-3xl text-neutral-on-surface mb-2">
+            <View className="mb-5">
+              <Text className="font-displayBlack mb-1 text-[26px] uppercase leading-[30px] text-neutral-on-surface">
                 Datos Personales
               </Text>
-              <Text className="font-ui text-neutral-on-surface-variant">
+              <Text className="font-ui text-[15px] leading-[22px] text-neutral-on-surface-variant">
                 Estos datos mejoran tu experiencia en el Mercado de Pases.
               </Text>
             </View>
 
-            <View className="mb-8">
+            <View className="mb-6">
               {/* Mismo componente que usa /profile-edit: lo que se pide acá es
                   exactamente lo que después se puede editar (bug 2). */}
               <ProfileFormFields
@@ -429,11 +430,11 @@ export default function OnboardingScreen() {
         {/* ── PASO 3: Cancha ─────────────────────────────────────── */}
         {step === 3 && (
           <View>
-            <View className="mb-6">
-              <Text className="font-displayBlack text-3xl text-neutral-on-surface mb-2">
+            <View className="mb-5">
+              <Text className="font-displayBlack mb-1 text-[26px] uppercase leading-[30px] text-neutral-on-surface">
                 Tu Cancha
               </Text>
-              <Text className="font-ui text-neutral-on-surface-variant">
+              <Text className="font-ui text-[15px] leading-[22px] text-neutral-on-surface-variant">
                 Tocá el sector de la cancha donde te destacás.
               </Text>
             </View>
@@ -443,25 +444,25 @@ export default function OnboardingScreen() {
               onChange={choosePosition}
             />
 
-            <View className="flex-row items-center justify-center mb-8">
+            <View className="flex-row items-center mb-5 justify-center">
               <TouchableOpacity
                 activeOpacity={0.9}
                 onPress={() => choosePosition('CUALQUIERA')}
-                className={`px-8 py-3.5 rounded-full border ${
+                className={`min-h-[44px] justify-center rounded-lg border px-6 ${
                   selectedPosition === 'CUALQUIERA'
-                    ? 'bg-brand-primary border-[#003914]'
-                    : 'bg-surface-low border-neutral-outline-variant/15'
+                    ? 'border-brand-primary bg-brand-primary/15'
+                    : 'border-surface-variant bg-surface-low'
                 }`}
               >
                 <Text
-                  className={`font-display uppercase tracking-widest text-sm ${
-                    selectedPosition === 'CUALQUIERA' ? 'text-[#003914]' : 'text-neutral-on-surface-variant'
+                  className={`font-uiBold text-sm ${
+                    selectedPosition === 'CUALQUIERA' ? 'text-brand-primary' : 'text-neutral-on-surface-variant'
                   }`}
                 >
                   {selectedPosition === 'CUALQUIERA' && (
-                    <AppIcon family="material-community" name="check-circle" size={14} color="#003914" />
-                  )}{' '}
-                  Soy Flexible
+                    <AppIcon family="material-community" name="check-circle" size={14} color="#50D675" />
+                  )}
+                  {selectedPosition === 'CUALQUIERA' ? ' Soy flexible' : 'Soy flexible'}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -472,11 +473,11 @@ export default function OnboardingScreen() {
                 único campo de la pantalla sin validación — sumarle además un
                 label como los de arriba pesaría más de lo que un campo
                 opcional debería. */}
-            <View className="mb-8">
+            <View className="mb-5">
               <TextInput
-                className="w-full rounded-xl border border-neutral-outline-variant/15 bg-surface-low px-4 py-4 text-neutral-on-surface"
-                placeholder="¿Tenés un código de invitación? (Opcional)"
-                placeholderTextColor="#3A3939"
+                className="font-ui w-full rounded-lg border border-surface-variant bg-surface-low px-4 py-3.5 text-[15px] text-neutral-on-surface"
+                placeholder="Código de invitación (opcional)"
+                placeholderTextColor="#869585"
                 autoCapitalize="none"
                 autoCorrect={false}
                 value={referralCode}
@@ -489,7 +490,7 @@ export default function OnboardingScreen() {
                 creó sin él. Es el mismo componente que usa el registro por
                 email, así que el texto y los enlaces no pueden divergir. */}
             {mustAcceptLegal ? (
-              <View className="mt-8">
+              <View>
                 <LegalConsentCheckbox
                   checked={acceptedLegal}
                   onToggle={setAcceptedLegal}
@@ -497,7 +498,7 @@ export default function OnboardingScreen() {
                 />
               </View>
             ) : (
-              <View className="mb-6 flex-row flex-wrap items-center justify-center px-4 mt-8">
+              <View className="mb-6 flex-row flex-wrap items-center justify-center px-4">
                 <Text className="font-ui text-xs text-neutral-on-surface-variant text-center">
                   Al comenzar aceptás los{' '}
                 </Text>

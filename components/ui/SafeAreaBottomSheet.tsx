@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, View } from 'react-na
 import type { DimensionValue } from 'react-native';
 import { useBottomInset } from '@/hooks/useBottomInset';
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 /** Aire entre el fondo del sheet y el teclado cuando está abierto. */
 const KEYBOARD_GAP = 8;
@@ -98,8 +99,8 @@ export function SafeAreaBottomSheet({
         />
       )}
       <View
-        className={`overflow-hidden rounded-t-3xl ${surfaceClassName}`}
-        style={{ maxHeight, paddingBottom }}
+        className={`overflow-hidden rounded-t-2xl ${surfaceClassName}`}
+        style={{ ...TABLE_WIDTH, maxHeight, paddingBottom }}
       >
         {children}
       </View>

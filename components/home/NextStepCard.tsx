@@ -1,11 +1,12 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 
+import { AppIcon } from '@/components/ui/AppIcon';
 import { TeamShield } from '@/components/ui/TeamShield';
 import type { HomeNextStep } from '@/lib/home-next-step';
 
 /** A dónde lleva cada botón de la tarjeta. La pantalla resuelve la navegación. */
-export type NextStepTarget = 'join_code' | 'team_create' | 'invite' | 'copy_code' | 'find_players' | 'pending' | 'match' | 'find_rival';
+export type NextStepTarget = 'join_code' | 'team_create' | 'invite' | 'copy_code' | 'find_players' | 'pending' | 'match' | 'propose_match' | 'find_rival';
 
 interface Props {
   next: HomeNextStep;
@@ -20,14 +21,16 @@ const STATUS: Record<string, { label: string; className: string }> = {
   EN_VIVO: { label: 'En vivo', className: 'text-brand-primary' },
 };
 
+const PROPOSAL_SENT = { label: 'Propuesta enviada · responde el rival', className: 'text-info-secondary' };
+
 /**
  * «Tu próximo paso» de Inicio (rediseño, etapa 1; spec §8). Un solo bloque
  * grande con un solo botón verde: lo que la persona tiene que hacer ahora.
  */
 export function NextStepCard({ next, onAction, matchDateLabel }: Props) {
   return (
-    <View className="mb-5 rounded-2xl border border-brand-primary/35 bg-brand-primary/10 p-[18px]">
-      <Text className="font-uiBold mb-3 text-xs uppercase tracking-wider text-brand-primary">Tu próximo paso</Text>
+    <View className="mb-5 rounded-lg border border-brand-primary/35 bg-brand-primary/10 p-4">
+      <Text className="font-uiBold mb-2 text-[13px] text-brand-primary">Tu próximo paso</Text>
       <Body next={next} onAction={onAction} matchDateLabel={matchDateLabel} />
     </View>
   );
@@ -48,7 +51,7 @@ function Detail({ children }: { children: React.ReactNode }) {
 
 function PrimaryButton({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.85} className="mt-4 h-12 items-center justify-center rounded-xl bg-brand-primary">
+    <TouchableOpacity onPress={onPress} activeOpacity={0.85} className="mt-4 h-12 items-center justify-center rounded-lg bg-brand-primary">
       <Text className="font-uiBold text-[15px] text-surface-lowest">{label}</Text>
     </TouchableOpacity>
   );
@@ -62,10 +65,10 @@ function Body({ next, onAction, matchDateLabel }: Props) {
           <Title>Sumate a un equipo</Title>
           <Detail>Sin equipo no aparecés en el ranking. Entrá al de un amigo o armá el tuyo.</Detail>
           <View className="mt-4 flex-row gap-2.5">
-            <TouchableOpacity onPress={() => onAction('join_code')} activeOpacity={0.85} className="h-12 flex-1 items-center justify-center rounded-xl bg-brand-primary">
+            <TouchableOpacity onPress={() => onAction('join_code')} activeOpacity={0.85} className="h-12 flex-1 items-center justify-center rounded-lg bg-brand-primary">
               <Text className="font-uiBold text-sm text-surface-lowest">Tengo un código</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => onAction('team_create')} activeOpacity={0.85} className="h-12 flex-1 items-center justify-center rounded-xl bg-surface-high">
+            <TouchableOpacity onPress={() => onAction('team_create')} activeOpacity={0.85} className="h-12 flex-1 items-center justify-center rounded-lg bg-surface-high">
               <Text className="font-uiBold text-sm text-neutral-on-surface">Armar el mío</Text>
             </TouchableOpacity>
           </View>
@@ -91,7 +94,7 @@ function Body({ next, onAction, matchDateLabel }: Props) {
           </View>
           <PrimaryButton label="Invitar a mis amigos" onPress={() => onAction('invite')} />
           {!!team.playersLookingInZone && !!team.zone && (
-            <TouchableOpacity onPress={() => onAction('find_players')} activeOpacity={0.85} className="mt-2.5 h-12 items-center justify-center rounded-xl bg-surface-high px-3">
+            <TouchableOpacity onPress={() => onAction('find_players')} activeOpacity={0.85} className="mt-2.5 h-12 items-center justify-center rounded-lg bg-surface-high px-3">
               <Text className="font-uiBold text-center text-sm text-neutral-on-surface" numberOfLines={1}>
                 {team.playersLookingInZone === 1
                   ? `Ver al jugador de ${team.zone} que busca equipo`
@@ -99,7 +102,7 @@ function Body({ next, onAction, matchDateLabel }: Props) {
               </Text>
             </TouchableOpacity>
           )}
-          <View className="mt-3 flex-row items-center justify-between rounded-xl bg-surface-base px-3.5 py-2.5">
+          <View className="mt-3 flex-row items-center justify-between rounded-lg bg-surface-base px-3.5 py-2.5">
             <Text className="font-ui text-[13px] text-neutral-on-surface-variant">
               Código <Text className="font-displayBlack text-xl tracking-widest text-neutral-on-surface">{team.inviteCode}</Text>
             </Text>
@@ -123,9 +126,26 @@ function Body({ next, onAction, matchDateLabel }: Props) {
 
     case 'NEXT_MATCH': {
       const { match } = next;
-      const status = STATUS[match.status];
+      // En un torneo el día y la cancha los pone el organizador, no hay nada que acordar.
+      // Partido común sin propuesta: el paso es proponer, no «ver el partido» (P3-52).
+      const mustPropose = match.proposal === 'MISSING';
+      const status = mustPropose || (match.tournamentId && match.status !== 'EN_VIVO')
+        ? null
+        : match.proposal === 'SENT'
+          ? PROPOSAL_SENT
+          : STATUS[match.status];
+      const rival = match.myTeamId === match.teamA.id ? match.teamB : match.teamA;
       return (
         <View>
+          {match.tournamentId ? (
+            <View className="mb-1 flex-row items-center gap-1.5">
+              <AppIcon name="trophy-outline" size={16} color="#FABD32" />
+              <Text className="font-uiBold flex-1 text-[13px] text-brand-gold" numberOfLines={1}>
+                {match.tournamentName ? `Próxima fecha · ${match.tournamentName}` : 'Próxima fecha del torneo'}
+              </Text>
+            </View>
+          ) : null}
+          {mustPropose ? <Title>Proponé día y cancha</Title> : null}
           {status ? <Text className={`font-uiBold text-[13px] ${status.className}`}>● {status.label}</Text> : null}
           <View className="mt-3 flex-row items-center justify-between">
             <View className="w-[42%] items-center gap-1.5">
@@ -138,8 +158,14 @@ function Body({ next, onAction, matchDateLabel }: Props) {
               <Text className="font-uiBold text-center text-[13px] text-neutral-on-surface" numberOfLines={2}>{match.teamB.name}</Text>
             </View>
           </View>
-          {matchDateLabel ? <Text className="font-uiBold mt-3 text-center text-[15px] text-neutral-on-surface">{matchDateLabel}</Text> : null}
-          <PrimaryButton label="Ver el partido" onPress={() => onAction('match')} />
+          {mustPropose ? (
+            <Detail>{`Sin eso no se juega. Elegí cuándo y dónde, y ${rival.name} lo acepta o te propone otra cosa.`}</Detail>
+          ) : matchDateLabel ? <Text className="font-uiBold mt-3 text-center text-[15px] text-neutral-on-surface">{matchDateLabel}</Text> : null}
+          {mustPropose ? (
+            <PrimaryButton label="Proponer día y cancha" onPress={() => onAction('propose_match')} />
+          ) : (
+            <PrimaryButton label="Ver el partido" onPress={() => onAction('match')} />
+          )}
         </View>
       );
     }
