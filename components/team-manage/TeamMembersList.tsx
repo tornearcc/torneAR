@@ -115,14 +115,14 @@ export function TeamMembersList({
                   onPress={() => openRoleModal(member, isSelf)}
                   disabled={processingThisMember || !canManageThisMember}
                   activeOpacity={0.9}
-                  className={`flex-1 flex-row items-center justify-center rounded-md py-2 ${canManageThisMember ? 'border border-neutral-outline-variant/15' : 'border border-neutral-outline-variant/40 bg-surface-high/40'}`}
+                  className={`flex-1 flex-row items-center justify-center rounded-md py-2 ${canManageThisMember ? 'border border-surface-variant' : 'border border-neutral-outline-variant/40 bg-surface-high/40'}`}
                 >
                   {processingThisMember ? (
                     <ActivityIndicator color="#A0AEA3" size="small" />
                   ) : (
                     <>
                       <AppIcon family="material-community" name="account-switch-outline" size={16} color={canManageThisMember ? '#A0AEA3' : '#6F6D6C'} />
-                      <Text className={`font-display ml-1.5 text-[10px] uppercase tracking-wide ${canManageThisMember ? 'text-neutral-on-surface-variant' : 'text-neutral-on-surface-variant/60'}`}>
+                      <Text className={`font-uiBold ml-1.5 text-[10px] ${canManageThisMember ? 'text-neutral-on-surface-variant' : 'text-neutral-on-surface-variant/60'}`}>
                         {canManageThisMember ? 'Cambiar rol' : 'Sin permisos'}
                       </Text>
                     </>
@@ -136,7 +136,7 @@ export function TeamMembersList({
                   className={`flex-1 flex-row items-center justify-center rounded-md py-2 ${canManageThisMember ? 'border border-danger-error/35 bg-danger-error/10' : 'border border-neutral-outline-variant/40 bg-surface-high/40'}`}
                 >
                   <AppIcon family="material-community" name="account-remove-outline" size={16} color={canManageThisMember ? '#FFB4AB' : '#6F6D6C'} />
-                  <Text className={`font-display ml-1.5 text-[10px] uppercase tracking-wide ${canManageThisMember ? 'text-danger-error' : 'text-neutral-on-surface-variant/60'}`}>
+                  <Text className={`font-uiBold ml-1.5 text-[10px] ${canManageThisMember ? 'text-danger-error' : 'text-neutral-on-surface-variant/60'}`}>
                     {canManageThisMember ? 'Remover' : 'Sin permisos'}
                   </Text>
                 </TouchableOpacity>

@@ -150,7 +150,7 @@ export function ProfileHeader({ profile, onAvatarUpdate, isEmbajador = false }: 
         <View className="max-w-full flex-row items-center gap-1 rounded-full border border-brand-primary/25 bg-brand-primary-container/20 px-3 py-1">
           <AppIcon family="material-community" name="soccer" size={12} color="#50D675" />
           <Text
-            className="font-display shrink text-xs uppercase text-brand-primary"
+            className="font-uiBold shrink text-xs text-brand-primary"
             numberOfLines={1}
           >
             {positionLabel(profile.preferred_position)}

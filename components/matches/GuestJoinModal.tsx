@@ -224,13 +224,13 @@ export function GuestJoinModal({ visible, onClose, onJoined, onTeamCode }: Props
               autoCapitalize="characters"
               autoCorrect={false}
               maxLength={8}
-              className="flex-1 rounded-xl border border-neutral-outline/30 bg-surface-high px-4 py-3 font-displayBlack text-2xl tracking-[6px] text-neutral-on-surface"
+              className="flex-1 rounded-lg border border-surface-variant bg-surface-high px-4 py-3 font-displayBlack text-2xl tracking-[6px] text-neutral-on-surface"
             />
             <TouchableOpacity
               onPress={() => void lookupMatch(code)}
               activeOpacity={0.8}
               disabled={lookupLoading || code.trim().length === 0}
-              className="items-center justify-center rounded-xl bg-surface-high px-4 border border-neutral-outline/30"
+              className="items-center justify-center rounded-lg bg-surface-high px-4 border border-neutral-outline/30"
             >
               {lookupLoading ? (
                 <ActivityIndicator size="small" color="#50D675" />
@@ -256,7 +256,7 @@ export function GuestJoinModal({ visible, onClose, onJoined, onTeamCode }: Props
                   key={side}
                   onPress={() => setTeamSide(side)}
                   activeOpacity={0.8}
-                  className={`flex-1 rounded-xl border py-3 px-2 ${
+                  className={`flex-1 rounded-lg border py-3 px-2 ${
                     teamSide === side
                       ? 'border-brand-primary bg-brand-primary/15'
                       : 'border-neutral-outline/30 bg-surface-high'
@@ -277,7 +277,7 @@ export function GuestJoinModal({ visible, onClose, onJoined, onTeamCode }: Props
         )}
 
         {/* Info note */}
-        <View className="flex-row items-start gap-2 rounded-xl bg-info-secondary/10 px-4 py-3">
+        <View className="flex-row items-start gap-2 rounded-lg bg-info-secondary/10 px-4 py-3">
           <AppIcon family="material-community" name="information-outline" size={16} color="#8CCDFF" />
           <Text className="font-ui flex-1 text-xs leading-5 text-info-secondary">
             Como invitado podés hacer check-in y cargar el resultado del partido, pero no formás parte del equipo de forma permanente.
@@ -300,7 +300,7 @@ export function GuestJoinModal({ visible, onClose, onJoined, onTeamCode }: Props
           onPress={() => void handleJoin()}
           disabled={loading || !matchPreview || !teamSide}
           activeOpacity={0.8}
-          className={`rounded-xl py-3.5 ${matchPreview && teamSide ? 'bg-brand-primary' : 'bg-surface-high'}`}
+          className={`rounded-lg py-3.5 ${matchPreview && teamSide ? 'bg-brand-primary' : 'bg-surface-high'}`}
         >
           <Text className={`font-uiBold text-center text-sm ${matchPreview && teamSide ? 'text-[#003914]' : 'text-neutral-outline'}`}>
             {loading ? 'Uniéndose...' : 'Unirse al partido'}

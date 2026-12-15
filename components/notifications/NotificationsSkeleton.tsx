@@ -27,7 +27,7 @@ export function NotificationsSkeleton() {
 
         <View className="mt-5 gap-2">
           {[0, 1, 2, 3, 4].map((key) => (
-            <Skeleton key={key} className="rounded-xl" style={{ height: 74 }} />
+            <Skeleton key={key} className="rounded-lg" style={{ height: 74 }} />
           ))}
         </View>
       </View>

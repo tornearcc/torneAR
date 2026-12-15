@@ -10,6 +10,7 @@ import { GlobalLoader } from '@/components/GlobalLoader';
 import { sendPasswordReset } from '@/lib/auth-data';
 import { Logger } from '@/lib/logger';
 import { useMinimumVisible } from '@/hooks/useMinimumVisible';
+import { FORM_WIDTH } from '@/constants/layout';
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
@@ -60,28 +61,28 @@ export default function ForgotPasswordScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-surface-base">
-      <View className="px-4 pb-2 pt-1">
-        <TouchableOpacity className="w-10" activeOpacity={0.8} onPress={() => router.back()}>
+      <View className="px-4 pb-1 pt-2">
+        <TouchableOpacity className="h-11 w-11 justify-center" activeOpacity={0.8} onPress={() => router.back()}>
           <AppIcon family="material-icons" name="arrow-back-ios-new" size={22} color="#A0AEA3" />
         </TouchableOpacity>
       </View>
 
-      <View className="flex-1 px-6 pt-6">
-        <Text className="font-displayBlack text-3xl uppercase tracking-tight text-neutral-on-surface mb-2">Recuperar Acceso</Text>
-        <Text className="font-ui text-neutral-on-surface-variant mb-12">
+      <View className="flex-1 px-4 pt-3" style={FORM_WIDTH}>
+        <Text className="font-displayBlack text-[28px] leading-[32px] uppercase tracking-tight text-neutral-on-surface mb-2">Recuperar Acceso</Text>
+        <Text className="font-ui mb-6 text-[15px] leading-[22px] text-neutral-on-surface-variant">
           Ingresa el correo electrónico asociado a tu cuenta y te enviaremos las instrucciones para restablecer la contraseña.
         </Text>
 
-        <View className="gap-2 mb-8">
-          <Text className="font-display text-xs uppercase tracking-wider text-neutral-on-surface-variant">Correo Electrónico</Text>
+        <View className="mb-6 gap-2">
+          <Text className="font-uiBold text-sm text-neutral-on-surface">Correo electrónico</Text>
           <View className="relative justify-center">
             <View className="absolute left-4 z-10">
-              <AppIcon family="material-community" name="email-outline" size={20} color="#6F6D6C" />
+              <AppIcon family="material-community" name="email-outline" size={20} color="#A0AEA3" />
             </View>
             <TextInput
-              className="pl-12 pr-4 py-4 rounded-xl border border-neutral-outline-variant/15 bg-surface-low font-ui text-base text-neutral-on-surface"
+              className="pl-12 pr-4 py-3.5 rounded-lg border border-surface-variant bg-surface-low font-ui text-[15px] text-neutral-on-surface"
               placeholder="tu@correo.com"
-              placeholderTextColor="#6F6D6C"
+              placeholderTextColor="#869585"
               keyboardType="email-address"
               autoCapitalize="none"
               autoComplete="email"
@@ -94,7 +95,7 @@ export default function ForgotPasswordScreen() {
 
         <HeroButton
           onPress={handleResetPassword}
-          label="Enviar Instrucciones"
+          label="Enviar instrucciones"
           isLoading={loading}
         />
       </View>

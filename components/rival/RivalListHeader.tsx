@@ -85,7 +85,7 @@ export function RivalListHeader({
               value={query}
               onChangeText={onQueryChange}
               placeholder="Nombre del equipo"
-              placeholderTextColor="#A0AEA3"
+              placeholderTextColor="#869585"
               autoCorrect={false}
               returnKeyType="search"
               accessibilityLabel="Nombre del equipo"

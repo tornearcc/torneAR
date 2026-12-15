@@ -11,7 +11,7 @@ import {
   fetchRankingWithFilters, fetchPlayerLeaderboard,
   fetchActiveSeason, fetchActiveTeamRankingInfo,
 } from '@/lib/ranking-data';
-import { TABLE_WIDTH } from '@/constants/layout';
+import { PADDED_WIDTH } from '@/constants/layout';
 import { Logger } from '@/lib/logger';
 import {
   paramToNullable, parseCategoryParam, parseFormatParam, buildRankingFullParams,
@@ -373,7 +373,7 @@ export default function RankingScreen() {
 
       {/* La ultima fila de la tabla quedaba tapada por la Tab Bar: el 120 fijo
           no contemplaba el inset del dispositivo. */}
-      <ScrollView contentContainerStyle={{ ...TABLE_WIDTH, paddingHorizontal: 16, paddingTop: 16, paddingBottom: tabBarInset }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ ...PADDED_WIDTH, paddingHorizontal: 16, paddingTop: 16, paddingBottom: tabBarInset }} keyboardShouldPersistTaps="handled">
 
         {/* Nueva cabecera: Tabs + Botón Filtro + Texto */}
         <View className="mb-3">

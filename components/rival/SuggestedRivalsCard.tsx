@@ -30,7 +30,7 @@ export function SuggestedRivalsCard({ rivals, loading, onPressRival, onSeeMore }
   if (!loading && rivals.length === 0) return null;
 
   return (
-    <View className="mb-5 rounded-2xl bg-surface-container p-4">
+    <View className="mb-5 rounded-xl bg-surface-container p-4">
       <View className="flex-row items-baseline justify-between">
         <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">Sugeridos para tu equipo</Text>
         <TouchableOpacity onPress={onSeeMore} activeOpacity={0.7} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
@@ -43,7 +43,7 @@ export function SuggestedRivalsCard({ rivals, loading, onPressRival, onSeeMore }
 
       <View className="gap-2">
         {loading
-          ? Array.from({ length: 3 }).map((_, i) => <View key={i} className="h-[62px] rounded-xl bg-surface-low" />)
+          ? Array.from({ length: 3 }).map((_, i) => <View key={i} className="h-[62px] rounded-lg bg-surface-low" />)
           : rivals.slice(0, 3).map((rival) => {
               const distance = formatDistanceKm(rival.distanceKm);
               const reason = rival.reasons.find((r) => !r.startsWith('Busca rival'));
@@ -54,7 +54,7 @@ export function SuggestedRivalsCard({ rivals, loading, onPressRival, onSeeMore }
                   onPress={() => onPressRival(rival.teamId)}
                   accessibilityRole="button"
                   accessibilityLabel={`Ver equipo ${rival.teamName}`}
-                  className="flex-row items-center gap-3 rounded-xl bg-surface-low p-2.5"
+                  className="flex-row items-center gap-3 rounded-lg bg-surface-low p-2.5"
                 >
                   <TeamShield shieldUrl={rival.shieldUrl} size={42} name={rival.teamName} />
                   <View className="flex-1">

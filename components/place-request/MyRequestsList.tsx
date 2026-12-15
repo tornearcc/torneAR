@@ -32,7 +32,7 @@ export function MyRequestsList({ requests }: { requests: MyVenueRequest[] }) {
         {requests.map((request) => {
           const status = statusText(request);
           return (
-            <View key={request.id} className="rounded-xl bg-surface-container p-3">
+            <View key={request.id} className="rounded-lg bg-surface-container p-3">
               <Text className="font-uiBold text-sm text-neutral-on-surface">
                 {request.kind === 'CIUDAD' ? 'Ciudad' : 'Cancha'}: {request.name}
               </Text>

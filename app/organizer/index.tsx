@@ -13,6 +13,7 @@ import { getMyTournaments, type MyTournamentRow } from '@/lib/tournaments-api';
 import { Badge } from '@/components/tournaments/Badge';
 import { PrimaryButton } from '@/components/tournaments/form';
 import { TOURNAMENT_STATUS_LABEL } from '@/components/tournaments/types';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 const ROLE_LABEL: Record<string, string> = { ORGANIZADOR: 'Organizador', ADMINISTRADOR: 'Administrador', ARBITRO: 'Árbitro' };
 
@@ -43,7 +44,7 @@ export default function OrganizerHomeScreen() {
       <SecondaryHeader title="Mis torneos" />
       <ScrollView
         className="px-4"
-        contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset, gap: 12 }}
+        contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 16, paddingBottom: bottomInset, gap: 12 }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}

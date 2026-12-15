@@ -12,6 +12,7 @@ import { CheckinSquadCounters } from '@/components/matches/CheckinSquadCounters'
 import { CheckinRosterItem } from '@/components/matches/CheckinRosterItem';
 import type { CheckinViewData, CheckinLineupState } from '@/components/matches/types';
 import { Logger } from '@/lib/logger';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 // Orden de la lista: cuerpo de capitanía primero, invitados al final.
 const ROLE_ORDER: Record<string, number> = {
@@ -192,7 +193,7 @@ export default function MatchCheckinScreen() {
       <ScrollView
         className="px-4"
         stickyHeaderIndices={[0]}
-        contentContainerStyle={{ paddingBottom: 140 }}
+        contentContainerStyle={{ ...TABLE_WIDTH, paddingBottom: 140 }}
         showsVerticalScrollIndicator={false}
       >
         {/* Contadores en vivo — pegadizos al hacer scroll */}
@@ -206,7 +207,7 @@ export default function MatchCheckinScreen() {
           // F3: la app no sabe el género de cada jugador, así que no puede
           // validar la composición mientras se arma la lista: la enuncia, y si
           // no se cumple el servidor responde cuántos faltan.
-          <View className="mb-3 flex-row items-start gap-2 rounded-xl bg-surface-low p-3">
+          <View className="mb-3 flex-row items-start gap-2 rounded-lg bg-surface-low p-3">
             <AppIcon family="material-community" name="gender-male-female" size={18} color="#FABD32" />
             <Text className="font-ui flex-1 text-xs text-neutral-on-surface-variant">
               Equipo mixto: entre los titulares tiene que haber al menos {viewData.mixedMinPerGender} de
@@ -216,7 +217,7 @@ export default function MatchCheckinScreen() {
         )}
 
         {alreadySubmitted && (
-          <View className="mb-3 flex-row items-center gap-2 rounded-xl bg-info-secondary/10 px-4 py-3">
+          <View className="mb-3 flex-row items-center gap-2 rounded-lg bg-info-secondary/10 px-4 py-3">
             <AppIcon family="material-community" name="information" size={16} color="#8CCDFF" />
             <Text className="font-ui flex-1 text-xs text-info-secondary">
               Tu equipo ya presentó una lista. Podés ajustarla y volver a confirmarla mientras el
@@ -236,7 +237,7 @@ export default function MatchCheckinScreen() {
         ))}
 
         {roster.length === 0 && (
-          <View className="rounded-2xl bg-surface-container p-4">
+          <View className="rounded-xl bg-surface-container p-4">
             <Text className="font-ui text-center text-sm text-neutral-on-surface-variant">
               Tu equipo todavía no tiene jugadores. Sumalos desde la gestión del equipo o
               compartí el código del partido para invitar.
@@ -255,7 +256,7 @@ export default function MatchCheckinScreen() {
         style={{ paddingBottom: bottomInset }}
       >
         {blockReason && (
-          <View className="mb-2 flex-row items-center gap-2 rounded-xl bg-warning-tertiary/10 px-3 py-2">
+          <View className="mb-2 flex-row items-center gap-2 rounded-lg bg-warning-tertiary/10 px-3 py-2">
             <AppIcon family="material-community" name="alert-circle-outline" size={14} color="#FABD32" />
             <Text className="font-ui flex-1 text-xs text-warning-tertiary">{blockReason}</Text>
           </View>
@@ -264,7 +265,7 @@ export default function MatchCheckinScreen() {
           onPress={() => void handleSubmit()}
           activeOpacity={0.8}
           disabled={blockReason !== null || submitting}
-          className={`rounded-xl py-3.5 ${
+          className={`rounded-lg py-3.5 ${
             blockReason !== null || submitting ? 'bg-surface-high' : 'bg-brand-primary'
           }`}
         >

@@ -39,10 +39,11 @@ import {
   type TimeSlot,
 } from '@/lib/rival-posts-utils';
 import { TEAM_FORMAT_OPTIONS } from '@/lib/team-options';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 function SectionLabel({ children }: { children: string }) {
   return (
-    <Text className="mb-2 font-uiBold text-xs uppercase tracking-wider text-neutral-on-surface-variant">
+    <Text className="mb-2 font-uiBold text-sm uppercase tracking-wider text-neutral-on-surface">
       {children}
     </Text>
   );
@@ -65,7 +66,7 @@ function ChoiceChip({
       activeOpacity={0.75}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
-      className={`items-center rounded-xl border px-3 py-2.5 ${grow ? 'flex-1' : ''} ${
+      className={`items-center rounded-lg border px-3 py-2.5 ${grow ? 'flex-1' : ''} ${
         active ? 'border-brand-primary bg-brand-primary/15' : 'border-surface-high bg-transparent'
       }`}
     >
@@ -284,7 +285,7 @@ export default function RivalPostCreateModal() {
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
           <ScrollView
             className="flex-1 px-5 pt-5"
-            contentContainerStyle={{ paddingBottom: 48 }}
+            contentContainerStyle={{ ...TABLE_WIDTH, paddingBottom: 48 }}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
           >
@@ -309,7 +310,7 @@ export default function RivalPostCreateModal() {
 
             <View className="mb-6">
               <SectionLabel>¿Cuándo?</SectionLabel>
-              <View className="mb-3 flex-row gap-1 rounded-xl bg-surface-low p-1">
+              <View className="mb-3 flex-row gap-1 rounded-lg bg-surface-low p-1">
                 {(['DAYS', 'DATE'] as const).map((value) => (
                   <TouchableOpacity
                     key={value}
@@ -342,14 +343,14 @@ export default function RivalPostCreateModal() {
                   <TouchableOpacity
                     onPress={() => setShowDatePicker(true)}
                     activeOpacity={0.7}
-                    className="flex-row items-center justify-between rounded-xl bg-surface-low p-3"
+                    className="flex-row items-center justify-between rounded-lg bg-surface-low p-3"
                   >
                     <Text className={`font-ui ${matchDate ? 'text-neutral-on-surface' : 'text-neutral-outline'}`}>
                       {matchDate ? formatDate(matchDate) : 'Elegir fecha'}
                     </Text>
                     <AppIcon family="material-community" name="calendar" size={18} color="#869585" />
                   </TouchableOpacity>
-                  <View className="flex-row items-center rounded-xl bg-surface-low">
+                  <View className="flex-row items-center rounded-lg bg-surface-low">
                     <TouchableOpacity onPress={() => setShowTimePicker(true)} activeOpacity={0.7} className="flex-1 p-3">
                       <Text className={`font-ui ${matchTime ? 'text-neutral-on-surface' : 'text-neutral-outline'}`}>
                         {matchTime
@@ -391,7 +392,7 @@ export default function RivalPostCreateModal() {
               <TouchableOpacity
                 onPress={() => setShowZonePicker(true)}
                 activeOpacity={0.7}
-                className="mb-2 flex-row items-center justify-between rounded-xl bg-surface-low p-3"
+                className="mb-2 flex-row items-center justify-between rounded-lg bg-surface-low p-3"
               >
                 <Text className={`font-ui ${zone ? 'text-neutral-on-surface' : 'text-neutral-outline'}`}>
                   {zone || 'Elegir zona'}
@@ -420,7 +421,7 @@ export default function RivalPostCreateModal() {
                         key={venue.id}
                         onPress={() => setVenueId(selected ? null : venue.id)}
                         activeOpacity={0.8}
-                        className={`flex-row items-center gap-3 rounded-xl p-3 ${
+                        className={`flex-row items-center gap-3 rounded-lg p-3 ${
                           selected ? 'border border-brand-primary/40 bg-brand-primary/10' : 'bg-surface-low'
                         }`}
                       >
@@ -473,7 +474,7 @@ export default function RivalPostCreateModal() {
                 maxLength={RIVAL_POST_NOTE_MAX_LENGTH}
                 placeholder="Ej: Tranqui, amistoso, después tercer tiempo"
                 placeholderTextColor="#869585"
-                className="rounded-xl bg-surface-low p-3 font-ui text-neutral-on-surface"
+                className="rounded-lg bg-surface-low p-3 font-ui text-neutral-on-surface"
               />
             </View>
 

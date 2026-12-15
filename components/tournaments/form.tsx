@@ -26,7 +26,7 @@ export function TextField({
       {label ? <SectionLabel>{label}</SectionLabel> : null}
       <TextInput
         ref={inputRef}
-        placeholderTextColor="#5E5A58"
+        placeholderTextColor="#869585"
         className="min-h-[48px] rounded-lg border border-surface-variant bg-surface-low px-4 py-3 font-ui text-[15px] text-neutral-on-surface"
         {...props}
       />

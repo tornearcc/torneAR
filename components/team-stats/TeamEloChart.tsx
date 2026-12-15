@@ -41,12 +41,12 @@ export function TeamEloChart({ history, currentElo }: TeamEloChartProps) {
 
   return (
     <View className="mt-6">
-      <Text className="font-display mb-3 px-1 text-sm uppercase tracking-wider text-neutral-on-surface-variant">
+      <Text className="font-uiBold mb-3 px-1 text-sm text-neutral-on-surface-variant">
         Evolución del Rating
       </Text>
 
       {history.length < 2 ? (
-        <View className="items-center rounded-xl bg-surface-low px-4 py-6">
+        <View className="items-center rounded-lg bg-surface-low px-4 py-6">
           <Text
             className="font-displayBlack text-2xl text-neutral-on-surface"
             style={{ fontVariant: ['tabular-nums'] }}
@@ -60,7 +60,7 @@ export function TeamEloChart({ history, currentElo }: TeamEloChartProps) {
           </Text>
         </View>
       ) : (
-        <View className="rounded-xl bg-surface-low p-4">
+        <View className="rounded-lg bg-surface-low p-4">
           <View className="mb-3 flex-row items-center justify-between">
             <View>
               <Text className="font-ui text-[11px] uppercase tracking-wide text-neutral-on-surface-variant">

@@ -12,6 +12,7 @@ import { useAuth } from '@/context/AuthContext';
 import { addTournamentStaff, getTournamentStaff, removeTournamentStaff, type TournamentStaffRow } from '@/lib/tournaments-api';
 import { ChipGroup, PrimaryButton, SectionLabel, TextField } from '@/components/tournaments/form';
 import { STAFF_ROLE_LABEL } from '@/components/tournaments/types';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 type NewRole = 'ADMINISTRADOR' | 'ARBITRO';
 
@@ -64,7 +65,7 @@ export default function TournamentStaffScreen() {
   return (
     <KeyboardAvoidingView className="flex-1 bg-surface-base" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <SecondaryHeader title="Equipo de trabajo" subtitle="Administradores y árbitros" />
-      <ScrollView className="px-4" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset, gap: 20 }}>
+      <ScrollView className="px-4" keyboardShouldPersistTaps="handled" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 16, paddingBottom: bottomInset, gap: 20 }}>
         <View className="gap-2">
           <SectionLabel>{`En el torneo (${rows.length})`}</SectionLabel>
           {rows.map((r) => (

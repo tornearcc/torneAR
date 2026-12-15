@@ -66,7 +66,7 @@ export function TeamManageHeader({
   );
 
   return (
-    <View className="relative mt-6 rounded-xl border border-neutral-outline-variant/35 bg-surface-low p-4">
+    <View className="relative mt-6 rounded-lg border border-neutral-outline-variant/35 bg-surface-low p-4">
       <TouchableOpacity
         onPress={onEditTeam}
         disabled={!canEditTeam}

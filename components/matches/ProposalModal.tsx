@@ -325,7 +325,7 @@ export function ProposalModal({ visible, matchType = 'RANKING', onClose, onSubmi
         <TouchableOpacity
           onPress={() => setShowDatePicker(true)}
           activeOpacity={0.8}
-          className="mb-4 rounded-xl bg-surface-high px-4 py-3"
+          className="mb-4 rounded-lg bg-surface-high px-4 py-3"
         >
           <Text className="font-ui text-sm text-neutral-on-surface">
             {formatDateDisplay(scheduledDate)}
@@ -353,7 +353,7 @@ export function ProposalModal({ visible, matchType = 'RANKING', onClose, onSubmi
         <TouchableOpacity
           onPress={() => setShowTimePicker(true)}
           activeOpacity={0.8}
-          className="mb-4 rounded-xl bg-surface-high px-4 py-3"
+          className="mb-4 rounded-lg bg-surface-high px-4 py-3"
         >
           <Text className="font-ui text-sm text-neutral-on-surface">
             {formatTimeDisplay(scheduledDate)}
@@ -383,7 +383,7 @@ export function ProposalModal({ visible, matchType = 'RANKING', onClose, onSubmi
               key={d}
               onPress={() => setDurationMinutes(d)}
               activeOpacity={0.8}
-              className={`flex-1 rounded-xl py-2.5 ${
+              className={`flex-1 rounded-lg py-2.5 ${
                 durationMinutes === d ? 'bg-brand-primary' : 'bg-surface-high'
               }`}
             >
@@ -408,7 +408,7 @@ export function ProposalModal({ visible, matchType = 'RANKING', onClose, onSubmi
               key={f.value}
               onPress={() => setFormat(f.value)}
               activeOpacity={0.8}
-              className={`rounded-xl px-4 py-2.5 ${
+              className={`rounded-lg px-4 py-2.5 ${
                 format === f.value ? 'bg-brand-primary' : 'bg-surface-high'
               }`}
             >
@@ -429,7 +429,7 @@ export function ProposalModal({ visible, matchType = 'RANKING', onClose, onSubmi
         </Text>
         {zonesLoaded && zones.length === 0 ? (
           <View className="mb-4 gap-2">
-            <View className="rounded-xl bg-surface-high px-4 py-3">
+            <View className="rounded-lg bg-surface-high px-4 py-3">
               <Text className="font-ui text-sm text-neutral-on-surface-variant">
                 Todavía no hay zonas con complejos cargados.
               </Text>
@@ -457,7 +457,7 @@ export function ProposalModal({ visible, matchType = 'RANKING', onClose, onSubmi
             {loadingVenues ? (
               <ActivityIndicator color="#50D675" style={{ marginBottom: 16, alignSelf: 'flex-start' }} />
             ) : venues.length === 0 ? (
-              <View className="mb-1 rounded-xl bg-surface-high px-4 py-3">
+              <View className="mb-1 rounded-lg bg-surface-high px-4 py-3">
                 <Text className="font-ui text-sm text-neutral-on-surface-variant">
                   Los complejos de esta zona ya no están disponibles. Elegí otra zona.
                 </Text>
@@ -469,7 +469,7 @@ export function ProposalModal({ visible, matchType = 'RANKING', onClose, onSubmi
                     key={v.id}
                     onPress={() => setSelectedVenue(selectedVenue?.id === v.id ? null : v)}
                     activeOpacity={0.8}
-                    className={`rounded-xl p-3 ${
+                    className={`rounded-lg p-3 ${
                       selectedVenue?.id === v.id
                         ? 'border border-brand-primary/40 bg-brand-primary/10'
                         : 'bg-surface-high'
@@ -538,7 +538,7 @@ export function ProposalModal({ visible, matchType = 'RANKING', onClose, onSubmi
               keyboardType="numeric"
               placeholder="0"
               placeholderTextColor="#869585"
-              className="rounded-xl bg-surface-high px-4 py-3 text-sm text-neutral-on-surface"
+              className="font-ui rounded-lg bg-surface-high px-4 py-3 text-sm text-neutral-on-surface"
             />
           </View>
           <View className="flex-1">
@@ -551,7 +551,7 @@ export function ProposalModal({ visible, matchType = 'RANKING', onClose, onSubmi
               keyboardType="numeric"
               placeholder="0"
               placeholderTextColor="#869585"
-              className="rounded-xl bg-surface-high px-4 py-3 text-sm text-neutral-on-surface"
+              className="font-ui rounded-lg bg-surface-high px-4 py-3 text-sm text-neutral-on-surface"
             />
           </View>
         </View>
@@ -560,7 +560,7 @@ export function ProposalModal({ visible, matchType = 'RANKING', onClose, onSubmi
         {/* Motivo inline en vez de alert: el usuario ve por qué no puede
             enviar sin tener que tocar el botón para descubrirlo. */}
         {blockReason && (
-          <View className="mb-2 flex-row items-start gap-2 rounded-xl bg-warning-tertiary/10 px-3 py-2">
+          <View className="mb-2 flex-row items-start gap-2 rounded-lg bg-warning-tertiary/10 px-3 py-2">
             <AppIcon family="material-community" name="alert-circle-outline" size={14} color="#FABD32" />
             <Text className="font-ui flex-1 text-xs text-warning-tertiary">{blockReason}</Text>
           </View>
@@ -569,7 +569,7 @@ export function ProposalModal({ visible, matchType = 'RANKING', onClose, onSubmi
           onPress={() => void handleSubmit()}
           disabled={loading || blockReason !== null}
           activeOpacity={0.8}
-          className={`rounded-xl py-3.5 ${
+          className={`rounded-lg py-3.5 ${
             loading || blockReason !== null ? 'bg-surface-high' : 'bg-brand-primary'
           }`}
         >

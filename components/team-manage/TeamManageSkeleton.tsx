@@ -30,13 +30,13 @@ export function TeamManageSkeleton() {
       {/* `paddingTop: 18` = el del ScrollView de la pantalla. */}
       <View className="px-4" style={{ paddingTop: 18 }}>
         {/* TeamManageHeader: escudo + datos + codigo de invitacion */}
-        <Skeleton className="rounded-2xl" style={{ height: 180 }} />
+        <Skeleton className="rounded-xl" style={{ height: 180 }} />
 
         {/* Solicitudes pendientes */}
-        <Skeleton className="mt-4 rounded-xl" style={{ height: 96 }} />
+        <Skeleton className="mt-4 rounded-lg" style={{ height: 96 }} />
 
         {/* Plantel */}
-        <View className="mt-4 rounded-xl bg-surface-low p-4">
+        <View className="mt-4 rounded-lg bg-surface-low p-4">
           <Skeleton className="mb-3 rounded" style={{ height: 12, width: '35%' }} />
           <Skeleton className="mb-2 rounded-lg" style={{ height: 56 }} />
           <Skeleton className="mb-2 rounded-lg" style={{ height: 56 }} />

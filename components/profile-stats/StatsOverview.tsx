@@ -9,7 +9,7 @@ type StatsOverviewProps = {
 export function StatsOverview({ stats }: StatsOverviewProps) {
   return (
     <View className="mt-6">
-      <Text className="font-display mb-3 px-1 text-sm uppercase tracking-wider text-neutral-on-surface-variant">
+      <Text className="font-uiBold mb-3 px-1 text-sm text-neutral-on-surface-variant">
         Estadísticas
       </Text>
       <StatGrid>

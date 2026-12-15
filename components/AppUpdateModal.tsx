@@ -48,7 +48,7 @@ export function AppUpdateModal({ visible, currentVersion, latestVersion, updateU
   return (
     <Modal visible={visible} animationType="fade" transparent statusBarTranslucent onRequestClose={() => {}}>
       <View className="flex-1 items-center justify-center bg-black/85 px-6">
-        <View className="w-full max-w-sm rounded-3xl bg-surface-container p-6">
+        <View className="w-full max-w-sm rounded-xl bg-surface-container p-6">
           <View className="items-center">
             <View className="h-16 w-16 items-center justify-center rounded-full bg-brand-primary/15">
               <AppIcon family="material-community" name="cloud-download-outline" size={32} color="#50D675" />
@@ -64,7 +64,7 @@ export function AppUpdateModal({ visible, currentVersion, latestVersion, updateU
             </Text>
           </View>
 
-          <View className="mt-5 flex-row items-center justify-center gap-3 rounded-xl bg-surface-high px-4 py-3">
+          <View className="mt-5 flex-row items-center justify-center gap-3 rounded-lg bg-surface-high px-4 py-3">
             <View className="items-center">
               <Text className="font-ui text-[10px] uppercase tracking-widest text-neutral-outline">
                 Tenés
@@ -85,7 +85,7 @@ export function AppUpdateModal({ visible, currentVersion, latestVersion, updateU
           <TouchableOpacity
             onPress={() => void openStore()}
             activeOpacity={0.85}
-            className="mt-5 flex-row items-center justify-center gap-2 rounded-xl bg-brand-primary py-3.5"
+            className="mt-5 flex-row items-center justify-center gap-2 rounded-lg bg-brand-primary py-3.5"
           >
             <AppIcon family="material-community" name="open-in-new" size={18} color="#003914" />
             <Text className="font-uiBold text-sm text-[#003914]">Actualizar ahora</Text>

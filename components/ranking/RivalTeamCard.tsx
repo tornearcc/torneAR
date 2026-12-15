@@ -20,7 +20,7 @@ const CAT_SHORT: Record<string, string> = {
 
 export function RivalTeamCard({ entry, onPress, canChallenge, seekingRival = false }: Props) {
     return (
-        <TouchableOpacity activeOpacity={0.85} onPress={() => onPress(entry.teamId)} className="mb-2.5 rounded-[18px] bg-surface-container p-3.5">
+        <TouchableOpacity activeOpacity={0.85} onPress={() => onPress(entry.teamId)} className="mb-2.5 rounded-xl bg-surface-container p-3.5">
             <View className="mb-3 flex-row items-center gap-3">
                 {/* `name` activa el fallback a iniciales de TeamShield: en una
                     busqueda, el escudo generico se repetia identico en cada
@@ -65,9 +65,9 @@ export function RivalTeamCard({ entry, onPress, canChallenge, seekingRival = fal
                 <TouchableOpacity
                     activeOpacity={0.8}
                     onPress={() => onPress(entry.teamId)}
-                    className="items-center rounded-xl bg-brand-primary py-2.5"
+                    className="items-center rounded-lg bg-brand-primary py-2.5"
                 >
-                    <Text className="font-displayBlack text-[13px] uppercase tracking-widest text-surface-base">⚔️ Desafiar</Text>
+                    <Text className="font-uiBold text-[13px] text-surface-base">⚔️ Desafiar</Text>
                 </TouchableOpacity>
             )}
         </TouchableOpacity>

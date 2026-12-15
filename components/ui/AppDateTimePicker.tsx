@@ -140,7 +140,7 @@ export function AppDateTimePicker({
   // ── iOS: la rueda vive dentro de nuestro propio sheet ───────────────────
   return (
     <SafeAreaBottomSheet visible={visible} onClose={onCancel} dismissOnBackdropPress>
-      <View className="flex-row items-center justify-between border-b border-neutral-outline-variant/15 px-4 py-3">
+      <View className="flex-row items-center justify-between border-b border-surface-variant px-4 py-3">
         <TouchableOpacity
           onPress={onCancel}
           activeOpacity={0.7}

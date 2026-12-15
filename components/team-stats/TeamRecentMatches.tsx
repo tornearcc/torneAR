@@ -24,27 +24,27 @@ function statusLabel(status: string): string {
 function ResultBadge({ result }: { result: FormResult | null }) {
   if (result === 'V') {
     return (
-      <View className="h-10 w-10 items-center justify-center rounded-xl bg-brand-primary">
+      <View className="h-10 w-10 items-center justify-center rounded-lg bg-brand-primary">
         <Text className="font-displayBlack text-lg text-[#003914]">V</Text>
       </View>
     );
   }
   if (result === 'E') {
     return (
-      <View className="h-10 w-10 items-center justify-center rounded-xl bg-warning-tertiary">
+      <View className="h-10 w-10 items-center justify-center rounded-lg bg-warning-tertiary">
         <Text className="font-displayBlack text-lg text-[#412D00]">E</Text>
       </View>
     );
   }
   if (result === 'D') {
     return (
-      <View className="h-10 w-10 items-center justify-center rounded-xl bg-danger-error/75">
+      <View className="h-10 w-10 items-center justify-center rounded-lg bg-danger-error/75">
         <Text className="font-displayBlack text-lg text-[#690005]">D</Text>
       </View>
     );
   }
   return (
-    <View className="h-10 w-10 items-center justify-center rounded-xl bg-surface-variant">
+    <View className="h-10 w-10 items-center justify-center rounded-lg bg-surface-variant">
       <AppIcon family="material-community" name="clock-outline" size={18} color="#A0AEA3" />
     </View>
   );
@@ -57,11 +57,11 @@ type TeamRecentMatchesProps = {
 export function TeamRecentMatches({ matches }: TeamRecentMatchesProps) {
   return (
     <View className="mt-8">
-      <Text className="font-display mb-3 px-1 text-sm uppercase tracking-wider text-neutral-on-surface-variant">
+      <Text className="font-uiBold mb-3 px-1 text-sm text-neutral-on-surface-variant">
         Últimos Partidos
       </Text>
       {matches.length === 0 ? (
-        <View className="rounded-xl bg-surface-low px-4 py-5">
+        <View className="rounded-lg bg-surface-low px-4 py-5">
           <Text className="font-ui text-sm text-neutral-on-surface-variant">
             Todavía no hay partidos para mostrar.
           </Text>
@@ -71,7 +71,7 @@ export function TeamRecentMatches({ matches }: TeamRecentMatchesProps) {
           {matches.map((match) => (
             <View
               key={match.id}
-              className="flex-row items-center gap-3 rounded-xl bg-surface-low px-3 py-3"
+              className="flex-row items-center gap-3 rounded-lg bg-surface-low px-3 py-3"
             >
               <ResultBadge result={match.result} />
 

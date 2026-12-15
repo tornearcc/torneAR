@@ -240,7 +240,7 @@ function InviteSheet({
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View className="flex-1 justify-end bg-black/60">
-        <View className="max-h-[85%] rounded-t-3xl bg-surface-base px-4 pb-8 pt-4">
+        <View className="max-h-[85%] rounded-t-2xl bg-surface-base px-4 pb-8 pt-4">
           <View className="mb-3 flex-row items-center justify-between">
             <Text className="font-displayBlack text-[22px] uppercase text-neutral-on-surface">Invitar equipo</Text>
             <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Cerrar" className="h-11 w-11 items-center justify-center">

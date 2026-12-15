@@ -41,7 +41,7 @@ function TeamCheckinBox({
   const done = checkinAt !== null;
   return (
     <View
-      className={`flex-1 rounded-xl p-3 ${
+      className={`flex-1 rounded-lg p-3 ${
         isMyTeam ? 'border border-brand-primary/30 bg-brand-primary/10' : 'bg-surface-high'
       }`}
     >
@@ -108,7 +108,7 @@ export function CheckinSection({
   const canCheckin = !iCheckedIn && isWithin2Hours(scheduledAt);
 
   return (
-    <View className="mt-4 rounded-2xl bg-surface-container p-4">
+    <View className="mt-4 rounded-xl bg-surface-container p-4">
       <Text className="font-uiBold mb-3 text-base text-neutral-on-surface">Check-in</Text>
       <View className="mb-4 flex-row gap-2">
         <TeamCheckinBox
@@ -128,7 +128,7 @@ export function CheckinSection({
       </View>
 
       {!iCheckedIn && !canCheckin && (
-        <View className="rounded-xl bg-surface-high px-4 py-3">
+        <View className="rounded-lg bg-surface-high px-4 py-3">
           <Text className="font-ui text-center text-sm text-neutral-on-surface-variant">
             El check-in se habilita 2 horas antes del partido
           </Text>
@@ -140,7 +140,7 @@ export function CheckinSection({
           <TouchableOpacity
             onPress={onOpenSquadList}
             activeOpacity={0.8}
-            className="rounded-xl bg-brand-primary py-3"
+            className="rounded-lg bg-brand-primary py-3"
           >
             <Text className="font-uiBold text-center text-sm text-[#003914]">
               Armar lista y hacer check-in
@@ -150,7 +150,7 @@ export function CheckinSection({
           <TouchableOpacity
             onPress={onCheckin}
             activeOpacity={0.8}
-            className="rounded-xl bg-brand-primary py-3"
+            className="rounded-lg bg-brand-primary py-3"
           >
             <Text className="font-uiBold text-center text-sm text-[#003914]">Marcar llegada</Text>
           </TouchableOpacity>
@@ -158,7 +158,7 @@ export function CheckinSection({
       )}
 
       {iCheckedIn && (
-        <View className="rounded-xl bg-brand-primary/10 px-4 py-3">
+        <View className="rounded-lg bg-brand-primary/10 px-4 py-3">
           <Text className="font-uiBold text-center text-sm text-brand-primary">
             {teamSealed ? 'Tu equipo está presentado' : 'Ya marcaste tu llegada'}
           </Text>

@@ -22,6 +22,7 @@ import {
 } from '@/lib/chat-api';
 import { getSupabaseStorageUrl } from '@/lib/supabase-storage';
 import { Logger } from '@/lib/logger';
+import { PADDED_WIDTH } from '@/constants/layout';
 
 type ChatFilter = 'ALL' | 'TEAMS' | 'PLAYERS';
 
@@ -113,7 +114,7 @@ export default function MarketInboxScreen() {
 
     return (
       <TouchableOpacity
-        className="flex-row items-center px-4 py-3 mb-2 rounded-2xl"
+        className="flex-row items-center px-4 py-3 mb-2 rounded-xl"
         style={{ backgroundColor: '#1A1F1A' }}
         onPress={() => router.push(`/market-chats/${item.id}` as any)}
         activeOpacity={0.7}
@@ -177,7 +178,7 @@ export default function MarketInboxScreen() {
       <SecondaryHeader title="Mis Chats de Mercado" rightSlot={<ActiveTeamSelector />} />
 
       <View className="px-4 pt-3 pb-3">
-        <View className="flex-row gap-2 p-1 bg-surface-low rounded-xl">
+        <View className="flex-row gap-2 p-1 bg-surface-low rounded-lg">
           {([
             { key: 'ALL', label: 'Todos' },
             { key: 'TEAMS', label: 'Equipos' },
@@ -218,7 +219,7 @@ export default function MarketInboxScreen() {
           renderItem={renderItem}
           keyExtractor={(item) => item.id}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 22 }}
+          contentContainerStyle={{ ...PADDED_WIDTH, paddingHorizontal: 16, paddingBottom: 22 }}
           refreshControl={
             <RefreshControl
               refreshing={isRefreshing}

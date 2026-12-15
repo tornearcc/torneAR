@@ -14,6 +14,7 @@ import { TeamRequestsList } from '@/components/team-requests/TeamRequestsList';
 import { TransferOriginDialog } from '@/components/team-requests/TransferOriginDialog';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { Logger } from '@/lib/logger';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 export default function TeamRequestsScreen() {
   const { profile, refreshProfile } = useAuth();
@@ -143,7 +144,7 @@ export default function TeamRequestsScreen() {
         subtitle="Seguimiento de solicitudes para unirte a equipos."
       />
 
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 18, paddingBottom: 36 }}>
+      <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 36 }}>
         <View className="flex-row flex-wrap gap-2">
           {(['TODAS', 'PENDIENTE', 'ACEPTADA', 'RECHAZADA'] as const).map((option) => {
             const active = filter === option;
@@ -159,9 +160,9 @@ export default function TeamRequestsScreen() {
                 key={option}
                 activeOpacity={0.9}
                 onPress={() => setFilter(option)}
-                className={`rounded-md border px-3 py-2 ${active ? 'border-brand-primary bg-brand-primary/15' : 'border-neutral-outline-variant/15 bg-surface-low'}`}
+                className={`rounded-md border px-3 py-2 ${active ? 'border-brand-primary bg-brand-primary/15' : 'border-surface-variant bg-surface-low'}`}
               >
-                <Text className={`font-display text-[10px] uppercase tracking-wide ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
+                <Text className={`font-uiBold text-[10px] ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
                   {optionLabels[option]}
                 </Text>
               </TouchableOpacity>

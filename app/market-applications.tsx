@@ -20,6 +20,7 @@ import {
   APPLICATION_STATUS_CLASS,
   APPLICATION_STATUS_LABEL,
 } from '@/components/market/applicationStatus';
+import { PADDED_WIDTH } from '@/constants/layout';
 
 export default function MarketApplicationsScreen() {
   const { postId, postType } = useLocalSearchParams<{ postId: string; postType: MarketPostType }>();
@@ -133,7 +134,7 @@ export default function MarketApplicationsScreen() {
       <FlatList
         data={applications}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 100 }}
+        contentContainerStyle={{ ...PADDED_WIDTH, paddingHorizontal: 16, paddingBottom: 100 }}
         ListEmptyComponent={
           <View className="items-center py-16">
             <AppIcon family="material-community" name="inbox-outline" size={40} color="#3F4943" />
@@ -148,7 +149,7 @@ export default function MarketApplicationsScreen() {
           const isResponding = respondingId === item.id;
 
           return (
-            <View className="mb-3 rounded-xl bg-surface-container p-4">
+            <View className="mb-3 rounded-lg bg-surface-container p-4">
               <View className="flex-row items-center gap-3">
                 {imageUrl ? (
                   // Post de EQUIPO: se postulan jugadores (displayId = profile.id).

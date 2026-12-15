@@ -33,6 +33,7 @@ import { ChipGroup, PrimaryButton, SectionLabel } from '@/components/tournaments
 import { MatchTeamsRow } from '@/components/tournaments/MatchTeamsRow';
 import { PrintRoundButton } from '@/components/tournaments/organizer/PrintRoundButton';
 import { ScrollTabs } from '@/components/tournaments/ScrollTabs';
+import { TABLE_WIDTH, PADDED_WIDTH } from '@/constants/layout';
 
 const WEEKDAYS = [
   { value: 1, label: 'L' },
@@ -192,7 +193,7 @@ export default function OrganizerFixtureScreen() {
   return (
     <View className="flex-1 bg-surface-base">
       <SecondaryHeader title={mode === 'auto' ? 'Armar fixture' : 'Fixture'} subtitle={`${detail?.tournament.name ?? ''} · ${division.name}`} />
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 12, paddingBottom: bottomInset, gap: 18 }}>
+      <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 12, paddingBottom: bottomInset, gap: 18 }}>
         {stage ? (
           <ScrollTabs
             variant="pill"
@@ -389,7 +390,7 @@ export default function OrganizerFixtureScreen() {
 
       <Modal visible={editing !== null && picker === null} transparent animationType="slide" onRequestClose={() => setEditing(null)}>
         <View className="flex-1 justify-end bg-black/60">
-          <View className="gap-4 rounded-t-3xl bg-surface-base px-4 pb-10 pt-4">
+          <View className="gap-4 rounded-t-2xl bg-surface-base px-4 pb-10 pt-4">
             <Text className="font-displayBlack text-[20px] uppercase text-neutral-on-surface">Mover partido</Text>
             <Text className="font-ui text-[13px] text-neutral-on-surface-variant">{editing ? `${editing.team_a_name} vs ${editing.team_b_name}` : ''}</Text>
             <View className="flex-row gap-2">
@@ -411,7 +412,7 @@ export default function OrganizerFixtureScreen() {
 
       <Modal visible={adding !== null} transparent animationType="slide" onRequestClose={() => setAdding(null)}>
         <View className="flex-1 justify-end bg-black/60">
-          <ScrollView className="max-h-[85%] rounded-t-3xl bg-surface-base" contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 14 }}>
+          <ScrollView className="max-h-[85%] rounded-t-2xl bg-surface-base" contentContainerStyle={{ ...PADDED_WIDTH, padding: 16, paddingBottom: 40, gap: 14 }}>
             <Text className="font-displayBlack text-[20px] uppercase text-neutral-on-surface">Sumar partido</Text>
             <SectionLabel>Local</SectionLabel>
             <ChipGroup options={accepted.map((e) => ({ value: e.team_id, label: e.team_name }))} value={adding?.a ?? ''} onChange={(a) => setAdding((s) => ({ a, b: s?.b ?? null }))} />

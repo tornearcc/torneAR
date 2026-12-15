@@ -35,7 +35,7 @@ export function MatchSectionHeader({ title, count, onToggle, expanded = true }: 
           <Text className="font-uiBold text-[10px] text-neutral-on-surface-variant">{count}</Text>
         </View>
       )}
-      <View className="flex-1 border-t border-neutral-outline/20" />
+      <View className="flex-1 border-t border-surface-variant" />
     </>
   );
 

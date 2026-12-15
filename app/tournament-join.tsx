@@ -20,6 +20,7 @@ import {
 import type { TournamentByCode } from '@/lib/schemas/tournament';
 import { CATEGORY_LABEL, shortFormat } from '@/components/tournaments/types';
 import { PrimaryButton, SectionLabel, TextField } from '@/components/tournaments/form';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 /**
  * Anotar un equipo en un torneo (P3-20, etapa 1).
@@ -116,7 +117,7 @@ export default function TournamentJoinScreen() {
   return (
     <View className="flex-1 bg-surface-base">
       <SecondaryHeader title="Anotar mi equipo" />
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 12, paddingBottom: bottomInset, gap: 18 }} keyboardShouldPersistTaps="handled">
+      <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 12, paddingBottom: bottomInset, gap: 18 }} keyboardShouldPersistTaps="handled">
         {invites.length > 0 ? (
           <View className="gap-2">
             <SectionLabel>Te invitaron</SectionLabel>

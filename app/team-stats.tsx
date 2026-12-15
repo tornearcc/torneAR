@@ -24,6 +24,7 @@ import { Logger } from '@/lib/logger';
 import { fetchTeamRivalPost, type RivalPost } from '@/lib/rival-posts-api';
 import { RivalPostBanner } from '@/components/rival/RivalPostBanner';
 import { TeamTournamentsSection } from '@/components/tournaments/TeamTournamentsSection';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 export default function TeamStatsScreen() {
   const router = useRouter();
@@ -202,7 +203,7 @@ export default function TeamStatsScreen() {
           )
         }
       />
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 16, paddingBottom: 114 }}>
+      <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 16, paddingBottom: 114 }}>
         <TeamHeader header={viewData.header} />
         {rivalPost ? <RivalPostBanner post={rivalPost} /> : null}
         <TeamEloChart history={viewData.eloHistory} currentElo={viewData.header.prRating} />

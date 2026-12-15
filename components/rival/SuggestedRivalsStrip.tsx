@@ -36,7 +36,7 @@ export function SuggestedRivalsStrip({ rivals, loading, teamName, onPress }: Pro
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
         {loading
           ? Array.from({ length: 3 }).map((_, i) => (
-              <View key={i} className="h-[150px] w-[150px] rounded-2xl bg-surface-container" />
+              <View key={i} className="h-[150px] w-[150px] rounded-xl bg-surface-container" />
             ))
           : rivals.map((rival) => (
               <TouchableOpacity
@@ -45,7 +45,7 @@ export function SuggestedRivalsStrip({ rivals, loading, teamName, onPress }: Pro
                 onPress={() => onPress(rival.teamId)}
                 accessibilityRole="button"
                 accessibilityLabel={`Ver equipo ${rival.teamName}`}
-                className={`w-[150px] gap-2 rounded-2xl bg-surface-container p-3 ${
+                className={`w-[150px] gap-2 rounded-xl bg-surface-container p-3 ${
                   rival.hasRivalPost ? 'border border-brand-primary/45' : ''
                 }`}
               >

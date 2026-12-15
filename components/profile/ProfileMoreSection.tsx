@@ -35,8 +35,8 @@ function Row({ icon, color, title, badge, first, onPress }: { icon: string; colo
 export function ProfileMoreSection({ unreadMessages, onMessages, onCensus, onAmbassador, onTournaments }: Props) {
   return (
     <View className="mt-5">
-      <Text className="font-uiBold mb-2.5 text-xs uppercase tracking-wider text-neutral-on-surface-variant">Más</Text>
-      <View className="rounded-2xl bg-surface-container">
+      <Text className="font-uiBold mb-2.5 text-sm uppercase tracking-wider text-neutral-on-surface">Más</Text>
+      <View className="rounded-xl bg-surface-container">
         {onTournaments ? <Row first icon="trophy-outline" color="#FABD32" title="Mis torneos" onPress={onTournaments} /> : null}
         <Row first={!onTournaments} icon="message-text-outline" color="#50D675" title="Mensajes" badge={unreadMessages} onPress={onMessages} />
         <Row icon="chart-line" color="#8CCDFF" title="Censo de hinchas" onPress={onCensus} />

@@ -42,7 +42,7 @@ function FactRow({ label, value }: { label: string; value: string }) {
 
 function FaqEntryBlock({ entry, isLast }: { entry: FaqEntry; isLast: boolean }) {
   return (
-    <View className={isLast ? '' : 'mb-4 border-b border-neutral-outline-variant/30 pb-4'}>
+    <View className={isLast ? '' : 'mb-4 border-b border-surface-variant pb-4'}>
       <Text className="font-uiBold mb-1.5 text-sm leading-5 text-neutral-on-surface">
         {entry.question}
       </Text>
@@ -51,7 +51,7 @@ function FaqEntryBlock({ entry, isLast }: { entry: FaqEntry; isLast: boolean }) 
       </Text>
 
       {entry.facts && entry.facts.length > 0 && (
-        <View className="mt-3 rounded-xl bg-surface-lowest px-3 py-1.5">
+        <View className="mt-3 rounded-lg bg-surface-lowest px-3 py-1.5">
           {entry.facts.map((fact) => (
             <FactRow key={fact.label} label={fact.label} value={fact.value} />
           ))}
@@ -101,7 +101,7 @@ function FaqEntryBlock({ entry, isLast }: { entry: FaqEntry; isLast: boolean }) 
 export function FaqAccordion({ category, expanded, onToggle }: Props) {
   return (
     <View
-      className="mb-3 overflow-hidden rounded-2xl bg-surface-container"
+      className="mb-3 overflow-hidden rounded-xl bg-surface-container"
       // Borde siempre presente y sólo cambia de color: alternar `borderWidth`
       // movería el layout un píxel en cada toggle.
       style={{
@@ -120,7 +120,7 @@ export function FaqAccordion({ category, expanded, onToggle }: Props) {
         className="flex-row items-center gap-3 px-4 py-4"
       >
         <View
-          className="h-10 w-10 items-center justify-center rounded-xl"
+          className="h-10 w-10 items-center justify-center rounded-lg"
           style={{ backgroundColor: expanded ? COLORS.accentSoft : COLORS.iconIdleBg }}
         >
           <AppIcon
@@ -133,7 +133,7 @@ export function FaqAccordion({ category, expanded, onToggle }: Props) {
 
         <View className="flex-1">
           <Text
-            className="font-display text-base uppercase tracking-wide"
+            className="font-uiBold text-base tracking-wide"
             style={{ color: expanded ? COLORS.accent : COLORS.title }}
           >
             {category.title}
@@ -158,7 +158,7 @@ export function FaqAccordion({ category, expanded, onToggle }: Props) {
       </TouchableOpacity>
 
       {expanded && (
-        <View className="border-t border-neutral-outline-variant/30 px-4 pb-4 pt-4">
+        <View className="border-t border-surface-variant px-4 pb-4 pt-4">
           {category.entries.map((entry, index) => (
             <FaqEntryBlock
               key={entry.question}

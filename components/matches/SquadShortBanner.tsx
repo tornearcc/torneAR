@@ -22,7 +22,7 @@ export function SquadShortBanner({ status, formatLabel, onInvite, inviting, onOp
 
   if (mine.missing > 0) {
     return (
-      <View className="mt-3 rounded-2xl border border-warning-tertiary/40 bg-warning-tertiary/10 p-4">
+      <View className="mt-3 rounded-xl border border-warning-tertiary/40 bg-warning-tertiary/10 p-4">
         <Text className="font-uiBold text-base text-neutral-on-surface">
           {mine.missing === 1 ? 'Te falta 1 jugador para confirmar' : `Te faltan ${mine.missing} jugadores para confirmar`}
         </Text>
@@ -33,7 +33,7 @@ export function SquadShortBanner({ status, formatLabel, onInvite, inviting, onOp
           onPress={onInvite}
           disabled={inviting}
           activeOpacity={0.85}
-          className="mt-3 h-11 flex-row items-center justify-center gap-2 rounded-xl bg-brand-primary"
+          className="mt-3 h-11 flex-row items-center justify-center gap-2 rounded-lg bg-brand-primary"
         >
           {inviting ? (
             <ActivityIndicator size="small" color="#003914" />
@@ -49,7 +49,7 @@ export function SquadShortBanner({ status, formatLabel, onInvite, inviting, onOp
   }
 
   return (
-    <View className="mt-3 rounded-2xl border border-info-secondary/30 bg-info-secondary/10 p-4">
+    <View className="mt-3 rounded-xl border border-info-secondary/30 bg-info-secondary/10 p-4">
       <Text className="font-uiBold text-base text-neutral-on-surface">
         {`A ${rival.teamName} le ${rival.missing === 1 ? 'falta 1 jugador' : `faltan ${rival.missing} jugadores`}`}
       </Text>
@@ -57,7 +57,7 @@ export function SquadShortBanner({ status, formatLabel, onInvite, inviting, onOp
         {`Un ${formatLabel} se confirma con ${needed} en el plantel y ellos tienen ${rival.members}. Hasta que sumen, el partido no se puede confirmar.`}
       </Text>
       {onOpenChat && (
-        <TouchableOpacity onPress={onOpenChat} activeOpacity={0.85} className="mt-3 h-11 items-center justify-center rounded-xl bg-surface-high">
+        <TouchableOpacity onPress={onOpenChat} activeOpacity={0.85} className="mt-3 h-11 items-center justify-center rounded-lg bg-surface-high">
           <Text className="font-uiBold text-sm text-info-secondary">Avisarles por el chat</Text>
         </TouchableOpacity>
       )}

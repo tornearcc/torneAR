@@ -8,6 +8,7 @@ import { rankRivalPosts, type RivalSortMode } from '@/lib/rival-compat';
 import { shortFormat } from '@/lib/rival-posts-utils';
 import { RivalListHeader } from './RivalListHeader';
 import { RivalPostCard } from './RivalPostCard';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 interface Props {
   /** Las ajenas, ya filtradas. */
@@ -93,7 +94,7 @@ export function RivalPostsSection({
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
       refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} tintColor="#50D675" colors={['#50D675']} />}
-      contentContainerStyle={{ paddingBottom: bottomInset }}
+      contentContainerStyle={{ ...TABLE_WIDTH, paddingBottom: bottomInset }}
     />
   );
 }

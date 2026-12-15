@@ -67,6 +67,7 @@ import {
   type MatchSquadStatus,
 } from '@/lib/match-squad-status';
 import { shareTeamInvite } from '@/lib/share-team-invite';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 export default function MatchDetailScreen() {
   const { matchId, myTeamId: paramTeamId, openProposalModal, openResultModal } = useLocalSearchParams<{
@@ -624,7 +625,7 @@ export default function MatchDetailScreen() {
 
       <ScrollView
         className="px-4"
-        contentContainerStyle={{ paddingTop: 12, paddingBottom: 48 }}
+        contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 12, paddingBottom: 48 }}
         showsVerticalScrollIndicator={false}
       >
         {/* Hero */}
@@ -635,7 +636,7 @@ export default function MatchDetailScreen() {
           <TouchableOpacity
             onPress={() => router.push({ pathname: '/(modals)/chat' as never, params: { conversationId: match.conversationId!, myTeamId } })}
             activeOpacity={0.85}
-            className="mt-3 flex-row items-center justify-center gap-2 rounded-xl bg-surface-container py-3"
+            className="mt-3 flex-row items-center justify-center gap-2 rounded-lg bg-surface-container py-3"
           >
             <AppIcon family="material-community" name="chat" size={18} color="#50D675" />
             <Text className="font-uiBold text-sm text-neutral-on-surface">Chat del partido</Text>
@@ -671,7 +672,7 @@ export default function MatchDetailScreen() {
                 blockedReason={squadStatus ? proposalBlockedReason(squadStatus, match.activeProposal.format) : null}
               />
             ) : (
-              <View className="mt-4 rounded-2xl bg-surface-container p-4">
+              <View className="mt-4 rounded-xl bg-surface-container p-4">
                 <Text className="font-ui text-center text-sm text-neutral-on-surface-variant">
                   {canManageMatch
                     ? 'Sin propuesta activa. Enviá una propuesta para coordinar el partido.'
@@ -681,7 +682,7 @@ export default function MatchDetailScreen() {
                   <TouchableOpacity
                     onPress={() => setShowProposalModal(true)}
                     activeOpacity={0.8}
-                    className="mt-3 rounded-xl bg-brand-primary py-3"
+                    className="mt-3 rounded-lg bg-brand-primary py-3"
                   >
                     <Text className="font-uiBold text-center text-sm text-[#003914]">
                       Proponer detalles
@@ -741,7 +742,7 @@ export default function MatchDetailScreen() {
             showAlert('¡Copiado!', 'El código del partido fue copiado al portapapeles.')
           )}
           activeOpacity={0.8}
-          className="mt-3 rounded-xl border border-brand-primary/25 bg-brand-primary/8 px-4 py-3"
+          className="mt-3 rounded-lg border border-brand-primary/25 bg-brand-primary/8 px-4 py-3"
         >
           <Text className="font-ui mb-1 text-[10px] uppercase tracking-widest text-brand-primary opacity-70">
             ⚽ Código del partido
@@ -811,7 +812,7 @@ export default function MatchDetailScreen() {
               <TouchableOpacity
                 onPress={() => setShowResultModal(true)}
                 activeOpacity={0.8}
-                className="mt-4 rounded-2xl border border-danger-error/40 bg-danger-error/8 px-5 py-4"
+                className="mt-4 rounded-xl border border-danger-error/40 bg-danger-error/8 px-5 py-4"
               >
                 <Text className="font-uiBold text-center text-sm text-danger-error">
                   Finalizar Partido
@@ -821,7 +822,7 @@ export default function MatchDetailScreen() {
                 </Text>
               </TouchableOpacity>
             ) : match.myResult ? (
-              <View className="mt-4 flex-row items-center gap-3 rounded-2xl border border-brand-primary/30 bg-brand-primary/8 px-5 py-4">
+              <View className="mt-4 flex-row items-center gap-3 rounded-xl border border-brand-primary/30 bg-brand-primary/8 px-5 py-4">
                 <AppIcon family="material-community" name="check-circle" size={18} color="#50D675" />
                 <Text className="font-ui flex-1 text-xs text-neutral-on-surface-variant">
                   Ya enviaste tu resultado. Esperando la carga del rival para confirmar el partido.
@@ -850,7 +851,7 @@ export default function MatchDetailScreen() {
           <>
             <MatchStepper step="done" />
             <ResultSection match={match} />
-            <View className="mt-4 flex-row items-center gap-2 rounded-xl bg-surface-container px-4 py-3">
+            <View className="mt-4 flex-row items-center gap-2 rounded-lg bg-surface-container px-4 py-3">
               <AppIcon family="material-community" name="heart" size={16} color="#50D675" />
               <Text className="font-ui flex-1 text-xs text-neutral-on-surface-variant">
                 ¡Buen partido! El Fair Play de ambos equipos ha sido actualizado.
@@ -888,7 +889,7 @@ export default function MatchDetailScreen() {
         {/* ─── WO_A / WO_B ─── */}
         {(status === 'WO_A' || status === 'WO_B') && (
           <>
-            <View className="mt-4 rounded-2xl bg-warning-tertiary/10 p-4">
+            <View className="mt-4 rounded-xl bg-warning-tertiary/10 p-4">
               <View className="mb-2 flex-row items-center gap-2">
                 <AppIcon family="material-community" name="trophy" size={18} color="#FABD32" />
                 <Text className="font-uiBold text-sm text-warning-tertiary">Partido ganado por WO</Text>
@@ -908,7 +909,7 @@ export default function MatchDetailScreen() {
 
         {/* ─── CANCELADO ─── */}
         {status === 'CANCELADO' && (
-          <View className="mt-4 rounded-2xl bg-neutral-outline/10 p-4">
+          <View className="mt-4 rounded-xl bg-neutral-outline/10 p-4">
             <Text className="font-uiBold mb-1 text-sm text-neutral-on-surface">
               Partido cancelado
             </Text>
@@ -1119,7 +1120,7 @@ function WoClaimPendingBanner({
   }
 
   return (
-    <View className="mt-4 flex-row items-start gap-3 rounded-2xl border border-warning-tertiary/30 bg-warning-tertiary/10 p-4">
+    <View className="mt-4 flex-row items-start gap-3 rounded-xl border border-warning-tertiary/30 bg-warning-tertiary/10 p-4">
       <AppIcon family="material-community" name="gavel" size={18} color="#FABD32" />
       <View className="flex-1">
         <Text className="font-uiBold text-sm text-warning-tertiary">{title}</Text>
@@ -1129,7 +1130,7 @@ function WoClaimPendingBanner({
             <TouchableOpacity
               onPress={onRespond}
               activeOpacity={0.8}
-              className="mt-3 self-start rounded-xl bg-warning-tertiary/80 px-4 py-2"
+              className="mt-3 self-start rounded-lg bg-warning-tertiary/80 px-4 py-2"
             >
               <Text className="font-uiBold text-sm text-surface-base">Dar nuestra versión</Text>
             </TouchableOpacity>
@@ -1163,13 +1164,13 @@ function ActionButtons({ onChat, onWo, onCancel, onReport }: ActionButtonsProps)
   // Rediseño, etapa 4: el chat está arriba; acá quedan W.O., cancelar y denunciar.
   return (
     <View className="mt-6">
-    <Text className="font-uiBold mb-2 text-xs uppercase tracking-wider text-neutral-on-surface-variant">Más opciones</Text>
+    <Text className="font-uiBold mb-2 text-sm uppercase tracking-wider text-neutral-on-surface">Más opciones</Text>
     <View className="flex-row flex-wrap gap-2">
       {onChat && (
         <TouchableOpacity
           onPress={onChat}
           activeOpacity={0.8}
-          className="flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-info-secondary/30 bg-info-secondary/10 py-3"
+          className="flex-1 flex-row items-center justify-center gap-2 rounded-lg border border-info-secondary/30 bg-info-secondary/10 py-3"
         >
           <AppIcon family="material-community" name="chat" size={16} color="#8CCDFF" />
           <Text className="font-uiBold text-sm text-info-secondary">Chat</Text>
@@ -1179,7 +1180,7 @@ function ActionButtons({ onChat, onWo, onCancel, onReport }: ActionButtonsProps)
         <TouchableOpacity
           onPress={onWo}
           activeOpacity={0.8}
-          className="flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-warning-tertiary/30 bg-warning-tertiary/10 py-3"
+          className="flex-1 flex-row items-center justify-center gap-2 rounded-lg border border-warning-tertiary/30 bg-warning-tertiary/10 py-3"
         >
           <AppIcon family="material-community" name="flag" size={16} color="#FABD32" />
           <Text className="font-uiBold text-sm text-warning-tertiary">WO</Text>
@@ -1189,7 +1190,7 @@ function ActionButtons({ onChat, onWo, onCancel, onReport }: ActionButtonsProps)
         <TouchableOpacity
           onPress={onCancel}
           activeOpacity={0.8}
-          className="flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-danger-error/30 bg-danger-error/10 py-3"
+          className="flex-1 flex-row items-center justify-center gap-2 rounded-lg border border-danger-error/30 bg-danger-error/10 py-3"
         >
           <AppIcon family="material-community" name="cancel" size={16} color="#FFB4AB" />
           <Text className="font-uiBold text-sm text-danger-error">Cancelar</Text>
@@ -1202,7 +1203,7 @@ function ActionButtons({ onChat, onWo, onCancel, onReport }: ActionButtonsProps)
         <TouchableOpacity
           onPress={onReport}
           activeOpacity={0.8}
-          className="flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-neutral-outline/25 bg-surface-container py-3"
+          className="flex-1 flex-row items-center justify-center gap-2 rounded-lg border border-neutral-outline/25 bg-surface-container py-3"
         >
           <AppIcon family="material-community" name="flag-outline" size={16} color="#869585" />
           <Text className="font-uiBold text-sm text-neutral-on-surface-variant">Denunciar</Text>

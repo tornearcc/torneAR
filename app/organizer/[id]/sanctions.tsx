@@ -22,6 +22,7 @@ import { sanctionText } from '@/lib/tournament-helpers';
 import { ChipGroup, PrimaryButton, SectionLabel, TextField } from '@/components/tournaments/form';
 import { ScoreStepper } from '@/components/tournaments/ScoreStepper';
 import { Badge } from '@/components/tournaments/Badge';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 type Kind = 'SUSPENSION' | 'PUNTOS';
 
@@ -107,7 +108,7 @@ export default function SanctionsScreen() {
   return (
     <KeyboardAvoidingView className="flex-1 bg-surface-base" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <SecondaryHeader title="Sanciones" subtitle={`${active.length} ${active.length === 1 ? 'jugador suspendido' : 'jugadores suspendidos'}`} />
-      <ScrollView className="px-4" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset, gap: 20 }}>
+      <ScrollView className="px-4" keyboardShouldPersistTaps="handled" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 16, paddingBottom: bottomInset, gap: 20 }}>
         {!canEdit ? null : adding ? (
           <View className="gap-3 rounded-lg bg-surface-container p-3">
             <SectionLabel>{adding === 'SUSPENSION' ? 'Nueva suspensión' : 'Nueva quita de puntos'}</SectionLabel>

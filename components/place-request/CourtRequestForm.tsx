@@ -77,7 +77,7 @@ export function CourtRequestForm(props: Props) {
 
       <View className="mb-6">
         <SectionLabel>¿Dónde queda?</SectionLabel>
-        <View className="mb-3 flex-row gap-1 rounded-xl bg-surface-low p-1">
+        <View className="mb-3 flex-row gap-1 rounded-lg bg-surface-low p-1">
           {(['GPS', 'MAPS_LINK'] as const).map((mode) => (
             <TouchableOpacity
               key={mode}
@@ -104,7 +104,7 @@ export function CourtRequestForm(props: Props) {
             disabled={props.gpsLoading}
             activeOpacity={0.8}
             accessibilityRole="button"
-            className="flex-row items-center gap-3 rounded-xl bg-surface-low p-3"
+            className="flex-row items-center gap-3 rounded-lg bg-surface-low p-3"
           >
             {props.gpsLoading ? (
               <ActivityIndicator size="small" color="#50D675" />
@@ -148,7 +148,7 @@ export function CourtRequestForm(props: Props) {
           multiline
           placeholder="Ej: la entrada es por la calle de atrás"
           placeholderTextColor="#869585"
-          className={`${inputClass} min-h-[72px]`}
+          className={`font-ui ${inputClass} min-h-[72px]`}
           textAlignVertical="top"
         />
       </View>

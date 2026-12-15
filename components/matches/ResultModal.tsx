@@ -49,7 +49,7 @@ function Stepper({
   onChange: (v: number) => void;
 }) {
   return (
-    <View className="flex-1 items-center rounded-xl bg-surface-high p-4">
+    <View className="flex-1 items-center rounded-lg bg-surface-high p-4">
       <Text className="font-ui mb-3 text-xs uppercase tracking-widest text-neutral-outline">
         {label}
       </Text>
@@ -251,7 +251,7 @@ export function ResultModal({ visible, onClose, onSubmit, myParticipants }: Prop
           </View>
         ) : (
           // Recordatorio del marcador en los pasos siguientes.
-          <View className="mb-4 flex-row items-center justify-center gap-3 rounded-xl bg-surface-high py-2.5">
+          <View className="mb-4 flex-row items-center justify-center gap-3 rounded-lg bg-surface-high py-2.5">
             <Text className="font-ui text-xs uppercase tracking-widest text-neutral-outline">Resultado</Text>
             <Text className="font-displayBlack text-xl text-neutral-on-surface" style={{ fontVariant: ['tabular-nums'] }}>
               {goalsScored} - {goalsAgainst}
@@ -289,7 +289,7 @@ export function ResultModal({ visible, onClose, onSubmit, myParticipants }: Prop
               onPress={goBack}
               disabled={loading}
               activeOpacity={0.8}
-              className="rounded-xl bg-surface-high px-5 py-3.5"
+              className="rounded-lg bg-surface-high px-5 py-3.5"
             >
               <Text className="font-uiBold text-center text-sm text-neutral-on-surface-variant">Atrás</Text>
             </TouchableOpacity>
@@ -298,7 +298,7 @@ export function ResultModal({ visible, onClose, onSubmit, myParticipants }: Prop
             onPress={goNext}
             disabled={loading}
             activeOpacity={0.8}
-            className="flex-1 rounded-xl bg-brand-primary py-3.5"
+            className="flex-1 rounded-lg bg-brand-primary py-3.5"
           >
             <Text className="font-uiBold text-center text-sm text-[#003914]">
               {nextLabel}

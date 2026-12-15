@@ -16,9 +16,9 @@ interface TeamManageHistoryRequestsProps {
 export function TeamManageHistoryRequests({ requests, memberProfileIds }: TeamManageHistoryRequestsProps) {
   if (requests.length === 0) {
     return (
-      <View className="mt-4 rounded-xl bg-surface-low p-4">
+      <View className="mt-4 rounded-lg bg-surface-low p-4">
         <View className="mb-3 flex-row items-center justify-between">
-          <Text className="font-display text-xs uppercase tracking-wider text-neutral-on-surface-variant">Historial de solicitudes</Text>
+          <Text className="font-uiBold text-xs text-neutral-on-surface-variant">Historial de solicitudes</Text>
           <Text className="font-ui text-xs text-neutral-on-surface-variant" style={{ fontVariant: ['tabular-nums'] }}>0</Text>
         </View>
         <Text className="font-ui text-sm text-neutral-on-surface-variant">Todavia no hay historial.</Text>
@@ -27,9 +27,9 @@ export function TeamManageHistoryRequests({ requests, memberProfileIds }: TeamMa
   }
 
   return (
-    <View className="mt-4 rounded-xl bg-surface-low p-4">
+    <View className="mt-4 rounded-lg bg-surface-low p-4">
       <View className="mb-3 flex-row items-center justify-between">
-        <Text className="font-display text-xs uppercase tracking-wider text-neutral-on-surface-variant">Historial de solicitudes</Text>
+        <Text className="font-uiBold text-xs text-neutral-on-surface-variant">Historial de solicitudes</Text>
         <Text className="font-ui text-xs text-neutral-on-surface-variant" style={{ fontVariant: ['tabular-nums'] }}>{requests.length}</Text>
       </View>
 

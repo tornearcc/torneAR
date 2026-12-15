@@ -63,7 +63,7 @@ export default function CustomAlert({ visible, title, message, onClose, type = '
         </TouchableWithoutFeedback>
 
         <TouchableWithoutFeedback>
-          <View className="w-full max-w-sm rounded-2xl border border-neutral-outline-variant/15 bg-surface-high p-6 shadow-2xl">
+          <View className="w-full max-w-sm rounded-xl border border-neutral-outline-variant/15 bg-surface-high p-6 shadow-2xl">
             <Text className="font-display mb-2 text-xl text-neutral-on-surface">{title}</Text>
             <Text className="font-ui mb-6 text-base leading-6 text-neutral-on-surface-variant">{message}</Text>
 
@@ -75,9 +75,9 @@ export default function CustomAlert({ visible, title, message, onClose, type = '
                     action.onPress();
                   }}
                   activeOpacity={0.9}
-                  className="w-full rounded-xl bg-brand-primary py-3 items-center"
+                  className="w-full rounded-lg bg-brand-primary py-3 items-center"
                 >
-                  <Text className="font-display text-base uppercase tracking-wider text-[#003914]">
+                  <Text className="font-uiBold text-base text-[#003914]">
                     {action.label}
                   </Text>
                 </TouchableOpacity>
@@ -89,9 +89,9 @@ export default function CustomAlert({ visible, title, message, onClose, type = '
               <TouchableOpacity
                 onPress={onClose}
                 activeOpacity={0.9}
-                className="w-full rounded-xl bg-brand-primary py-3 items-center"
+                className="w-full rounded-lg bg-brand-primary py-3 items-center"
               >
-                <Text className="font-display text-base uppercase tracking-wider text-[#003914]">
+                <Text className="font-uiBold text-base text-[#003914]">
                   Aceptar
                 </Text>
               </TouchableOpacity>

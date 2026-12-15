@@ -33,7 +33,7 @@ export function ReceivedChallengesSection({ challenges, canRespond, busyId, onAc
       {challenges.map((c) => {
         const busy = busyId === c.challengeId;
         return (
-          <View key={c.challengeId} className="mb-2.5 rounded-2xl border border-warning-tertiary/45 bg-warning-tertiary/10 p-3.5">
+          <View key={c.challengeId} className="mb-2.5 rounded-xl border border-warning-tertiary/45 bg-warning-tertiary/10 p-3.5">
             <View className="flex-row items-center gap-3">
               <TeamShield shieldUrl={c.opponentShieldUrl} size={44} name={c.opponentTeamName} />
               <View className="flex-1">
@@ -45,10 +45,10 @@ export function ReceivedChallengesSection({ challenges, canRespond, busyId, onAc
             </View>
             {canRespond ? (
               <View className="mt-3 flex-row gap-2.5">
-                <TouchableOpacity disabled={busy} onPress={() => onAccept(c)} activeOpacity={0.85} className="h-11 flex-1 items-center justify-center rounded-xl bg-brand-primary">
+                <TouchableOpacity disabled={busy} onPress={() => onAccept(c)} activeOpacity={0.85} className="h-11 flex-1 items-center justify-center rounded-lg bg-brand-primary">
                   {busy ? <ActivityIndicator size="small" color="#0E0E0E" /> : <Text className="font-uiBold text-sm text-surface-lowest">Aceptar</Text>}
                 </TouchableOpacity>
-                <TouchableOpacity disabled={busy} onPress={() => onDecline(c)} activeOpacity={0.85} className="h-11 flex-1 items-center justify-center rounded-xl bg-surface-high">
+                <TouchableOpacity disabled={busy} onPress={() => onDecline(c)} activeOpacity={0.85} className="h-11 flex-1 items-center justify-center rounded-lg bg-surface-high">
                   <Text className="font-uiBold text-sm text-neutral-on-surface">Ahora no</Text>
                 </TouchableOpacity>
               </View>

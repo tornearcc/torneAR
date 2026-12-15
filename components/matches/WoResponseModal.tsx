@@ -65,7 +65,7 @@ export function WoResponseModal({ visible, onClose, claimingTeamName, onSubmit }
       </View>
 
       <ScrollView className="px-5" contentContainerStyle={{ paddingBottom: 16 }} showsVerticalScrollIndicator={false}>
-        <View className="mb-4 rounded-xl bg-info-secondary/10 p-4">
+        <View className="mb-4 rounded-lg bg-info-secondary/10 p-4">
           <Text className="font-ui text-sm leading-5 text-neutral-on-surface-variant">
             {claimingTeamName} dice que no se presentaron. Contá qué pasó: el administrador va a ver las dos versiones
             y quién hizo check-in antes de decidir. Se puede mandar una sola vez.
@@ -74,7 +74,7 @@ export function WoResponseModal({ visible, onClose, claimingTeamName, onSubmit }
 
         <Text className="font-ui mb-2 text-xs uppercase tracking-widest text-neutral-outline">Qué pasó *</Text>
         <TextInput
-          className="min-h-[110px] rounded-xl bg-surface-high px-4 py-3 font-ui text-sm text-neutral-on-surface"
+          className="min-h-[110px] rounded-lg bg-surface-high px-4 py-3 font-ui text-sm text-neutral-on-surface"
           placeholder="Ej.: llegamos 20:50 y la cancha estaba ocupada por otro partido"
           placeholderTextColor="#869585"
           value={text}
@@ -91,7 +91,7 @@ export function WoResponseModal({ visible, onClose, claimingTeamName, onSubmit }
           Foto (opcional)
         </Text>
         {photoUri ? (
-          <View className="overflow-hidden rounded-xl border-2 border-dashed border-brand-primary">
+          <View className="overflow-hidden rounded-lg border-2 border-dashed border-brand-primary">
             <Image source={{ uri: photoUri }} style={{ width: '100%', height: 160 }} contentFit="cover" />
           </View>
         ) : null}
@@ -99,7 +99,7 @@ export function WoResponseModal({ visible, onClose, claimingTeamName, onSubmit }
           <TouchableOpacity
             onPress={() => void pickImage()}
             activeOpacity={0.8}
-            className="flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-surface-high py-2.5"
+            className="flex-1 flex-row items-center justify-center gap-2 rounded-lg bg-surface-high py-2.5"
           >
             <AppIcon family="material-community" name="image-outline" size={18} color="#A0AEA3" />
             <Text className="font-uiBold text-sm text-neutral-on-surface">Galería</Text>
@@ -107,7 +107,7 @@ export function WoResponseModal({ visible, onClose, claimingTeamName, onSubmit }
           <TouchableOpacity
             onPress={() => void takePhoto()}
             activeOpacity={0.8}
-            className="flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-surface-high py-2.5"
+            className="flex-1 flex-row items-center justify-center gap-2 rounded-lg bg-surface-high py-2.5"
           >
             <AppIcon family="material-community" name="camera-outline" size={18} color="#A0AEA3" />
             <Text className="font-uiBold text-sm text-neutral-on-surface">Cámara</Text>
@@ -118,7 +118,7 @@ export function WoResponseModal({ visible, onClose, claimingTeamName, onSubmit }
           onPress={() => void submit()}
           disabled={loading}
           activeOpacity={0.8}
-          className="rounded-xl bg-brand-primary py-3.5"
+          className="rounded-lg bg-brand-primary py-3.5"
         >
           <Text className="font-uiBold text-center text-sm text-[#003914]">
             {loading ? 'Enviando...' : 'Enviar nuestra versión'}

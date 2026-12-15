@@ -34,7 +34,7 @@ export function StatCard({
   return (
     <View
       style={{ width: '48.5%' }}
-      className={`items-center justify-center rounded-xl bg-surface-low ${isLarge ? 'p-5' : 'p-4'}`}
+      className={`items-center justify-center rounded-lg bg-surface-low ${isLarge ? 'p-5' : 'p-4'}`}
     >
       {/* Un valor de 3 o 4 cifras (los 150 goles del usuario `goleador`, los
           goles de temporada) raspa el ancho de la card: `adjustsFontSizeToFit`

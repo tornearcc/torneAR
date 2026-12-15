@@ -26,7 +26,7 @@ export function NotificationsListSection({
 }: NotificationsListSectionProps) {
   if (notifications.length === 0) {
     return (
-      <View className="rounded-xl bg-surface-low p-4">
+      <View className="rounded-lg bg-surface-low p-4">
         <Text className="font-ui text-sm text-neutral-on-surface-variant">
           No tienes notificaciones por ahora.
         </Text>
@@ -43,7 +43,7 @@ export function NotificationsListSection({
             key={item.id}
             onPress={() => onOpenNotification(item)}
             activeOpacity={0.9}
-            className={`rounded-xl border p-3 ${item.is_read
+            className={`rounded-lg border p-3 ${item.is_read
                 ? 'border-neutral-outline-variant/20 bg-surface-low'
                 : 'border-brand-primary/35 bg-brand-primary/10'
               }`}
@@ -74,7 +74,7 @@ export function NotificationsListSection({
                 {opening ? (
                   <View className="mt-2 flex-row items-center gap-2">
                     <ActivityIndicator size="small" color="#A0AEA3" />
-                    <Text className="font-display text-[10px] uppercase tracking-wide text-neutral-on-surface-variant">
+                    <Text className="font-uiBold text-[10px] text-neutral-on-surface-variant">
                       Abriendo...
                     </Text>
                   </View>

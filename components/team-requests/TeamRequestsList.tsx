@@ -39,7 +39,7 @@ export function TeamRequestsList({
 
   if (requests.length === 0) {
     return (
-      <View className="rounded-xl bg-surface-low p-4">
+      <View className="rounded-lg bg-surface-low p-4">
         <Text className="font-ui text-sm text-neutral-on-surface-variant">
           No hay solicitudes para mostrar.
         </Text>
@@ -49,7 +49,7 @@ export function TeamRequestsList({
           className="mt-3 flex-row items-center justify-center rounded-lg bg-brand-primary py-2.5"
         >
           <AppIcon family="material-community" name="account-plus" size={16} color="#003914" />
-          <Text className="font-display ml-1.5 text-[11px] uppercase tracking-wide text-[#003914]">Nueva solicitud</Text>
+          <Text className="font-uiBold ml-1.5 text-[11px] text-[#003914]">Nueva solicitud</Text>
         </TouchableOpacity>
       </View>
     );
@@ -67,7 +67,7 @@ export function TeamRequestsList({
           request.status === 'ACEPTADA' && !alreadyMember && !!onConfirmTransfer;
 
         return (
-          <View key={request.id} className="rounded-xl bg-surface-low p-4">
+          <View key={request.id} className="rounded-lg bg-surface-low p-4">
             <View className="flex-row items-start justify-between gap-3">
               <View className="flex-1">
                 <Text className="font-display text-xl text-neutral-on-surface">{request.teams?.name ?? 'Equipo'}</Text>
@@ -101,7 +101,7 @@ export function TeamRequestsList({
             {/* Solicitud ACEPTADA: el jugador confirma el traspaso (dispara
                 transfer_to_team). El capitán ya no lo suma al aceptar. */}
             {canConfirmTransfer && (
-              <View className="mt-3 border-t border-neutral-outline-variant/10 pt-3">
+              <View className="mt-3 border-t border-surface-variant pt-3">
                 <TouchableOpacity
                   onPress={() => onConfirmTransfer?.(request)}
                   disabled={isConfirming}
@@ -115,7 +115,7 @@ export function TeamRequestsList({
                   ) : (
                     <AppIcon family="material-community" name="swap-horizontal-bold" size={16} color="#003914" />
                   )}
-                  <Text className="font-display text-[11px] uppercase tracking-wide text-[#003914]">
+                  <Text className="font-uiBold text-[11px] text-[#003914]">
                     {isConfirming ? 'Confirmando…' : 'Confirmar traspaso'}
                   </Text>
                 </TouchableOpacity>
@@ -130,7 +130,7 @@ export function TeamRequestsList({
             {/* Ya se unió: la solicitud quedó ACEPTADA pero el jugador ya es
                 miembro, así que no se ofrece confirmar de nuevo. */}
             {request.status === 'ACEPTADA' && alreadyMember && (
-              <View className="mt-3 flex-row items-center gap-2 border-t border-neutral-outline-variant/10 pt-3">
+              <View className="mt-3 flex-row items-center gap-2 border-t border-surface-variant pt-3">
                 <AppIcon family="material-community" name="check-circle" size={16} color="#50D675" />
                 <Text className="font-ui text-[11px] text-brand-primary">
                   Ya sos parte de este equipo.

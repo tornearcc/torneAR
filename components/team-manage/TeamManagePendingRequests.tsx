@@ -22,9 +22,9 @@ export function TeamManagePendingRequests({
 }: TeamManagePendingRequestsProps) {
   if (requests.length === 0) {
     return (
-      <View className="mt-4 rounded-xl bg-surface-low p-4">
+      <View className="mt-4 rounded-lg bg-surface-low p-4">
         <View className="mb-3 flex-row items-center justify-between">
-          <Text className="font-display text-xs uppercase tracking-wider text-neutral-on-surface-variant">Solicitudes pendientes</Text>
+          <Text className="font-uiBold text-xs text-neutral-on-surface-variant">Solicitudes pendientes</Text>
           <Text className="font-ui text-xs text-neutral-on-surface-variant" style={{ fontVariant: ['tabular-nums'] }}>0</Text>
         </View>
         <EmptyState
@@ -38,9 +38,9 @@ export function TeamManagePendingRequests({
   }
 
   return (
-    <View className="mt-4 rounded-xl bg-surface-low p-4">
+    <View className="mt-4 rounded-lg bg-surface-low p-4">
       <View className="mb-3 flex-row items-center justify-between">
-        <Text className="font-display text-xs uppercase tracking-wider text-neutral-on-surface-variant">Solicitudes pendientes</Text>
+        <Text className="font-uiBold text-xs text-neutral-on-surface-variant">Solicitudes pendientes</Text>
         <Text className="font-ui text-xs text-neutral-on-surface-variant" style={{ fontVariant: ['tabular-nums'] }}>{requests.length}</Text>
       </View>
 
@@ -116,7 +116,7 @@ function RequestCard({
         {processing ? (
           <View className="w-full flex-row items-center justify-center rounded-md bg-surface-variant py-2.5">
             <ActivityIndicator size="small" color="#A0AEA3" />
-            <Text className="font-display ml-2 text-[11px] uppercase tracking-wide text-neutral-on-surface-variant">
+            <Text className="font-uiBold ml-2 text-[11px] text-neutral-on-surface-variant">
               Procesando...
             </Text>
           </View>
@@ -125,10 +125,10 @@ function RequestCard({
             <TouchableOpacity
               onPress={onReject}
               activeOpacity={0.9}
-              className="flex-1 flex-row items-center justify-center rounded-md border border-neutral-outline-variant/15 py-2.5"
+              className="flex-1 flex-row items-center justify-center rounded-md border border-surface-variant py-2.5"
             >
               <AppIcon family="material-community" name="close" size={16} color="#A0AEA3" />
-              <Text className="font-display ml-1.5 text-[11px] uppercase tracking-wide text-neutral-on-surface-variant">
+              <Text className="font-uiBold ml-1.5 text-[11px] text-neutral-on-surface-variant">
                 Rechazar
               </Text>
             </TouchableOpacity>
@@ -139,7 +139,7 @@ function RequestCard({
               className="flex-1 flex-row items-center justify-center rounded-md bg-brand-primary py-2.5"
             >
               <AppIcon family="material-community" name="check" size={16} color="#003914" />
-              <Text className="font-display ml-1.5 text-[11px] uppercase tracking-wide text-[#003914]">
+              <Text className="font-uiBold ml-1.5 text-[11px] text-[#003914]">
                 Aprobar
               </Text>
             </TouchableOpacity>

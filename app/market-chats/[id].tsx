@@ -305,7 +305,7 @@ export default function MarketChatScreen() {
             </Text>
           ) : null}
           <View
-            className={`p-3 rounded-2xl border ${isMine
+            className={`p-3 rounded-xl border ${isMine
               ? 'bg-brand-primary border-brand-primary rounded-tr-sm'
               : 'bg-surface-high border-surface-variant rounded-tl-sm'
               } ${isInFlight ? 'opacity-60' : ''} ${hasFailed ? 'border-danger-error/60' : ''}`}
@@ -593,7 +593,7 @@ export default function MarketChatScreen() {
               <TextInput
                 className="flex-1 bg-surface-high text-neutral-on-surface p-4 rounded-full font-ui"
                 placeholder="Escribe un mensaje..."
-                placeholderTextColor="#88998D"
+                placeholderTextColor="#869585"
                 value={inputText}
                 onChangeText={setInputText}
                 multiline
@@ -628,7 +628,7 @@ export default function MarketChatScreen() {
         onRequestClose={() => setShowInviteConfirmModal(false)}
       >
         <View className="flex-1 bg-black/65 items-center justify-center px-6">
-          <View className="w-full rounded-2xl border border-surface-high bg-surface-container p-5">
+          <View className="w-full rounded-xl border border-surface-high bg-surface-container p-5">
             <Text className="text-neutral-on-surface font-displayBlack text-lg mb-2">
               Invitar a tu equipo
             </Text>
@@ -639,14 +639,14 @@ export default function MarketChatScreen() {
               <TouchableOpacity
                 onPress={() => setShowInviteConfirmModal(false)}
                 activeOpacity={0.8}
-                className="flex-1 py-3 rounded-xl bg-surface-high items-center"
+                className="flex-1 py-3 rounded-lg bg-surface-high items-center"
               >
                 <Text className="text-neutral-on-surface font-uiBold">Cancelar</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={confirmInviteToTeam}
                 activeOpacity={0.8}
-                className="flex-1 py-3 rounded-xl bg-brand-primary items-center"
+                className="flex-1 py-3 rounded-lg bg-brand-primary items-center"
               >
                 <Text className="font-uiBold" style={{ color: '#003914' }}>Sí, invitar</Text>
               </TouchableOpacity>

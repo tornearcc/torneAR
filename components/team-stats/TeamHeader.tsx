@@ -29,7 +29,7 @@ export function TeamHeader({ header }: TeamHeaderProps) {
               contentFit="cover"
             />
           ) : (
-            <View className="h-full w-full items-center justify-center rounded-xl bg-surface-high">
+            <View className="h-full w-full items-center justify-center rounded-lg bg-surface-high">
               <AppIcon family="material-community" name="shield-outline" size={32} color="#A0AEA3" />
             </View>
           )}
@@ -64,7 +64,7 @@ export function TeamHeader({ header }: TeamHeaderProps) {
       </View>
 
       <View className="mt-4 flex-row gap-4">
-        <View className="items-center rounded-xl bg-surface-low px-5 py-3">
+        <View className="items-center rounded-lg bg-surface-low px-5 py-3">
           <Text
             className="font-displayBlack text-2xl text-brand-primary"
             style={{ fontVariant: ['tabular-nums'] }}
@@ -75,7 +75,7 @@ export function TeamHeader({ header }: TeamHeaderProps) {
             Ranking
           </Text>
         </View>
-        <View className="items-center rounded-xl bg-surface-low px-5 py-3">
+        <View className="items-center rounded-lg bg-surface-low px-5 py-3">
           <Text
             className="font-displayBlack text-2xl text-info-secondary"
             style={{ fontVariant: ['tabular-nums'] }}

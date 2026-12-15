@@ -8,7 +8,7 @@ export default function ModalScreen() {
       <Text className="font-ui mt-2 text-center text-neutral-on-surface-variant">
         Vista modal con paleta unificada de TorneAR.
       </Text>
-      <Link href="/" dismissTo className="mt-6 rounded-xl bg-brand-primary px-5 py-3">
+      <Link href="/" dismissTo className="mt-6 rounded-lg bg-brand-primary px-5 py-3">
         <Text className="font-display uppercase tracking-wide text-[#003914]">Volver al inicio</Text>
       </Link>
     </View>

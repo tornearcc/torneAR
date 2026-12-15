@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { useTabBarInset } from '@/hooks/useTabBarInset';
 import { listTournaments, type TournamentListRow } from '@/lib/tournaments-api';
 import { TournamentCard } from './TournamentCard';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 /** Mercado › Torneos (lámina 1): los torneos visibles, filtrados por la zona del filtro del Mercado. */
 export function TournamentsMarketSection({ zone }: { zone: string | null }) {
@@ -40,7 +41,7 @@ export function TournamentsMarketSection({ zone }: { zone: string | null }) {
     <FlatList
       data={rows}
       keyExtractor={(t) => t.id}
-      contentContainerStyle={{ paddingBottom: bottomInset }}
+      contentContainerStyle={{ ...TABLE_WIDTH, paddingBottom: bottomInset }}
       refreshControl={
         <RefreshControl
           refreshing={refreshing}

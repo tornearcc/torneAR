@@ -23,7 +23,7 @@ const STATE_COLOR: Record<AmbassadorBroughtTeam['state'], string> = {
 /** Equipos traídos y en qué estado está el premio de cada uno. */
 export function AmbassadorTeamsList({ teams }: AmbassadorTeamsListProps) {
   return (
-    <View className="mt-4 rounded-2xl bg-surface-container p-4">
+    <View className="mt-4 rounded-xl bg-surface-container p-4">
       <Text className="font-uiBold text-sm text-neutral-on-surface">Equipos que trajiste</Text>
       {teams.length === 0 ? (
         <Text className="font-ui mt-2 text-xs leading-5 text-neutral-on-surface-variant">

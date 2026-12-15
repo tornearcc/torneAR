@@ -240,10 +240,10 @@ export function ShareMatchButton({ matchId, myTeamId }: Props) {
       <TouchableOpacity
         activeOpacity={0.85}
         onPress={() => setVisible(true)}
-        className="mt-4 flex-row items-center justify-center gap-2 rounded-xl bg-brand-primary py-3.5"
+        className="mt-4 flex-row items-center justify-center gap-2 rounded-lg bg-brand-primary py-3.5"
       >
         <AppIcon family="material-community" name="share-variant" size={18} color="#003914" />
-        <Text className="font-displayBlack text-sm uppercase tracking-wide text-[#003914]">
+        <Text className="font-uiBold text-sm text-[#003914]">
           Compartir resultado
         </Text>
       </TouchableOpacity>
@@ -254,7 +254,7 @@ export function ShareMatchButton({ matchId, myTeamId }: Props) {
               de tamaño cuando la imagen termina de bajar. */}
           <View
             style={{ width: previewWidth, height: previewHeight }}
-            className="items-center justify-center overflow-hidden rounded-[20px] border border-white/10 bg-[#0E0E0E]"
+            className="items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[#0E0E0E]"
           >
             {card.status === 'ready' ? (
               <Image
@@ -277,7 +277,7 @@ export function ShareMatchButton({ matchId, myTeamId }: Props) {
                     onPress={() => setOutcome(null)}
                     className="mt-4 rounded-lg border border-brand-primary px-5 py-2"
                   >
-                    <Text className="font-displayBlack text-xs uppercase tracking-wide text-brand-primary">
+                    <Text className="font-uiBold text-xs text-brand-primary">
                       Reintentar
                     </Text>
                   </TouchableOpacity>
@@ -298,7 +298,7 @@ export function ShareMatchButton({ matchId, myTeamId }: Props) {
               activeOpacity={0.85}
               disabled={!canShare}
               onPress={() => void handleShare('instagram')}
-              className={`flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-[#E1306C] py-3.5 ${
+              className={`flex-1 flex-row items-center justify-center gap-2 rounded-lg bg-[#E1306C] py-3.5 ${
                 canShare ? '' : 'opacity-40'
               }`}
             >
@@ -307,7 +307,7 @@ export function ShareMatchButton({ matchId, myTeamId }: Props) {
               ) : (
                 <>
                   <AppIcon family="material-community" name="instagram" size={18} color="#FFFFFF" />
-                  <Text className="font-displayBlack text-xs uppercase tracking-wide text-white">
+                  <Text className="font-uiBold text-xs text-white">
                     Instagram
                   </Text>
                 </>
@@ -318,7 +318,7 @@ export function ShareMatchButton({ matchId, myTeamId }: Props) {
               activeOpacity={0.85}
               disabled={!canShare}
               onPress={() => void handleShare('generic')}
-              className={`flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-surface-container py-3.5 ${
+              className={`flex-1 flex-row items-center justify-center gap-2 rounded-lg bg-surface-container py-3.5 ${
                 canShare ? '' : 'opacity-40'
               }`}
             >
@@ -327,7 +327,7 @@ export function ShareMatchButton({ matchId, myTeamId }: Props) {
               ) : (
                 <>
                   <AppIcon family="material-community" name="share-variant" size={18} color="#F2F2F2" />
-                  <Text className="font-displayBlack text-xs uppercase tracking-wide text-neutral-on-surface">
+                  <Text className="font-uiBold text-xs text-neutral-on-surface">
                     Más opciones
                   </Text>
                 </>

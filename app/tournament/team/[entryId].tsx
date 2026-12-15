@@ -22,6 +22,7 @@ import { Badge } from '@/components/tournaments/Badge';
 import { ReportModal } from '@/components/reports/ReportModal';
 import { ShieldEditor } from '@/components/tournaments/ShieldEditor';
 import { PrimaryButton, SectionLabel, TextField } from '@/components/tournaments/form';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 type Pending = { kind: 'claim'; playerId: string; name: string } | null;
 
@@ -122,7 +123,7 @@ export default function TournamentTeamScreen() {
       <ScrollView
         className="px-4"
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset, gap: 20 }}
+        contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 16, paddingBottom: bottomInset, gap: 20 }}
       >
         {/* Con cuenta, todo el encabezado lleva al perfil del equipo (rediseño de Juani). */}
         <TouchableOpacity

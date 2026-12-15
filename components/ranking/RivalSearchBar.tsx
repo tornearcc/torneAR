@@ -9,7 +9,7 @@ interface Props {
 
 export function RivalSearchBar({ value, onChangeText, placeholder = 'Buscar equipo...' }: Props) {
     return (
-        <View className="mb-3 flex-row items-center gap-2 rounded-xl border border-brand-primary/30 bg-surface-container px-3 py-1.5">
+        <View className="mb-3 flex-row items-center gap-2 rounded-lg border border-brand-primary/30 bg-surface-container px-3 py-1.5">
             <AppIcon family="material-community" name="magnify" size={18} color="#869585" />
             <TextInput
                 value={value}

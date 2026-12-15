@@ -20,14 +20,14 @@ export function ProfileSkeleton() {
 
       {/* ProfileStatsGrid: 4 celdas */}
       <View className="mb-3 flex-row gap-2">
-        <Skeleton className="flex-1 rounded-xl" style={{ height: 68 }} />
-        <Skeleton className="flex-1 rounded-xl" style={{ height: 68 }} />
-        <Skeleton className="flex-1 rounded-xl" style={{ height: 68 }} />
-        <Skeleton className="flex-1 rounded-xl" style={{ height: 68 }} />
+        <Skeleton className="flex-1 rounded-lg" style={{ height: 68 }} />
+        <Skeleton className="flex-1 rounded-lg" style={{ height: 68 }} />
+        <Skeleton className="flex-1 rounded-lg" style={{ height: 68 }} />
+        <Skeleton className="flex-1 rounded-lg" style={{ height: 68 }} />
       </View>
 
       {/* CTA "Ver stats detalladas" */}
-      <Skeleton className="mb-8 rounded-xl" style={{ height: 44 }} />
+      <Skeleton className="mb-8 rounded-lg" style={{ height: 44 }} />
 
       {/* Insignias: titulo + fila horizontal de medallas */}
       <Skeleton className="mb-4 rounded" style={{ height: 14, width: '42%' }} />
@@ -39,8 +39,8 @@ export function ProfileSkeleton() {
 
       {/* Equipos */}
       <Skeleton className="mb-4 rounded" style={{ height: 14, width: '30%' }} />
-      <Skeleton className="mb-2 rounded-xl" style={{ height: 64 }} />
-      <Skeleton className="rounded-xl" style={{ height: 64 }} />
+      <Skeleton className="mb-2 rounded-lg" style={{ height: 64 }} />
+      <Skeleton className="rounded-lg" style={{ height: 64 }} />
     </View>
   );
 }

@@ -10,6 +10,7 @@ import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { fetchChallengesInbox, acceptChallengeWithNotification, updateChallengeStatus, cancelChallenge, getChallengeErrorMessage, isChallengeRuleRejection } from '@/lib/challenge-actions';
 import type { ChallengeInboxEntry } from '@/components/ranking/types';
 import { Logger } from '@/lib/logger';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 const STATUS_CONFIG: Record<string, { label: string; bg: string; text: string }> = {
     ACEPTADA: { label: '✓ Aceptado', bg: 'bg-brand-primary/15', text: 'text-brand-primary' },
@@ -163,13 +164,13 @@ export default function ChallengesInboxScreen() {
             {/* Se va el GlobalHeader: mostraba el icono de desafios con su badge
                 estando ya adentro de la bandeja de desafios. */}
             <SecondaryHeader title="Desafíos" />
-            <ScrollView className="px-4 pt-4" contentContainerStyle={{ paddingBottom: 60 }}>
+            <ScrollView className="px-4 pt-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingBottom: 60 }}>
 
                 {/* Tabs */}
-                <View className="mb-5 flex-row rounded-xl bg-surface-low p-1">
+                <View className="mb-5 flex-row rounded-lg bg-surface-low p-1">
                     <TouchableOpacity onPress={() => setTab('RECIBIDOS')} className={`flex-1 items-center rounded-lg py-2.5 ${tab === 'RECIBIDOS' ? 'bg-surface-high' : ''}`}>
                         <View className="flex-row items-center gap-1.5">
-                            <Text className={`font-displayBlack text-[11px] uppercase tracking-widest ${tab === 'RECIBIDOS' ? 'text-neutral-on-surface' : 'text-neutral-on-surface-variant'}`}>
+                            <Text className={`font-uiBold text-[11px] ${tab === 'RECIBIDOS' ? 'text-neutral-on-surface' : 'text-neutral-on-surface-variant'}`}>
                                 Recibidos
                             </Text>
                             {unreadCount > 0 && (
@@ -180,10 +181,10 @@ export default function ChallengesInboxScreen() {
                         </View>
                     </TouchableOpacity>
                     <TouchableOpacity onPress={() => setTab('ENVIADOS')} className={`flex-1 items-center rounded-lg py-2.5 ${tab === 'ENVIADOS' ? 'bg-surface-high' : ''}`}>
-                        <Text className={`font-displayBlack text-[11px] uppercase tracking-widest ${tab === 'ENVIADOS' ? 'text-neutral-on-surface' : 'text-neutral-on-surface-variant'}`}>Enviados</Text>
+                        <Text className={`font-uiBold text-[11px] ${tab === 'ENVIADOS' ? 'text-neutral-on-surface' : 'text-neutral-on-surface-variant'}`}>Enviados</Text>
                     </TouchableOpacity>
                     <TouchableOpacity onPress={() => setTab('HISTORIAL')} className={`flex-1 items-center rounded-lg py-2.5 ${tab === 'HISTORIAL' ? 'bg-surface-high' : ''}`}>
-                        <Text className={`font-displayBlack text-[11px] uppercase tracking-widest ${tab === 'HISTORIAL' ? 'text-neutral-on-surface' : 'text-neutral-on-surface-variant'}`}>Historial</Text>
+                        <Text className={`font-uiBold text-[11px] ${tab === 'HISTORIAL' ? 'text-neutral-on-surface' : 'text-neutral-on-surface-variant'}`}>Historial</Text>
                     </TouchableOpacity>
                 </View>
 
@@ -209,7 +210,7 @@ export default function ChallengesInboxScreen() {
                     </View>
                 ) : (
                     filteredChallenges.map(c => (
-                        <View key={c.challengeId} className={`mb-3 rounded-[16px] p-4 ${c.direction === 'RECIBIDO' && c.status === 'ENVIADA' ? 'border border-brand-primary/20 bg-[#1b201b]' : 'bg-surface-container'}`}>
+                        <View key={c.challengeId} className={`mb-3 rounded-xl p-4 ${c.direction === 'RECIBIDO' && c.status === 'ENVIADA' ? 'border border-brand-primary/20 bg-[#1b201b]' : 'bg-surface-container'}`}>
                             <View className="mb-3 flex-row items-center gap-3">
                                 {c.opponentShieldUrl ? (
                                     <ExpandablePhoto
@@ -236,7 +237,7 @@ export default function ChallengesInboxScreen() {
                                     </Text>
                                 </TouchableOpacity>
                                 <View className={`rounded-full px-2.5 py-1 ${c.matchType === 'RANKING' ? 'bg-warning-tertiary/15' : 'bg-info-secondary/10'}`}>
-                                    <Text className={`font-displayBlack text-[10px] uppercase tracking-wider ${c.matchType === 'RANKING' ? 'text-warning-tertiary' : 'text-info-secondary'}`}>
+                                    <Text className={`font-uiBold text-[10px] ${c.matchType === 'RANKING' ? 'text-warning-tertiary' : 'text-info-secondary'}`}>
                                         {c.matchType === 'RANKING' ? '🏆 Ranking' : '🤝 Amistoso'}
                                     </Text>
                                 </View>
@@ -261,11 +262,11 @@ export default function ChallengesInboxScreen() {
                                             </View>
                                         ) : (
                                             <>
-                                                <TouchableOpacity onPress={() => handleAccept(c)} className="flex-1 items-center rounded-xl bg-brand-primary py-2.5">
-                                                    <Text className="font-displayBlack text-[12px] uppercase tracking-widest text-surface-base">✓ Aceptar</Text>
+                                                <TouchableOpacity onPress={() => handleAccept(c)} className="flex-1 items-center rounded-lg bg-brand-primary py-2.5">
+                                                    <Text className="font-uiBold text-[12px] text-surface-base">✓ Aceptar</Text>
                                                 </TouchableOpacity>
-                                                <TouchableOpacity onPress={() => handleReject(c.challengeId)} className="flex-1 items-center rounded-xl border border-danger-error/30 py-2.5">
-                                                    <Text className="font-displayBlack text-[12px] uppercase tracking-widest text-danger-error">✕ Rechazar</Text>
+                                                <TouchableOpacity onPress={() => handleReject(c.challengeId)} className="flex-1 items-center rounded-lg border border-danger-error/30 py-2.5">
+                                                    <Text className="font-uiBold text-[12px] text-danger-error">✕ Rechazar</Text>
                                                 </TouchableOpacity>
                                             </>
                                         )}
@@ -273,7 +274,7 @@ export default function ChallengesInboxScreen() {
                                 ) : (
                                     // Se muestra el desafío igual: enterarse de que los desafiaron
                                     // es información útil para todo el plantel.
-                                    <View className="rounded-xl bg-surface-high/40 px-4 py-2.5">
+                                    <View className="rounded-lg bg-surface-high/40 px-4 py-2.5">
                                         <Text className="font-ui text-center text-[11px] text-neutral-outline">
                                             Solo el capitán o subcapitán puede responder este desafío.
                                         </Text>

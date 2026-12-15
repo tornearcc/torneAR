@@ -40,7 +40,7 @@ export function MixedCompositionCard({ status }: Props) {
 
   return (
     <View
-      className="mt-4 rounded-xl bg-surface-low p-4"
+      className="mt-4 rounded-lg bg-surface-low p-4"
       accessibilityLabel="Composición mixta"
       testID="mixed-composition-card"
     >
@@ -51,7 +51,7 @@ export function MixedCompositionCard({ status }: Props) {
           size={18}
           color={color}
         />
-        <Text className="font-display text-xs uppercase tracking-wider text-neutral-on-surface-variant">
+        <Text className="font-uiBold text-xs text-neutral-on-surface-variant">
           Composición mixta
         </Text>
       </View>

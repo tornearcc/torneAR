@@ -39,10 +39,10 @@ function OriginRow({ title, subtitle, selected, warning, disabled, onPress }: Or
       onPress={onPress}
       disabled={disabled}
       activeOpacity={0.8}
-      className={`rounded-xl border p-3 ${
+      className={`rounded-lg border p-3 ${
         selected
           ? 'border-brand-primary bg-brand-primary/10'
-          : 'border-neutral-outline-variant/15 bg-surface-low'
+          : 'border-surface-variant bg-surface-low'
       } ${disabled ? 'opacity-50' : ''}`}
     >
       <View className="flex-row items-center gap-3">
@@ -111,7 +111,7 @@ export function TransferOriginDialog({
       <TouchableWithoutFeedback onPress={submitting ? undefined : onCancel}>
         <View className="flex-1 items-center justify-center bg-black/80 px-6">
           <TouchableWithoutFeedback>
-            <View className="w-full max-w-sm rounded-2xl border border-neutral-outline-variant/15 bg-surface-container p-5">
+            <View className="w-full max-w-sm rounded-xl border border-neutral-outline-variant/15 bg-surface-container p-5">
               <Text className="font-display text-lg text-neutral-on-surface">
                 Confirmar traspaso
               </Text>
@@ -161,10 +161,10 @@ export function TransferOriginDialog({
                 onPress={onCancel}
                 disabled={submitting}
                 activeOpacity={0.8}
-                className="mt-4 flex-row items-center justify-center gap-2 rounded-xl bg-surface-high py-3"
+                className="mt-4 flex-row items-center justify-center gap-2 rounded-lg bg-surface-high py-3"
               >
                 {submitting ? <ActivityIndicator size="small" color="#A0AEA3" /> : null}
-                <Text className="font-display text-xs uppercase tracking-wider text-neutral-on-surface-variant">
+                <Text className="font-uiBold text-xs text-neutral-on-surface-variant">
                   {submitting ? 'Confirmando…' : 'Cancelar'}
                 </Text>
               </TouchableOpacity>

@@ -27,7 +27,7 @@ export function AmbassadorEarningsHeader({
   const ratio = nextBonusAt === null ? 1 : Math.min(teamsCounted / nextBonusAt, 1);
 
   return (
-    <View className="rounded-2xl border border-brand-primary/40 bg-surface-container p-4">
+    <View className="rounded-xl border border-brand-primary/40 bg-surface-container p-4">
       <View className="flex-row gap-3">
         <View className="flex-1">
           <Text className="font-ui text-[10px] uppercase tracking-widest text-neutral-outline">Ganado</Text>

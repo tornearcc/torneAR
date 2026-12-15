@@ -52,7 +52,7 @@ export function LegalVersionGate({ visible }: Props) {
   return (
     <Modal visible={visible} animationType="fade" transparent statusBarTranslucent onRequestClose={() => {}}>
       <View className="flex-1 items-center justify-center bg-black/85 px-6">
-        <View className="w-full max-w-sm rounded-3xl bg-surface-container p-6">
+        <View className="w-full max-w-sm rounded-xl bg-surface-container p-6">
           <View className="items-center">
             <View className="h-16 w-16 items-center justify-center rounded-full bg-brand-primary/15">
               <AppIcon family="material-community" name="file-document-outline" size={32} color="#50D675" />
@@ -86,7 +86,7 @@ export function LegalVersionGate({ visible }: Props) {
             onPress={() => void handleAccept()}
             disabled={accepting}
             activeOpacity={0.85}
-            className={`mt-5 flex-row items-center justify-center gap-2 rounded-xl bg-brand-primary py-3.5 ${
+            className={`mt-5 flex-row items-center justify-center gap-2 rounded-lg bg-brand-primary py-3.5 ${
               accepting ? 'opacity-60' : ''
             }`}
           >

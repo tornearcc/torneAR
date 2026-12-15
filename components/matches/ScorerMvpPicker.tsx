@@ -66,7 +66,7 @@ export function ScorerMvpPicker({
             {participants.map((p) => (
               <View
                 key={p.profileId}
-                className="flex-row items-center justify-between rounded-xl bg-surface-high px-4 py-2"
+                className="flex-row items-center justify-between rounded-lg bg-surface-high px-4 py-2"
               >
                 <View className="flex-1 flex-row items-center gap-2" style={{ minWidth: 0 }}>
                   <Text
@@ -139,7 +139,7 @@ export function ScorerMvpPicker({
                 hitSlop={{ top: 4, bottom: 4 }}
                 // max-w-full: el chip nunca excede el ancho de la fila; el nombre
                 // se trunca dentro del chip en vez de estirarlo fuera del modal.
-                className={`max-w-full rounded-xl px-3 py-2 ${
+                className={`max-w-full rounded-lg px-3 py-2 ${
                   mvpId === p.profileId ? 'bg-warning-tertiary/20' : 'bg-surface-high'
                 }`}
               >

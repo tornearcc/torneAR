@@ -7,6 +7,7 @@ import {
   TERMS_LAST_UPDATED,
   TERMS_SECTIONS,
 } from '@/components/legal/termsContent';
+import { PADDED_WIDTH } from '@/constants/layout';
 
 /**
  * Pantalla de Términos y Condiciones.
@@ -20,7 +21,7 @@ export default function TermsScreen() {
     <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-base">
       <SecondaryHeader title="Términos y Condiciones" />
 
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 60 }}>
+      <ScrollView contentContainerStyle={{ ...PADDED_WIDTH, paddingHorizontal: 20, paddingTop: 24, paddingBottom: 60 }}>
         <Text className="font-displayBlack mb-1 text-2xl text-neutral-on-surface">
           Términos y Condiciones de Uso
         </Text>

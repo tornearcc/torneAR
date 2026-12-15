@@ -12,6 +12,7 @@ import { claimTournamentTeam, findTeamByClaimCode } from '@/lib/tournaments-api'
 import type { TeamByClaimCode } from '@/lib/schemas/tournament';
 import { useTeamStore } from '@/stores/teamStore';
 import { PrimaryButton, SectionLabel, TextField } from '@/components/tournaments/form';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 const NOT_LISTED = 'NOT_LISTED';
 
@@ -80,7 +81,7 @@ export default function TournamentClaimScreen() {
       <ScrollView
         className="px-4"
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset, gap: 20 }}
+        contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 16, paddingBottom: bottomInset, gap: 20 }}
       >
         <Text className="font-ui text-[14px] leading-5 text-neutral-on-surface-variant">
           Si tu equipo juega un torneo en TorneAR pero todavía no tiene cuenta, el organizador te pasa un código. Con él, el equipo queda a tu

@@ -180,7 +180,7 @@ export function MatchDetailHero({ match, myTeamId }: Props) {
 
   return (
     <View
-      className={`items-center rounded-2xl px-6 py-8 ${
+      className={`items-center rounded-xl px-6 py-8 ${
         isFinalized ? 'bg-brand-primary/5' : 'bg-surface-container'
       }`}
     >

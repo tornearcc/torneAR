@@ -59,7 +59,7 @@ export function MatchCard({
     <TouchableOpacity
       activeOpacity={0.85}
       onPress={() => onPress(entry.id)}
-      className="rounded-2xl bg-surface-container p-4"
+      className="rounded-xl bg-surface-container p-4"
     >
       {/* Header — dos filas.
           Antes eran cinco elementos en un solo `flex-row` sin `flex-wrap`:
@@ -73,7 +73,7 @@ export function MatchCard({
         <MatchStatusBadge status={entry.status} />
         {entry.hasPendingCancellation && (
           <View className="shrink-0 flex-row items-center rounded bg-warning-tertiary/20 px-2 py-0.5">
-            <Text className="font-displayBlack text-[9px] uppercase tracking-wide text-warning-tertiary">
+            <Text className="font-uiBold text-[9px] text-warning-tertiary">
               Cancelación pendiente
             </Text>
           </View>

@@ -20,6 +20,7 @@ import { GuestJoinModal } from '@/components/matches/GuestJoinModal';
 import { ReceivedChallengesSection } from '@/components/matches/ReceivedChallengesSection';
 import { useReceivedChallenges } from '@/hooks/useReceivedChallenges';
 import type { MatchesViewData } from '@/components/matches/types';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 export default function MatchesScreen() {
   const { activeTeamId, activeTeamName, myTeams, setActiveTeam } = useTeamStore();
@@ -231,7 +232,7 @@ export default function MatchesScreen() {
           <TouchableOpacity
             onPress={() => router.push('/team-join')}
             activeOpacity={0.8}
-            className="mt-6 w-full flex-row items-center gap-2 rounded-xl bg-brand-primary px-4 py-3"
+            className="mt-6 w-full flex-row items-center gap-2 rounded-lg bg-brand-primary px-4 py-3"
           >
             <AppIcon family="material-community" name="account-plus" size={16} color="#003914" />
             <Text className="font-uiBold flex-1 text-sm text-[#003914]">Tengo el código de un equipo</Text>
@@ -240,7 +241,7 @@ export default function MatchesScreen() {
           <TouchableOpacity
             onPress={() => setShowGuestModal(true)}
             activeOpacity={0.8}
-            className="mt-3 w-full flex-row items-center gap-2 rounded-xl border border-neutral-outline/30 px-4 py-3"
+            className="mt-3 w-full flex-row items-center gap-2 rounded-lg border border-neutral-outline/30 px-4 py-3"
           >
             <AppIcon family="material-community" name="ticket-confirmation-outline" size={16} color="#A0AEA3" />
             <Text className="font-uiBold flex-1 text-sm text-neutral-on-surface-variant">Me invitaron a jugar un partido</Text>
@@ -252,14 +253,14 @@ export default function MatchesScreen() {
       {!isInitialLoad && (activeTeamId || hasGuestMatches) && (
         <ScrollView
           className="px-4"
-          contentContainerStyle={{ paddingTop: 18, paddingBottom: 114 }}
+          contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 114 }}
           showsVerticalScrollIndicator={false}
         >
           {/* Rediseño: título de la pestaña, y el selector de equipo solo con varios equipos.
               Desde el 25/11 el header ya no lo muestra: se cambia acá o en Perfil › Mis equipos. */}
           <Text className="mb-4 font-displayBlack text-[32px] uppercase text-neutral-on-surface">Partidos</Text>
           {activeTeamId && myTeams.length > 1 && (
-            <View className="mb-4 flex-row items-center justify-between rounded-2xl bg-surface-container px-4 py-3">
+            <View className="mb-4 flex-row items-center justify-between rounded-xl bg-surface-container px-4 py-3">
               <View>
                 <Text className="font-ui text-[10px] uppercase tracking-widest text-neutral-outline">
                   Equipo activo
@@ -276,7 +277,7 @@ export default function MatchesScreen() {
                         key={t.id}
                         activeOpacity={0.8}
                         onPress={() => setActiveTeam(t.id, t.name)}
-                        className="rounded-xl border border-neutral-outline/30 px-3 py-1.5"
+                        className="rounded-lg border border-neutral-outline/30 px-3 py-1.5"
                       >
                         <Text className="font-uiBold text-[11px] text-neutral-on-surface-variant">
                           {t.name}
@@ -401,7 +402,7 @@ export default function MatchesScreen() {
           <TouchableOpacity
             onPress={() => setShowGuestModal(true)}
             activeOpacity={0.8}
-            className="mt-6 flex-row items-center gap-2 rounded-xl border border-brand-primary/20 bg-brand-primary/8 px-4 py-3"
+            className="mt-6 flex-row items-center gap-2 rounded-lg border border-brand-primary/20 bg-brand-primary/8 px-4 py-3"
           >
             <AppIcon family="material-community" name="ticket-confirmation-outline" size={16} color="#50D675" />
             <Text className="font-uiBold flex-1 text-sm text-brand-primary">¿Te invitaron a un partido? Ingresá el código</Text>

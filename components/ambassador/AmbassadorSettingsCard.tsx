@@ -38,7 +38,7 @@ export function AmbassadorSettingsCard({
   const canSaveAlias = alias.length >= MIN_ALIAS && alias !== (payoutAlias ?? '') && !saving;
 
   return (
-    <View className="mt-4 rounded-2xl bg-surface-container p-4">
+    <View className="mt-4 rounded-xl bg-surface-container p-4">
       <Text className="font-uiBold text-sm text-neutral-on-surface">Tus datos</Text>
 
       <View className="mt-3 flex-row items-center justify-between gap-3">
@@ -53,7 +53,7 @@ export function AmbassadorSettingsCard({
       </View>
 
       <Text className="font-ui mt-4 text-[10px] uppercase tracking-widest text-neutral-outline">Tu Instagram</Text>
-      <View className="mt-1 flex-row items-center rounded-xl border border-neutral-outline-variant bg-surface-low px-3">
+      <View className="mt-1 flex-row items-center rounded-lg border border-neutral-outline-variant bg-surface-low px-3">
         <Text className="font-uiBold text-sm text-neutral-outline">@</Text>
         <TextInput
           value={instagramDraft}
@@ -79,7 +79,7 @@ export function AmbassadorSettingsCard({
         onPress={() => onSaveProfile({ instagram: handle, showInRanking: rankingDraft })}
         accessibilityRole="button"
         accessibilityState={{ disabled: !canSaveProfile }}
-        className={`mt-3 flex-row items-center justify-center gap-2 rounded-xl border border-brand-primary/50 py-2.5 ${
+        className={`mt-3 flex-row items-center justify-center gap-2 rounded-lg border border-brand-primary/50 py-2.5 ${
           canSaveProfile ? '' : 'opacity-40'
         }`}
       >
@@ -101,7 +101,7 @@ export function AmbassadorSettingsCard({
             autoCorrect={false}
             maxLength={40}
             accessibilityLabel="Alias o CBU para cobrar"
-            className="font-ui mt-1 rounded-xl border border-neutral-outline-variant bg-surface-low px-3 py-3 text-sm text-neutral-on-surface"
+            className="font-ui mt-1 rounded-lg border border-neutral-outline-variant bg-surface-low px-3 py-3 text-sm text-neutral-on-surface"
           />
           <TouchableOpacity
             activeOpacity={0.85}
@@ -109,7 +109,7 @@ export function AmbassadorSettingsCard({
             onPress={() => onSaveAlias(alias)}
             accessibilityRole="button"
             accessibilityState={{ disabled: !canSaveAlias }}
-            className={`mt-3 flex-row items-center justify-center gap-2 rounded-xl border border-brand-primary/50 py-2.5 ${
+            className={`mt-3 flex-row items-center justify-center gap-2 rounded-lg border border-brand-primary/50 py-2.5 ${
               canSaveAlias ? '' : 'opacity-40'
             }`}
           >

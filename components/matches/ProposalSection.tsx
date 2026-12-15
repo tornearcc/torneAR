@@ -27,7 +27,7 @@ interface Props {
 // "{complejo} — {dirección}" y necesita poder encoger para que trunque.
 function DetailTile({ label, value }: { label: string; value: string }) {
   return (
-    <View className="flex-1 rounded-xl bg-surface-high p-3" style={{ minWidth: 0 }}>
+    <View className="flex-1 rounded-lg bg-surface-high p-3" style={{ minWidth: 0 }}>
       <Text className="font-ui mb-1 text-[10px] uppercase tracking-widest text-neutral-outline">
         {label}
       </Text>
@@ -60,7 +60,7 @@ export function ProposalSection({ proposal, myTeamId, canManage, onAccept, onRej
   const isFromMe = proposal.fromTeamId === myTeamId;
 
   return (
-    <View className="mt-4 rounded-2xl bg-surface-container p-4">
+    <View className="mt-4 rounded-xl bg-surface-container p-4">
       {/* "por {nombre}" encoge y trunca: es el dato sacrificable de la fila.
           El título "Propuesta" no cede ancho (shrink-0). */}
       <View className="mb-3 flex-row items-center gap-2">
@@ -107,7 +107,7 @@ export function ProposalSection({ proposal, myTeamId, canManage, onAccept, onRej
       {!canManage ? (
         // Mismo criterio que CancellationRequestSection: en vez de esconder la
         // sección entera, se explica quién tiene que responder.
-        <View className="rounded-xl bg-surface-high px-4 py-3">
+        <View className="rounded-lg bg-surface-high px-4 py-3">
           <Text className="font-ui text-center text-sm text-neutral-on-surface-variant">
             {isFromMe
               ? 'Tu equipo envió esta propuesta. Esperando la respuesta del rival.'
@@ -116,7 +116,7 @@ export function ProposalSection({ proposal, myTeamId, canManage, onAccept, onRej
         </View>
       ) : isFromMe ? (
         <View className="gap-2">
-          <View className="rounded-xl bg-surface-high px-4 py-3">
+          <View className="rounded-lg bg-surface-high px-4 py-3">
             <Text className="font-ui text-center text-sm text-neutral-on-surface-variant">
               Propuesta enviada — esperando respuesta del rival
             </Text>
@@ -125,7 +125,7 @@ export function ProposalSection({ proposal, myTeamId, canManage, onAccept, onRej
             <TouchableOpacity
               onPress={onCancelProposal}
               activeOpacity={0.8}
-              className="rounded-xl border border-danger-error/30 py-2.5"
+              className="rounded-lg border border-danger-error/30 py-2.5"
             >
               <Text className="font-uiBold text-center text-sm text-danger-error">
                 Cancelar propuesta
@@ -142,7 +142,7 @@ export function ProposalSection({ proposal, myTeamId, canManage, onAccept, onRej
           <TouchableOpacity
             onPress={onReject}
             activeOpacity={0.8}
-            className="flex-1 rounded-xl border border-danger-error/40 py-3"
+            className="flex-1 rounded-lg border border-danger-error/40 py-3"
           >
             <Text className="font-uiBold text-center text-sm text-danger-error">Rechazar</Text>
           </TouchableOpacity>
@@ -151,7 +151,7 @@ export function ProposalSection({ proposal, myTeamId, canManage, onAccept, onRej
             activeOpacity={0.8}
             onPress={onCounterPropose}
             disabled={!onCounterPropose}
-            className="flex-1 rounded-xl border border-info-secondary/30 bg-info-secondary/10 py-3"
+            className="flex-1 rounded-lg border border-info-secondary/30 bg-info-secondary/10 py-3"
           >
             <Text className="font-uiBold text-center text-sm text-info-secondary">
               Contra-prop.
@@ -162,7 +162,7 @@ export function ProposalSection({ proposal, myTeamId, canManage, onAccept, onRej
             onPress={onAccept}
             disabled={!!blockedReason}
             activeOpacity={0.8}
-            className={`flex-1 rounded-xl py-3 ${blockedReason ? 'bg-brand-primary/30' : 'bg-brand-primary'}`}
+            className={`flex-1 rounded-lg py-3 ${blockedReason ? 'bg-brand-primary/30' : 'bg-brand-primary'}`}
           >
             <Text className="font-uiBold text-center text-sm text-[#003914]">Aceptar</Text>
           </TouchableOpacity>

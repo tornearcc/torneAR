@@ -15,7 +15,7 @@ interface Props {
 export function RivalPostBanner({ post }: Props) {
   const where = post.venueName ? `tienen cancha en ${post.venueName}` : `en ${post.postZone}, sin cancha`;
   return (
-    <View className="mb-4 flex-row gap-3 rounded-2xl border border-brand-primary/45 bg-brand-primary/10 px-4 py-3">
+    <View className="mb-4 flex-row gap-3 rounded-xl border border-brand-primary/45 bg-brand-primary/10 px-4 py-3">
       <View className="mt-1.5 h-2.5 w-2.5 rounded-full bg-brand-primary" />
       <View className="flex-1">
         <Text className="font-uiBold text-[13px] text-brand-primary">BUSCA RIVAL</Text>

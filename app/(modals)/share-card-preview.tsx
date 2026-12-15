@@ -195,7 +195,7 @@ export default function ShareCardPreviewScreen() {
         <TouchableOpacity
           onPress={() => router.back()}
           activeOpacity={0.8}
-          className="mt-5 rounded-xl bg-surface-high px-5 py-2.5"
+          className="mt-5 rounded-lg bg-surface-high px-5 py-2.5"
         >
           <Text className="font-uiBold text-sm text-neutral-on-surface">Volver</Text>
         </TouchableOpacity>

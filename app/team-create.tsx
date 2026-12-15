@@ -18,6 +18,7 @@ import {
   setTeamAmbassador,
   teamAmbassadorOutcomeMessage,
 } from '@/lib/ambassador-data';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 export default function TeamCreateScreen() {
   const router = useRouter();
@@ -147,16 +148,16 @@ export default function TeamCreateScreen() {
         subtitle="Definí la identidad de tu equipo y empezá a competir."
       />
 
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 18, paddingBottom: 36 }}>
+      <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 36 }}>
         <View className="gap-5">
           <View>
-            <Text className="font-display mb-2 text-xs uppercase tracking-wider text-neutral-on-surface-variant">Nombre del equipo</Text>
+            <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">Nombre del equipo</Text>
             <TextInput
               value={name}
               onChangeText={setName}
               placeholder="Ej: Barrio FC"
-              placeholderTextColor="#5E5A58"
-              className="rounded-xl border border-neutral-outline-variant/15 bg-surface-low px-4 py-4 text-neutral-on-surface"
+              placeholderTextColor="#869585"
+              className="font-ui rounded-lg border border-surface-variant bg-surface-low px-4 py-3.5 text-[15px] text-neutral-on-surface"
               maxLength={36}
             />
           </View>
@@ -170,7 +171,7 @@ export default function TeamCreateScreen() {
           />
 
           <View>
-            <Text className="font-display mb-2 text-xs uppercase tracking-wider text-neutral-on-surface-variant">Categoría</Text>
+            <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">Categoría</Text>
             <View className="flex-row flex-wrap gap-2">
               {TEAM_CATEGORY_OPTIONS.map((option) => {
                 const active = category === option.value;
@@ -179,9 +180,9 @@ export default function TeamCreateScreen() {
                     key={option.value}
                     onPress={() => setCategory(option.value)}
                     activeOpacity={0.9}
-                    className={`rounded-lg border px-4 py-2 ${active ? 'border-brand-primary bg-brand-primary/20' : 'border-neutral-outline-variant/15 bg-surface-low'}`}
+                    className={`rounded-lg border px-4 py-2 ${active ? 'border-brand-primary bg-brand-primary/20' : 'border-surface-variant bg-surface-low'}`}
                   >
-                    <Text className={`font-display text-xs uppercase tracking-wide ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>{option.label}</Text>
+                    <Text className={`font-uiBold text-xs ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>{option.label}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -189,7 +190,7 @@ export default function TeamCreateScreen() {
           </View>
 
           <View>
-            <Text className="font-display mb-2 text-xs uppercase tracking-wider text-neutral-on-surface-variant">Formato principal</Text>
+            <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">Formato principal</Text>
             <View className="flex-row flex-wrap gap-2">
               {TEAM_FORMAT_OPTIONS.map((option) => {
                 const active = format === option.value;
@@ -198,9 +199,9 @@ export default function TeamCreateScreen() {
                     key={option.value}
                     onPress={() => setFormat(option.value)}
                     activeOpacity={0.9}
-                    className={`rounded-lg border px-4 py-2 ${active ? 'border-info-secondary bg-info-secondary/15' : 'border-neutral-outline-variant/15 bg-surface-low'}`}
+                    className={`rounded-lg border px-4 py-2 ${active ? 'border-info-secondary bg-info-secondary/15' : 'border-surface-variant bg-surface-low'}`}
                   >
-                    <Text className={`font-display text-xs uppercase tracking-wide ${active ? 'text-info-secondary' : 'text-neutral-on-surface-variant'}`}>{option.label}</Text>
+                    <Text className={`font-uiBold text-xs ${active ? 'text-info-secondary' : 'text-neutral-on-surface-variant'}`}>{option.label}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -209,7 +210,7 @@ export default function TeamCreateScreen() {
 
           {ambassadorEnabled ? (
             <View>
-              <Text className="font-display mb-2 text-xs uppercase tracking-wider text-neutral-on-surface-variant">¿Quién los invitó? (opcional)</Text>
+              <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">¿Quién los invitó? (opcional)</Text>
               <TextInput
                 value={ambassadorUsername}
                 onChangeText={(text) => {
@@ -217,10 +218,10 @@ export default function TeamCreateScreen() {
                   setAmbassadorUsername(text);
                 }}
                 placeholder="Usuario del embajador"
-                placeholderTextColor="#5E5A58"
+                placeholderTextColor="#869585"
                 autoCapitalize="none"
                 autoCorrect={false}
-                className="rounded-xl border border-neutral-outline-variant/15 bg-surface-low px-4 py-4 text-neutral-on-surface"
+                className="font-ui rounded-lg border border-surface-variant bg-surface-low px-4 py-3.5 text-[15px] text-neutral-on-surface"
                 maxLength={40}
               />
               <Text className="mt-2 text-xs text-neutral-on-surface-variant">Si un embajador te pasó TorneAR, poné su usuario. Podés cargarlo ahora o en las próximas 24 horas desde la gestión del equipo, si todavía no jugaron.</Text>
@@ -232,14 +233,14 @@ export default function TeamCreateScreen() {
           disabled={isSubmitting}
           onPress={handleCreateTeam}
           activeOpacity={0.9}
-          className={`mt-8 flex-row items-center justify-center rounded-xl py-4 ${isSubmitting ? 'bg-brand-primary/45' : 'bg-brand-primary'}`}
+          className={`mt-8 flex-row items-center justify-center rounded-lg py-4 ${isSubmitting ? 'bg-brand-primary/45' : 'bg-brand-primary'}`}
         >
           {isSubmitting ? (
             <ActivityIndicator size="small" color="#003914" />
           ) : (
             <>
               <AppIcon family="material-community" name="shield-plus" size={18} color="#003914" />
-              <Text className="font-display ml-2 text-base uppercase tracking-wider text-[#003914]">Crear equipo</Text>
+              <Text className="font-uiBold ml-2 text-base text-[#003914]">Crear equipo</Text>
             </>
           )}
         </TouchableOpacity>

@@ -163,7 +163,7 @@ export function ReportModal({ visible, onClose, entityType, entityId }: Props) {
               onPress={() => void handleSelectReason(reason)}
               disabled={!!submittingReason}
               activeOpacity={0.8}
-              className={`flex-row items-center justify-between rounded-xl bg-surface-high p-4 ${
+              className={`flex-row items-center justify-between rounded-lg bg-surface-high p-4 ${
                 submittingReason && submittingReason !== reason ? 'opacity-40' : ''
               }`}
             >

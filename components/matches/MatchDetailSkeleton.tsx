@@ -25,18 +25,18 @@ export function MatchDetailSkeleton() {
 
       <View className="px-4">
         {/* MatchDetailHero: escudos + marcador */}
-        <Skeleton className="rounded-2xl" style={{ height: 168 }} />
+        <Skeleton className="rounded-xl" style={{ height: 168 }} />
 
         {/* Bloque del codigo del partido */}
-        <Skeleton className="mt-3 rounded-xl" style={{ height: 72 }} />
+        <Skeleton className="mt-3 rounded-lg" style={{ height: 72 }} />
 
         {/* Seccion principal segun estado (propuesta / checkin / resultado) */}
-        <Skeleton className="mt-4 rounded-2xl" style={{ height: 132 }} />
+        <Skeleton className="mt-4 rounded-xl" style={{ height: 132 }} />
 
         {/* Fila de acciones */}
         <View className="mt-4 flex-row gap-2">
-          <Skeleton className="flex-1 rounded-xl" style={{ height: 46 }} />
-          <Skeleton className="flex-1 rounded-xl" style={{ height: 46 }} />
+          <Skeleton className="flex-1 rounded-lg" style={{ height: 46 }} />
+          <Skeleton className="flex-1 rounded-lg" style={{ height: 46 }} />
         </View>
       </View>
     </View>

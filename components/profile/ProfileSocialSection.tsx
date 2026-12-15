@@ -71,11 +71,11 @@ export function ProfileSocialSection({ onError }: ProfileSocialSectionProps) {
 
   return (
     <View className="mt-8">
-      <Text className="font-display mb-4 px-1 text-sm uppercase tracking-wider text-neutral-on-surface-variant">
+      <Text className="font-uiBold mb-4 px-1 text-sm text-neutral-on-surface-variant">
         Comunidad
       </Text>
 
-      <View className="rounded-2xl border border-brand-primary/25 bg-surface-container p-4">
+      <View className="rounded-xl border border-brand-primary/25 bg-surface-container p-4">
         <Text className="font-uiBold text-sm text-neutral-on-surface">
           Seguinos en nuestras redes
         </Text>
@@ -95,7 +95,7 @@ export function ProfileSocialSection({ onError }: ProfileSocialSectionProps) {
               activeOpacity={0.85}
               disabled={opening !== null}
               onPress={() => void handlePress(network)}
-              className="flex-1 items-center gap-1.5 rounded-xl bg-surface-high px-2 py-3"
+              className="flex-1 items-center gap-1.5 rounded-lg bg-surface-high px-2 py-3"
             >
               {/* Caja cuadrada y fija (32×32) con el glifo a 18: el spinner no
                   mide igual que el glifo y la fila entera saltaba un par de

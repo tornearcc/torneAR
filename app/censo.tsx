@@ -10,6 +10,7 @@ import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { getGenericSupabaseErrorMessage } from '@/lib/auth-error-messages';
 import { fetchFavoriteTeamCensus, type CensusViewData } from '@/lib/census-data';
 import { Logger } from '@/lib/logger';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 /**
  * Censo del fútbol argentino — cuántos usuarios hinchan de cada club.
@@ -79,7 +80,7 @@ export default function CensoScreen() {
         className="px-2"
         data={entries}
         keyExtractor={(entry) => entry.teamName}
-        contentContainerStyle={{ paddingBottom: 52 }}
+        contentContainerStyle={{ ...TABLE_WIDTH, paddingBottom: 52 }}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -95,8 +96,8 @@ export default function CensoScreen() {
         ListHeaderComponent={
           <View className="pt-4 pb-3">
             {data && data.totalFans > 0 && (
-              <View className="flex-row items-center rounded-2xl bg-surface-container px-4 py-3">
-                <View className="h-8 w-8 items-center justify-center rounded-xl bg-[#50D675]/10">
+              <View className="flex-row items-center rounded-xl bg-surface-container px-4 py-3">
+                <View className="h-8 w-8 items-center justify-center rounded-lg bg-[#50D675]/10">
                   <AppIcon
                     family="material-community"
                     name="account-group"
@@ -140,7 +141,7 @@ export default function CensoScreen() {
         )}
         ListEmptyComponent={
           <View className="flex-1 items-center px-8 pt-16">
-            <View className="h-20 w-20 items-center justify-center rounded-3xl bg-surface-container">
+            <View className="h-20 w-20 items-center justify-center rounded-xl bg-surface-container">
               <AppIcon
                 family="material-community"
                 name="account-question"

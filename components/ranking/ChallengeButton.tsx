@@ -92,9 +92,9 @@ export function ChallengeButton({
   if (alreadyChallenged) {
     return (
       <View
-        className={`items-center rounded-xl py-3 ${isRanking ? 'bg-surface-high' : 'border border-neutral-outline/20 bg-transparent'}`}
+        className={`items-center rounded-lg py-3 ${isRanking ? 'bg-surface-high' : 'border border-neutral-outline/20 bg-transparent'}`}
       >
-        <Text className="font-displayBlack text-[12px] uppercase tracking-widest text-neutral-on-surface-variant">
+        <Text className="font-uiBold text-[12px] text-neutral-on-surface-variant">
           {isRanking ? '⏳ Desafío enviado' : '⏳ Amistoso enviado'}
         </Text>
       </View>
@@ -104,7 +104,7 @@ export function ChallengeButton({
   if (confirming) {
     return (
       <View
-        className={`rounded-xl px-4 py-3 ${isRanking ? 'border border-brand-primary/30 bg-brand-primary/10' : 'border border-info-secondary/20 bg-transparent'}`}
+        className={`rounded-lg px-4 py-3 ${isRanking ? 'border border-brand-primary/30 bg-brand-primary/10' : 'border border-info-secondary/20 bg-transparent'}`}
       >
         <Text className="mb-2 text-center font-ui text-xs text-neutral-on-surface-variant">
           ¿Confirmar desafío {isRanking ? 'por el ranking' : 'amistoso'}?
@@ -143,7 +143,7 @@ export function ChallengeButton({
             className={`flex-1 items-center rounded-lg py-2 ${isRanking ? 'bg-brand-primary' : 'bg-info-secondary/20'}`}
           >
             <Text
-              className={`font-displayBlack text-[11px] uppercase tracking-widest ${isRanking ? 'text-surface-base' : 'text-info-secondary'}`}
+              className={`font-uiBold text-[11px] ${isRanking ? 'text-surface-base' : 'text-info-secondary'}`}
             >
               ✓ Enviar
             </Text>
@@ -158,13 +158,13 @@ export function ChallengeButton({
       activeOpacity={0.8}
       disabled={loading}
       onPress={() => void handleInitiate()}
-      className={`items-center rounded-xl py-3 ${isRanking ? 'bg-brand-primary' : 'border border-info-secondary/30 bg-transparent'}`}
+      className={`items-center rounded-lg py-3 ${isRanking ? 'bg-brand-primary' : 'border border-info-secondary/30 bg-transparent'}`}
     >
       {loading ? (
         <ActivityIndicator color={isRanking ? '#141414' : '#8CCDFF'} size="small" />
       ) : (
         <Text
-          className={`font-displayBlack uppercase tracking-widest ${isRanking ? 'text-[13px] text-surface-base' : 'text-[12px] text-info-secondary'}`}
+          className={`font-uiBold ${isRanking ? 'text-[13px] text-surface-base' : 'text-[12px] text-info-secondary'}`}
         >
           {isRanking ? '⚔️ Desafiar al ranking' : 'Desafiar amistoso'}
         </Text>

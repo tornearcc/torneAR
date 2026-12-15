@@ -67,7 +67,7 @@ function OptionPickerContent({
       <TouchableWithoutFeedback onPress={onClose}>
         <View className="flex-1 items-center justify-center bg-black/80 px-6">
           <TouchableWithoutFeedback>
-            <View className="w-full max-w-sm rounded-2xl border border-neutral-outline-variant/15 bg-surface-high p-4">
+            <View className="w-full max-w-sm rounded-xl border border-neutral-outline-variant/15 bg-surface-high p-4">
               <Text className="font-display mb-3 text-lg text-neutral-on-surface">{title}</Text>
 
               {searchable ? (
@@ -80,7 +80,7 @@ function OptionPickerContent({
                   autoCorrect={false}
                   returnKeyType="search"
                   accessibilityLabel={searchPlaceholder}
-                  className="font-ui mb-3 rounded-xl border border-neutral-outline-variant bg-surface-low px-3 py-3 text-sm text-neutral-on-surface"
+                  className="font-ui mb-3 rounded-lg border border-neutral-outline-variant bg-surface-low px-3 py-3 text-sm text-neutral-on-surface"
                 />
               ) : null}
 
@@ -101,7 +101,7 @@ function OptionPickerContent({
                     className={`rounded-lg border px-3 py-3 ${
                       selected === item
                         ? 'border-brand-primary bg-brand-primary/15'
-                        : 'border-neutral-outline-variant/15 bg-surface-low'
+                        : 'border-surface-variant bg-surface-low'
                     }`}
                   >
                     <Text
@@ -127,7 +127,7 @@ function OptionPickerContent({
                 activeOpacity={0.9}
                 className="mt-4 items-center rounded-lg bg-surface-low py-3"
               >
-                <Text className="font-display text-xs uppercase tracking-wider text-neutral-on-surface-variant">
+                <Text className="font-uiBold text-xs text-neutral-on-surface-variant">
                   Cerrar
                 </Text>
               </TouchableOpacity>

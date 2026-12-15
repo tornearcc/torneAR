@@ -38,6 +38,7 @@ import { ScorersList } from '@/components/tournaments/ScorersList';
 import { TournamentInfo } from '@/components/tournaments/TournamentInfo';
 import { ReportModal } from '@/components/reports/ReportModal';
 import { CATEGORY_LABEL, TOURNAMENT_STATUS_LABEL, shortFormat, type BadgeTone } from '@/components/tournaments/types';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 type TabKey = 'fixture' | 'llave' | 'tabla' | 'goleadores' | 'equipos' | 'info';
 
@@ -241,7 +242,7 @@ export default function TournamentScreen() {
       />
       <ScrollView
         className="px-4"
-        contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset, gap: 16 }}
+        contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 16, paddingBottom: bottomInset, gap: 16 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor="#50D675" />}
       >
         <TournamentHeader

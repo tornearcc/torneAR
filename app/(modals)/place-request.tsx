@@ -19,6 +19,7 @@ import { getCheckinLocation } from '@/lib/checkin-location';
 import { Logger } from '@/lib/logger';
 import { PROVINCES, type Province, venueRequestSchema } from '@/lib/schemas/venueRequestSchema';
 import { createVenueRequest, fetchMyVenueRequests, type MyVenueRequest } from '@/lib/venue-requests-api';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 type Kind = 'CANCHA' | 'CIUDAD';
 
@@ -153,11 +154,11 @@ export default function PlaceRequestModal() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
         <ScrollView
           className="flex-1 px-5 pt-5"
-          contentContainerStyle={{ paddingBottom: 48 }}
+          contentContainerStyle={{ ...TABLE_WIDTH, paddingBottom: 48 }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          <View className="mb-5 flex-row gap-1 rounded-xl bg-surface-low p-1">
+          <View className="mb-5 flex-row gap-1 rounded-lg bg-surface-low p-1">
             {(['CANCHA', 'CIUDAD'] as const).map((value) => (
               <TouchableOpacity
                 key={value}

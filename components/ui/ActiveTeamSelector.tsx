@@ -47,10 +47,10 @@ export function ActiveTeamSelector() {
       <TouchableOpacity
         activeOpacity={0.8}
         onPress={handleOpen}
-        className="shrink flex-row items-center justify-center px-3 py-1.5 rounded-full bg-surface-high border border-neutral-outline-variant/15 gap-1.5"
+        className="shrink flex-row items-center justify-center px-3 py-1.5 rounded-full bg-surface-high border border-surface-variant gap-1.5"
       >
         <AppIcon family="material-community" name="shield-half-full" size={14} color="#A0AEA3" />
-        <Text className="shrink font-display text-xs uppercase tracking-wider text-neutral-on-surface" numberOfLines={1} style={{ maxWidth: 100 }}>
+        <Text className="shrink font-uiBold text-xs text-neutral-on-surface" numberOfLines={1} style={{ maxWidth: 100 }}>
           {activeTeamName || 'SELECCIONAR'}
         </Text>
         <AppIcon family="material-icons" name="keyboard-arrow-down" size={16} color="#A0AEA3" />
@@ -93,7 +93,7 @@ export function ActiveTeamSelector() {
                 <TouchableOpacity
                   activeOpacity={0.9}
                   onPress={() => handleSelect(item.id, item.name)}
-                  className={`w-full flex-row items-center justify-between px-5 py-4 rounded-xl border ${isActive ? 'border-brand-primary bg-brand-primary/15' : 'border-neutral-outline-variant/15 bg-surface-low'}`}
+                  className={`w-full flex-row items-center justify-between px-5 py-4 rounded-lg border ${isActive ? 'border-brand-primary bg-brand-primary/15' : 'border-surface-variant bg-surface-low'}`}
                 >
                   {/* `flex-1` + `min-w-0`: sin esto un nombre largo empuja al
                       check de la derecha fuera de la fila en vez de truncarse. */}
@@ -108,7 +108,7 @@ export function ActiveTeamSelector() {
                     />
                     <View className="flex-1">
                       <Text
-                        className={`font-display text-base uppercase tracking-wider ${isActive ? 'text-brand-primary' : 'text-neutral-on-surface'}`}
+                        className={`font-uiBold text-base ${isActive ? 'text-brand-primary' : 'text-neutral-on-surface'}`}
                         numberOfLines={1}
                       >
                         {item.name}

@@ -33,7 +33,7 @@ export function FindTeamSection({ zone, posts, onOpenPost, onPublish, teamsMissi
 
       {posts.length > 0 && (
         <View className="mb-5">
-          <Text className="font-uiBold mb-2.5 text-xs uppercase tracking-wider text-neutral-on-surface-variant">
+          <Text className="font-uiBold mb-2.5 text-sm uppercase tracking-wider text-neutral-on-surface">
             {zone ? `Les falta uno en ${zone}` : 'Les falta uno'}
           </Text>
           {posts.map((post) => (
@@ -41,7 +41,7 @@ export function FindTeamSection({ zone, posts, onOpenPost, onPublish, teamsMissi
               key={post.id}
               onPress={onOpenPost}
               activeOpacity={0.85}
-              className="mb-2.5 flex-row items-center gap-3 rounded-2xl bg-surface-container p-3.5"
+              className="mb-2.5 flex-row items-center gap-3 rounded-xl bg-surface-container p-3.5"
             >
               <TeamShield shieldUrl={resolveShieldUrl(post.teams?.shield_url)} size={44} name={post.teams?.name} />
               <View className="flex-1">
@@ -56,7 +56,7 @@ export function FindTeamSection({ zone, posts, onOpenPost, onPublish, teamsMissi
 
       {teamsMissing.length > 0 && onPickTeam && (
         <View className="mb-5">
-          <Text className="font-uiBold mb-2.5 text-xs uppercase tracking-wider text-neutral-on-surface-variant">
+          <Text className="font-uiBold mb-2.5 text-sm uppercase tracking-wider text-neutral-on-surface">
             {zone ? `Equipos de ${zone} que necesitan jugadores` : 'Equipos que necesitan jugadores'}
           </Text>
           {teamsMissing.map((t) => (
@@ -64,7 +64,7 @@ export function FindTeamSection({ zone, posts, onOpenPost, onPublish, teamsMissi
               key={t.id}
               onPress={() => onPickTeam(t)}
               activeOpacity={0.85}
-              className="mb-2.5 flex-row items-center gap-3 rounded-2xl bg-surface-container p-3.5"
+              className="mb-2.5 flex-row items-center gap-3 rounded-xl bg-surface-container p-3.5"
             >
               <TeamShield shieldUrl={t.shieldUrl} size={44} name={t.name} />
               <View className="flex-1">
@@ -79,12 +79,12 @@ export function FindTeamSection({ zone, posts, onOpenPost, onPublish, teamsMissi
         </View>
       )}
 
-      <View className="rounded-2xl border border-dashed border-brand-primary/50 bg-brand-primary/10 p-4">
+      <View className="rounded-xl border border-dashed border-brand-primary/50 bg-brand-primary/10 p-4">
         <Text className="font-uiBold text-[15px] text-neutral-on-surface">¿No ves uno que te sirva?</Text>
         <Text className="font-ui mt-1.5 text-[13px] leading-5 text-neutral-on-surface-variant">
           Publicá que buscás equipo. Los capitanes de tu zona te ven y te escriben.
         </Text>
-        <TouchableOpacity onPress={onPublish} activeOpacity={0.85} className="mt-3.5 h-12 items-center justify-center rounded-xl bg-brand-primary">
+        <TouchableOpacity onPress={onPublish} activeOpacity={0.85} className="mt-3.5 h-12 items-center justify-center rounded-lg bg-brand-primary">
           <Text className="font-uiBold text-[15px] text-surface-lowest">Publicar que busco equipo</Text>
         </TouchableOpacity>
       </View>

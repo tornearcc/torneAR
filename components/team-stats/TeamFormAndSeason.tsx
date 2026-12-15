@@ -6,20 +6,20 @@ function FormBadge({ result }: { result: FormResult }) {
   if (result === 'V') {
     return (
       <View className="h-9 w-9 items-center justify-center rounded-lg bg-brand-primary">
-        <Text className="font-displayBlack text-base text-[#003914]">V</Text>
+        <Text className="font-uiBold text-base text-[#003914]">V</Text>
       </View>
     );
   }
   if (result === 'E') {
     return (
       <View className="h-9 w-9 items-center justify-center rounded-lg bg-warning-tertiary">
-        <Text className="font-displayBlack text-base text-[#412D00]">E</Text>
+        <Text className="font-uiBold text-base text-[#412D00]">E</Text>
       </View>
     );
   }
   return (
     <View className="h-9 w-9 items-center justify-center rounded-lg bg-danger-error/75">
-      <Text className="font-displayBlack text-base text-[#690005]">D</Text>
+      <Text className="font-uiBold text-base text-[#690005]">D</Text>
     </View>
   );
 }
@@ -33,17 +33,17 @@ export function TeamFormAndSeason({ form, season }: TeamFormAndSeasonProps) {
   return (
     <View className="mt-6">
       {/* Form strip */}
-      <Text className="font-display mb-3 px-1 text-sm uppercase tracking-wider text-neutral-on-surface-variant">
+      <Text className="font-uiBold mb-3 px-1 text-sm text-neutral-on-surface-variant">
         Forma reciente
       </Text>
       {form.length === 0 ? (
-        <View className="rounded-xl bg-surface-low px-4 py-4">
+        <View className="rounded-lg bg-surface-low px-4 py-4">
           <Text className="font-ui text-sm text-neutral-on-surface-variant">
             Sin partidos finalizados aún.
           </Text>
         </View>
       ) : (
-        <View className="flex-row gap-2 rounded-xl bg-surface-low px-4 py-4">
+        <View className="flex-row gap-2 rounded-lg bg-surface-low px-4 py-4">
           {form.map((result, i) => (
             <FormBadge key={i} result={result} />
           ))}
@@ -51,7 +51,7 @@ export function TeamFormAndSeason({ form, season }: TeamFormAndSeasonProps) {
       )}
 
       {/* Season record */}
-      <Text className="font-display mb-3 mt-6 px-1 text-sm uppercase tracking-wider text-neutral-on-surface-variant">
+      <Text className="font-uiBold mb-3 mt-6 px-1 text-sm text-neutral-on-surface-variant">
         Temporada
       </Text>
       {/* Una metrica por card, igual que la grilla del perfil del jugador. Los

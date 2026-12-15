@@ -36,14 +36,14 @@ function StatChip({ label, value }: { label: string; value: string }) {
       <Text className="font-uiBold text-xs text-neutral-on-surface" style={{ fontVariant: ['tabular-nums'] }}>
         {value}
       </Text>
-      <Text className="font-display text-[9px] uppercase tracking-wide text-neutral-on-surface-variant">{label}</Text>
+      <Text className="font-uiBold text-[9px] text-neutral-on-surface-variant">{label}</Text>
     </View>
   );
 }
 
 function SeasonRow({ season }: { season: SeasonBreakdown }) {
   return (
-    <View className="flex-row items-center justify-between border-t border-neutral-outline/10 py-2.5">
+    <View className="flex-row items-center justify-between border-t border-surface-variant py-2.5">
       <View className="flex-1 pr-2">
         <Text className="font-ui text-sm text-neutral-on-surface">{season.season_name ?? 'Sin temporada'}</Text>
         <Text className="font-ui mt-0.5 text-xs text-neutral-on-surface-variant" style={{ fontVariant: ['tabular-nums'] }}>
@@ -75,7 +75,7 @@ export function CareerStintCard({ stint }: CareerStintCardProps) {
     <TouchableOpacity
       activeOpacity={0.88}
       onPress={() => setExpanded((prev) => !prev)}
-      className={`rounded-xl bg-surface-low p-3 ${stint.is_current ? 'border border-brand-primary/35' : ''}`}
+      className={`rounded-lg bg-surface-low p-3 ${stint.is_current ? 'border border-brand-primary/35' : ''}`}
     >
       <View className="flex-row items-center gap-3">
         <ExpandablePhoto uri={shieldUrl || null} subject={{ kind: 'shield', teamId: stint.team_id }} title={stint.team_name}>
@@ -126,7 +126,7 @@ export function CareerStintCard({ stint }: CareerStintCardProps) {
       {expanded && (
         <View className="mt-3">
           {stint.stats.by_season.length === 0 ? (
-            <Text className="font-ui border-t border-neutral-outline/10 pt-2.5 text-xs text-neutral-on-surface-variant">
+            <Text className="font-ui border-t border-surface-variant pt-2.5 text-xs text-neutral-on-surface-variant">
               Sin partidos registrados en este ciclo.
             </Text>
           ) : (

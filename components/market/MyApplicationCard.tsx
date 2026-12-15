@@ -27,7 +27,7 @@ export function MyApplicationCard({ entry, onAction, actionLabel }: Props) {
   const isTeamPost = entry.postType === 'TEAM';
 
   return (
-    <View className="rounded-xl bg-surface-container p-4">
+    <View className="rounded-lg bg-surface-container p-4">
       <View className="flex-row items-center gap-3">
         {entry.targetImageUrl && entry.targetId ? (
           <ExpandablePhoto

@@ -28,6 +28,7 @@ import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { useTabBarInset } from '@/hooks/useTabBarInset';
 import { useTournamentsAccess } from '@/hooks/useTournamentsAccess';
 import { Logger } from '@/lib/logger';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 export default function ProfileScreen() {
   const { signOut, profile } = useAuth();
@@ -154,16 +155,16 @@ export default function ProfileScreen() {
       <GlobalHeader />
       {/* `paddingBottom: 114` fijo dejaba el boton de Cerrar Sesion debajo de
           la Tab Bar en los equipos con inset grande. */}
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 18, paddingBottom: tabBarInset }}>
+      <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: tabBarInset }}>
         <ProfileHeader profile={viewData.profile} isEmbajador={isEmbajador} />
         <ProfileStatsGrid stats={viewData.stats} />
         <TouchableOpacity
           activeOpacity={0.9}
           onPress={() => router.push({ pathname: '/profile-stats', params: { profileId: viewData.profile.id } })}
-          className="mt-3 flex-row items-center justify-center gap-2 rounded-xl bg-surface-low py-3"
+          className="mt-3 flex-row items-center justify-center gap-2 rounded-lg bg-surface-low py-3"
         >
           <AppIcon family="material-community" name="chart-timeline-variant" size={16} color="#8CCDFF" />
-          <Text className="font-display text-xs uppercase tracking-wider text-info-secondary">Ver stats detalladas</Text>
+          <Text className="font-uiBold text-xs text-info-secondary">Ver stats detalladas</Text>
         </TouchableOpacity>
         <ProfileTeamsSection
           teams={viewData.teams}
@@ -196,10 +197,10 @@ export default function ProfileScreen() {
           <TouchableOpacity
             activeOpacity={0.9}
             onPress={() => router.push('/admin' as never)}
-            className="mt-3 flex-row items-center justify-center gap-2 rounded-xl bg-surface-low py-3"
+            className="mt-3 flex-row items-center justify-center gap-2 rounded-lg bg-surface-low py-3"
           >
             <AppIcon family="material-community" name="shield-account" size={16} color="#FABD32" />
-            <Text className="font-display text-xs uppercase tracking-wider text-warning-tertiary">
+            <Text className="font-uiBold text-xs text-warning-tertiary">
               Panel de administración
             </Text>
           </TouchableOpacity>

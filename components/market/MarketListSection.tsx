@@ -6,6 +6,7 @@ import { MarketCardSkeleton } from '@/components/market/MarketCardSkeleton';
 import { MarketTeamPost, MarketPlayerPost } from '@/lib/market-api';
 import type { PostLocation } from '@/lib/market-distance';
 import { TabType, type MarketModerationTarget } from './types';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 interface MarketListSectionProps {
   isLoading: boolean;
@@ -174,7 +175,7 @@ export function MarketListSection({
       /* `flex-1` en el contenedor sólo centra si el contenedor tiene alto que
          repartir: sin esto el vacío quedaba pegado arriba con todo el espacio
          libre debajo. */
-      contentContainerStyle={{ paddingTop: 0, paddingBottom: 100, flexGrow: 1 }}
+      contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 0, paddingBottom: 100, flexGrow: 1 }}
       ListEmptyComponent={
         <View className="flex-1 items-center justify-center px-8 py-20">
           <AppIcon family="material-community" name="soccer-field" size={64} color="#869585" />

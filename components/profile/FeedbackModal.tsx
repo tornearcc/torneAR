@@ -91,7 +91,7 @@ export function FeedbackModal({ visible, onClose, profileId }: Props) {
           maxLength={MAX_LENGTH}
           placeholder="Escribí acá tu sugerencia o el problema que encontraste..."
           placeholderTextColor="#869585"
-          className="mb-2 rounded-xl bg-surface-high px-4 py-3 text-sm text-neutral-on-surface"
+          className="font-ui mb-2 rounded-lg bg-surface-high px-4 py-3 text-sm text-neutral-on-surface"
           style={{ height: 140, textAlignVertical: 'top' }}
         />
         <Text className="font-ui mb-4 text-right text-xs text-neutral-outline">
@@ -102,7 +102,7 @@ export function FeedbackModal({ visible, onClose, profileId }: Props) {
           onPress={() => void handleSubmit()}
           disabled={!canSubmit || submitting}
           activeOpacity={0.8}
-          className={`rounded-xl py-3.5 ${canSubmit ? 'bg-brand-primary' : 'bg-surface-high'}`}
+          className={`rounded-lg py-3.5 ${canSubmit ? 'bg-brand-primary' : 'bg-surface-high'}`}
         >
           <Text
             className={`font-uiBold text-center text-sm ${

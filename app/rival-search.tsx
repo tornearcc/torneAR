@@ -14,6 +14,7 @@ import { RivalSearchBar } from '@/components/ranking/RivalSearchBar';
 import { RivalTeamCard } from '@/components/ranking/RivalTeamCard';
 import { SuggestedRivalsStrip } from '@/components/rival/SuggestedRivalsStrip';
 import { fetchRivalPostTeamIds, fetchSuggestedRivals, type SuggestedRival } from '@/lib/rival-posts-api';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 const SEARCH_DEBOUNCE_MS = 300;
 const NO_FILTERS = { zone: null, category: null, format: null, rivalesIdeales: false } as const;
@@ -87,7 +88,7 @@ export default function RivalSearchScreen() {
   return (
     <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-base">
       <SecondaryHeader title="Buscar rival" subtitle="Sugeridos para tu equipo o buscalo por nombre." />
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 16, paddingBottom: 36 }} keyboardShouldPersistTaps="handled">
+      <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 16, paddingBottom: 36 }} keyboardShouldPersistTaps="handled">
         {activeTeamId ? (
           <SuggestedRivalsStrip rivals={suggested} loading={suggestedLoading} teamName={activeTeam?.name ?? null} onPress={openTeam} />
         ) : null}

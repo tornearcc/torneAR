@@ -8,7 +8,7 @@ import { SecondaryHeader } from '@/components/ui/SecondaryHeader';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
-import { TABLE_WIDTH } from '@/constants/layout';
+import { PADDED_WIDTH } from '@/constants/layout';
 import { Logger } from '@/lib/logger';
 import {
   fetchActiveSeason, fetchActiveTeamRankingInfo, fetchRankingWithFilters,
@@ -301,7 +301,7 @@ export default function RankingFullScreen() {
       />
 
       {/* Encabezado fijo: filtros activos, stat y columnas. */}
-      <View className="px-4 pt-3" style={TABLE_WIDTH}>
+      <View className="px-4 pt-3" style={PADDED_WIDTH}>
         <View className="flex-row items-start justify-between gap-2">
           <View className="flex-1">
             <RankingContextChips chips={chips} />
@@ -341,7 +341,7 @@ export default function RankingFullScreen() {
       </View>
 
       {loading ? (
-        <View className="px-4" style={TABLE_WIDTH}>
+        <View className="px-4" style={PADDED_WIDTH}>
           {Array.from({ length: 8 }).map((_, i) => <RankingRowSkeleton key={i} />)}
         </View>
       ) : kind === 'teams' ? (
@@ -359,7 +359,7 @@ export default function RankingFullScreen() {
           onScrollToIndexFailed={(info) => handleScrollToIndexFailed(teamsListRef.current, info)}
           ListEmptyComponent={emptyState}
           refreshControl={refreshControl}
-          contentContainerStyle={{ ...TABLE_WIDTH, paddingHorizontal: 16, paddingBottom: 32 }}
+          contentContainerStyle={{ ...PADDED_WIDTH, paddingHorizontal: 16, paddingBottom: 32 }}
           showsVerticalScrollIndicator={false}
         />
       ) : (
@@ -378,7 +378,7 @@ export default function RankingFullScreen() {
             loadingMore ? <View className="py-4"><ActivityIndicator color="#50D675" /></View> : null
           }
           refreshControl={refreshControl}
-          contentContainerStyle={{ ...TABLE_WIDTH, paddingHorizontal: 16, paddingBottom: 32 }}
+          contentContainerStyle={{ ...PADDED_WIDTH, paddingHorizontal: 16, paddingBottom: 32 }}
           showsVerticalScrollIndicator={false}
         />
       )}

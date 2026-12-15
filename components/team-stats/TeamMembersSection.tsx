@@ -29,11 +29,11 @@ type TeamMembersSectionProps = {
 export function TeamMembersSection({ members }: TeamMembersSectionProps) {
   return (
     <View className="mt-4">
-      <Text className="font-display mb-3 px-1 text-sm uppercase tracking-wider text-neutral-on-surface-variant">
+      <Text className="font-uiBold mb-3 px-1 text-sm text-neutral-on-surface-variant">
         Plantilla · {members.length}
       </Text>
       {members.length === 0 ? (
-        <View className="rounded-xl bg-surface-low px-4 py-5">
+        <View className="rounded-lg bg-surface-low px-4 py-5">
           <Text className="font-ui text-sm text-neutral-on-surface-variant">
             No hay miembros para mostrar.
           </Text>
@@ -48,7 +48,7 @@ export function TeamMembersSection({ members }: TeamMembersSectionProps) {
             return (
               <View
                 key={member.profileId}
-                className="flex-row items-center gap-3 rounded-xl bg-surface-low px-3 py-3"
+                className="flex-row items-center gap-3 rounded-lg bg-surface-low px-3 py-3"
               >
                 <Avatar
                   uri={avatarUrl}
@@ -97,7 +97,7 @@ export function TeamMembersSection({ members }: TeamMembersSectionProps) {
                   <View className="flex-row items-center gap-3">
                     <View className="items-center">
                       <Text
-                        className="font-displayBlack text-base text-neutral-on-surface"
+                        className="font-uiBold text-base text-neutral-on-surface"
                         style={{ fontVariant: ['tabular-nums'] }}
                       >
                         {member.matchesPlayed}
@@ -108,7 +108,7 @@ export function TeamMembersSection({ members }: TeamMembersSectionProps) {
                     </View>
                     <View className="items-center">
                       <Text
-                        className="font-displayBlack text-base text-brand-primary"
+                        className="font-uiBold text-base text-brand-primary"
                         style={{ fontVariant: ['tabular-nums'] }}
                       >
                         {member.goals}

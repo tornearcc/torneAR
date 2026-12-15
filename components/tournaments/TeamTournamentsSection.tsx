@@ -54,7 +54,7 @@ export function TeamTournamentsSection({ teamId }: { teamId: string }) {
           onPress={() => router.push(`/tournament/${r.tournament_id}`)}
           activeOpacity={0.85}
           accessibilityRole="button"
-          className="min-h-[64px] flex-row items-center gap-3 rounded-2xl bg-surface-container p-3"
+          className="min-h-[64px] flex-row items-center gap-3 rounded-xl bg-surface-container p-3"
         >
           <TeamShield shieldUrl={resolveShieldUrl(r.shield_url)} size={40} name={r.tournament_name} isMyTeam />
           <View className="flex-1">

@@ -7,6 +7,7 @@ import {
   PRIVACY_LAST_UPDATED,
   PRIVACY_SECTIONS,
 } from '@/components/legal/privacyContent';
+import { PADDED_WIDTH } from '@/constants/layout';
 
 /**
  * Pantalla de Política de Privacidad.
@@ -20,7 +21,7 @@ export default function PrivacyScreen() {
     <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-base">
       <SecondaryHeader title="Política de Privacidad" />
 
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 60 }}>
+      <ScrollView contentContainerStyle={{ ...PADDED_WIDTH, paddingHorizontal: 20, paddingTop: 24, paddingBottom: 60 }}>
         <Text className="font-displayBlack mb-1 text-2xl text-neutral-on-surface">
           Política de Privacidad
         </Text>

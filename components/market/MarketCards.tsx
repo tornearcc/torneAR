@@ -135,7 +135,7 @@ export function MarketTeamCard({
 
   return (
     <Animated.View entering={FadeInDown.delay(index * 60).springify()} style={{ marginBottom: 16 }}>
-    <View className="rounded-xl overflow-hidden" style={{ backgroundColor: '#1C1C1C', opacity: memberStatus ? 0.5 : 1 }}>
+    <View className="rounded-lg overflow-hidden" style={{ backgroundColor: '#1C1C1C', opacity: memberStatus ? 0.5 : 1 }}>
       {/* Image Header */}
       <ImageBackground
         source={CARD_IMAGES[imageIndexFromId(postId)]}
@@ -155,11 +155,11 @@ export function MarketTeamCard({
         {/* Badges */}
         {isUrgent && (
           <View className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded" style={{ backgroundColor: '#C62828' }}>
-            <Text className="text-white font-displayBlack text-[9px] tracking-widest uppercase">Urgente</Text>
+            <Text className="text-white font-uiBold text-[9px] uppercase">Urgente</Text>
           </View>
         )}
         <View className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-brand-primary">
-          <Text className="font-displayBlack text-[9px] tracking-wider uppercase" style={{ color: '#003914' }}>
+          <Text className="font-uiBold text-[9px] uppercase" style={{ color: '#003914' }}>
             {positionWanted}
           </Text>
         </View>
@@ -300,7 +300,7 @@ export function MarketTeamCard({
             activeOpacity={0.8}
             className="flex-1 py-3 items-center bg-brand-primary"
           >
-            <Text className="font-displayBlack text-[11px] tracking-widest uppercase" style={{ color: '#003914' }}>
+            <Text className="font-uiBold text-[11px] uppercase" style={{ color: '#003914' }}>
               Postularme
             </Text>
           </TouchableOpacity>
@@ -310,7 +310,7 @@ export function MarketTeamCard({
             activeOpacity={0.8}
             className="flex-1 py-3 items-center bg-surface-high"
           >
-            <Text className="font-displayBlack text-[11px] tracking-widest uppercase text-neutral-on-surface">
+            <Text className="font-uiBold text-[11px] text-neutral-on-surface">
               Stats
             </Text>
           </TouchableOpacity>
@@ -360,7 +360,7 @@ export function MarketPlayerCard({
 
   return (
     <Animated.View entering={FadeInDown.delay(index * 60).springify()} style={{ marginBottom: 16 }}>
-    <View className="rounded-xl overflow-hidden" style={{ backgroundColor: '#1C1C1C', opacity: memberStatus ? 0.5 : 1 }}>
+    <View className="rounded-lg overflow-hidden" style={{ backgroundColor: '#1C1C1C', opacity: memberStatus ? 0.5 : 1 }}>
       {/* Image Header */}
       <ImageBackground
         source={CARD_IMAGES[imageIndexFromId(postId)]}
@@ -378,7 +378,7 @@ export function MarketPlayerCard({
           style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 68 }}
         />
         <View className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-brand-primary">
-          <Text className="font-displayBlack text-[9px] tracking-wider uppercase" style={{ color: '#003914' }}>
+          <Text className="font-uiBold text-[9px] uppercase" style={{ color: '#003914' }}>
             {position}
           </Text>
         </View>
@@ -478,7 +478,7 @@ export function MarketPlayerCard({
             activeOpacity={0.8}
             className="flex-1 py-3 items-center bg-brand-primary"
           >
-            <Text className="font-displayBlack text-[11px] tracking-widest uppercase" style={{ color: '#003914' }}>
+            <Text className="font-uiBold text-[11px] uppercase" style={{ color: '#003914' }}>
               Contactarme
             </Text>
           </TouchableOpacity>
@@ -488,7 +488,7 @@ export function MarketPlayerCard({
             activeOpacity={0.8}
             className="flex-1 py-3 items-center bg-surface-high"
           >
-            <Text className="font-displayBlack text-[11px] tracking-widest uppercase text-neutral-on-surface">
+            <Text className="font-uiBold text-[11px] text-neutral-on-surface">
               Stats
             </Text>
           </TouchableOpacity>

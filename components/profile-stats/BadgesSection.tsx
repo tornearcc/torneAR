@@ -16,13 +16,13 @@ export function BadgesSection({ badges }: Props) {
   return (
     <View className="mt-8">
       <View className="mb-3 flex-row items-center justify-between px-1">
-        <Text className="font-display text-sm uppercase tracking-wider text-neutral-on-surface-variant">
+        <Text className="font-uiBold text-sm text-neutral-on-surface-variant">
           Insignias · {earned.length}/{badges.length}
         </Text>
       </View>
 
       {badges.length === 0 ? (
-        <View className="rounded-xl bg-surface-low px-4 py-5">
+        <View className="rounded-lg bg-surface-low px-4 py-5">
           <Text className="font-ui text-sm text-neutral-on-surface-variant">
             Todavía no hay insignias disponibles.
           </Text>
@@ -89,7 +89,7 @@ export function BadgesSection({ badges }: Props) {
         <TouchableWithoutFeedback onPress={() => setSelected(null)}>
           <View className="flex-1 items-center justify-center bg-black/80 px-5">
             <TouchableWithoutFeedback>
-              <View className="w-full max-w-sm rounded-2xl bg-surface-high p-5">
+              <View className="w-full max-w-sm rounded-xl bg-surface-high p-5">
                 {selected && (
                   <>
                     <View className="mb-3 flex-row items-center justify-between">
@@ -108,9 +108,9 @@ export function BadgesSection({ badges }: Props) {
                     <TouchableOpacity
                       activeOpacity={0.9}
                       onPress={() => setSelected(null)}
-                      className="mt-5 items-center rounded-xl bg-brand-primary py-3"
+                      className="mt-5 items-center rounded-lg bg-brand-primary py-3"
                     >
-                      <Text className="font-display text-sm uppercase tracking-wide text-[#003914]">Entendido</Text>
+                      <Text className="font-uiBold text-sm text-[#003914]">Entendido</Text>
                     </TouchableOpacity>
                   </>
                 )}

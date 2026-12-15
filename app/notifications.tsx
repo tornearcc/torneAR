@@ -13,6 +13,7 @@ import { NotificationsListSection } from '@/components/notifications/Notificatio
 import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { Logger } from '@/lib/logger';
 import { deepLinkToHref } from '@/lib/deep-linking';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 export default function NotificationsScreen() {
   const router = useRouter();
@@ -313,7 +314,7 @@ export default function NotificationsScreen() {
             {markingAllRead ? (
               <ActivityIndicator size="small" color="#A0AEA3" />
             ) : (
-              <Text className={`font-display text-[10px] uppercase tracking-wide ${unreadCount > 0 ? 'text-neutral-on-surface-variant' : 'text-neutral-on-surface-variant/50'}`}>
+              <Text className={`font-uiBold text-[10px] ${unreadCount > 0 ? 'text-neutral-on-surface-variant' : 'text-neutral-on-surface-variant/50'}`}>
                 Marcar leidas
               </Text>
             )}
@@ -321,7 +322,7 @@ export default function NotificationsScreen() {
         }
       />
 
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 18, paddingBottom: 32 }}>
+      <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 32 }}>
         {/* El conteo pasa de texto gris perdido a badge con peso propio: es el
             dato que el usuario viene a buscar al entrar. Cuando es 0 no
             mostramos un "0 sin leer" en verde — ahi el mensaje tranquilizador

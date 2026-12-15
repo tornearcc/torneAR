@@ -119,9 +119,9 @@ export function ProfileInviteCard({
   }, [sharing, username, displayName, profileId, onError]);
 
   return (
-    <View className="mt-8 rounded-2xl border border-brand-primary/40 bg-surface-container p-4">
+    <View className="mt-8 rounded-xl border border-brand-primary/40 bg-surface-container p-4">
       <View className="flex-row items-center gap-3">
-        <View className="h-11 w-11 items-center justify-center rounded-xl bg-brand-primary/15">
+        <View className="h-11 w-11 items-center justify-center rounded-lg bg-brand-primary/15">
           <AppIcon
             family="material-community"
             name="account-multiple-plus-outline"
@@ -150,7 +150,7 @@ export function ProfileInviteCard({
         onPress={() => void handleCopy()}
         accessibilityRole="button"
         accessibilityLabel={`Copiar tu código de referido: ${username}`}
-        className="mt-4 flex-row items-center justify-between rounded-xl border border-brand-primary/25 bg-brand-primary/8 px-4 py-3"
+        className="mt-4 flex-row items-center justify-between rounded-lg border border-brand-primary/25 bg-brand-primary/8 px-4 py-3"
       >
         <View className="flex-1 pr-3">
           <Text className="font-ui text-[10px] uppercase tracking-widest text-brand-primary opacity-70">
@@ -181,10 +181,10 @@ export function ProfileInviteCard({
         disabled={sharing}
         onPress={() => void handleShare()}
         accessibilityRole="button"
-        className="mt-3 flex-row items-center justify-center gap-2 rounded-xl bg-brand-primary py-3.5"
+        className="mt-3 flex-row items-center justify-center gap-2 rounded-lg bg-brand-primary py-3.5"
       >
         <AppIcon family="material-community" name="share-variant" size={18} color="#003914" />
-        <Text className="font-displayBlack text-sm uppercase tracking-wide text-[#003914]">
+        <Text className="font-uiBold text-sm text-[#003914]">
           Compartir invitación
         </Text>
       </TouchableOpacity>
@@ -194,7 +194,7 @@ export function ProfileInviteCard({
           activeOpacity={0.85}
           onPress={() => router.push('/ambassador')}
           accessibilityRole="button"
-          className="mt-3 flex-row items-center justify-between rounded-xl border border-brand-gold/40 bg-brand-gold/10 px-4 py-3"
+          className="mt-3 flex-row items-center justify-between rounded-lg border border-brand-gold/40 bg-brand-gold/10 px-4 py-3"
         >
           <Text className="font-uiBold flex-1 text-xs text-brand-gold">
             Sé embajador: ganá $5.000 por equipo

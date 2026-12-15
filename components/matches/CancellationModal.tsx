@@ -117,7 +117,7 @@ export function CancellationModal({ visible, onClose, onSubmit, isLateWarning }:
       >
         {/* Late warning */}
         {isLateWarning && (
-          <View className="mb-4 flex-row gap-3 rounded-xl bg-warning-tertiary/10 p-3">
+          <View className="mb-4 flex-row gap-3 rounded-lg bg-warning-tertiary/10 p-3">
             <AppIcon
               family="material-community"
               name="alert"
@@ -141,7 +141,7 @@ export function CancellationModal({ visible, onClose, onSubmit, isLateWarning }:
               key={r.value}
               onPress={() => setReason(r.value)}
               activeOpacity={0.8}
-              className={`flex-row items-center gap-3 rounded-xl p-3 ${
+              className={`flex-row items-center gap-3 rounded-lg p-3 ${
                 reason === r.value
                   ? 'border border-brand-primary/40 bg-brand-primary/10'
                   : 'bg-surface-high'
@@ -177,7 +177,7 @@ export function CancellationModal({ visible, onClose, onSubmit, isLateWarning }:
           numberOfLines={3}
           placeholder="Describe la situación..."
           placeholderTextColor="#869585"
-          className="mb-4 rounded-xl bg-surface-high px-4 py-3 text-sm text-neutral-on-surface"
+          className="font-ui mb-4 rounded-lg bg-surface-high px-4 py-3 text-sm text-neutral-on-surface"
           style={{ height: 80, textAlignVertical: 'top' }}
         />
 
@@ -186,7 +186,7 @@ export function CancellationModal({ visible, onClose, onSubmit, isLateWarning }:
           onPress={() => void handleSubmit()}
           disabled={loading}
           activeOpacity={0.8}
-          className="rounded-xl bg-danger-error/80 py-3.5"
+          className="rounded-lg bg-danger-error/80 py-3.5"
         >
           <Text className="font-uiBold text-center text-sm text-surface-base">
             {loading ? 'Enviando...' : 'Solicitar cancelación'}

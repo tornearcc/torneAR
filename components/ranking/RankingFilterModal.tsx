@@ -96,7 +96,7 @@ export function RankingFilterModal({ visible, onClose, filters, onApply }: Props
                     <TouchableOpacity
                         activeOpacity={0.85}
                         onPress={() => setLocalFilters(prev => ({ ...prev, rivalesIdeales: !prev.rivalesIdeales }))}
-                        className="mb-6 flex-row items-center justify-between rounded-2xl bg-surface-container px-4 py-3.5"
+                        className="mb-6 flex-row items-center justify-between rounded-xl bg-surface-container px-4 py-3.5"
                     >
                         <View className="flex-1 pr-4">
                             <Text className="font-uiBold text-sm text-neutral-on-surface">🎯 Rivales ideales</Text>
@@ -107,8 +107,8 @@ export function RankingFilterModal({ visible, onClose, filters, onApply }: Props
                         </View>
                     </TouchableOpacity>
 
-                    <TouchableOpacity activeOpacity={0.8} onPress={() => { onApply(localFilters); onClose(); }} className="mb-3 items-center rounded-2xl bg-brand-primary py-3.5">
-                        <Text className="font-displayBlack text-sm uppercase tracking-widest text-surface-base">Aplicar Filtros</Text>
+                    <TouchableOpacity activeOpacity={0.8} onPress={() => { onApply(localFilters); onClose(); }} className="mb-3 items-center rounded-xl bg-brand-primary py-3.5">
+                        <Text className="font-uiBold text-sm text-surface-base">Aplicar Filtros</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity activeOpacity={0.6} onPress={() => setLocalFilters({ zone: null, category: null, format: null, rivalesIdeales: false })} className="items-center py-2">

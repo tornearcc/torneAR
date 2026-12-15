@@ -23,6 +23,7 @@ import { MyTeamsSection } from '@/components/home/MyTeamsSection';
 import { shareTeamInvite } from '@/lib/share-team-invite';
 import { SuggestedRivalsCard } from '@/components/rival/SuggestedRivalsCard';
 import { fetchSuggestedRivals, type SuggestedRival } from '@/lib/rival-posts-api';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 /**
  * Inicio (rediseño, etapa 1; spec docs/superpowers/specs/2026-11-25-rediseno-design.md §8).
@@ -234,7 +235,7 @@ export default function HomeScreen() {
           onOpenApplication={handlePendingAction}
         />
       ) : (
-        <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 18, paddingBottom: 114 }} showsVerticalScrollIndicator={false}>
+        <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 114 }} showsVerticalScrollIndicator={false}>
           {journey && <JourneyBar step={journey.step} teamProgress={journey.teamProgress} />}
           {next && <NextStepCard next={next} onAction={handleNextStep} matchDateLabel={matchDateLabel} />}
           <OtherPendingList actions={others} onPress={handlePendingAction} />

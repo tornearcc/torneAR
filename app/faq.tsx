@@ -6,6 +6,7 @@ import { SecondaryHeader } from '@/components/ui/SecondaryHeader';
 import { FaqAccordion } from '@/components/faq/FaqAccordion';
 import { FAQ_CATEGORIES, TOURNAMENTS_FAQ_ID } from '@/components/faq/faqContent';
 import { useTournamentsAccess } from '@/hooks/useTournamentsAccess';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 /**
  * "Reglas del Juego" — la cara visible de `docs/TRANSPARENCY_GUIDE.md`.
@@ -37,12 +38,12 @@ export default function FaqScreen() {
 
       <ScrollView
         className="px-4"
-        contentContainerStyle={{ paddingTop: 18, paddingBottom: 48 }}
+        contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 48 }}
         showsVerticalScrollIndicator={false}
       >
         {/* Nota de honestidad: los números ajustables pueden cambiar sin que se
             actualice la app, y el usuario tiene que saber cuál manda. */}
-        <View className="flex-row items-start gap-2.5 rounded-xl bg-surface-low px-3.5 py-3">
+        <View className="flex-row items-start gap-2.5 rounded-lg bg-surface-low px-3.5 py-3">
           <AppIcon
             family="material-community"
             name="information-outline"

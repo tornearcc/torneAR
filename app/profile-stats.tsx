@@ -20,6 +20,7 @@ import { BadgesSection } from '@/components/profile-stats/BadgesSection';
 import { TeamsSection } from '@/components/profile-stats/TeamsSection';
 import { ProfileTournamentsSection } from '@/components/tournaments/ProfileTournamentsSection';
 import { CareerTimeline } from '@/components/profile/CareerTimeline';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 export default function ProfileStatsScreen() {
   const { profile } = useAuth();
@@ -134,7 +135,7 @@ export default function ProfileStatsScreen() {
           ) : null
         }
       />
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 16, paddingBottom: 114 }}>
+      <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 16, paddingBottom: 114 }}>
         <StatsHeader
           profile={viewData.profile}
           age={viewData.age}

@@ -4,6 +4,7 @@ import { CensusClubCard } from '@/components/home/CensusClubCard';
 import { JourneyBar } from '@/components/home/JourneyBar';
 import { NextStepCard } from '@/components/home/NextStepCard';
 import type { PendingAction } from '@/components/home/types';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 interface Props {
   onCreateTeam: () => void;
@@ -44,7 +45,7 @@ export function HomeOnboardingState({
   const application = marketApplication && onOpenApplication ? marketApplication : null;
 
   return (
-    <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 18, paddingBottom: 114 }} showsVerticalScrollIndicator={false}>
+    <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 114 }} showsVerticalScrollIndicator={false}>
       {/* Un equipo ya te aceptó y falta un paso tuyo: es lo primero que tenés que
           ver. Sin esto, la confirmación del traspaso vivía enterrada en
           Perfil → Solicitudes y el jugador no se enteraba de que existía. */}

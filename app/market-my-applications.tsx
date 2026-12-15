@@ -15,6 +15,7 @@ import {
   type MyMarketApplicationEntry,
 } from '@/lib/market-applications-api';
 import { Logger } from '@/lib/logger';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 type FilterOption = 'TODAS' | ApplicationStatus;
 
@@ -106,7 +107,7 @@ export default function MarketMyApplicationsScreen() {
         subtitle="Seguimiento de las postulaciones que enviaste en el Mercado."
       />
 
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 18, paddingBottom: 36 }}>
+      <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 36 }}>
         <View className="flex-row flex-wrap gap-2">
           {FILTER_OPTIONS.map((option) => {
             const active = filter === option;
@@ -115,10 +116,10 @@ export default function MarketMyApplicationsScreen() {
                 key={option}
                 activeOpacity={0.9}
                 onPress={() => setFilter(option)}
-                className={`rounded-md border px-3 py-2 ${active ? 'border-brand-primary bg-brand-primary/15' : 'border-neutral-outline-variant/15 bg-surface-low'}`}
+                className={`rounded-md border px-3 py-2 ${active ? 'border-brand-primary bg-brand-primary/15' : 'border-surface-variant bg-surface-low'}`}
               >
                 <Text
-                  className={`font-display text-[10px] uppercase tracking-wide ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}
+                  className={`font-uiBold text-[10px] ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}
                 >
                   {FILTER_LABEL[option]}
                 </Text>

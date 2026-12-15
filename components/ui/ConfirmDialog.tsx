@@ -66,7 +66,7 @@ export function ConfirmDialog({
         <View className="absolute inset-0" />
       </TouchableWithoutFeedback>
 
-      <View className="w-full max-w-sm rounded-2xl border border-neutral-outline-variant/15 bg-surface-high p-6 shadow-2xl">
+      <View className="w-full max-w-sm rounded-xl border border-neutral-outline-variant/15 bg-surface-high p-6 shadow-2xl">
         <Text className="font-display mb-2 text-xl text-neutral-on-surface">{title}</Text>
         <Text className="font-ui mb-4 text-base leading-6 text-neutral-on-surface-variant">{message}</Text>
 
@@ -78,7 +78,7 @@ export function ConfirmDialog({
             placeholderTextColor="#869585"
             multiline
             textAlignVertical="top"
-            className="font-ui mb-4 min-h-[64px] rounded-xl bg-surface-container p-3 text-sm text-neutral-on-surface"
+            className="font-ui mb-4 min-h-[64px] rounded-lg bg-surface-container p-3 text-sm text-neutral-on-surface"
           />
         )}
 
@@ -87,7 +87,7 @@ export function ConfirmDialog({
             onPress={onCancel}
             disabled={loading}
             activeOpacity={0.8}
-            className="flex-1 items-center rounded-xl bg-surface-container py-3"
+            className="flex-1 items-center rounded-lg bg-surface-container py-3"
           >
             <Text className="font-uiBold text-sm text-neutral-on-surface">{cancelLabel}</Text>
           </TouchableOpacity>
@@ -95,7 +95,7 @@ export function ConfirmDialog({
             onPress={() => onConfirm(notes)}
             disabled={loading}
             activeOpacity={0.9}
-            className={`flex-1 items-center rounded-xl py-3 ${confirmBg}`}
+            className={`flex-1 items-center rounded-lg py-3 ${confirmBg}`}
           >
             <Text className="font-uiBold text-sm text-surface-base">
               {loading ? 'Procesando…' : confirmLabel}

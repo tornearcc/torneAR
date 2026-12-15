@@ -29,12 +29,12 @@ export function CensusRow({ entry, leaderPercentage, isMine }: Props) {
 
   return (
     <View
-      className={`mb-2 flex-row items-center gap-3 rounded-2xl px-3 py-3 ${
+      className={`mb-2 flex-row items-center gap-3 rounded-xl px-3 py-3 ${
         isMine ? 'border border-brand-primary/40 bg-brand-primary/10' : 'bg-surface-container'
       }`}
     >
       <Text
-        className="w-6 text-center font-displayBlack text-base"
+        className="w-6 text-center font-uiBold text-base"
         style={{ color: positionColor }}
       >
         {entry.position}

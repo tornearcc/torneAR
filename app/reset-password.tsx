@@ -13,6 +13,7 @@ import { getGenericSupabaseErrorMessage } from '@/lib/auth-error-messages';
 import { Logger } from '@/lib/logger';
 import { PASSWORD_MIN_LENGTH, updatePasswordSchema } from '@/lib/schemas/authSchema';
 import type { UpdatePasswordFormData } from '@/lib/schemas/authSchema';
+import { FORM_WIDTH } from '@/constants/layout';
 
 /**
  * Pantalla de contraseña nueva del flujo de recuperación.
@@ -84,7 +85,7 @@ export default function ResetPasswordScreen() {
   if (!linkIsValid) {
     return (
       <SafeAreaView className="flex-1 bg-surface-base">
-        <View className="flex-1 items-center justify-center px-8">
+        <View className="flex-1 items-center justify-center px-4" style={FORM_WIDTH}>
           <AppIcon family="material-community" name="link-variant-off" size={44} color="#FFB4AB" />
           <Text className="font-displayBlack mt-5 text-center text-2xl uppercase tracking-tight text-neutral-on-surface">
             Link vencido
@@ -94,11 +95,11 @@ export default function ResetPasswordScreen() {
               'Este enlace ya se usó o expiró. Pedí uno nuevo desde «Olvidé mi contraseña».'}
           </Text>
 
-          <View className="mt-10 w-full">
+          <View className="mt-6 w-full">
             <HeroButton label="Pedir otro enlace" onPress={() => router.replace('/forgot-password')} />
           </View>
-          <TouchableOpacity className="mt-4 py-2" activeOpacity={0.7} onPress={() => router.replace('/login')}>
-            <Text className="font-display text-xs uppercase tracking-wider text-neutral-on-surface-variant">
+          <TouchableOpacity className="mt-2 min-h-[44px] justify-center px-4" activeOpacity={0.7} onPress={() => router.replace('/login')}>
+            <Text className="font-uiBold text-sm text-neutral-on-surface-variant">
               Volver al inicio de sesión
             </Text>
           </TouchableOpacity>
@@ -110,16 +111,16 @@ export default function ResetPasswordScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-surface-base">
-      <View className="flex-1 px-6 pt-10">
-        <Text className="font-displayBlack mb-2 text-3xl uppercase tracking-tight text-neutral-on-surface">
+      <View className="flex-1 px-4 pt-6" style={FORM_WIDTH}>
+        <Text className="font-displayBlack mb-2 text-[28px] leading-[32px] uppercase tracking-tight text-neutral-on-surface">
           Nueva contraseña
         </Text>
-        <Text className="font-ui mb-12 text-neutral-on-surface-variant">
+        <Text className="font-ui mb-6 text-[15px] leading-[22px] text-neutral-on-surface-variant">
           Elegí una clave nueva para tu cuenta. Necesita al menos {PASSWORD_MIN_LENGTH} caracteres.
         </Text>
 
-        <View className="mb-5 gap-2">
-          <Text className="font-display text-xs uppercase tracking-wider text-neutral-on-surface-variant">
+        <View className="mb-4 gap-2">
+          <Text className="font-uiBold text-sm text-neutral-on-surface">
             Contraseña
           </Text>
           <Controller
@@ -127,11 +128,11 @@ export default function ResetPasswordScreen() {
             name="password"
             render={({ field: { onChange, onBlur, value } }) => (
               <TextInput
-                className={`rounded-xl border px-4 py-4 font-ui text-base text-neutral-on-surface ${
-                  errors.password ? 'border-danger-error' : 'border-neutral-outline-variant/15'
+                className={`rounded-lg border px-4 py-3.5 font-ui text-[15px] text-neutral-on-surface ${
+                  errors.password ? 'border-danger-error' : 'border-surface-variant'
                 } bg-surface-low`}
                 placeholder="••••••••"
-                placeholderTextColor="#6F6D6C"
+                placeholderTextColor="#869585"
                 secureTextEntry
                 autoCapitalize="none"
                 autoComplete="new-password"
@@ -147,8 +148,8 @@ export default function ResetPasswordScreen() {
           )}
         </View>
 
-        <View className="mb-10 gap-2">
-          <Text className="font-display text-xs uppercase tracking-wider text-neutral-on-surface-variant">
+        <View className="mb-6 gap-2">
+          <Text className="font-uiBold text-sm text-neutral-on-surface">
             Repetir contraseña
           </Text>
           <Controller
@@ -156,11 +157,11 @@ export default function ResetPasswordScreen() {
             name="confirmPassword"
             render={({ field: { onChange, onBlur, value } }) => (
               <TextInput
-                className={`rounded-xl border px-4 py-4 font-ui text-base text-neutral-on-surface ${
-                  errors.confirmPassword ? 'border-danger-error' : 'border-neutral-outline-variant/15'
+                className={`rounded-lg border px-4 py-3.5 font-ui text-[15px] text-neutral-on-surface ${
+                  errors.confirmPassword ? 'border-danger-error' : 'border-surface-variant'
                 } bg-surface-low`}
                 placeholder="••••••••"
-                placeholderTextColor="#6F6D6C"
+                placeholderTextColor="#869585"
                 secureTextEntry
                 autoCapitalize="none"
                 autoComplete="new-password"

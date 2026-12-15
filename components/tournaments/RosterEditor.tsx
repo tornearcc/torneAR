@@ -59,7 +59,7 @@ export function RosterEditor({ players, documents, usesDocuments, minRoster, onA
             value={name}
             onChangeText={setName}
             placeholder="Nombre y apellido"
-            placeholderTextColor="#5E5A58"
+            placeholderTextColor="#869585"
             returnKeyType="next"
             blurOnSubmit={false}
             onSubmitEditing={() => shirtRef.current?.focus()}
@@ -73,7 +73,7 @@ export function RosterEditor({ players, documents, usesDocuments, minRoster, onA
               value={shirt}
               onChangeText={(v) => setShirt(v.replace(/\D/g, '').slice(0, 3))}
               placeholder="N.°"
-              placeholderTextColor="#5E5A58"
+              placeholderTextColor="#869585"
               keyboardType="number-pad"
               returnKeyType="next"
               blurOnSubmit={false}
@@ -87,7 +87,7 @@ export function RosterEditor({ players, documents, usesDocuments, minRoster, onA
                 value={document}
                 onChangeText={(v) => setDocument(v.replace(/\D/g, '').slice(0, 9))}
                 placeholder="DNI (opcional)"
-                placeholderTextColor="#5E5A58"
+                placeholderTextColor="#869585"
                 keyboardType="number-pad"
                 returnKeyType="done"
                 blurOnSubmit={false}
@@ -153,7 +153,7 @@ export function RosterEditor({ players, documents, usesDocuments, minRoster, onA
                         value={editDocument}
                         onChangeText={(v) => setEditDocument(v.replace(/\D/g, '').slice(0, 9))}
                         placeholder="DNI (opcional)"
-                        placeholderTextColor="#5E5A58"
+                        placeholderTextColor="#869585"
                         keyboardType="number-pad"
                         accessibilityLabel="DNI, opcional"
                         className="min-h-[44px] min-w-0 flex-1 rounded-lg bg-surface-low px-3 font-ui text-neutral-on-surface"

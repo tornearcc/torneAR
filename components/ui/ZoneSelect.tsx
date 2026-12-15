@@ -20,6 +20,7 @@ import { useRecentZones } from '@/hooks/useRecentZones';
 import { useZoneCatalog } from '@/hooks/useZoneCatalog';
 import { buildZoneIndex, searchZones } from '@/lib/zone-search';
 import type { ZoneOption } from '@/lib/zone-search';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 export type { ZoneOption } from '@/lib/zone-search';
 
@@ -117,7 +118,7 @@ const ZoneRowItem = memo(function ZoneRowItem({
 const SectionRow = memo(function SectionRow({ label }: { label: string }) {
   return (
     <View className="justify-end px-5 pb-1.5" style={{ height: SECTION_HEIGHT }}>
-      <Text className="font-display text-[11px] uppercase tracking-widest text-neutral-outline">
+      <Text className="font-uiBold text-[11px] text-neutral-outline">
         {label}
       </Text>
     </View>
@@ -328,7 +329,7 @@ export function ZoneSelectSheet({
       <View className="px-5 pt-3">
         <View className="mx-auto mb-4 h-1 w-9 rounded-full bg-surface-high" />
         <View className="mb-3 flex-row items-center justify-between">
-          <Text className="font-displayBlack text-lg uppercase tracking-widest text-neutral-on-surface">
+          <Text className="font-displayBlack text-lg uppercase text-neutral-on-surface">
             {title}
           </Text>
           <TouchableOpacity
@@ -343,13 +344,13 @@ export function ZoneSelectSheet({
         </View>
 
         {/* Buscador */}
-        <View className="mb-2 flex-row items-center rounded-xl border border-neutral-outline-variant/15 bg-surface-low px-3">
+        <View className="mb-2 flex-row items-center rounded-lg border border-surface-variant bg-surface-low px-3">
           <AppIcon family="material-icons" name="search" size={20} color="#869585" />
           <TextInput
             value={query}
             onChangeText={setQuery}
             placeholder="Buscar zona o barrio"
-            placeholderTextColor="#5E5A58"
+            placeholderTextColor="#869585"
             autoFocus={autoFocus}
             autoCorrect={false}
             autoCapitalize="none"
@@ -384,9 +385,9 @@ export function ZoneSelectSheet({
           <TouchableOpacity
             onPress={catalog.reload}
             activeOpacity={0.85}
-            className="rounded-xl bg-surface-high px-5 py-2.5"
+            className="rounded-lg bg-surface-high px-5 py-2.5"
           >
-            <Text className="font-display text-xs uppercase tracking-wider text-brand-primary">
+            <Text className="font-uiBold text-xs text-brand-primary">
               Reintentar
             </Text>
           </TouchableOpacity>
@@ -440,7 +441,7 @@ export function ZoneSelectSheet({
 
       {/* Contador: confirma que la búsqueda hizo algo y cuánto queda por scrollear. */}
       {!loading && rows.length > 0 ? (
-        <View className="border-t border-neutral-outline-variant/10 px-5 py-2.5">
+        <View className="border-t border-surface-variant px-5 py-2.5">
           <Text className="font-ui text-xs text-neutral-outline">
             {hasQuery
               ? `${results.length} ${results.length === 1 ? 'resultado' : 'resultados'}`
@@ -507,8 +508,8 @@ function ZoneSelectOverlay({
         accessibilityLabel="Cerrar"
       />
       <View
-        className="overflow-hidden rounded-t-3xl bg-surface-container"
-        style={{ maxHeight: '88%', paddingBottom }}
+        className="overflow-hidden rounded-t-2xl bg-surface-container"
+        style={{ ...TABLE_WIDTH, maxHeight: '88%', paddingBottom }}
       >
         {children}
       </View>
@@ -545,7 +546,7 @@ export function ZoneSelectTrigger({
   return (
     <View>
       {label ? (
-        <Text className="font-display mb-2 text-xs uppercase tracking-wider text-neutral-on-surface-variant">
+        <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">
           {label}
         </Text>
       ) : null}
@@ -556,13 +557,13 @@ export function ZoneSelectTrigger({
         accessibilityRole="button"
         accessibilityLabel={label ?? 'Zona'}
         accessibilityValue={{ text: value ?? placeholder }}
-        className={`w-full flex-row items-center justify-between rounded-xl border px-4 py-4 ${
-          error ? 'border-danger-error' : 'border-neutral-outline-variant/15'
+        className={`w-full flex-row items-center justify-between min-h-[50px] rounded-lg border px-4 py-3 ${
+          error ? 'border-danger-error' : 'border-surface-variant'
         } ${disabled ? 'bg-surface-low opacity-50' : 'bg-surface-low'}`}
       >
         <Text
           numberOfLines={1}
-          className={`font-ui flex-1 ${value ? 'text-neutral-on-surface' : 'text-surface-bright'}`}
+          className={`font-ui flex-1 text-[15px] ${value ? 'text-neutral-on-surface' : 'text-neutral-outline'}`}
         >
           {value ?? placeholder}
         </Text>

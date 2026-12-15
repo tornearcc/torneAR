@@ -22,14 +22,14 @@ export function CensusEntryCard({ onPress, className = 'mb-5' }: Props) {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel="Abrir el censo de hinchas"
-      className={`${className} flex-row items-center gap-3 rounded-2xl bg-surface-container p-4`}
+      className={`${className} flex-row items-center gap-3 rounded-xl bg-surface-container p-4`}
     >
       <View className="h-12 w-12 items-center justify-center rounded-full bg-brand-primary/15">
         <AppIcon family="material-community" name="chart-donut" size={24} color="#50D675" />
       </View>
 
       <View className="flex-1">
-        <Text className="font-displayBlack text-base uppercase tracking-wide text-neutral-on-surface">
+        <Text className="font-uiBold text-base text-neutral-on-surface">
           Censo de hinchas
         </Text>
         <Text className="font-ui mt-0.5 text-xs leading-4 text-neutral-on-surface-variant">

@@ -36,6 +36,7 @@ import { ScoreStepper } from '@/components/tournaments/ScoreStepper';
 import { ScrollTabs } from '@/components/tournaments/ScrollTabs';
 import { ResultEventsEditor } from '@/components/tournaments/ResultEventsEditor';
 import { ChipGroup, PrimaryButton, SectionLabel } from '@/components/tournaments/form';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 type Confirm = 'correct' | 'annul' | 'wo' | null;
 
@@ -205,7 +206,7 @@ export function ResultEntryScreen({ mode }: Props) {
         title={captain ? 'Cargar resultado' : closed ? 'Corregir resultado' : 'Cargar resultado'}
         subtitle={[formatMatchDay(detail.match.scheduled_at), formatMatchTime(detail.match.scheduled_at), detail.match.venue_name].filter(Boolean).join(' · ')}
       />
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 12, paddingBottom: 24, gap: 16 }} keyboardShouldPersistTaps="handled">
+      <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 12, paddingBottom: 24, gap: 16 }} keyboardShouldPersistTaps="handled">
         {captain ? (
           <View className="flex-row gap-2 rounded-lg border border-info-secondary/30 bg-info-secondary/10 p-3">
             <AppIcon name="information-outline" size={18} color="#8CCDFF" />
@@ -324,7 +325,7 @@ export function ResultEntryScreen({ mode }: Props) {
       />
       {confirm === 'wo' ? (
         <View className="absolute inset-0 justify-end bg-black/60">
-          <View className="gap-4 rounded-t-3xl bg-surface-base px-4 pt-4" style={{ paddingBottom: bottomInset + 8 }}>
+          <View className="gap-4 rounded-t-2xl bg-surface-base px-4 pt-4" style={{ paddingBottom: bottomInset + 8 }}>
             <Text className="font-displayBlack text-[20px] uppercase text-neutral-on-surface">Marcar WO</Text>
             <SectionLabel>¿Quién ganó?</SectionLabel>
             <ChipGroup

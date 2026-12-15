@@ -17,11 +17,11 @@ type TeamsSectionProps = {
 export function TeamsSection({ teams }: TeamsSectionProps) {
   return (
     <View className="mt-8">
-      <Text className="font-display mb-3 px-1 text-sm uppercase tracking-wider text-neutral-on-surface-variant">
+      <Text className="font-uiBold mb-3 px-1 text-sm text-neutral-on-surface-variant">
         Equipos
       </Text>
       {teams.length === 0 ? (
-        <View className="rounded-xl bg-surface-low px-4 py-5">
+        <View className="rounded-lg bg-surface-low px-4 py-5">
           <Text className="font-ui text-sm text-neutral-on-surface-variant">
             No pertenece a ningún equipo actualmente.
           </Text>
@@ -37,7 +37,7 @@ export function TeamsSection({ teams }: TeamsSectionProps) {
             return (
               <View
                 key={team.id}
-                className="flex-row items-center gap-4 rounded-xl bg-surface-low p-3"
+                className="flex-row items-center gap-4 rounded-lg bg-surface-low p-3"
               >
                 <ExpandablePhoto uri={shieldUrl || null} subject={{ kind: 'shield', teamId: team.id }} title={team.name}>
                   <View className="h-12 w-12 items-center justify-center rounded-lg bg-surface-variant">

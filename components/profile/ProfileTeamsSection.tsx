@@ -48,49 +48,49 @@ export function ProfileTeamsSection({
   return (
     <View className="mt-8">
       <View className="mb-4 flex-row items-center justify-between px-1">
-        <Text className="font-display text-sm uppercase tracking-wider text-neutral-on-surface-variant">Mis Equipos</Text>
+        <Text className="font-uiBold text-sm text-neutral-on-surface-variant">Mis Equipos</Text>
         {teams.length > 0 ? (
           <View className="flex-row items-center gap-2">
             <TouchableOpacity
               onPress={onOpenRequests}
               activeOpacity={0.9}
-              className="rounded-md border border-neutral-outline-variant/15 bg-surface-high px-2.5 py-1"
+              className="rounded-md border border-surface-variant bg-surface-high px-2.5 py-1"
             >
-              <Text className="font-display text-[10px] uppercase tracking-wide text-neutral-on-surface-variant">Solicitudes</Text>
+              <Text className="font-uiBold text-[10px] text-neutral-on-surface-variant">Solicitudes</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={onJoinTeam}
               activeOpacity={0.9}
               className="rounded-md border border-info-secondary/35 bg-info-secondary/10 px-2.5 py-1"
             >
-              <Text className="font-display text-[10px] uppercase tracking-wide text-info-secondary">Unirme</Text>
+              <Text className="font-uiBold text-[10px] text-info-secondary">Unirme</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={onCreateTeam}
               activeOpacity={0.9}
               className="rounded-md border border-brand-primary/45 bg-brand-primary/15 px-2.5 py-1"
             >
-              <Text className="font-display text-[10px] uppercase tracking-wide text-brand-primary">Crear</Text>
+              <Text className="font-uiBold text-[10px] text-brand-primary">Crear</Text>
             </TouchableOpacity>
           </View>
         ) : null}
       </View>
       <View className="gap-3">
         {teams.length === 0 ? (
-          <View className="rounded-xl bg-surface-low p-4">
+          <View className="rounded-lg bg-surface-low p-4">
             <Text className="font-ui text-sm text-neutral-on-surface-variant">Todavia no estas en equipos.</Text>
             <View className="mt-3 flex-row gap-2">
               <TouchableOpacity onPress={onOpenRequests} activeOpacity={0.9} className="flex-1 flex-row items-center justify-center rounded-lg bg-surface-high py-2.5">
                 <AppIcon family="material-community" name="clipboard-text-outline" size={16} color="#A0AEA3" />
-                <Text className="font-display ml-1.5 text-[11px] uppercase tracking-wide text-neutral-on-surface-variant">Solicitudes</Text>
+                <Text className="font-uiBold ml-1.5 text-[11px] text-neutral-on-surface-variant">Solicitudes</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={onCreateTeam} activeOpacity={0.9} className="flex-1 flex-row items-center justify-center rounded-lg bg-brand-primary py-2.5">
                 <AppIcon family="material-community" name="shield-plus" size={16} color="#003914" />
-                <Text className="font-display ml-1.5 text-[11px] uppercase tracking-wide text-[#003914]">Crear</Text>
+                <Text className="font-uiBold ml-1.5 text-[11px] text-[#003914]">Crear</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={onJoinTeam} activeOpacity={0.9} className="flex-1 flex-row items-center justify-center rounded-lg bg-info-secondary/75 py-2.5">
                 <AppIcon family="material-community" name="account-plus" size={16} color="#0E2430" />
-                <Text className="font-display ml-1.5 text-[11px] uppercase tracking-wide text-[#0E2430]">Unirme</Text>
+                <Text className="font-uiBold ml-1.5 text-[11px] text-[#0E2430]">Unirme</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -102,7 +102,7 @@ export function ProfileTeamsSection({
             return (
               <View
                 key={team.id}
-                className={`rounded-xl bg-surface-low p-3 ${canSwitch && isActive ? 'border border-brand-primary/40' : ''}`}
+                className={`rounded-lg bg-surface-low p-3 ${canSwitch && isActive ? 'border border-brand-primary/40' : ''}`}
               >
                 {/* Fila principal: navega a gestión. Es un touchable propio para
                     que el botón "Abandonar" no comparta el área de tap. */}
@@ -154,7 +154,7 @@ export function ProfileTeamsSection({
                 </TouchableOpacity>
 
                 {canSwitch && (
-                  <View className="mt-3 border-t border-neutral-outline-variant/10 pt-3">
+                  <View className="mt-3 border-t border-surface-variant pt-3">
                     {isActive ? (
                       <View className="flex-row items-center justify-center gap-2 py-2">
                         <AppIcon family="material-community" name="check-circle" size={16} color="#50D675" />
@@ -169,7 +169,7 @@ export function ProfileTeamsSection({
                         className="flex-row items-center justify-center gap-2 rounded-lg border border-brand-primary/45 bg-brand-primary/10 py-2.5"
                       >
                         <AppIcon family="material-community" name="swap-horizontal" size={16} color="#50D675" />
-                        <Text className="font-display text-[11px] uppercase tracking-wide text-brand-primary">
+                        <Text className="font-uiBold text-[11px] text-brand-primary">
                           Usar este equipo
                         </Text>
                       </TouchableOpacity>
@@ -182,14 +182,14 @@ export function ProfileTeamsSection({
                     CAPTAIN_MUST_TRANSFER). Se muestra deshabilitado con el motivo
                     para que la restricción sea visible, no un error tras el tap. */}
                 {onLeaveTeam && (
-                  <View className="mt-3 border-t border-neutral-outline-variant/10 pt-3">
+                  <View className="mt-3 border-t border-surface-variant pt-3">
                     <TouchableOpacity
                       onPress={() => onLeaveTeam(team)}
                       disabled={isCaptain}
                       activeOpacity={0.85}
                       className={`flex-row items-center justify-center gap-2 rounded-lg border py-2.5 ${
                         isCaptain
-                          ? 'border-neutral-outline-variant/15 bg-surface-high/40'
+                          ? 'border-surface-variant bg-surface-high/40'
                           : 'border-danger-error/30 bg-danger-error/10'
                       }`}
                     >
@@ -200,7 +200,7 @@ export function ProfileTeamsSection({
                         color={isCaptain ? '#6F6D6C' : '#FFB4AB'}
                       />
                       <Text
-                        className={`font-display text-[10px] uppercase tracking-wide ${
+                        className={`font-uiBold text-[10px] ${
                           isCaptain ? 'text-neutral-on-surface-variant/60' : 'text-danger-error'
                         }`}
                       >

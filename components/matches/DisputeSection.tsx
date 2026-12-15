@@ -19,7 +19,7 @@ function formatFairPlay(value: number): string {
 function ClaimRow({ claim, highlight }: { claim: DisputeClaim; highlight: boolean }) {
   return (
     <View
-      className={`flex-row items-center justify-between rounded-xl px-3 py-2.5 ${
+      className={`flex-row items-center justify-between rounded-lg px-3 py-2.5 ${
         highlight ? 'bg-brand-primary/10' : 'bg-surface-high/60'
       }`}
     >
@@ -106,7 +106,7 @@ export function DisputeSection({ match, profileId, disputeState, onVote }: Props
   return (
     <View className="mt-4 gap-3">
       {/* ── Estado de la disputa + conteo en vivo ─────────────────────────── */}
-      <View className="rounded-2xl bg-warning-tertiary/10 p-4">
+      <View className="rounded-xl bg-warning-tertiary/10 p-4">
         <View className="mb-2 flex-row items-center gap-2">
           <AppIcon family="material-community" name="alert" size={18} color="#FABD32" />
           <Text className="font-uiBold text-sm text-warning-tertiary">Resultado en disputa</Text>
@@ -153,7 +153,7 @@ export function DisputeSection({ match, profileId, disputeState, onVote }: Props
       </View>
 
       {/* ── Cierre automático ─────────────────────────────────────────────── */}
-      <View className="flex-row items-start gap-2.5 rounded-xl border border-info-secondary/20 bg-info-secondary/10 px-4 py-3">
+      <View className="flex-row items-start gap-2.5 rounded-lg border border-info-secondary/20 bg-info-secondary/10 px-4 py-3">
         <AppIcon family="material-community" name="clock-outline" size={16} color="#8CCDFF" />
         <View className="flex-1">
           <Text className="font-uiBold text-sm text-info-secondary">
@@ -170,7 +170,7 @@ export function DisputeSection({ match, profileId, disputeState, onVote }: Props
       {didCheckin && (
         <>
           {disputeState?.hasVoted ? (
-            <View className="rounded-xl border border-brand-primary/20 bg-brand-primary/10 px-4 py-3">
+            <View className="rounded-lg border border-brand-primary/20 bg-brand-primary/10 px-4 py-3">
               <View className="flex-row items-center gap-2">
                 <AppIcon family="material-community" name="check-circle" size={16} color="#50D675" />
                 <Text className="font-uiBold text-sm text-brand-primary">Voto registrado</Text>
@@ -196,7 +196,7 @@ export function DisputeSection({ match, profileId, disputeState, onVote }: Props
                   key={claim.teamId}
                   activeOpacity={0.8}
                   onPress={() => onVote(claim.teamId)}
-                  className="flex-row items-center justify-between rounded-xl border border-warning-tertiary/30 bg-warning-tertiary/10 px-4 py-3"
+                  className="flex-row items-center justify-between rounded-lg border border-warning-tertiary/30 bg-warning-tertiary/10 px-4 py-3"
                 >
                   <View className="flex-1">
                     <Text
@@ -222,7 +222,7 @@ export function DisputeSection({ match, profileId, disputeState, onVote }: Props
 
       {/* ── Sin check-in ──────────────────────────────────────────────────── */}
       {!didCheckin && (
-        <View className="rounded-xl bg-surface-container px-4 py-3">
+        <View className="rounded-lg bg-surface-container px-4 py-3">
           <Text className="font-ui text-sm text-neutral-on-surface-variant">
             No puedes votar porque no hiciste check-in en la cancha.
           </Text>
@@ -234,7 +234,7 @@ export function DisputeSection({ match, profileId, disputeState, onVote }: Props
           convenía apretar el botón, y ahora sirve para que el equipo sepa que le
           conviene juntar votos antes de que cierre. */}
       {votesTied && myFairPlay !== null && opponentFairPlay !== null && (
-        <View className="rounded-xl border border-neutral-outline/20 bg-surface-container px-4 py-3">
+        <View className="rounded-lg border border-neutral-outline/20 bg-surface-container px-4 py-3">
           <View className="mb-1 flex-row items-center gap-2">
             <AppIcon family="material-community" name="scale-balance" size={16} color="#869585" />
             <Text className="font-uiBold text-sm text-neutral-on-surface">

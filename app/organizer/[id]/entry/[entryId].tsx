@@ -19,6 +19,7 @@ import {
 import { getTournamentErrorMessage, parseDocument } from '@/lib/tournament-helpers';
 import { RosterEditor } from '@/components/tournaments/RosterEditor';
 import { PrimaryButton } from '@/components/tournaments/form';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 /** Plantel de un equipo del torneo (organizador). */
 export default function EntryRosterScreen() {
@@ -67,7 +68,7 @@ export default function EntryRosterScreen() {
   return (
     <KeyboardAvoidingView className="flex-1 bg-surface-base" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <SecondaryHeader title={teamName ?? 'Plantel'} subtitle="Plantel del torneo" />
-      <ScrollView className="px-4" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset, gap: 24 }}>
+      <ScrollView className="px-4" keyboardShouldPersistTaps="handled" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 16, paddingBottom: bottomInset, gap: 24 }}>
         <PrimaryButton
           variant="outline"
           icon="shield-key-outline"

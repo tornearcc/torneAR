@@ -33,12 +33,12 @@ export function LiveMatchBanner({ match, myTeamId, isStaff, onPress, onLoadResul
     <TouchableOpacity
       activeOpacity={0.88}
       onPress={() => onPress(match.id)}
-      className="mb-4 rounded-2xl border border-danger-error/30 bg-danger-error/10 p-4"
+      className="mb-4 rounded-xl border border-danger-error/30 bg-danger-error/10 p-4"
     >
       {/* Live indicator */}
       <View className="mb-3 flex-row items-center gap-2">
         <View className="h-2 w-2 rounded-full bg-danger-error" />
-        <Text className="font-displayBlack text-[11px] uppercase tracking-widest text-danger-error">
+        <Text className="font-uiBold text-[11px] text-danger-error">
           En vivo
         </Text>
       </View>
@@ -80,7 +80,7 @@ export function LiveMatchBanner({ match, myTeamId, isStaff, onPress, onLoadResul
         <TouchableOpacity
           activeOpacity={0.8}
           onPress={() => onLoadResult(match.id)}
-          className="mt-4 items-center rounded-xl border border-danger-error/50 py-3"
+          className="mt-4 items-center rounded-lg border border-danger-error/50 py-3"
         >
           <Text className="font-uiBold text-[13px] text-danger-error">→ Cargar resultado</Text>
         </TouchableOpacity>

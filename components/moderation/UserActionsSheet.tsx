@@ -138,7 +138,7 @@ export function UserActionsSheet({
           disabled={working}
           activeOpacity={0.8}
           accessibilityRole="button"
-          className="flex-row items-center gap-3 rounded-xl bg-surface-high p-4"
+          className="flex-row items-center gap-3 rounded-lg bg-surface-high p-4"
         >
           <AppIcon family="material-community" name="flag-outline" size={20} color="#FABD32" />
           <View className="flex-1">
@@ -154,7 +154,7 @@ export function UserActionsSheet({
           disabled={working}
           activeOpacity={0.8}
           accessibilityRole="button"
-          className={`flex-row items-center gap-3 rounded-xl bg-surface-high p-4 ${working ? 'opacity-40' : ''}`}
+          className={`flex-row items-center gap-3 rounded-lg bg-surface-high p-4 ${working ? 'opacity-40' : ''}`}
         >
           <AppIcon
             family="material-community"

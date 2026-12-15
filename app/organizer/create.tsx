@@ -14,6 +14,7 @@ import { ChipGroup, PrimaryButton, RadioCard, SectionLabel, StepBar, TextField, 
 import { ShieldEditor } from '@/components/tournaments/ShieldEditor';
 import { ScoreStepper } from '@/components/tournaments/ScoreStepper';
 import { CATEGORY_LABEL } from '@/components/tournaments/types';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 const TEMPLATES: { value: DivisionTemplate; title: string; subtitle: string; soon?: boolean }[] = [
   { value: 'LIGA', title: 'Liga', subtitle: 'Todos contra todos' },
@@ -133,7 +134,7 @@ export default function CreateTournamentScreen() {
       <ScrollView
         className="px-4"
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset, gap: 18 }}
+        contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 16, paddingBottom: bottomInset, gap: 18 }}
       >
         <StepBar step={step} total={3} />
 

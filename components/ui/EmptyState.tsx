@@ -53,9 +53,9 @@ export function EmptyState({
           onPress={onAction}
           activeOpacity={0.85}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          className="mt-4 rounded-xl bg-surface-high px-5 py-3"
+          className="mt-4 rounded-lg bg-surface-high px-5 py-3"
         >
-          <Text className="font-display text-xs uppercase tracking-wider text-brand-primary">
+          <Text className="font-uiBold text-xs text-brand-primary">
             {actionLabel}
           </Text>
         </TouchableOpacity>

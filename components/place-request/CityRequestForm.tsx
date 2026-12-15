@@ -38,7 +38,7 @@ export function CityRequestForm(props: Props) {
           onPress={props.onOpenProvincePicker}
           activeOpacity={0.7}
           accessibilityRole="button"
-          className="flex-row items-center justify-between rounded-xl bg-surface-low p-3"
+          className="flex-row items-center justify-between rounded-lg bg-surface-low p-3"
         >
           <Text className={`font-ui ${props.province ? 'text-neutral-on-surface' : 'text-neutral-outline'}`}>
             {props.province ?? 'Elegí la provincia'}
@@ -56,7 +56,7 @@ export function CityRequestForm(props: Props) {
           multiline
           placeholder="Ej: hay 3 complejos de F5 en el centro"
           placeholderTextColor="#869585"
-          className={`${inputClass} min-h-[72px]`}
+          className={`font-ui ${inputClass} min-h-[72px]`}
           textAlignVertical="top"
         />
       </View>

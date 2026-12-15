@@ -39,7 +39,7 @@ export function ProfileTournamentsSection({ profileId, className = 'mt-6' }: { p
           onPress={() => router.push(`/tournament/${r.tournament_id}`)}
           activeOpacity={0.85}
           accessibilityRole="button"
-          className="gap-2 rounded-2xl bg-surface-container p-3"
+          className="gap-2 rounded-xl bg-surface-container p-3"
         >
           <View className="flex-row items-center gap-3">
             <TeamShield shieldUrl={resolveShieldUrl(r.shield_url)} size={40} name={r.tournament_name} />

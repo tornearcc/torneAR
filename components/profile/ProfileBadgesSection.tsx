@@ -24,7 +24,7 @@ export function ProfileBadgesSection({ badges }: ProfileBadgesSectionProps) {
   return (
     <View className="mt-8">
       <View className="mb-4 flex-row items-center justify-between px-1">
-        <Text className="font-display text-sm uppercase tracking-wider text-neutral-on-surface-variant">
+        <Text className="font-uiBold text-sm text-neutral-on-surface-variant">
           Insignias Ganadas
         </Text>
         <Text className="font-uiBold text-[10px] uppercase text-neutral-on-surface-variant" style={{ fontVariant: ['tabular-nums'] }}>
@@ -33,7 +33,7 @@ export function ProfileBadgesSection({ badges }: ProfileBadgesSectionProps) {
       </View>
 
       {badges.length === 0 ? (
-        <View className="rounded-xl border border-dashed border-neutral-outline-variant/15 bg-surface-high">
+        <View className="rounded-lg border border-dashed border-neutral-outline-variant/15 bg-surface-high">
           <EmptyState
             compact
             icon="medal-outline"
@@ -112,7 +112,7 @@ export function ProfileBadgesSection({ badges }: ProfileBadgesSectionProps) {
         <TouchableWithoutFeedback onPress={() => setSelectedBadge(null)}>
           <View className="flex-1 items-center justify-center bg-black/80 px-5">
             <TouchableWithoutFeedback>
-              <View className="w-full max-w-sm rounded-2xl bg-surface-high p-5">
+              <View className="w-full max-w-sm rounded-xl bg-surface-high p-5">
                 {selectedBadge && (
                   <>
                     <View className="mb-3 flex-row items-center justify-between">
@@ -129,7 +129,7 @@ export function ProfileBadgesSection({ badges }: ProfileBadgesSectionProps) {
                     </Text>
 
                     {!selectedBadge.isEarned && (
-                      <View className="mt-4 rounded-xl bg-surface-low px-3 py-2">
+                      <View className="mt-4 rounded-lg bg-surface-low px-3 py-2">
                         <Text className="font-uiBold text-xs uppercase tracking-wide text-brand-primary">Como conseguirla</Text>
                         <Text className="font-ui mt-1 text-xs text-neutral-on-surface-variant">
                           Completa su objetivo en partidos oficiales para desbloquear esta insignia.
@@ -140,9 +140,9 @@ export function ProfileBadgesSection({ badges }: ProfileBadgesSectionProps) {
                     <TouchableOpacity
                       activeOpacity={0.9}
                       onPress={() => setSelectedBadge(null)}
-                      className="mt-5 items-center rounded-xl bg-brand-primary py-3"
+                      className="mt-5 items-center rounded-lg bg-brand-primary py-3"
                     >
-                      <Text className="font-display text-sm uppercase tracking-wide text-[#003914]">Entendido</Text>
+                      <Text className="font-uiBold text-sm text-[#003914]">Entendido</Text>
                     </TouchableOpacity>
                   </>
                 )}

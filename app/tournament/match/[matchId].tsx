@@ -19,6 +19,7 @@ import { PrimaryButton } from '@/components/tournaments/form';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { formatMatchDay, formatMatchTime, formatScore, isMatchClosed, type MatchStatus } from '@/lib/tournament-helpers';
 import type { TournamentMatchDetail, TournamentMatchTeam } from '@/lib/schemas/tournament';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 const EVENT_LINES: { kind: 'GOL' | 'AMARILLA' | 'ROJA' | 'MVP'; icon: string; color: string; label: string }[] = [
   { kind: 'GOL', icon: 'soccer', color: '#50D675', label: 'Goles' },
@@ -121,7 +122,7 @@ export default function TournamentMatchScreen() {
           ) : undefined
         }
       />
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset, gap: 16 }}>
+      <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 16, paddingBottom: bottomInset, gap: 16 }}>
         <View className="flex-row items-center border-b border-surface-variant pb-5 pt-2">
           <TeamSide team={teamA} />
           <View className="w-[88px] items-center">

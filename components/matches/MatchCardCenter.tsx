@@ -43,7 +43,7 @@ export function MatchCardCenter({ entry }: Props) {
 
   if (status === 'WO_A' || status === 'WO_B') {
     return (
-      <Text className="font-displayBlack text-[16px] leading-none text-neutral-on-surface-variant">
+      <Text className="font-uiBold text-[16px] leading-none text-neutral-on-surface-variant">
         W.O.
       </Text>
     );

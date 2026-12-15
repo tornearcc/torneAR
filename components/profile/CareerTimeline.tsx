@@ -21,7 +21,7 @@ type CareerTimelineProps = {
 
 function SectionTitle({ children }: { children: string }) {
   return (
-    <Text className="font-display mb-4 px-1 text-sm uppercase tracking-wider text-neutral-on-surface-variant">
+    <Text className="font-uiBold mb-4 px-1 text-sm text-neutral-on-surface-variant">
       {children}
     </Text>
   );
@@ -33,7 +33,7 @@ function CareerTimelineSkeleton() {
   return (
     <View className="gap-3">
       {[0, 1].map((key) => (
-        <View key={key} className="rounded-xl bg-surface-low p-3">
+        <View key={key} className="rounded-lg bg-surface-low p-3">
           <View className="flex-row items-center gap-3">
             <Skeleton className="h-12 w-12 rounded-lg" />
             <View className="flex-1 gap-2">
@@ -57,7 +57,7 @@ function GuestAppearanceRow({ guest }: { guest: GuestAppearance }) {
   const pj = guest.pj_ranking + guest.pj_amistoso;
 
   return (
-    <View className="flex-row items-center gap-3 rounded-xl bg-surface-low p-3">
+    <View className="flex-row items-center gap-3 rounded-lg bg-surface-low p-3">
       <ExpandablePhoto uri={shieldUrl || null} subject={{ kind: 'shield', teamId: guest.team_id }} title={guest.team_name}>
         <View className="h-10 w-10 items-center justify-center rounded-lg bg-surface-variant">
           {shieldUrl ? (
@@ -95,7 +95,7 @@ export function CareerTimeline({ profileId, isOwnProfile = true }: CareerTimelin
     return (
       <View className="mt-8">
         <SectionTitle>Trayectoria</SectionTitle>
-        <View className="items-center rounded-xl bg-surface-low p-4">
+        <View className="items-center rounded-lg bg-surface-low p-4">
           <Text className="font-ui text-center text-sm text-neutral-on-surface-variant">
             No se pudo cargar la trayectoria.
           </Text>
@@ -105,7 +105,7 @@ export function CareerTimeline({ profileId, isOwnProfile = true }: CareerTimelin
             className="mt-3 flex-row items-center gap-1.5 rounded-lg bg-surface-high px-4 py-2"
           >
             <AppIcon family="material-icons" name="refresh" size={14} color="#A0AEA3" />
-            <Text className="font-display text-[11px] uppercase tracking-wide text-neutral-on-surface-variant">
+            <Text className="font-uiBold text-[11px] text-neutral-on-surface-variant">
               Reintentar
             </Text>
           </TouchableOpacity>
@@ -121,7 +121,7 @@ export function CareerTimeline({ profileId, isOwnProfile = true }: CareerTimelin
     return (
       <View className="mt-8">
         <SectionTitle>Trayectoria</SectionTitle>
-        <View className="rounded-xl bg-surface-low">
+        <View className="rounded-lg bg-surface-low">
           <EmptyState
             compact
             icon="timeline-text-outline"

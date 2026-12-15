@@ -40,7 +40,7 @@ function TeamPicker({
             onPress={() => setSelectedId(team.team_id)}
             accessibilityRole="radio"
             accessibilityState={{ selected }}
-            className={`mb-2 flex-row items-center gap-3 rounded-xl border px-3 py-3 ${
+            className={`mb-2 flex-row items-center gap-3 rounded-lg border px-3 py-3 ${
               selected ? 'border-brand-primary bg-brand-primary/10' : 'border-neutral-outline-variant bg-surface-low'
             }`}
           >
@@ -61,12 +61,12 @@ function TeamPicker({
         disabled={!selectedId || saving}
         onPress={() => selectedId && onConfirm(selectedId)}
         accessibilityRole="button"
-        className={`mt-1 flex-row items-center justify-center gap-2 rounded-xl bg-brand-primary py-3 ${
+        className={`mt-1 flex-row items-center justify-center gap-2 rounded-lg bg-brand-primary py-3 ${
           !selectedId || saving ? 'opacity-40' : ''
         }`}
       >
         {saving && <ActivityIndicator size="small" color="#003914" />}
-        <Text className="font-displayBlack text-sm uppercase tracking-wide text-[#003914]">Confirmar</Text>
+        <Text className="font-uiBold text-sm text-[#003914]">Confirmar</Text>
       </TouchableOpacity>
     </View>
   );
@@ -104,9 +104,9 @@ export function AmbassadorDebutCard({
             activeOpacity={0.85}
             onPress={() => router.push('/team-create')}
             accessibilityRole="button"
-            className="mt-3 items-center rounded-xl bg-brand-primary py-3"
+            className="mt-3 items-center rounded-lg bg-brand-primary py-3"
           >
-            <Text className="font-displayBlack text-sm uppercase tracking-wide text-[#003914]">Crear equipo</Text>
+            <Text className="font-uiBold text-sm text-[#003914]">Crear equipo</Text>
           </TouchableOpacity>
         </>
       );
@@ -123,7 +123,7 @@ export function AmbassadorDebutCard({
             activeOpacity={0.85}
             onPress={() => setChanging(true)}
             accessibilityRole="button"
-            className="mt-3 items-center rounded-xl border border-brand-primary/50 py-2.5"
+            className="mt-3 items-center rounded-lg border border-brand-primary/50 py-2.5"
           >
             <Text className="font-uiBold text-xs text-brand-primary">Cambiar</Text>
           </TouchableOpacity>
@@ -147,5 +147,5 @@ export function AmbassadorDebutCard({
     body = <Text className="font-ui text-sm text-neutral-on-surface-variant">Tu equipo ya debutó</Text>;
   }
 
-  return <View className="mt-4 rounded-2xl bg-surface-container p-4">{body}</View>;
+  return <View className="mt-4 rounded-xl bg-surface-container p-4">{body}</View>;
 }

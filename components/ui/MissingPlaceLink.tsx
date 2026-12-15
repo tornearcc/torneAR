@@ -83,7 +83,7 @@ export function MissingPlaceLink({
         activeOpacity={0.85}
         accessibilityRole="button"
         accessibilityLabel={`${text.title} ${text.detail}`}
-        className="flex-row items-center gap-3 rounded-2xl border border-brand-primary/30 bg-brand-primary/10 p-3.5"
+        className="flex-row items-center gap-3 rounded-xl border border-brand-primary/30 bg-brand-primary/10 p-3.5"
       >
         <View className="h-10 w-10 items-center justify-center rounded-full bg-brand-primary/15">
           <AppIcon

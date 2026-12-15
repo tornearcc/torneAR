@@ -20,6 +20,7 @@ import type { BracketProposal, BracketProposalSlot, DivisionBracket, TournamentD
 import { BracketView } from '@/components/tournaments/BracketView';
 import { ScoreStepper } from '@/components/tournaments/ScoreStepper';
 import { ChipGroup, PrimaryButton, SectionLabel, ToggleRow } from '@/components/tournaments/form';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 /** Armar la llave de una división: propuesta con la tabla, ajustar cruces y confirmar. */
 export default function OrganizerBracketScreen() {
@@ -133,7 +134,7 @@ export default function OrganizerBracketScreen() {
   return (
     <View className="flex-1 bg-surface-base">
       <SecondaryHeader title="Llave" subtitle={`${detail.tournament.name} · ${division.name}`} />
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 12, paddingBottom: 24, gap: 18 }}>
+      <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 12, paddingBottom: 24, gap: 18 }}>
         {built ? (
           <>
             <BracketView

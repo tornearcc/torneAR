@@ -26,6 +26,7 @@ import {
   createPlayerPostSchema,
   MARKET_DESCRIPTION_MAX_LENGTH,
 } from '@/lib/schemas/marketSchema';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 type PostType = 'BUSCA_EQUIPO' | 'BUSCA_PARTIDO';
 
@@ -280,7 +281,7 @@ export default function MarketCreateModal() {
       <ScrollView
         ref={scrollRef}
         className="flex-1 px-6 pt-6"
-        contentContainerStyle={{ paddingBottom: scrollBottomPadding }}
+        contentContainerStyle={{ ...TABLE_WIDTH, paddingBottom: scrollBottomPadding }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
@@ -291,7 +292,7 @@ export default function MarketCreateModal() {
             {isLoadingTeams ? (
               <ActivityIndicator size="large" color="#00E65B" className="mb-6" />
             ) : managedTeams.length === 0 ? (
-              <View className="bg-surface-high p-6 rounded-xl mb-6 border border-danger-error/20">
+              <View className="bg-surface-high p-6 rounded-lg mb-6 border border-danger-error/20">
                 <Text className="text-danger-error font-uiBold text-base mb-2 text-center">Acceso Restringido</Text>
                 <Text className="text-neutral-on-surface-variant text-sm text-center">
                   Debés ser Capitán o Subcapitán de un equipo para crear esta publicación.
@@ -299,7 +300,7 @@ export default function MarketCreateModal() {
               </View>
             ) : null}
 
-            <View className="mb-6 p-4 bg-surface-low rounded-xl border border-surface-high">
+            <View className="mb-6 p-4 bg-surface-low rounded-lg border border-surface-high">
               <Text className="text-neutral-on-surface font-uiBold mb-1">¿Es para un partido específico?</Text>
               <Text className="text-neutral-on-surface-variant font-ui text-xs mb-4">Completá estos datos si les falta 1 para jugar pronto. Dejalo en blanco si buscan fijo.</Text>
 
@@ -388,7 +389,7 @@ export default function MarketCreateModal() {
                           key={v.id}
                           onPress={() => setSelectedVenue(selectedVenue?.id === v.id ? null : v)}
                           activeOpacity={0.8}
-                          className={`rounded-xl p-3 ${selectedVenue?.id === v.id ? 'border border-brand-primary/40 bg-brand-primary/10' : 'bg-surface-high'}`}
+                          className={`rounded-lg p-3 ${selectedVenue?.id === v.id ? 'border border-brand-primary/40 bg-brand-primary/10' : 'bg-surface-high'}`}
                         >
                           <View className="flex-row items-center gap-3">
                             <View className={`h-5 w-5 items-center justify-center rounded-full border-2 ${selectedVenue?.id === v.id ? 'border-brand-primary' : 'border-neutral-outline'}`}>
@@ -468,7 +469,7 @@ export default function MarketCreateModal() {
               <TouchableOpacity
                 onPress={() => setPlayerPostType('BUSCA_EQUIPO')}
                 activeOpacity={0.8}
-                className={`flex-1 p-4 rounded-xl border items-center ${playerPostType === 'BUSCA_EQUIPO' ? 'bg-brand-primary/10 border-brand-primary' : 'bg-surface-low border-transparent'}`}
+                className={`flex-1 p-4 rounded-lg border items-center ${playerPostType === 'BUSCA_EQUIPO' ? 'bg-brand-primary/10 border-brand-primary' : 'bg-surface-low border-transparent'}`}
               >
                 <Text className={`font-ui text-center ${playerPostType === 'BUSCA_EQUIPO' ? 'text-brand-primary' : 'text-neutral-on-surface'}`}>
                   Unirme a Equipo
@@ -477,7 +478,7 @@ export default function MarketCreateModal() {
               <TouchableOpacity
                 onPress={() => setPlayerPostType('BUSCA_PARTIDO')}
                 activeOpacity={0.8}
-                className={`flex-1 p-4 rounded-xl border items-center ${playerPostType === 'BUSCA_PARTIDO' ? 'bg-brand-primary/10 border-brand-primary' : 'bg-surface-low border-transparent'}`}
+                className={`flex-1 p-4 rounded-lg border items-center ${playerPostType === 'BUSCA_PARTIDO' ? 'bg-brand-primary/10 border-brand-primary' : 'bg-surface-low border-transparent'}`}
               >
                 <Text className={`font-ui text-center ${playerPostType === 'BUSCA_PARTIDO' ? 'text-brand-primary' : 'text-neutral-on-surface'}`}>
                   Jugar un Partido
@@ -521,8 +522,8 @@ export default function MarketCreateModal() {
             numberOfLines={4}
             maxLength={MARKET_DESCRIPTION_MAX_LENGTH}
             placeholder={creationType === 'TEAM' ? "Ej: Buscamos arquero con experiencia para torneo los sábados..." : "Ej: Juego de 5, tengo disponibilidad por la noche..."}
-            placeholderTextColor="#88998D"
-            className="bg-surface-low p-4 rounded-xl text-neutral-on-surface font-ui min-h-[100px]"
+            placeholderTextColor="#869585"
+            className="bg-surface-low p-4 rounded-lg text-neutral-on-surface font-ui min-h-[100px]"
             textAlignVertical="top"
           />
         </View>

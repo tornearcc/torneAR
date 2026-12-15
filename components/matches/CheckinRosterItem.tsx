@@ -46,7 +46,7 @@ export function CheckinRosterItem({ player, state, onCycle, disabled }: Props) {
       onPress={() => onCycle(player.profileId)}
       activeOpacity={0.8}
       disabled={disabled}
-      className={`mb-2 flex-row items-center gap-3 rounded-2xl border px-4 py-3 ${styles.container} ${
+      className={`mb-2 flex-row items-center gap-3 rounded-xl border px-4 py-3 ${styles.container} ${
         disabled ? 'opacity-50' : ''
       }`}
     >

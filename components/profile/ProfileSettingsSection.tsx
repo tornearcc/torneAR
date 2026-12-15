@@ -35,8 +35,8 @@ export function ProfileSettingsSection({ isSigningOut, onSignOut }: ProfileSetti
 
   return (
     <View className="mt-8">
-      <Text className="font-display mb-4 px-1 text-sm uppercase tracking-wider text-neutral-on-surface-variant">Ajustes de Perfil</Text>
-      <View className="overflow-hidden rounded-xl bg-surface-low">
+      <Text className="font-uiBold mb-4 px-1 text-sm text-neutral-on-surface-variant">Ajustes de Perfil</Text>
+      <View className="overflow-hidden rounded-lg bg-surface-low">
         <TouchableOpacity
           key="edit-profile"
           activeOpacity={0.85}

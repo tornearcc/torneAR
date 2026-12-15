@@ -3,7 +3,7 @@ import { Text, TouchableOpacity } from 'react-native';
 
 export function SectionLabel({ children }: { children: string }) {
   return (
-    <Text className="mb-2 font-uiBold text-xs uppercase tracking-wider text-neutral-on-surface-variant">
+    <Text className="mb-2 font-uiBold text-sm uppercase tracking-wider text-neutral-on-surface">
       {children}
     </Text>
   );
@@ -26,7 +26,7 @@ export function ChoiceChip({
       activeOpacity={0.75}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
-      className={`items-center rounded-xl border px-3 py-2.5 ${grow ? 'flex-1' : ''} ${
+      className={`items-center rounded-lg border px-3 py-2.5 ${grow ? 'flex-1' : ''} ${
         active ? 'border-brand-primary bg-brand-primary/15' : 'border-surface-high bg-transparent'
       }`}
     >

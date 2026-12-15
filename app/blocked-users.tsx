@@ -13,6 +13,7 @@ import { getGenericSupabaseErrorMessage } from '@/lib/auth-error-messages';
 import { fetchMyBlocks, unblockUser, type BlockedUser } from '@/lib/blocks-data';
 import { Logger } from '@/lib/logger';
 import { resolveAvatarUrl } from '@/lib/supabase-storage';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 /**
  * «Usuarios bloqueados», accesible desde Perfil → Preferencias.
@@ -88,7 +89,7 @@ export default function BlockedUsersScreen() {
     <View className="flex-1 bg-surface-base">
       <SecondaryHeader title="Usuarios bloqueados" />
 
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 18, paddingBottom: 60 }}>
+      <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 60 }}>
         <Text className="font-ui mb-5 px-1 text-xs leading-5 text-neutral-on-surface-variant">
           No ves las publicaciones ni los mensajes de estas personas, y ellas no pueden escribirte ni
           postularse a tus búsquedas. Desbloquear deshace las dos cosas.
@@ -106,7 +107,7 @@ export default function BlockedUsersScreen() {
             {blocks.map((user) => (
               <View
                 key={user.profile_id}
-                className="flex-row items-center gap-3 rounded-xl bg-surface-container p-4"
+                className="flex-row items-center gap-3 rounded-lg bg-surface-container p-4"
               >
                 {/* Sin visor: son justamente las personas bloqueadas. El path se
                     resuelve contra el bucket; antes se usaba crudo como URL y

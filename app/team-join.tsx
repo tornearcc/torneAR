@@ -15,6 +15,7 @@ import { Logger } from '@/lib/logger';
 import { normalizeTeamInviteCode } from '@/lib/team-invite-link';
 import { fetchTeamPosts, type MarketTeamPost } from '@/lib/market-api';
 import { FindTeamSection } from '@/components/team-join/FindTeamSection';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 export default function TeamJoinScreen() {
   const router = useRouter();
@@ -187,7 +188,7 @@ export default function TeamJoinScreen() {
         subtitle="Con el código de un amigo o buscando uno en tu zona."
       />
 
-      <ScrollView ref={scrollRef} className="px-4" contentContainerStyle={{ paddingTop: 18, paddingBottom: 36 }}>
+      <ScrollView ref={scrollRef} className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 36 }}>
         <View className="gap-4">
           <View>
             <Text className="font-uiBold mb-2 text-[15px] text-neutral-on-surface">¿Te pasaron un código?</Text>
@@ -196,8 +197,8 @@ export default function TeamJoinScreen() {
               onChangeText={(value) => setInviteCode(value.toUpperCase())}
               placeholder="Ej: A1B2C3D4"
               autoCapitalize="characters"
-              placeholderTextColor="#5E5A58"
-              className="rounded-xl border border-neutral-outline-variant/15 bg-surface-low px-4 py-4 text-neutral-on-surface"
+              placeholderTextColor="#869585"
+              className="font-ui rounded-lg border border-surface-variant bg-surface-low px-4 py-3.5 text-[15px] text-neutral-on-surface"
               maxLength={12}
             />
           </View>
@@ -206,14 +207,14 @@ export default function TeamJoinScreen() {
             onPress={handleFindTeam}
             activeOpacity={0.9}
             disabled={searching}
-            className={`flex-row items-center justify-center rounded-xl py-4 ${searching ? 'bg-info-secondary/35' : 'bg-info-secondary/80'}`}
+            className={`flex-row items-center justify-center rounded-lg py-4 ${searching ? 'bg-info-secondary/35' : 'bg-info-secondary/80'}`}
           >
             {searching ? (
               <ActivityIndicator size="small" color="#0E2430" />
             ) : (
               <>
                 <AppIcon family="material-community" name="magnify" size={18} color="#0E2430" />
-                <Text className="font-display ml-2 text-base uppercase tracking-wider text-[#0E2430]">Buscar equipo</Text>
+                <Text className="font-uiBold ml-2 text-base text-[#0E2430]">Buscar equipo</Text>
               </>
             )}
           </TouchableOpacity>
@@ -232,7 +233,7 @@ export default function TeamJoinScreen() {
         )}
 
         {team ? (
-          <View className="mt-7 rounded-xl border border-neutral-outline-variant/40 bg-surface-low p-4">
+          <View className="mt-7 rounded-lg border border-neutral-outline-variant/40 bg-surface-low p-4">
             {/* Escudo a la izquierda: antes del "Enviar solicitud" el usuario
                 solo tenia el nombre para confirmar que el codigo lo llevo al
                 club correcto, y los nombres se repiten entre zonas. */}
@@ -258,14 +259,14 @@ export default function TeamJoinScreen() {
               onPress={handleJoinTeam}
               activeOpacity={0.9}
               disabled={submittingRequest}
-              className={`mt-5 flex-row items-center justify-center rounded-xl py-3 ${submittingRequest ? 'bg-brand-primary/45' : 'bg-brand-primary'}`}
+              className={`mt-5 flex-row items-center justify-center rounded-lg py-3 ${submittingRequest ? 'bg-brand-primary/45' : 'bg-brand-primary'}`}
             >
               {submittingRequest ? (
                 <ActivityIndicator size="small" color="#003914" />
               ) : (
                 <>
                   <AppIcon family="material-community" name="send-outline" size={18} color="#003914" />
-                  <Text className="font-display ml-2 text-sm uppercase tracking-wider text-[#003914]">Enviar solicitud</Text>
+                  <Text className="font-uiBold ml-2 text-sm text-[#003914]">Enviar solicitud</Text>
                 </>
               )}
             </TouchableOpacity>

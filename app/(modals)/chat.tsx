@@ -257,7 +257,7 @@ export default function MatchChatScreen() {
             </Text>
           )}
           <View
-            className={`rounded-2xl px-3 py-2.5 ${
+            className={`rounded-xl px-3 py-2.5 ${
               isMine
                 ? 'bg-brand-primary rounded-tr-sm'
                 : 'bg-surface-high rounded-tl-sm'

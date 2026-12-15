@@ -22,7 +22,7 @@ interface Props {
  */
 export function LegalConsentCheckbox({ checked, onToggle, disabled = false }: Props) {
   return (
-    <View className={`mb-6 flex-row items-start gap-3 ${disabled ? 'opacity-60' : ''}`}>
+    <View className={`mb-5 flex-row items-start gap-3 ${disabled ? 'opacity-60' : ''}`}>
       {/* La caja es su propio Touchable: tocar el texto NO debe alternar el
           check, porque el texto contiene los dos enlaces y el usuario que va a
           leerlos terminaría aceptando sin querer. */}
