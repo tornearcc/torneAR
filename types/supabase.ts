@@ -7196,6 +7196,8 @@ export type Database = {
         | "MARKET_TEAM_POST"
         | "MARKET_PLAYER_POST"
         | "TEAM"
+        | "TOURNAMENT"
+        | "TOURNAMENT_PLAYER"
       report_status: "PENDING" | "REVIEWED" | "DISMISSED" | "ACTIONED"
       result_status: "PENDIENTE" | "CARGADO" | "CONFIRMADO" | "EN_DISPUTA"
       stint_leave_reason:
@@ -7421,6 +7423,8 @@ export const Constants = {
         "MARKET_TEAM_POST",
         "MARKET_PLAYER_POST",
         "TEAM",
+        "TOURNAMENT",
+        "TOURNAMENT_PLAYER",
       ],
       report_status: ["PENDING", "REVIEWED", "DISMISSED", "ACTIONED"],
       result_status: ["PENDIENTE", "CARGADO", "CONFIRMADO", "EN_DISPUTA"],
