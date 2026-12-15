@@ -15,6 +15,7 @@ import {
   type MyMarketApplicationEntry,
 } from '@/lib/market-applications-api';
 import { Logger } from '@/lib/logger';
+import { useTeamStore } from '@/stores/teamStore';
 import { TABLE_WIDTH } from '@/constants/layout';
 
 type FilterOption = 'TODAS' | ApplicationStatus;
@@ -45,6 +46,7 @@ export default function MarketMyApplicationsScreen() {
   const router = useRouter();
   const { profile } = useAuth();
   const { showAlert, AlertComponent } = useCustomAlert();
+  const { myTeams, fetchMyTeams } = useTeamStore();
 
   const [loading, setLoading] = useState(true);
   const [applications, setApplications] = useState<MyMarketApplicationEntry[]>([]);
@@ -57,7 +59,8 @@ export default function MarketMyApplicationsScreen() {
     }
     try {
       setLoading(true);
-      const data = await fetchMyMarketApplications();
+      // Los equipos se refrescan junto: dicen si «Aceptada» ya es estar adentro.
+      const [data] = await Promise.all([fetchMyMarketApplications(), fetchMyTeams(profile.id)]);
       setApplications(data);
     } catch (error) {
       Logger.error('No se pudieron cargar las postulaciones del usuario', {
@@ -72,7 +75,7 @@ export default function MarketMyApplicationsScreen() {
     } finally {
       setLoading(false);
     }
-  }, [profile, showAlert]);
+  }, [profile, showAlert, fetchMyTeams]);
 
   useFocusEffect(
     useCallback(() => {
@@ -86,16 +89,10 @@ export default function MarketMyApplicationsScreen() {
   );
 
   // La única postulación con un siguiente paso propio es la aceptada en un post
-  // de EQUIPO: ahí quedó una solicitud de unión ACEPTADA esperando que el
-  // jugador confirme el traspaso (M1). El resto es informativo.
-  const handleAction = useCallback(
-    (entry: MyMarketApplicationEntry) => {
-      if (entry.postType === 'TEAM' && entry.status === 'ACEPTADA') {
-        router.push('/team-requests');
-      }
-    },
-    [router],
-  );
+  // de EQUIPO cuando ya tenía otro equipo: falta que confirme el traspaso (M1).
+  // Sin equipo se entra directo (P3-52) y no queda nada por hacer.
+  const myTeamIds = useMemo(() => new Set(myTeams.map((t) => t.id)), [myTeams]);
+  const goToTransfer = useCallback(() => router.push('/team-requests'), [router]);
 
   if (loading) return <GlobalLoader label="Cargando tus postulaciones" />;
 
@@ -147,22 +144,20 @@ export default function MarketMyApplicationsScreen() {
               />
             )
           ) : (
-            filtered.map((entry) => (
-              <MyApplicationCard
-                key={`${entry.postType}-${entry.id}`}
-                entry={entry}
-                onAction={
-                  entry.postType === 'TEAM' && entry.status === 'ACEPTADA'
-                    ? handleAction
-                    : undefined
-                }
-                actionLabel={
-                  entry.postType === 'TEAM' && entry.status === 'ACEPTADA'
-                    ? 'Confirmar traspaso'
-                    : undefined
-                }
-              />
-            ))
+            filtered.map((entry) => {
+              const accepted = entry.postType === 'TEAM' && entry.status === 'ACEPTADA';
+              const alreadyMember = accepted && entry.targetId !== null && myTeamIds.has(entry.targetId);
+              const needsTransfer = accepted && !alreadyMember;
+              return (
+                <MyApplicationCard
+                  key={`${entry.postType}-${entry.id}`}
+                  entry={entry}
+                  alreadyMember={alreadyMember}
+                  onAction={needsTransfer ? goToTransfer : undefined}
+                  actionLabel={needsTransfer ? 'Confirmar traspaso' : undefined}
+                />
+              );
+            })
           )}
         </View>
       </ScrollView>

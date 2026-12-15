@@ -412,7 +412,7 @@ describe('respondToApplication', () => {
     expect(supabaseMock.from).toHaveBeenCalledWith('market_player_post_applications');
     expect(builder.update).toHaveBeenCalledWith({ status: 'ACEPTADA' });
     expect(builder.eq).toHaveBeenCalledWith('id', 'app-1');
-    // Un post de JUGADOR no da de alta a nadie: el aceptado es el equipo.
+    // En un post de JUGADOR la app no crea la solicitud: si hay que sumarlo, lo hace la base.
     expect(supabaseMock.from).not.toHaveBeenCalledWith('team_join_requests');
   });
 
@@ -436,7 +436,7 @@ describe('respondToApplication', () => {
       .mockReturnValueOnce(postBuilder)
       .mockReturnValueOnce(joinBuilder);
 
-    await respondToApplication('app-1', 'TEAM', 'ACEPTADA', 'player-1', 'post-1');
+    await expect(respondToApplication('app-1', 'TEAM', 'ACEPTADA', 'player-1', 'post-1')).resolves.toBe('team-7');
 
     expect(supabaseMock.from).toHaveBeenNthCalledWith(2, 'market_team_posts');
     expect(supabaseMock.from).toHaveBeenNthCalledWith(3, 'team_join_requests');
@@ -538,7 +538,7 @@ describe('respondToApplication', () => {
 
     await expect(
       respondToApplication('app-2', 'PLAYER', 'ACEPTADA', 'captain-9', 'post-2'),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeNull();
   });
 });
 

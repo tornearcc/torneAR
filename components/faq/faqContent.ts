@@ -248,7 +248,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         question: 'Me aceptaron. ¿Ya estoy en el equipo?',
         answer:
-          'Todavía no, y este es el paso que más sorprende.\n\nCuando un capitán acepta tu postulación, el sistema crea a tu nombre una solicitud de incorporación ya aprobada por ese club. Vos tenés que confirmar el traspaso desde tu perfil, en "Mis solicitudes". Recién ahí entrás al plantel.\n\nEse paso es deliberado y no se va a sacar: dejar tu club actual es una decisión tuya, no un efecto colateral de que otro equipo te acepte.',
+          'Si no tenés equipo, sí: entrás al plantel en el momento en que te aceptan.\n\nSi ya estás en un equipo, falta un paso: confirmá el traspaso desde tu perfil, en "Mis solicitudes". Ahí elegís si dejás alguno de tus equipos o te sumás sin dejar ninguno.\n\nEse paso está a propósito: dejar tu club actual es una decisión tuya, no algo que pasa porque otro equipo te aceptó.',
       },
       {
         question: '¿Qué pasa con mi club anterior cuando confirmo?',

@@ -658,9 +658,12 @@ async function closePostAfterAcceptance(
  * es a propósito: dejar su club actual es una decisión suya, no un efecto
  * colateral de que otro equipo lo acepte.
  *
- * Los posts de JUGADOR (un equipo se postula al aviso de un jugador) siguen
- * siendo sólo un cambio de estado + chat: ahí el "aceptado" es el equipo, y el
- * alta la sigue iniciando el jugador dueño del aviso cuando quiera.
+ * Sin equipo no hay nada que confirmar: la base suma al jugador en el momento
+ * (P3-52, 20261215150000). Vale también para los posts de JUGADOR «busco
+ * equipo»: al aceptar a un equipo, si no tiene otro, entra. Con equipo, esos
+ * posts siguen siendo sólo un cambio de estado + chat.
+ *
+ * Devuelve el equipo del aviso al aceptar en un post de EQUIPO; si no, `null`.
  */
 export async function respondToApplication(
   applicationId: string,
@@ -668,7 +671,7 @@ export async function respondToApplication(
   status: 'ACEPTADA' | 'RECHAZADA',
   applicantProfileId: string,
   postId: string,
-): Promise<void> {
+): Promise<string | null> {
   const table = APPLICATIONS_TABLE[postType];
   const { error } = await supabase.from(table).update({ status }).eq('id', applicationId);
   if (error) throw error;
@@ -726,4 +729,6 @@ export async function respondToApplication(
     applicantProfileId,
     teamId,
   });
+
+  return teamId;
 }

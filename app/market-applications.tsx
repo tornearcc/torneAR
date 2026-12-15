@@ -5,7 +5,9 @@ import { GlobalLoader } from '@/components/GlobalLoader';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { ExpandablePhoto } from '@/components/ui/image-viewer/ExpandablePhoto';
 import { SecondaryHeader } from '@/components/ui/SecondaryHeader';
+import { useAuth } from '@/context/AuthContext';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
+import { useTeamStore } from '@/stores/teamStore';
 import { getGenericSupabaseErrorMessage } from '@/lib/auth-error-messages';
 import { getSupabaseStorageUrl } from '@/lib/supabase-storage';
 import { Logger } from '@/lib/logger';
@@ -20,11 +22,14 @@ import {
   APPLICATION_STATUS_CLASS,
   APPLICATION_STATUS_LABEL,
 } from '@/components/market/applicationStatus';
+import { isTeamMember } from '@/lib/team-manage-data';
 import { PADDED_WIDTH } from '@/constants/layout';
 import { firstLetterUpper } from '@/lib/team-helpers';
 
 export default function MarketApplicationsScreen() {
   const { postId, postType } = useLocalSearchParams<{ postId: string; postType: MarketPostType }>();
+  const { profile } = useAuth();
+  const fetchMyTeams = useTeamStore((s) => s.fetchMyTeams);
   const { showAlert, AlertComponent } = useCustomAlert();
 
   const [loading, setLoading] = useState(true);
@@ -80,20 +85,33 @@ export default function MarketApplicationsScreen() {
   async function handleRespond(entry: MarketApplicationEntry, status: 'ACEPTADA' | 'RECHAZADA') {
     setRespondingId(entry.id);
     try {
-      await respondToApplication(entry.id, postType, status, entry.notifyProfileId, postId);
+      const postTeamId = await respondToApplication(entry.id, postType, status, entry.notifyProfileId, postId);
       await loadData();
 
-      // El alta NO ocurre acá: aceptar deja una solicitud de unión ACEPTADA y
-      // el jugador confirma el traspaso desde "Mis solicitudes". El mensaje
-      // tiene que decir eso — mismo criterio que la aprobación de solicitudes
-      // en team-manage.tsx, para que el capitán no se quede esperando a alguien
-      // que todavía no aparece en el plantel.
+      // Sin equipo, el jugador entra en el momento; con equipo, confirma el
+      // traspaso desde "Mis solicitudes" (P3-52). El mensaje dice cuál de las
+      // dos pasó, para que el capitán no espere a alguien que no aparece.
       //
       // M5: y tiene que decir además que el aviso se cerró y que el resto quedó
       // rechazado. Es un efecto irreversible desde la UI (para volver a buscar
       // hay que publicar de nuevo): enterarse al no encontrar la publicación en
       // el Mercado no es aceptable.
       if (status === 'ACEPTADA') {
+        const teamId = postType === 'TEAM' ? postTeamId : entry.displayId;
+        const playerId = postType === 'TEAM' ? entry.notifyProfileId : profile?.id;
+        const joined = teamId && playerId ? await isTeamMember(teamId, playerId) : false;
+        // El que entró soy yo: que Inicio y el selector ya muestren el equipo.
+        if (joined && postType === 'PLAYER' && playerId) await fetchMyTeams(playerId);
+
+        if (joined) {
+          showAlert(
+            postType === 'TEAM' ? '¡Ya está en el equipo!' : `¡Ya estás en ${entry.displayName}!`,
+            postType === 'TEAM'
+              ? `${entry.displayName} ya aparece en tu plantel. Cerramos la publicación y rechazamos las postulaciones que quedaban.`
+              : 'Ya sos parte del plantel. Cerramos tu publicación y rechazamos las postulaciones que quedaban.',
+          );
+          return;
+        }
         showAlert(
           'Postulación aceptada',
           postType === 'TEAM'

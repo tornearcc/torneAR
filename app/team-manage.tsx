@@ -35,6 +35,7 @@ import {
   setTeamShieldPreset,
   updateTeam,
   acceptJoinRequest,
+  isTeamMember,
   rejectJoinRequest,
   updateMemberRole,
   removeMember,
@@ -377,20 +378,23 @@ export default function TeamManageScreen() {
       if (profile?.id) {
         await fetchMyTeams(profile.id);
       }
-      // El alta NO ocurre acá: aceptar sólo habilita al jugador. El alta la
-      // dispara él mismo desde "Mis solicitudes" con transfer_to_team, que cierra
-      // su ciclo anterior como TRANSFERENCIA en vez de ABANDONO. El mensaje tiene
-      // que decir eso — antes afirmaba "El jugador fue agregado al plantel", que
-      // era falso y hacía parecer que el alta se había roto.
+      // Sin equipo, la base lo suma en el momento (P3-52). Con equipo, el alta la
+      // dispara él desde "Mis solicitudes" con transfer_to_team, que cierra su
+      // ciclo anterior como TRANSFERENCIA. El mensaje dice cuál de las dos pasó.
+      const joined = await isTeamMember(team.id, request.profile_id);
       Logger.info('Solicitud de unión aprobada', {
         scope: 'team-manage.handleApproveRequest',
         teamId,
         requestId: request.id,
         applicantProfileId: request.profile_id,
+        joined,
       });
+      const playerName = request.profiles?.full_name ?? 'El jugador';
       showAlert(
-        'Solicitud aprobada',
-        `Le avisamos a ${request.profiles?.full_name ?? 'el jugador'} que puede sumarse. Va a aparecer en el plantel cuando confirme el traspaso desde "Mis solicitudes".`,
+        joined ? '¡Ya está en el equipo!' : 'Solicitud aprobada',
+        joined
+          ? `${playerName} ya aparece en el plantel y le avisamos.`
+          : `Le avisamos a ${request.profiles?.full_name ?? 'el jugador'} que puede sumarse. Va a aparecer en el plantel cuando confirme el traspaso desde "Mis solicitudes".`,
       );
     } catch (error) {
       Logger.error('No se pudo aprobar la solicitud de unión', {

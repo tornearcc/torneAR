@@ -13,6 +13,8 @@ interface Props {
   /** Sólo se ofrece cuando hay algo concreto que hacer (ver `actionLabel`). */
   onAction?: (entry: MyMarketApplicationEntry) => void;
   actionLabel?: string;
+  /** Ya estoy en el plantel del equipo que me aceptó. */
+  alreadyMember?: boolean;
 }
 
 /**
@@ -22,7 +24,7 @@ interface Props {
  * postulé, en qué estado está, y —lo importante— qué significa ese estado y si
  * me toca hacer algo.
  */
-export function MyApplicationCard({ entry, onAction, actionLabel }: Props) {
+export function MyApplicationCard({ entry, onAction, actionLabel, alreadyMember }: Props) {
   const tone = APPLICATION_STATUS_CLASS[entry.status];
   const isTeamPost = entry.postType === 'TEAM';
 
@@ -88,7 +90,7 @@ export function MyApplicationCard({ entry, onAction, actionLabel }: Props) {
       ) : null}
 
       <Text className="font-ui mt-2 text-xs leading-5 text-neutral-on-surface-variant">
-        {getApplicationStatusHint(entry.status, entry.postType)}
+        {getApplicationStatusHint(entry.status, entry.postType, alreadyMember)}
       </Text>
 
       {/* El aviso cerrado explica por qué una postulación viva dejó de moverse. */}

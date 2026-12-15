@@ -143,6 +143,7 @@ export default function NotificationsScreen() {
         url?: unknown;
         conversation_id?: unknown;
         tournament_id?: unknown;
+        joined?: unknown;
       };
       const teamId = typeof maybeData.team_id === 'string' ? maybeData.team_id : null;
       const matchId = typeof maybeData.match_id === 'string' ? maybeData.match_id : null;
@@ -157,6 +158,13 @@ export default function NotificationsScreen() {
       // respuestas —rechazos, y las de posts de JUGADOR, donde el aceptado es
       // el equipo y no hay traspaso que confirmar— siguen yendo al chat.
       const isAcceptedTeamApplication = item.type === 'POSTULACION_RESPONDIDA' && teamId !== null;
+
+      // Te aceptaron y ya estás en el plantel (no tenías equipo): se abre el
+      // equipo. La base marca `joined` al guardar el aviso (20261215150000).
+      if (maybeData.joined === true && teamId) {
+        router.push({ pathname: '/team-manage', params: { teamId } });
+        return;
+      }
 
       switch (item.type) {
         case 'SOLICITUD_UNION_EQUIPO':
