@@ -15,6 +15,8 @@ interface Props {
   /** Equipos de la zona que no completan su formato (embudo 10/12). */
   teamsMissing?: TeamMissingPlayers[];
   onPickTeam?: (team: TeamMissingPlayers) => void;
+  /** Equipos con un pedido mío sin responder: dicen «Enviado» en vez de «Sumarme». */
+  requestedTeamIds?: ReadonlySet<string>;
 }
 
 /**
@@ -22,7 +24,7 @@ interface Props {
  * los equipos de tu zona a los que les falta uno y, SIEMPRE al final, publicar
  * que buscás equipo, para que la pantalla nunca quede sin salida.
  */
-export function FindTeamSection({ zone, posts, onOpenPost, onPublish, teamsMissing = [], onPickTeam }: Props) {
+export function FindTeamSection({ zone, posts, onOpenPost, onPublish, teamsMissing = [], onPickTeam, requestedTeamIds }: Props) {
   return (
     <View className="mt-6">
       <View className="mb-4 flex-row items-center gap-3">
@@ -73,7 +75,11 @@ export function FindTeamSection({ zone, posts, onOpenPost, onPublish, teamsMissi
                   {`${t.preferred_format.replace('FUTBOL_', 'F')} · son ${t.members}, ${t.missing === 1 ? 'falta 1' : `faltan ${t.missing}`}`}
                 </Text>
               </View>
-              <Text className="font-uiBold text-sm text-brand-primary">Sumarme</Text>
+              {requestedTeamIds?.has(t.id) ? (
+                <Text className="font-uiBold text-sm text-neutral-on-surface-variant">Enviado</Text>
+              ) : (
+                <Text className="font-uiBold text-sm text-brand-primary">Sumarme</Text>
+              )}
             </TouchableOpacity>
           ))}
         </View>

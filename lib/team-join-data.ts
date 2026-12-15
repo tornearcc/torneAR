@@ -33,6 +33,45 @@ export async function findTeamByCode(code: string): Promise<TeamPreview | null> 
   return { ...team, shieldUrl: resolveShieldUrl(shield_url) };
 }
 
+/** Pedido de ingreso propio que el capitán todavía no respondió. */
+export type MyPendingJoinRequest = { id: string; createdAt: string; team: TeamPreview };
+
+/**
+ * Mis pedidos sin responder, del más nuevo al más viejo (P3-52: 21 personas
+ * repitieron el pedido en 7 días porque la pantalla no les mostraba que ya estaba
+ * enviado). `updated_at` y no `created_at`: repetir un pedido rechazado reusa la fila.
+ */
+export async function fetchMyPendingJoinRequests(profileId: string): Promise<MyPendingJoinRequest[]> {
+  const { data, error } = await supabase
+    .from('team_join_requests')
+    .select('id, updated_at, teams(id, name, zone, category, preferred_format, elo_rating, shield_url)')
+    .eq('profile_id', profileId)
+    .eq('status', 'PENDIENTE')
+    .order('updated_at', { ascending: false });
+  if (error) throw error;
+
+  return ((data ?? []) as unknown as { id: string; updated_at: string; teams: TeamPreviewRow | null }[]).flatMap((row) => {
+    if (!row.teams) return [];
+    const { shield_url, ...team } = row.teams;
+    return [{ id: row.id, createdAt: row.updated_at, team: { ...team, shieldUrl: resolveShieldUrl(shield_url) } }];
+  });
+}
+
+/**
+ * Cancela un pedido propio. Devuelve `false` si ya no estaba pendiente (el capitán
+ * respondió justo antes): la política de la base solo deja borrar los PENDIENTE.
+ */
+export async function cancelJoinRequest(requestId: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('team_join_requests')
+    .delete()
+    .eq('id', requestId)
+    .eq('status', 'PENDIENTE')
+    .select('id');
+  if (error) throw error;
+  return (data ?? []).length > 0;
+}
+
 export async function sendJoinRequest(
   teamId: string,
   profile: { id: string; full_name: string | null; username: string | null },
