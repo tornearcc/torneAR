@@ -68,7 +68,7 @@ export default function TournamentStaffScreen() {
         <View className="gap-2">
           <SectionLabel>{`En el torneo (${rows.length})`}</SectionLabel>
           {rows.map((r) => (
-            <View key={r.profile_id} className="min-h-[60px] flex-row items-center gap-3 rounded-2xl bg-surface-container px-3 py-2">
+            <View key={r.profile_id} className="min-h-[60px] flex-row items-center gap-3 border-b border-surface-variant pb-3 pt-1">
               <Avatar uri={r.avatar_url} size={40} name={r.full_name ?? r.username} />
               <View className="flex-1">
                 <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>
@@ -83,7 +83,7 @@ export default function TournamentStaffScreen() {
                   onPress={() => setRemoving(r)}
                   accessibilityRole="button"
                   accessibilityLabel={`Sacar a ${r.username}`}
-                  className="h-11 w-11 items-center justify-center rounded-xl bg-surface-high"
+                  className="h-11 w-11 items-center justify-center rounded-lg bg-surface-high"
                 >
                   <AppIcon name="account-remove-outline" size={20} color="#FFB4AB" />
                 </TouchableOpacity>
@@ -93,7 +93,7 @@ export default function TournamentStaffScreen() {
         </View>
 
         {isOwner ? (
-          <View className="gap-3 rounded-2xl bg-surface-container p-3">
+          <View className="gap-3 rounded-lg bg-surface-container p-3">
             <SectionLabel>Sumar a alguien</SectionLabel>
             <TextField
               label="Usuario de TorneAR"
