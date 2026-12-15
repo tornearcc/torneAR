@@ -22,7 +22,7 @@ import {
 } from '@/lib/chat-api';
 import { getSupabaseStorageUrl } from '@/lib/supabase-storage';
 import { Logger } from '@/lib/logger';
-import { PADDED_WIDTH, TABLE_WIDTH } from '@/constants/layout';
+import { PADDED_WIDTH } from '@/constants/layout';
 import { ScrollTabs } from '@/components/tournaments/ScrollTabs';
 
 type ChatFilter = 'ALL' | 'TEAMS' | 'PLAYERS';
@@ -177,7 +177,7 @@ export default function MarketInboxScreen() {
       {/* `pt-10` fijo reemplazado por el inset real que aplica SecondaryHeader. */}
       <SecondaryHeader title="Mensajes" rightSlot={<ActiveTeamSelector />} />
 
-      <View className="px-4" style={TABLE_WIDTH}>
+      <View className="px-4" style={PADDED_WIDTH}>
         <ScrollTabs
           tabs={[
             { key: 'ALL', label: 'Todos' },

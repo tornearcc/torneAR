@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { TABLE_WIDTH } from '@/constants/layout';
+import { PADDED_WIDTH } from '@/constants/layout';
 import { SecondaryHeader } from '@/components/ui/SecondaryHeader';
 
 /** Silueta de app/notifications.tsx: cabecera real + 5 filas fantasma. */
@@ -10,7 +10,7 @@ export function NotificationsSkeleton() {
     <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-base">
       <SecondaryHeader title="Notificaciones" />
 
-      <View className="px-4" style={{ ...TABLE_WIDTH, paddingTop: 18 }}>
+      <View className="px-4" style={{ ...PADDED_WIDTH, paddingTop: 18 }}>
         <Skeleton className="rounded" style={{ height: 14, width: 96 }} />
 
         <View className="mt-4 gap-3">

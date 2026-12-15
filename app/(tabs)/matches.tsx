@@ -20,7 +20,7 @@ import { GuestJoinModal } from '@/components/matches/GuestJoinModal';
 import { ReceivedChallengesSection } from '@/components/matches/ReceivedChallengesSection';
 import { useReceivedChallenges } from '@/hooks/useReceivedChallenges';
 import type { MatchesViewData } from '@/components/matches/types';
-import { TABLE_WIDTH } from '@/constants/layout';
+import { PADDED_WIDTH, TABLE_WIDTH } from '@/constants/layout';
 
 export default function MatchesScreen() {
   const { activeTeamId, myTeams, setActiveTeam } = useTeamStore();
@@ -222,7 +222,7 @@ export default function MatchesScreen() {
       {/* Sin equipo Y sin partidos como invitado no hay nada que mostrar. Con
           partidos de invitado sí lo hay, aunque no pertenezca a ningún club. */}
       {!isInitialLoad && !activeTeamId && !hasGuestMatches && (
-        <View className="flex-1 items-center justify-center px-4" style={TABLE_WIDTH}>
+        <View className="flex-1 items-center justify-center px-4" style={PADDED_WIDTH}>
           <Text className="font-displayBlack text-[28px] uppercase text-neutral-on-surface">Partidos</Text>
           {/* 26/11: el único botón era el código de PARTIDO y la gente ponía ahí el
               de su equipo. Ahora el de equipo va primero y el de partido abajo. */}

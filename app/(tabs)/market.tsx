@@ -11,7 +11,7 @@ import { ChallengeSheet } from '@/components/rival/ChallengeSheet';
 import { fetchRivalPosts, fetchTeamRivalPost, type RivalPost } from '@/lib/rival-posts-api';
 import { applyRivalFilters, hasRivalFilters, NO_RIVAL_FILTERS, type RivalFilters } from '@/lib/rival-compat';
 import { fetchActiveTeamRankingInfo } from '@/lib/ranking-data';
-import { TABLE_WIDTH } from '@/constants/layout';
+import { PADDED_WIDTH } from '@/constants/layout';
 import { FilterModal } from '@/components/market/FilterModal';
 import { UserActionsSheet } from '@/components/moderation/UserActionsSheet';
 import { ReportModal } from '@/components/reports/ReportModal';
@@ -512,7 +512,7 @@ export default function MarketScreen() {
   return (
     <View className="flex-1 bg-surface-base">
       <GlobalHeader />
-      <View className="px-4 pt-1 z-10" style={TABLE_WIDTH}>
+      <View className="px-4 pt-1 z-10" style={PADDED_WIDTH}>
         {/* Con tres pestañas, compartir la fila con los botones cortaba
             «Buscan jugador» y «Buscan equipo»: las pestañas van solas y los
             botones bajan a la línea que explica la lista activa. */}
@@ -554,7 +554,7 @@ export default function MarketScreen() {
         )}
       </View>
 
-      <View className="flex-1 px-4 z-0" style={TABLE_WIDTH}>
+      <View className="flex-1 px-4 z-0" style={PADDED_WIDTH}>
         {visibleTab === 'TOURNAMENTS' ? (
           <TournamentsMarketSection zone={filterZone} />
         ) : visibleTab === 'RIVALS_LOOKING' ? (
