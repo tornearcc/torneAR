@@ -21,7 +21,7 @@ export function OtherPendingList({ actions, onPress }: Props) {
       <View className="rounded-2xl bg-surface-container">
         {actions.map((a, i) => (
           <TouchableOpacity
-            key={a.type}
+            key={`${a.type}-${a.postType ?? ''}`}
             onPress={() => onPress(a)}
             activeOpacity={0.85}
             className={`flex-row items-center gap-3 px-4 py-3.5 ${i > 0 ? 'border-t border-surface-high' : ''}`}
