@@ -1,23 +1,16 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, ImageBackground } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Image } from 'expo-image';
-import { ExpandablePhoto } from '@/components/ui/image-viewer/ExpandablePhoto';
+import { Avatar } from '@/components/ui/Avatar';
+import { TeamShield } from '@/components/ui/TeamShield';
 import { AppIcon } from '@/components/ui/AppIcon';
 import {
-  imageIndexFromId,
   isUrgentPost,
   extractPitchTypeMeta,
   sanitizeMarketDescription,
 } from '@/lib/market-utils';
+import { positionWantedLabel } from '@/lib/position-wanted';
 import { getSupabaseStorageUrl } from '@/lib/supabase-storage';
-
-const CARD_IMAGES = [
-  require('@/assets/images/market-card/pexels-pixabay-274422.jpg'),
-  require('@/assets/images/market-card/pexels-pixabay-274506.jpg'),
-  require('@/assets/images/market-card/pexels-zac-frith-325758-918798.jpg'),
-];
 
 function formatDisplayDate(dateStr: string): string {
   if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
@@ -30,12 +23,12 @@ function formatDisplayDate(dateStr: string): string {
 function getPitchLabel(value: string): string {
   const normalized = value.toUpperCase();
   const map: Record<string, string> = {
-    FUTBOL_5: 'Futbol 5',
-    FUTBOL_6: 'Futbol 6',
-    FUTBOL_7: 'Futbol 7',
-    FUTBOL_8: 'Futbol 8',
-    FUTBOL_9: 'Futbol 9',
-    FUTBOL_11: 'Futbol 11',
+    FUTBOL_5: 'Fútbol 5',
+    FUTBOL_6: 'Fútbol 6',
+    FUTBOL_7: 'Fútbol 7',
+    FUTBOL_8: 'Fútbol 8',
+    FUTBOL_9: 'Fútbol 9',
+    FUTBOL_11: 'Fútbol 11',
   };
   return map[normalized] ?? value;
 }
@@ -74,6 +67,113 @@ function resolveAvatarUrl(path?: string | null): string | null {
   if (!path) return null;
   if (path.startsWith('http')) return path;
   return getSupabaseStorageUrl('avatars', path);
+}
+
+/** Los datos llegan como enum en mayúsculas ("MEDIOCAMPISTA"). */
+function positionText(position: string): string {
+  const text = position.replaceAll('_', ' ').toLowerCase();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+// ─── Piezas comunes ───────────────────────────────────────────────────────────
+
+function CardShell({ index, dimmed, children }: { index: number; dimmed: boolean; children: React.ReactNode }) {
+  return (
+    <Animated.View entering={FadeInDown.delay(index * 60).springify()}>
+      <View className={`border-b border-surface-variant py-4 ${dimmed ? 'opacity-50' : ''}`}>{children}</View>
+    </Animated.View>
+  );
+}
+
+function ModerateButton({ onPress }: { onPress: () => void }) {
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      activeOpacity={0.7}
+      hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+      accessibilityRole="button"
+      accessibilityLabel="Opciones de la publicación"
+    >
+      <AppIcon family="material-community" name="dots-vertical" size={20} color="#869585" />
+    </TouchableOpacity>
+  );
+}
+
+function Info({ icon, text, trailing }: { icon: string; text: string; trailing?: string | null }) {
+  return (
+    <View className="flex-row items-center gap-2">
+      <AppIcon family="material-community" name={icon} size={17} color="#A0AEA3" />
+      <Text className="font-ui flex-1 text-[13px] text-neutral-on-surface" numberOfLines={2}>
+        {text}
+      </Text>
+      {trailing ? <Text className="font-uiBold shrink-0 text-xs text-brand-primary">{trailing}</Text> : null}
+    </View>
+  );
+}
+
+function CardButton({ label, onPress, tone }: { label: string; onPress?: () => void; tone: 'primary' | 'plain' | 'danger' }) {
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      activeOpacity={0.8}
+      accessibilityRole="button"
+      className={`min-h-[44px] flex-1 items-center justify-center rounded-lg px-2 ${
+        tone === 'primary' ? 'bg-brand-primary' : 'border border-surface-variant bg-surface-low'
+      }`}
+    >
+      <Text
+        className={`font-uiBold text-center text-sm ${
+          tone === 'primary' ? 'text-[#003914]' : tone === 'danger' ? 'text-danger-error' : 'text-neutral-on-surface'
+        }`}
+      >
+        {label}
+      </Text>
+    </TouchableOpacity>
+  );
+}
+
+interface CardActionsProps {
+  isOwner: boolean;
+  memberStatus?: 'own_team' | 'own_player';
+  actionLabel: string;
+  statsLabel: string;
+  applicationCount?: number;
+  onPressAction?: () => void;
+  onPressStats?: () => void;
+  onDelete: () => void;
+  onViewApplications?: () => void;
+}
+
+function CardActions({
+  isOwner, memberStatus, actionLabel, statsLabel, applicationCount, onPressAction, onPressStats, onDelete, onViewApplications,
+}: CardActionsProps) {
+  if (!isOwner && memberStatus) {
+    return (
+      <Text className="font-ui mt-3 text-[13px] text-neutral-on-surface-variant">
+        {memberStatus === 'own_team' ? 'Ya sos parte de este equipo' : 'Ya está en tu equipo'}
+      </Text>
+    );
+  }
+
+  return (
+    <View className="mt-4 flex-row gap-2.5">
+      {isOwner ? (
+        <>
+          <CardButton label="Cancelar" tone="danger" onPress={onDelete} />
+          <CardButton
+            label={`Postulaciones${applicationCount ? ` (${applicationCount})` : ''}`}
+            tone="plain"
+            onPress={onViewApplications}
+          />
+        </>
+      ) : (
+        <>
+          <CardButton label={statsLabel} tone="plain" onPress={onPressStats} />
+          <CardButton label={actionLabel} tone="primary" onPress={onPressAction} />
+        </>
+      )}
+    </View>
+  );
 }
 
 // ─── Team Card ────────────────────────────────────────────────────────────────
@@ -121,7 +221,7 @@ interface MarketTeamCardProps {
 }
 
 export function MarketTeamCard({
-  postId, teamId, teamName, teamZone, matchZone, logoUrl, positionWanted, pitchType, description,
+  teamId, teamName, teamZone, matchZone, logoUrl, positionWanted, pitchType, description,
   matchDate, matchTime, complex, isOwner, memberStatus, index = 0, onPressAction, onPressStats, onDelete,
   applicationCount, onViewApplications, distanceLabel, onPressModerate,
 }: MarketTeamCardProps) {
@@ -132,192 +232,62 @@ export function MarketTeamCard({
   const shieldImage = resolveShieldUrl(logoUrl);
   const normalizedComplex = complex?.trim();
   const shouldShowComplex = !!normalizedComplex && !/^no$/i.test(normalizedComplex);
+  // La etiqueta viene con un emoji de pin; la fila ya tiene su ícono.
+  const distance = distanceLabel?.replace(/^📍\s*/u, '') ?? null;
 
   return (
-    <Animated.View entering={FadeInDown.delay(index * 60).springify()} style={{ marginBottom: 16 }}>
-    <View className="rounded-xl overflow-hidden" style={{ backgroundColor: '#1C1C1C', opacity: memberStatus ? 0.5 : 1 }}>
-      {/* Image Header */}
-      <ImageBackground
-        source={CARD_IMAGES[imageIndexFromId(postId)]}
-        style={{ height: 120 }}
-        resizeMode="cover"
-      >
-        <LinearGradient
-          colors={['rgba(8,10,8,0.05)', 'rgba(8,10,8,0.35)', 'rgba(8,10,8,0.92)']}
-          locations={[0, 0.45, 1]}
-          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+    <CardShell index={index} dimmed={Boolean(memberStatus) && !isOwner}>
+      <View className="flex-row items-center gap-3">
+        <TeamShield
+          shieldUrl={shieldImage}
+          size={48}
+          name={teamName}
+          {...(shieldImage && teamId ? { teamId, expandable: true } : {})}
         />
-        <LinearGradient
-          colors={['rgba(8,10,8,0)', 'rgba(28,28,28,0.75)', '#1C1C1C']}
-          locations={[0, 0.72, 1]}
-          style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 68 }}
-        />
-        {/* Badges */}
-        {isUrgent && (
-          <View className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded" style={{ backgroundColor: '#C62828' }}>
-            <Text className="text-white font-displayBlack text-[9px] tracking-widest uppercase">Urgente</Text>
-          </View>
-        )}
-        <View className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-brand-primary">
-          <Text className="font-displayBlack text-[9px] tracking-wider uppercase" style={{ color: '#003914' }}>
-            {positionWanted}
+        <View className="min-w-0 flex-1">
+          <Text className="font-uiBold text-base text-neutral-on-surface" numberOfLines={2}>{teamName}</Text>
+          <Text className="font-ui mt-0.5 text-[13px] text-brand-primary" numberOfLines={2}>
+            {positionWantedLabel(positionWanted)}
           </Text>
+          {teamZone ? (
+            <Text className="font-ui mt-0.5 text-xs text-neutral-on-surface-variant" numberOfLines={1}>{teamZone}</Text>
+          ) : null}
         </View>
-        {/* Moderación. Va debajo del badge de posición y no en su lugar porque
-            ese badge es lo que identifica la búsqueda de un vistazo. Fondo
-            propio semitransparente: sobre la foto, un icono suelto se pierde. */}
-        {onPressModerate && (
-          <TouchableOpacity
-            onPress={onPressModerate}
-            activeOpacity={0.7}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            accessibilityRole="button"
-            accessibilityLabel="Opciones de la publicación"
-            className="absolute right-2.5 top-9 h-7 w-7 items-center justify-center rounded-full bg-black/50"
-          >
-            <AppIcon family="material-community" name="dots-vertical" size={16} color="#E5E2E1" />
-          </TouchableOpacity>
-        )}
-        {/* Team row at bottom of image */}
-        <View className="absolute bottom-2 left-3 right-3 flex-row items-center gap-2">
-          {shieldImage && teamId ? (
-            <ExpandablePhoto uri={shieldImage} subject={{ kind: 'shield', teamId }} title={teamName}>
-              <Image
-                source={{ uri: shieldImage }}
-                style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: '#53E076' }}
-                contentFit="cover"
-              />
-            </ExpandablePhoto>
-          ) : shieldImage ? (
-            <Image
-              source={{ uri: shieldImage }}
-              style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: '#53E076' }}
-              contentFit="cover"
-            />
-          ) : (
-            <View style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: '#53E076', backgroundColor: '#2A2A2A', alignItems: 'center', justifyContent: 'center' }}>
-              <AppIcon family="material-community" name="shield-account" size={20} color="#53E076" />
-            </View>
-          )}
-          <View className="flex-1">
-            <Text className="text-neutral-on-surface font-uiBold text-sm" numberOfLines={1}>{teamName}</Text>
-            {teamZone ? (
-              <Text className="text-neutral-on-surface-variant text-[11px] font-ui" numberOfLines={1}>{teamZone}</Text>
-            ) : null}
-          </View>
-        </View>
-      </ImageBackground>
-
-      {/* Card Body */}
-      <View className="p-3">
-        {cleanDescription ? (
-          <Text className="text-neutral-on-surface-variant text-xs font-ui italic mb-2" numberOfLines={3}>
-            {'"'}{cleanDescription}{'"'}
-          </Text>
+        {isUrgent ? (
+          <Text className="font-uiBold shrink-0 rounded bg-danger-error/15 px-2 py-0.5 text-[11px] text-danger-error">Urgente</Text>
         ) : null}
-
-        {scheduleLabel ? (
-          <View className="flex-row items-center gap-2 bg-surface-high/40 rounded-lg px-2.5 py-2 mb-2">
-            <AppIcon family="material-icons" name="calendar-month" size={14} color="#A9B7A8" />
-            <Text className="text-neutral-on-surface-variant text-[11px] font-ui flex-1" numberOfLines={1}>
-              {scheduleLabel}
-            </Text>
-          </View>
-        ) : null}
-
-        {matchZone ? (
-          <View className="flex-row items-center gap-2 bg-surface-high/40 rounded-lg px-2.5 py-2 mb-2">
-            <AppIcon family="material-community" name="map-marker-outline" size={14} color="#A9B7A8" />
-            <Text className="text-neutral-on-surface-variant text-[11px] font-ui flex-1" numberOfLines={1}>
-              Zona del partido: {matchZone}
-            </Text>
-            {/* Ausente cuando el usuario no cargó zona o cuando ni su zona ni la
-                del aviso tienen complejos con coordenadas: sin dato preferimos
-                no dibujar nada antes que un número inventado. */}
-            {distanceLabel ? (
-              <Text className="font-uiBold shrink-0 rounded bg-brand-primary/15 px-1.5 py-0.5 text-[10px] text-brand-primary">
-                {distanceLabel}
-              </Text>
-            ) : null}
-          </View>
-        ) : null}
-
-        {resolvedPitchType ? (
-          <View className="flex-row items-center gap-2 bg-surface-high/40 rounded-lg px-2.5 py-2 mb-2">
-            <AppIcon family="material-community" name="account-multiple" size={14} color="#A9B7A8" />
-            <Text className="text-neutral-on-surface-variant text-[11px] font-ui flex-1" numberOfLines={1}>
-              {getPitchLabel(resolvedPitchType)}
-            </Text>
-          </View>
-        ) : null}
-
-        {shouldShowComplex ? (
-          <View className="flex-row items-center gap-2 bg-surface-high/40 rounded-lg px-2.5 py-2 mb-1">
-            <Text style={{ fontSize: 13 }}>🏟️</Text>
-            <Text className="text-neutral-on-surface-variant text-[11px] font-ui flex-1" numberOfLines={1}>
-              {normalizedComplex}
-            </Text>
-          </View>
-        ) : null}
+        {onPressModerate ? <ModerateButton onPress={onPressModerate} /> : null}
       </View>
 
-      {/* Action buttons */}
-      {isOwner ? (
-        <View className="flex-row items-center">
-          <TouchableOpacity
-            onPress={onViewApplications}
-            activeOpacity={0.8}
-            className="flex-1 py-3 items-center"
-            style={{ backgroundColor: 'rgba(140,205,255,0.12)', borderTopWidth: 1, borderTopColor: 'rgba(140,205,255,0.3)' }}
-          >
-            <Text className="text-info-secondary font-uiBold text-[11px] tracking-widest uppercase">
-              Postulaciones{applicationCount ? ` (${applicationCount})` : ''}
-            </Text>
-          </TouchableOpacity>
-          <View style={{ width: 1, height: '100%', backgroundColor: 'rgba(0,0,0,0.1)' }} />
-          <TouchableOpacity
-            onPress={onDelete}
-            activeOpacity={0.8}
-            className="flex-1 py-3 items-center"
-            style={{ backgroundColor: 'rgba(255,84,73,0.18)', borderTopWidth: 1, borderTopColor: 'rgba(255,84,73,0.35)' }}
-          >
-            <Text className="text-[#FF8A80] font-uiBold text-[11px] tracking-widest uppercase">Cancelar</Text>
-          </TouchableOpacity>
+      {scheduleLabel || matchZone || resolvedPitchType || shouldShowComplex ? (
+        <View className="mt-3 gap-2">
+          {scheduleLabel ? <Info icon="calendar-blank-outline" text={scheduleLabel} /> : null}
+          {resolvedPitchType ? <Info icon="soccer" text={getPitchLabel(resolvedPitchType)} /> : null}
+          {/* Sin distancia cuando falta la zona del usuario o no hay coordenadas:
+              preferimos no mostrar nada antes que un número inventado. */}
+          {matchZone ? <Info icon="map-marker-outline" text={`Zona del partido: ${matchZone}`} trailing={distance} /> : null}
+          {shouldShowComplex ? <Info icon="soccer-field" text={normalizedComplex} /> : null}
         </View>
-      ) : memberStatus ? (
-        <View
-          className="py-3 items-center"
-          style={{ backgroundColor: 'rgba(255,255,255,0.04)', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)' }}
-        >
-          <Text className="text-neutral-on-surface-variant font-uiBold text-[11px] tracking-widest uppercase">
-            {memberStatus === 'own_team' ? 'Ya sos parte de este equipo' : 'Ya está en tu equipo'}
-          </Text>
-        </View>
-      ) : (
-        <View className="flex-row items-center">
-          <TouchableOpacity
-            onPress={onPressAction}
-            activeOpacity={0.8}
-            className="flex-1 py-3 items-center bg-brand-primary"
-          >
-            <Text className="font-displayBlack text-[11px] tracking-widest uppercase" style={{ color: '#003914' }}>
-              Postularme
-            </Text>
-          </TouchableOpacity>
-          <View style={{ width: 1, height: '100%', backgroundColor: 'rgba(0,0,0,0.1)' }} />
-          <TouchableOpacity
-            onPress={onPressStats}
-            activeOpacity={0.8}
-            className="flex-1 py-3 items-center bg-surface-high"
-          >
-            <Text className="font-displayBlack text-[11px] tracking-widest uppercase text-neutral-on-surface">
-              Stats
-            </Text>
-          </TouchableOpacity>
-        </View>
-      )}
-    </View>
-    </Animated.View>
+      ) : null}
+
+      {cleanDescription ? (
+        <Text className="font-ui mt-3 text-[13px] leading-5 text-neutral-on-surface-variant" numberOfLines={3}>
+          «{cleanDescription}»
+        </Text>
+      ) : null}
+
+      <CardActions
+        isOwner={isOwner}
+        memberStatus={memberStatus}
+        actionLabel="Postularme"
+        statsLabel="Ver equipo"
+        applicationCount={applicationCount}
+        onPressAction={onPressAction}
+        onPressStats={onPressStats}
+        onDelete={onDelete}
+        onViewApplications={onViewApplications}
+      />
+    </CardShell>
   );
 }
 
@@ -350,151 +320,46 @@ interface MarketPlayerCardProps {
 }
 
 export function MarketPlayerCard({
-  postId, profileId, playerName, avatarUrl, username, position, postType,
+  profileId, playerName, avatarUrl, username, position, postType,
   description, isOwner, memberStatus, index = 0, onPressAction, onPressStats, onDelete,
   applicationCount, onViewApplications, onPressModerate,
 }: MarketPlayerCardProps) {
-  const subtitle = postType === 'BUSCA_EQUIPO' ? 'Busca Equipo' : 'Busca Partido';
+  const subtitle = postType === 'BUSCA_EQUIPO' ? 'Busca equipo' : 'Busca partido';
   const cleanDescription = sanitizeMarketDescription(description);
-  const avatarImage = resolveAvatarUrl(avatarUrl);
 
   return (
-    <Animated.View entering={FadeInDown.delay(index * 60).springify()} style={{ marginBottom: 16 }}>
-    <View className="rounded-xl overflow-hidden" style={{ backgroundColor: '#1C1C1C', opacity: memberStatus ? 0.5 : 1 }}>
-      {/* Image Header */}
-      <ImageBackground
-        source={CARD_IMAGES[imageIndexFromId(postId)]}
-        style={{ height: 120 }}
-        resizeMode="cover"
-      >
-        <LinearGradient
-          colors={['rgba(8,10,8,0.05)', 'rgba(8,10,8,0.35)', 'rgba(8,10,8,0.92)']}
-          locations={[0, 0.45, 1]}
-          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-        />
-        <LinearGradient
-          colors={['rgba(8,10,8,0)', 'rgba(28,28,28,0.75)', '#1C1C1C']}
-          locations={[0, 0.72, 1]}
-          style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 68 }}
-        />
-        <View className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-brand-primary">
-          <Text className="font-displayBlack text-[9px] tracking-wider uppercase" style={{ color: '#003914' }}>
-            {position}
+    <CardShell index={index} dimmed={Boolean(memberStatus) && !isOwner}>
+      <View className="flex-row items-center gap-3">
+        <Avatar uri={resolveAvatarUrl(avatarUrl)} size={48} profileId={profileId} name={playerName} expandable={Boolean(profileId)} />
+        <View className="min-w-0 flex-1">
+          <Text className="font-uiBold text-base text-neutral-on-surface" numberOfLines={2}>{playerName}</Text>
+          <Text className="font-ui mt-0.5 text-[13px] text-brand-primary" numberOfLines={2}>
+            {`${subtitle} · ${positionText(position)}`}
+          </Text>
+          <Text className="font-ui mt-0.5 text-xs text-neutral-on-surface-variant" numberOfLines={1}>
+            @{username}
           </Text>
         </View>
-        {/* Ver el comentario equivalente en MarketTeamCard. */}
-        {onPressModerate && (
-          <TouchableOpacity
-            onPress={onPressModerate}
-            activeOpacity={0.7}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            accessibilityRole="button"
-            accessibilityLabel="Opciones de la publicación"
-            className="absolute right-2.5 top-9 h-7 w-7 items-center justify-center rounded-full bg-black/50"
-          >
-            <AppIcon family="material-community" name="dots-vertical" size={16} color="#E5E2E1" />
-          </TouchableOpacity>
-        )}
-        <View className="absolute bottom-2 left-3 right-3 flex-row items-center gap-2">
-          {avatarImage && profileId ? (
-            <ExpandablePhoto uri={avatarImage} subject={{ kind: 'avatar', profileId }} title={playerName}>
-              <Image
-                source={{ uri: avatarImage }}
-                style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: '#53E076' }}
-                contentFit="cover"
-              />
-            </ExpandablePhoto>
-          ) : avatarImage ? (
-            <Image
-              source={{ uri: avatarImage }}
-              style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: '#53E076' }}
-              contentFit="cover"
-            />
-          ) : (
-            <View style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: '#53E076', backgroundColor: '#2A2A2A', alignItems: 'center', justifyContent: 'center' }}>
-              <AppIcon family="material-community" name="account" size={20} color="#53E076" />
-            </View>
-          )}
-          <View className="flex-1" style={{ minWidth: 0 }}>
-            <Text className="text-neutral-on-surface font-uiBold text-sm" numberOfLines={1}>{playerName}</Text>
-            {/* El nombre de arriba ya truncaba, esta línea no: un @username
-                largo junto a la posición desbordaba la cabecera de la tarjeta. */}
-            <Text
-              className="text-neutral-on-surface-variant font-ui text-[10px]"
-              numberOfLines={1}
-              ellipsizeMode="tail"
-            >
-              @{username} · {subtitle}
-            </Text>
-          </View>
-        </View>
-      </ImageBackground>
-
-      {/* Card Body */}
-      <View className="p-3 pb-0">
-        {cleanDescription ? (
-          <Text className="text-neutral-on-surface-variant text-xs font-ui italic" numberOfLines={3}>
-            {'"'}{cleanDescription}{'"'}
-          </Text>
-        ) : null}
+        {onPressModerate ? <ModerateButton onPress={onPressModerate} /> : null}
       </View>
 
-      {/* Action buttons — onPressAction only called for non-owners */}
-      {isOwner ? (
-        <View className="flex-row items-center mt-3">
-          <TouchableOpacity
-            onPress={onViewApplications}
-            activeOpacity={0.8}
-            className="flex-1 py-3 items-center"
-            style={{ backgroundColor: 'rgba(140,205,255,0.12)', borderTopWidth: 1, borderTopColor: 'rgba(140,205,255,0.3)' }}
-          >
-            <Text className="text-info-secondary font-uiBold text-[11px] tracking-widest uppercase">
-              Postulaciones{applicationCount ? ` (${applicationCount})` : ''}
-            </Text>
-          </TouchableOpacity>
-          <View style={{ width: 1, height: '100%', backgroundColor: 'rgba(0,0,0,0.1)' }} />
-          <TouchableOpacity
-            onPress={onDelete}
-            activeOpacity={0.8}
-            className="flex-1 py-3 items-center"
-            style={{ backgroundColor: 'rgba(255,84,73,0.18)', borderTopWidth: 1, borderTopColor: 'rgba(255,84,73,0.35)' }}
-          >
-            <Text className="text-[#FF8A80] font-uiBold text-[11px] tracking-widest uppercase">Cancelar</Text>
-          </TouchableOpacity>
-        </View>
-      ) : memberStatus ? (
-        <View
-          className="py-3 items-center mt-3"
-          style={{ backgroundColor: 'rgba(255,255,255,0.04)', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)' }}
-        >
-          <Text className="text-neutral-on-surface-variant font-uiBold text-[11px] tracking-widest uppercase">
-            {memberStatus === 'own_team' ? 'Ya sos parte de este equipo' : 'Ya está en tu equipo'}
-          </Text>
-        </View>
-      ) : (
-        <View className="flex-row items-center mt-3">
-          <TouchableOpacity
-            onPress={onPressAction}
-            activeOpacity={0.8}
-            className="flex-1 py-3 items-center bg-brand-primary"
-          >
-            <Text className="font-displayBlack text-[11px] tracking-widest uppercase" style={{ color: '#003914' }}>
-              Contactarme
-            </Text>
-          </TouchableOpacity>
-          <View style={{ width: 1, height: '100%', backgroundColor: 'rgba(0,0,0,0.1)' }} />
-          <TouchableOpacity
-            onPress={onPressStats}
-            activeOpacity={0.8}
-            className="flex-1 py-3 items-center bg-surface-high"
-          >
-            <Text className="font-displayBlack text-[11px] tracking-widest uppercase text-neutral-on-surface">
-              Stats
-            </Text>
-          </TouchableOpacity>
-        </View>
-      )}
-    </View>
-    </Animated.View>
+      {cleanDescription ? (
+        <Text className="font-ui mt-3 text-[13px] leading-5 text-neutral-on-surface-variant" numberOfLines={3}>
+          «{cleanDescription}»
+        </Text>
+      ) : null}
+
+      <CardActions
+        isOwner={isOwner}
+        memberStatus={memberStatus}
+        actionLabel="Contactarme"
+        statsLabel="Ver perfil"
+        applicationCount={applicationCount}
+        onPressAction={onPressAction}
+        onPressStats={onPressStats}
+        onDelete={onDelete}
+        onViewApplications={onViewApplications}
+      />
+    </CardShell>
   );
 }

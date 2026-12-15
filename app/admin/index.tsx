@@ -30,7 +30,7 @@ const ENTRIES: AdminEntry[] = [
   {
     route: '/admin/logs',
     icon: 'text-box-search-outline',
-    color: '#53E076',
+    color: '#50D675',
     title: 'Logs de la app',
     subtitle: 'Telemetría de errores silenciosos reportados por los clientes',
   },

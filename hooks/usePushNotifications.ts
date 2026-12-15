@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'expo-router';
 import type { Session } from '@supabase/supabase-js';
-import { supabase } from '@/lib/supabase';
 import { Logger } from '@/lib/logger';
 import { IS_PUSH_UNSUPPORTED_ENV as isUnsupportedEnv } from '@/lib/push-environment';
-import { registerForPushNotificationsAsync } from '@/lib/push-notifications';
+import { syncPushToken } from '@/lib/push-token';
 import { extractDeepLinkUrl, resolveDeepLink } from '@/lib/deep-linking';
 import { useDeepLinkStore } from '@/stores/deepLinkStore';
 import { useAuth } from '@/context/AuthContext';
@@ -114,35 +113,7 @@ export function usePushNotifications(): void {
 
     let cancelled = false;
 
-    void (async () => {
-      const token = await registerForPushNotificationsAsync();
-      if (cancelled || !token) return;
-
-      // Evitamos el write si el token ya es el guardado (evita UPDATE por launch).
-      if (token === profile.expo_push_token) return;
-
-      const { error } = await supabase
-        .from('profiles')
-        .update({ expo_push_token: token })
-        .eq('id', profile.id);
-
-      if (error) {
-        // Fallo terminal y mudo: el dispositivo tiene token, el perfil no, y el
-        // usuario deja de recibir pushes sin que nada en pantalla lo indique.
-        Logger.error('No se pudo guardar el expo_push_token del perfil', {
-          scope: 'usePushNotifications',
-          profileId: profile.id,
-          error,
-        });
-        return;
-      }
-
-      Logger.info('expo_push_token actualizado', {
-        scope: 'usePushNotifications',
-        profileId: profile.id,
-        wasEmpty: !profile.expo_push_token,
-      });
-    })();
+    void syncPushToken(profile.id, profile.expo_push_token, () => cancelled);
 
     return () => {
       cancelled = true;

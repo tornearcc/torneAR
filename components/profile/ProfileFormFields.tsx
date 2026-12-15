@@ -101,11 +101,11 @@ export function ProfileFormFields({
   const birthPickerValue = fromDisplayToDate(selectedBirthDate ?? '') ?? maxBirthDate;
 
   return (
-    <View className="gap-6">
+    <View className="gap-5">
       {/* ── FECHA DE NACIMIENTO ─────────────────────────────────────────── */}
       <View>
-        <Text className="font-display text-xs uppercase tracking-wider mb-2 text-neutral-on-surface-variant">
-          Fecha de Nacimiento
+        <Text className="font-uiBold text-sm mb-2 text-neutral-on-surface">
+          Fecha de nacimiento
         </Text>
         <Controller
           control={control}
@@ -118,11 +118,11 @@ export function ProfileFormFields({
                   lo vuelve a validar por si la fecha entró tipeada. */}
               <View className="flex-row items-center gap-2">
                 <TextInput
-                  className={`flex-1 rounded-xl border px-4 py-4 text-neutral-on-surface ${
-                    birthDateError ? 'border-red-500' : 'border-neutral-outline-variant/15'
+                  className={`font-ui min-w-0 flex-1 rounded-lg border px-4 py-3.5 text-[15px] text-neutral-on-surface ${
+                    birthDateError ? 'border-danger-error' : 'border-surface-variant'
                   } bg-surface-low`}
                   placeholder="DD/MM/AAAA"
-                  placeholderTextColor="#3A3939"
+                  placeholderTextColor="#869585"
                   keyboardType="numeric"
                   maxLength={10}
                   onBlur={onBlur}
@@ -134,11 +134,11 @@ export function ProfileFormFields({
                   activeOpacity={0.8}
                   accessibilityRole="button"
                   accessibilityLabel="Elegir fecha de nacimiento en el calendario"
-                  className={`h-[54px] w-[54px] items-center justify-center rounded-xl border bg-surface-low ${
-                    birthDateError ? 'border-red-500' : 'border-neutral-outline-variant/15'
+                  className={`h-[50px] w-[50px] items-center justify-center rounded-lg border bg-surface-low ${
+                    birthDateError ? 'border-danger-error' : 'border-surface-variant'
                   }`}
                 >
-                  <AppIcon family="material-community" name="calendar" size={22} color="#BCCBB9" />
+                  <AppIcon family="material-community" name="calendar" size={22} color="#A0AEA3" />
                 </TouchableOpacity>
               </View>
 
@@ -160,7 +160,7 @@ export function ProfileFormFields({
           )}
         />
         {birthDateError ? (
-          <Text className="text-red-500 text-xs mt-1">{birthDateError}</Text>
+          <Text className="font-ui mt-1 text-xs text-danger-error">{birthDateError}</Text>
         ) : (
           <Text className="font-ui mt-1 text-xs text-neutral-outline">
             Tenés que ser mayor de {MINIMUM_SIGNUP_AGE} años para usar torneAR.
@@ -170,10 +170,10 @@ export function ProfileFormFields({
 
       {/* ── GÉNERO ──────────────────────────────────────────────────────── */}
       <View>
-        <Text className="font-display text-xs uppercase tracking-wider mb-3 text-neutral-on-surface-variant">
+        <Text className="font-uiBold text-sm mb-2 text-neutral-on-surface">
           Género
         </Text>
-        <View className="flex-row gap-3">
+        <View className="flex-row gap-2.5">
           {GENDER_OPTIONS.map(({ value, label }) => (
             <TouchableOpacity
               key={value}
@@ -187,17 +187,19 @@ export function ProfileFormFields({
               aria-disabled={genderLocked}
               disabled={genderLocked}
               onPress={() => setValue('gender', value, { shouldValidate: true })}
-              className={`flex-1 py-3.5 rounded-xl border items-center ${
+              className={`min-h-[46px] flex-1 items-center justify-center rounded-lg border px-1 ${
                 selectedGender === value
-                  ? 'bg-brand-primary border-[#003914]'
-                  : 'bg-surface-low border-neutral-outline-variant/15'
+                  ? 'border-brand-primary bg-brand-primary/15'
+                  : 'bg-surface-low border-surface-variant'
               } ${genderLocked && selectedGender !== value ? 'opacity-40' : ''}`}
             >
               <Text
-                className={`font-display uppercase tracking-widest text-xs ${
-                  selectedGender === value ? 'text-[#003914]' : 'text-neutral-on-surface-variant'
+                className={`font-uiBold text-[13px] ${
+                  selectedGender === value ? 'text-brand-primary' : 'text-neutral-on-surface-variant'
                 }`}
                 numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
               >
                 {label}
               </Text>
@@ -205,7 +207,7 @@ export function ProfileFormFields({
           ))}
         </View>
         {errors.gender && (
-          <Text className="text-red-500 text-xs mt-2">{errors.gender.message}</Text>
+          <Text className="font-ui mt-1 text-xs text-danger-error">{errors.gender.message}</Text>
         )}
         <Text className="font-ui mt-2 text-xs text-neutral-outline">
           {genderLocked
@@ -216,10 +218,10 @@ export function ProfileFormFields({
 
       {/* ── PIERNA HÁBIL ────────────────────────────────────────────────── */}
       <View>
-        <Text className="font-display text-xs uppercase tracking-wider mb-3 text-neutral-on-surface-variant">
-          Pierna Hábil
+        <Text className="font-uiBold text-sm mb-2 text-neutral-on-surface">
+          Pierna hábil
         </Text>
-        <View className="flex-row gap-3">
+        <View className="flex-row gap-2.5">
           {FOOT_OPTIONS.map(({ value, label }) => (
             <TouchableOpacity
               key={value}
@@ -227,17 +229,19 @@ export function ProfileFormFields({
               role="radio"
               aria-selected={selectedFoot === value}
               onPress={() => setValue('strongFoot', value, { shouldValidate: true })}
-              className={`flex-1 py-3.5 rounded-xl border items-center ${
+              className={`min-h-[46px] flex-1 items-center justify-center rounded-lg border px-1 ${
                 selectedFoot === value
-                  ? 'bg-brand-primary border-[#003914]'
-                  : 'bg-surface-low border-neutral-outline-variant/15'
+                  ? 'border-brand-primary bg-brand-primary/15'
+                  : 'bg-surface-low border-surface-variant'
               }`}
             >
               <Text
-                className={`font-display uppercase tracking-widest text-xs ${
-                  selectedFoot === value ? 'text-[#003914]' : 'text-neutral-on-surface-variant'
+                className={`font-uiBold text-[13px] ${
+                  selectedFoot === value ? 'text-brand-primary' : 'text-neutral-on-surface-variant'
                 }`}
                 numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
               >
                 {label}
               </Text>
@@ -245,34 +249,36 @@ export function ProfileFormFields({
           ))}
         </View>
         {errors.strongFoot && (
-          <Text className="text-red-500 text-xs mt-2">{errors.strongFoot.message}</Text>
+          <Text className="font-ui mt-1 text-xs text-danger-error">{errors.strongFoot.message}</Text>
         )}
       </View>
 
       {/* ── CUADRO FAVORITO (obligatorio, catálogo cerrado) ─────────────── */}
       <View>
-        <Text className="font-display text-xs uppercase tracking-wider mb-2 text-neutral-on-surface-variant">
-          Cuadro Favorito
+        <Text className="font-uiBold text-sm mb-2 text-neutral-on-surface">
+          Cuadro favorito
         </Text>
         <TouchableOpacity
           onPress={onOpenFavoriteTeamPicker}
           activeOpacity={0.8}
-          className={`w-full rounded-xl px-4 py-4 flex-row justify-between items-center border ${
-            errors.favoriteTeam ? 'border-red-500' : 'border-neutral-outline-variant/15'
+          className={`w-full rounded-lg min-h-[50px] px-4 py-3 flex-row justify-between items-center border ${
+            errors.favoriteTeam ? 'border-danger-error' : 'border-surface-variant'
           } bg-surface-low`}
         >
           <Text
-            className={`flex-1 ${selectedFavoriteTeam ? 'text-neutral-on-surface' : 'text-surface-bright'}`}
+            className={`font-ui flex-1 text-[15px] ${selectedFavoriteTeam ? 'text-neutral-on-surface' : 'text-neutral-outline'}`}
             style={{ minWidth: 0 }}
             numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.75}
             ellipsizeMode="tail"
           >
-            {selectedFavoriteTeam || 'Selecciona tu equipo'}
+            {selectedFavoriteTeam || 'Seleccioná tu equipo'}
           </Text>
-          <AppIcon family="material-icons" name="keyboard-arrow-down" size={22} color="#BCCBB9" />
+          <AppIcon family="material-icons" name="keyboard-arrow-down" size={22} color="#A0AEA3" />
         </TouchableOpacity>
         {errors.favoriteTeam && (
-          <Text className="text-red-500 text-xs mt-1">{errors.favoriteTeam.message}</Text>
+          <Text className="font-ui mt-1 text-xs text-danger-error">{errors.favoriteTeam.message}</Text>
         )}
       </View>
     </View>

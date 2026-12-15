@@ -33,6 +33,7 @@ import { ChipGroup, PrimaryButton, SectionLabel } from '@/components/tournaments
 import { MatchTeamsRow } from '@/components/tournaments/MatchTeamsRow';
 import { PrintRoundButton } from '@/components/tournaments/organizer/PrintRoundButton';
 import { ScrollTabs } from '@/components/tournaments/ScrollTabs';
+import { TABLE_WIDTH, PADDED_WIDTH } from '@/constants/layout';
 
 const WEEKDAYS = [
   { value: 1, label: 'L' },
@@ -192,7 +193,7 @@ export default function OrganizerFixtureScreen() {
   return (
     <View className="flex-1 bg-surface-base">
       <SecondaryHeader title={mode === 'auto' ? 'Armar fixture' : 'Fixture'} subtitle={`${detail?.tournament.name ?? ''} · ${division.name}`} />
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 12, paddingBottom: bottomInset, gap: 18 }}>
+      <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 12, paddingBottom: bottomInset, gap: 18 }}>
         {stage ? (
           <ScrollTabs
             variant="pill"
@@ -222,7 +223,7 @@ export default function OrganizerFixtureScreen() {
                       onPress={() => setWeekdays((w) => (on ? w.filter((x) => x !== d.value) : [...w, d.value]))}
                       accessibilityRole="checkbox"
                       accessibilityState={{ checked: on }}
-                      className={`h-11 max-w-[48px] flex-1 items-center justify-center rounded-full border ${on ? 'border-brand-primary bg-brand-primary/15' : 'border-neutral-outline/30'}`}
+                      className={`h-11 max-w-[48px] flex-1 items-center justify-center rounded-lg border ${on ? 'border-brand-primary bg-brand-primary/15' : 'border-surface-variant'}`}
                     >
                       <Text className={`font-uiBold ${on ? 'text-brand-primary' : 'text-neutral-on-surface'}`}>{d.label}</Text>
                     </TouchableOpacity>
@@ -234,14 +235,14 @@ export default function OrganizerFixtureScreen() {
               <FieldButton label="Primer día" value={formatMatchDay(startDate.toISOString())} onPress={() => setPicker('start')} />
               <FieldButton label="Desde" value={formatMatchTime(startTime.toISOString())} onPress={() => setPicker('time')} />
             </View>
-            <View className="flex-row items-center gap-2 rounded-2xl bg-surface-container px-3 py-2">
+            <View className="flex-row items-center gap-2 rounded-lg border border-surface-variant px-4 py-2">
               <View className="min-w-0 flex-1">
                 <Text className="font-ui text-[14px] text-neutral-on-surface">Duración del turno</Text>
                 <Text className="font-ui text-[12px] text-neutral-on-surface-variant">Entre un partido y el siguiente</Text>
               </View>
               <View className="flex-row items-center gap-2">
                 <StepButton icon="minus" label="Diez minutos menos" disabled={minutes <= 20} onPress={() => setMinutes((m) => Math.max(20, m - 10))} />
-                <Text className="w-[56px] text-center font-displayBlack text-[18px] text-neutral-on-surface">{minutes} min</Text>
+                <Text className="w-[56px] text-center font-uiBold text-base text-neutral-on-surface">{minutes} min</Text>
                 <StepButton icon="plus" label="Diez minutos más" disabled={minutes >= 240} onPress={() => setMinutes((m) => Math.min(240, m + 10))} />
               </View>
             </View>
@@ -259,11 +260,11 @@ export default function OrganizerFixtureScreen() {
                         onPress={() => setVenueIds(on ? selectedVenues.filter((x) => x !== v.id) : [...selectedVenues, v.id])}
                         accessibilityRole="checkbox"
                         accessibilityState={{ checked: on }}
-                        className={`min-h-[48px] flex-row items-center gap-3 rounded-2xl border px-3 ${on ? 'border-brand-primary bg-brand-primary/10' : 'border-transparent bg-surface-container'}`}
+                        className={`min-h-[48px] flex-row items-center gap-3 rounded-lg border px-3 ${on ? 'border-brand-primary bg-brand-primary/10' : 'border-surface-variant'}`}
                       >
-                        <AppIcon name="map-marker-outline" size={18} color={on ? '#53E076' : '#869585'} />
+                        <AppIcon name="map-marker-outline" size={18} color={on ? '#50D675' : '#869585'} />
                         <Text className="flex-1 font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>{v.name}</Text>
-                        {on ? <AppIcon name="check" size={18} color="#53E076" /> : null}
+                        {on ? <AppIcon name="check" size={18} color="#50D675" /> : null}
                       </TouchableOpacity>
                     );
                   })}
@@ -282,16 +283,16 @@ export default function OrganizerFixtureScreen() {
                     onPress={() => setSkipDates((s) => s.filter((x) => x.getTime() !== d.getTime()))}
                     accessibilityRole="button"
                     accessibilityLabel={`Quitar ${formatMatchDay(d.toISOString())}`}
-                    className="min-h-[36px] flex-row items-center gap-1 rounded-xl border border-brand-primary/40 px-3"
+                    className="min-h-[36px] flex-row items-center gap-1 rounded-lg border border-brand-primary/40 px-3"
                   >
                     <Text className="font-uiBold text-[12px] text-brand-primary">{formatMatchDay(d.toISOString())}</Text>
-                    <AppIcon name="close" size={14} color="#53E076" />
+                    <AppIcon name="close" size={14} color="#50D675" />
                   </TouchableOpacity>
                 ))}
               </View>
             </View>
-            <View className="flex-row items-center gap-2 rounded-2xl border border-brand-primary/30 bg-brand-primary/10 p-3">
-              <AppIcon name="check-circle-outline" size={18} color="#53E076" />
+            <View className="flex-row items-center gap-2 rounded-lg border border-brand-primary/30 bg-brand-primary/10 p-3">
+              <AppIcon name="check-circle-outline" size={18} color="#50D675" />
               <Text className="flex-1 font-ui text-[13px] text-neutral-on-surface">
                 {preview.teams < 2
                   ? 'Hacen falta al menos 2 equipos aceptados para armar el fixture.'
@@ -321,7 +322,7 @@ export default function OrganizerFixtureScreen() {
             ) : (
               <Text className="font-ui text-[13px] text-neutral-on-surface-variant">Todavía no hay partidos. Generalos en «Automático» o sumá uno a mano.</Text>
             )}
-            {round ? <Text className="font-uiBold text-[12px] uppercase tracking-wider text-neutral-on-surface-variant">{round.name}</Text> : null}
+            {round ? <Text className="font-uiBold text-sm text-neutral-on-surface">{round.name}</Text> : null}
             <View className="gap-2">
               {round?.matches.map((m) => (
                 <TouchableOpacity
@@ -329,7 +330,7 @@ export default function OrganizerFixtureScreen() {
                   onPress={() => (isMatchClosed(m.status) ? undefined : openEdit(m))}
                   disabled={isMatchClosed(m.status)}
                   accessibilityRole="button"
-                  className="rounded-2xl bg-surface-container px-3 py-2.5"
+                  className="border-b border-surface-variant pb-3 pt-1"
                 >
                   <View className="mb-1 flex-row items-center gap-2">
                     <Text className="min-w-0 flex-1 font-ui text-[11px] text-neutral-on-surface-variant" numberOfLines={2}>
@@ -337,7 +338,7 @@ export default function OrganizerFixtureScreen() {
                     </Text>
                     {!isMatchClosed(m.status) ? (
                       <View className="shrink-0 flex-row items-center gap-1">
-                        <AppIcon name="pencil-outline" size={13} color="#53E076" />
+                        <AppIcon name="pencil-outline" size={13} color="#50D675" />
                         <Text className="font-uiBold text-[12px] text-brand-primary">Editar</Text>
                       </View>
                     ) : (
@@ -349,7 +350,7 @@ export default function OrganizerFixtureScreen() {
                     teamB={{ name: m.team_b_name, shieldUrl: m.team_b_shield }}
                     shieldSize={24}
                   >
-                    <Text className="text-center font-displayBlack text-[18px] text-brand-primary">{formatMatchTime(m.scheduled_at)}</Text>
+                    <Text className="text-center font-uiBold text-base text-brand-primary">{formatMatchTime(m.scheduled_at)}</Text>
                   </MatchTeamsRow>
                 </TouchableOpacity>
               ))}
@@ -389,7 +390,7 @@ export default function OrganizerFixtureScreen() {
 
       <Modal visible={editing !== null && picker === null} transparent animationType="slide" onRequestClose={() => setEditing(null)}>
         <View className="flex-1 justify-end bg-black/60">
-          <View className="gap-4 rounded-t-3xl bg-surface-base px-4 pb-10 pt-4">
+          <View className="gap-4 rounded-t-2xl bg-surface-base px-4 pb-10 pt-4">
             <Text className="font-displayBlack text-[20px] uppercase text-neutral-on-surface">Mover partido</Text>
             <Text className="font-ui text-[13px] text-neutral-on-surface-variant">{editing ? `${editing.team_a_name} vs ${editing.team_b_name}` : ''}</Text>
             <View className="flex-row gap-2">
@@ -411,7 +412,7 @@ export default function OrganizerFixtureScreen() {
 
       <Modal visible={adding !== null} transparent animationType="slide" onRequestClose={() => setAdding(null)}>
         <View className="flex-1 justify-end bg-black/60">
-          <ScrollView className="max-h-[85%] rounded-t-3xl bg-surface-base" contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 14 }}>
+          <ScrollView className="max-h-[85%] rounded-t-2xl bg-surface-base" contentContainerStyle={{ ...PADDED_WIDTH, padding: 16, paddingBottom: 40, gap: 14 }}>
             <Text className="font-displayBlack text-[20px] uppercase text-neutral-on-surface">Sumar partido</Text>
             <SectionLabel>Local</SectionLabel>
             <ChipGroup options={accepted.map((e) => ({ value: e.team_id, label: e.team_name }))} value={adding?.a ?? ''} onChange={(a) => setAdding((s) => ({ a, b: s?.b ?? null }))} />
@@ -450,18 +451,18 @@ function StepButton({ icon, label, disabled, onPress }: { icon: string; label: s
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
-      className={`h-10 w-10 items-center justify-center rounded-xl ${disabled ? 'bg-surface-high/40' : 'bg-brand-primary/20'}`}
+      className={`h-10 w-10 items-center justify-center rounded-lg ${disabled ? 'bg-surface-high/40' : 'bg-brand-primary/20'}`}
     >
-      <AppIcon name={icon} size={18} color={disabled ? '#5E5A58' : '#53E076'} />
+      <AppIcon name={icon} size={18} color={disabled ? '#869585' : '#50D675'} />
     </TouchableOpacity>
   );
 }
 
 function FieldButton({ label, value, onPress }: { label: string; value: string; onPress: () => void }) {
   return (
-    <TouchableOpacity onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} className="min-h-[56px] flex-1 justify-center rounded-2xl bg-surface-container px-3">
+    <TouchableOpacity onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} className="min-h-[56px] flex-1 justify-center rounded-lg border border-surface-variant bg-surface-low px-4">
       <Text className="font-ui text-[11px] text-neutral-on-surface-variant">{label}</Text>
-      <Text className="font-displayBlack text-[18px] text-neutral-on-surface">{value}</Text>
+      <Text className="font-uiBold text-base text-neutral-on-surface">{value}</Text>
     </TouchableOpacity>
   );
 }

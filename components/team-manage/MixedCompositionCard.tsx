@@ -36,11 +36,11 @@ export function MixedCompositionCard({ status }: Props) {
   });
 
   const blocking = !status.ok && status.enforced;
-  const color = status.ok ? '#53E076' : blocking ? '#FFB4AB' : '#FABD32';
+  const color = status.ok ? '#50D675' : blocking ? '#FFB4AB' : '#FABD32';
 
   return (
     <View
-      className="mt-4 rounded-xl bg-surface-low p-4"
+      className="mt-4 border-b border-surface-variant pb-4"
       accessibilityLabel="Composición mixta"
       testID="mixed-composition-card"
     >
@@ -51,7 +51,7 @@ export function MixedCompositionCard({ status }: Props) {
           size={18}
           color={color}
         />
-        <Text className="font-display text-xs uppercase tracking-wider text-neutral-on-surface-variant">
+        <Text className="font-uiBold text-sm text-neutral-on-surface">
           Composición mixta
         </Text>
       </View>

@@ -26,6 +26,7 @@ import {
   createPlayerPostSchema,
   MARKET_DESCRIPTION_MAX_LENGTH,
 } from '@/lib/schemas/marketSchema';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 type PostType = 'BUSCA_EQUIPO' | 'BUSCA_PARTIDO';
 
@@ -269,7 +270,7 @@ export default function MarketCreateModal() {
     // Sin `edges={['top']}`: el inset superior ya lo aplica SecondaryHeader.
     <SafeAreaView className="flex-1 bg-surface-base" edges={['bottom']}>
       <SecondaryHeader
-        title={creationType === 'TEAM' ? 'Buscar Jugador' : 'Buscar Equipo / Partido'}
+        title={creationType === 'TEAM' ? 'Buscar jugador' : 'Buscar equipo o partido'}
         rightSlot={creationType === 'TEAM' ? <ActiveTeamSelector /> : null}
       />
 
@@ -279,8 +280,8 @@ export default function MarketCreateModal() {
       >
       <ScrollView
         ref={scrollRef}
-        className="flex-1 px-6 pt-6"
-        contentContainerStyle={{ paddingBottom: scrollBottomPadding }}
+        className="flex-1 px-4 pt-[18px]"
+        contentContainerStyle={{ ...TABLE_WIDTH, paddingBottom: scrollBottomPadding }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
@@ -289,29 +290,29 @@ export default function MarketCreateModal() {
         {creationType === 'TEAM' && (
           <View>
             {isLoadingTeams ? (
-              <ActivityIndicator size="large" color="#00E65B" className="mb-6" />
+              <ActivityIndicator size="large" color="#50D675" className="mb-6" />
             ) : managedTeams.length === 0 ? (
-              <View className="bg-surface-high p-6 rounded-xl mb-6 border border-danger-error/20">
-                <Text className="text-danger-error font-uiBold text-base mb-2 text-center">Acceso Restringido</Text>
-                <Text className="text-neutral-on-surface-variant text-sm text-center">
+              <View className="mb-6 rounded-lg bg-danger-error/10 p-4">
+                <Text className="mb-1 font-uiBold text-sm text-danger-error">Acceso restringido</Text>
+                <Text className="font-ui text-[13px] leading-5 text-neutral-on-surface-variant">
                   Debés ser Capitán o Subcapitán de un equipo para crear esta publicación.
                 </Text>
               </View>
             ) : null}
 
-            <View className="mb-6 p-4 bg-surface-low rounded-xl border border-surface-high">
-              <Text className="text-neutral-on-surface font-uiBold mb-1">¿Es para un partido específico?</Text>
-              <Text className="text-neutral-on-surface-variant font-ui text-xs mb-4">Completá estos datos si les falta 1 para jugar pronto. Dejalo en blanco si buscan fijo.</Text>
+            <View className="mb-6">
+              <Text className="mb-0.5 font-displayBlack text-lg uppercase text-neutral-on-surface">¿Es para un partido específico?</Text>
+              <Text className="text-neutral-on-surface-variant font-ui mb-4 text-[13px] leading-5">Completá estos datos si les falta 1 para jugar pronto. Dejalo en blanco si buscan fijo.</Text>
 
               <View className="mb-4">
-                <Text className="text-neutral-on-surface font-ui text-xs mb-1">Día</Text>
-                <View className="flex-row items-center bg-surface-high rounded-lg overflow-hidden">
+                <Text className="mb-2 font-uiBold text-sm text-neutral-on-surface">Día</Text>
+                <View className="min-h-[48px] flex-row items-center rounded-lg border border-surface-variant bg-surface-low">
                   <TouchableOpacity
                     onPress={() => setShowDatePicker(true)}
                     activeOpacity={0.7}
-                    className="flex-1 p-3"
+                    className="flex-1 px-4 py-3"
                   >
-                    <Text className={`font-ui ${matchDate ? 'text-neutral-on-surface' : 'text-[#88998D]'}`}>
+                    <Text className={`font-ui text-[15px] ${matchDate ? 'text-neutral-on-surface' : 'text-neutral-outline'}`}>
                       {matchDate ? formatDate(matchDate) : 'Seleccionar fecha'}
                     </Text>
                   </TouchableOpacity>
@@ -322,21 +323,21 @@ export default function MarketCreateModal() {
                       className="px-3 py-3"
                       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     >
-                      <AppIcon family="material-icons" name="close" size={16} color="#88998D" />
+                      <AppIcon family="material-icons" name="close" size={16} color="#869585" />
                     </TouchableOpacity>
                   )}
                 </View>
               </View>
 
               <View className="mb-4">
-                <Text className="text-neutral-on-surface font-ui text-xs mb-1">Hora</Text>
-                <View className="flex-row items-center bg-surface-high rounded-lg overflow-hidden">
+                <Text className="mb-2 font-uiBold text-sm text-neutral-on-surface">Hora</Text>
+                <View className="min-h-[48px] flex-row items-center rounded-lg border border-surface-variant bg-surface-low">
                   <TouchableOpacity
                     onPress={() => setShowTimePicker(true)}
                     activeOpacity={0.7}
-                    className="flex-1 p-3"
+                    className="flex-1 px-4 py-3"
                   >
-                    <Text className={`font-ui ${matchTime ? 'text-neutral-on-surface' : 'text-[#88998D]'}`}>
+                    <Text className={`font-ui text-[15px] ${matchTime ? 'text-neutral-on-surface' : 'text-neutral-outline'}`}>
                       {matchTime
                         ? `${matchTime.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false })} hs`
                         : 'Seleccionar hora'}
@@ -349,35 +350,35 @@ export default function MarketCreateModal() {
                       className="px-3 py-3"
                       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     >
-                      <AppIcon family="material-icons" name="close" size={16} color="#88998D" />
+                      <AppIcon family="material-icons" name="close" size={16} color="#869585" />
                     </TouchableOpacity>
                   )}
                 </View>
               </View>
 
               <View>
-                <Text className="text-neutral-on-surface font-ui text-xs mb-1">Zona</Text>
+                <Text className="mb-2 font-uiBold text-sm text-neutral-on-surface">Zona</Text>
                 <TouchableOpacity
                   onPress={() => setShowZonePicker(true)}
                   activeOpacity={0.7}
-                  className="flex-row items-center justify-between bg-surface-high p-3 rounded-lg"
+                  className="min-h-[48px] flex-row items-center justify-between rounded-lg border border-surface-variant bg-surface-low px-4"
                 >
-                  <Text className={`font-ui ${zone ? 'text-neutral-on-surface' : 'text-[#88998D]'}`}>
+                  <Text className={`font-ui text-[15px] ${zone ? 'text-neutral-on-surface' : 'text-neutral-outline'}`}>
                     {zone || 'Seleccionar zona'}
                   </Text>
-                  <AppIcon family="material-icons" name="arrow-drop-down" size={20} color="#88998D" />
+                  <AppIcon family="material-icons" name="arrow-drop-down" size={20} color="#869585" />
                 </TouchableOpacity>
               </View>
 
               <View className="mt-4">
-                <Text className="text-neutral-on-surface font-ui text-xs mb-1">Complejo (opcional)</Text>
+                <Text className="mb-2 font-uiBold text-sm text-neutral-on-surface">Complejo (opcional)</Text>
                 {zone ? (
                   loadingVenues ? (
-                    <ActivityIndicator size="small" color="#53E076" style={{ alignSelf: 'flex-start', marginTop: 4 }} />
+                    <ActivityIndicator size="small" color="#50D675" style={{ alignSelf: 'flex-start', marginTop: 4 }} />
                   ) : venues.length === 0 ? (
                     <View className="gap-2">
-                      <View className="bg-surface-high p-3 rounded-lg">
-                        <Text className="font-ui text-sm text-[#88998D]">Sin complejos registrados en esta zona</Text>
+                      <View>
+                        <Text className="font-ui text-[13px] text-neutral-on-surface-variant">Sin complejos registrados en esta zona</Text>
                       </View>
                       <MissingPlaceLink kind="cancha" surface="market_create" zone={zone} variant="card" />
                     </View>
@@ -388,7 +389,7 @@ export default function MarketCreateModal() {
                           key={v.id}
                           onPress={() => setSelectedVenue(selectedVenue?.id === v.id ? null : v)}
                           activeOpacity={0.8}
-                          className={`rounded-xl p-3 ${selectedVenue?.id === v.id ? 'border border-brand-primary/40 bg-brand-primary/10' : 'bg-surface-high'}`}
+                          className={`min-h-[52px] justify-center rounded-lg border px-4 py-2.5 ${selectedVenue?.id === v.id ? 'border-brand-primary bg-brand-primary/10' : 'border-surface-variant'}`}
                         >
                           <View className="flex-row items-center gap-3">
                             <View className={`h-5 w-5 items-center justify-center rounded-full border-2 ${selectedVenue?.id === v.id ? 'border-brand-primary' : 'border-neutral-outline'}`}>
@@ -428,8 +429,8 @@ export default function MarketCreateModal() {
                   /* Sin texto libre: el complejo sale sólo del catálogo `venues`.
                      Escribirlo a mano generaba predios fantasma que no matchean
                      con ninguna cancha real ni tienen coordenadas. */
-                  <View className="bg-surface-high p-3 rounded-lg">
-                    <Text className="font-ui text-sm text-[#88998D]">
+                  <View>
+                    <Text className="font-ui text-[13px] text-neutral-on-surface-variant">
                       Elegí una zona para ver sus complejos
                     </Text>
                   </View>
@@ -437,7 +438,7 @@ export default function MarketCreateModal() {
               </View>
 
               <View className="mt-4">
-                <Text className="text-neutral-on-surface font-ui text-xs mb-2">Tipo de cancha (opcional)</Text>
+                <Text className="mb-2 font-uiBold text-sm text-neutral-on-surface">Tipo de cancha (opcional)</Text>
                 <View className="flex-row flex-wrap gap-2">
                   {TEAM_FORMAT_OPTIONS.map((item) => {
                     const active = pitchType === item.value;
@@ -446,9 +447,9 @@ export default function MarketCreateModal() {
                         key={item.value}
                         onPress={() => setPitchType(active ? null : item.value)}
                         activeOpacity={0.75}
-                        className={`px-4 py-2 rounded-full border ${active ? 'border-brand-primary bg-brand-primary/10' : 'border-surface-high bg-surface-high'}`}
+                        className={`min-h-[40px] justify-center rounded-lg border px-3.5 ${active ? 'border-brand-primary bg-brand-primary/15' : 'border-transparent bg-surface-high'}`}
                       >
-                        <Text className={`font-uiBold text-xs ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
+                        <Text className={`font-uiBold text-[13px] ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
                           {item.label}
                         </Text>
                       </TouchableOpacity>
@@ -463,24 +464,24 @@ export default function MarketCreateModal() {
         {/* --- CAMPOS EXCLUSIVOS DE JUGADOR --- */}
         {creationType === 'PLAYER' && (
           <View className="mb-6">
-            <Text className="text-neutral-on-surface font-uiBold mb-2">¿Qué estás buscando?</Text>
-            <View className="flex-row gap-2">
+            <Text className="mb-2 font-uiBold text-sm text-neutral-on-surface">¿Qué estás buscando?</Text>
+            <View className="flex-row gap-2.5">
               <TouchableOpacity
                 onPress={() => setPlayerPostType('BUSCA_EQUIPO')}
                 activeOpacity={0.8}
-                className={`flex-1 p-4 rounded-xl border items-center ${playerPostType === 'BUSCA_EQUIPO' ? 'bg-brand-primary/10 border-brand-primary' : 'bg-surface-low border-transparent'}`}
+                className={`min-h-[48px] flex-1 items-center justify-center rounded-lg border px-2 ${playerPostType === 'BUSCA_EQUIPO' ? 'border-brand-primary bg-brand-primary/10' : 'border-surface-variant'}`}
               >
-                <Text className={`font-ui text-center ${playerPostType === 'BUSCA_EQUIPO' ? 'text-brand-primary' : 'text-neutral-on-surface'}`}>
-                  Unirme a Equipo
+                <Text className={`font-uiBold text-center text-sm ${playerPostType === 'BUSCA_EQUIPO' ? 'text-brand-primary' : 'text-neutral-on-surface'}`}>
+                  Un equipo
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => setPlayerPostType('BUSCA_PARTIDO')}
                 activeOpacity={0.8}
-                className={`flex-1 p-4 rounded-xl border items-center ${playerPostType === 'BUSCA_PARTIDO' ? 'bg-brand-primary/10 border-brand-primary' : 'bg-surface-low border-transparent'}`}
+                className={`min-h-[48px] flex-1 items-center justify-center rounded-lg border px-2 ${playerPostType === 'BUSCA_PARTIDO' ? 'border-brand-primary bg-brand-primary/10' : 'border-surface-variant'}`}
               >
-                <Text className={`font-ui text-center ${playerPostType === 'BUSCA_PARTIDO' ? 'text-brand-primary' : 'text-neutral-on-surface'}`}>
-                  Jugar un Partido
+                <Text className={`font-uiBold text-center text-sm ${playerPostType === 'BUSCA_PARTIDO' ? 'text-brand-primary' : 'text-neutral-on-surface'}`}>
+                  Un partido
                 </Text>
               </TouchableOpacity>
             </View>
@@ -489,25 +490,25 @@ export default function MarketCreateModal() {
 
         {/* --- CAMPOS COMPARTIDOS --- */}
         <View className="mb-6">
-          <Text className="text-neutral-on-surface font-uiBold mb-2">
-            {creationType === 'TEAM' ? 'Posición Buscada' : 'Mi Posición'}
+          <Text className="mb-3 font-uiBold text-sm text-neutral-on-surface">
+            {creationType === 'TEAM' ? 'Posición buscada' : 'Mi posición'}
           </Text>
           {/* @ts-ignore */}
           <PitchSelector value={position} onChange={(val) => setPosition(val)} />
           <TouchableOpacity
-            className="mt-4 p-3 border border-brand-primary/30 rounded-lg items-center bg-surface-low"
+            className={`min-h-[44px] items-center justify-center self-center rounded-lg border px-5 ${position === 'CUALQUIERA' ? 'border-brand-primary bg-brand-primary/15' : 'border-surface-variant bg-surface-low'}`}
             onPress={() => setPosition('CUALQUIERA')}
             activeOpacity={0.7}
           >
-            <Text className="text-brand-primary font-ui text-sm">
-              {creationType === 'TEAM' ? 'Cualquier posición / Flexible' : 'Soy Flexible / Cualquier posición'}
+            <Text className={`font-uiBold text-center text-sm ${position === 'CUALQUIERA' ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
+              {creationType === 'TEAM' ? 'Cualquier posición' : 'Soy flexible'}
             </Text>
           </TouchableOpacity>
         </View>
 
-        <View className="mb-8">
+        <View className="mb-6">
           <View className="flex-row items-center justify-between mb-2">
-            <Text className="text-neutral-on-surface font-uiBold">Descripción (Opcional)</Text>
+            <Text className="font-uiBold text-sm text-neutral-on-surface">Descripción (opcional)</Text>
             <Text className="text-neutral-on-surface-variant font-ui text-xs">
               {description.length}/{MARKET_DESCRIPTION_MAX_LENGTH}
             </Text>
@@ -521,14 +522,14 @@ export default function MarketCreateModal() {
             numberOfLines={4}
             maxLength={MARKET_DESCRIPTION_MAX_LENGTH}
             placeholder={creationType === 'TEAM' ? "Ej: Buscamos arquero con experiencia para torneo los sábados..." : "Ej: Juego de 5, tengo disponibilidad por la noche..."}
-            placeholderTextColor="#88998D"
-            className="bg-surface-low p-4 rounded-xl text-neutral-on-surface font-ui min-h-[100px]"
+            placeholderTextColor="#869585"
+            className="font-ui min-h-[100px] rounded-lg border border-surface-variant bg-surface-low p-4 text-[15px] text-neutral-on-surface"
             textAlignVertical="top"
           />
         </View>
 
         <HeroButton
-          label="Crear Publicación"
+          label="Crear publicación"
           onPress={handleSubmit}
           disabled={isSubmitting || (creationType === 'TEAM' && managedTeams.length === 0)}
         />

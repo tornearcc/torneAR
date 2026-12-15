@@ -229,12 +229,37 @@ export async function updateTeam(
  */
 const SERVER_PUSH = { server_push: true } as const;
 
-// El capitán/subcapitán ACEPTA la solicitud, pero ya NO agrega al jugador al
-// plantel: sólo marca la solicitud como ACEPTADA. El alta la dispara el propio
-// jugador al confirmar el traspaso (transfer_to_team), que exige justamente una
-// team_join_requests en estado ACEPTADA.
+/**
+ * ¿La persona ya está en el plantel? Se pregunta después de aceptar: quien no
+ * tenía equipo entra directo (lo hace la base, 20261215150000) y quien tenía
+ * tiene que confirmar el traspaso. Si la consulta falla devuelve `false`: la
+ * aceptación ya salió bien y solo cambia el texto que se muestra.
+ */
+export async function isTeamMember(teamId: string, profileId: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('team_members')
+    .select('id')
+    .eq('team_id', teamId)
+    .eq('profile_id', profileId)
+    .maybeSingle();
+  if (error) {
+    Logger.warn('No se pudo verificar si el jugador ya entró al equipo', {
+      scope: 'team-manage-data.isTeamMember',
+      teamId,
+      error,
+    });
+    return false;
+  }
+  return data !== null;
+}
+
+// El capitán/subcapitán ACEPTA la solicitud: la marca como ACEPTADA. Si la
+// persona no tiene equipo, la base la suma en el momento (P3-52, 20261215150000)
+// y corrige el texto del aviso de abajo. Si tiene, el alta la dispara ella al
+// confirmar el traspaso (transfer_to_team), que exige una team_join_requests en
+// estado ACEPTADA.
 //
-// Por qué el flujo en dos pasos: transfer_to_team cierra el ciclo del club
+// Por qué el flujo en dos pasos cuando ya tiene equipo: transfer_to_team cierra el ciclo del club
 // anterior con motivo TRANSFERENCIA de forma atómica. Si el capitán insertara
 // directo en team_members (como antes), el jugador entraría al equipo sin pasar
 // por esa RPC y su salida del club previo quedaría registrada como ABANDONO en

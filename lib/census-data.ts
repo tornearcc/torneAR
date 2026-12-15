@@ -88,3 +88,27 @@ export async function fetchFavoriteTeamCensus(): Promise<CensusViewData> {
     totalFans: rows.reduce((sum, row) => sum + Number(row.fans), 0),
   };
 }
+
+export interface MyClubCensus {
+  entry: CensusEntry;
+  /** El club de arriba y cuántos hinchas faltan para pasarlo; null si ya es 1º. */
+  next: { teamName: string; gap: number } | null;
+}
+
+/**
+ * Tu club en el censo, para la tarjeta del Inicio (rediseño de Juani, 14/12):
+ * puesto, hinchas y «faltan N para superar a X». `entries` viene ordenado de
+ * más a menos hinchas, como lo devuelve la RPC. Para superar hay que tener uno
+ * más: con 100 contra 112 faltan 13, no 12.
+ */
+export function findMyClub(entries: CensusEntry[], favoriteTeam: string | null | undefined): MyClubCensus | null {
+  if (!favoriteTeam) return null;
+  const index = entries.findIndex((e) => e.teamName === favoriteTeam);
+  if (index < 0) return null;
+  const entry = entries[index];
+  const above = entries.slice(0, index).reverse().find((e) => e.fans > entry.fans);
+  return {
+    entry,
+    next: above ? { teamName: above.teamName, gap: above.fans - entry.fans + 1 } : null,
+  };
+}

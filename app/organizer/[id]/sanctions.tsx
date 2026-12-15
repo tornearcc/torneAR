@@ -22,6 +22,7 @@ import { sanctionText } from '@/lib/tournament-helpers';
 import { ChipGroup, PrimaryButton, SectionLabel, TextField } from '@/components/tournaments/form';
 import { ScoreStepper } from '@/components/tournaments/ScoreStepper';
 import { Badge } from '@/components/tournaments/Badge';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 type Kind = 'SUSPENSION' | 'PUNTOS';
 
@@ -107,9 +108,9 @@ export default function SanctionsScreen() {
   return (
     <KeyboardAvoidingView className="flex-1 bg-surface-base" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <SecondaryHeader title="Sanciones" subtitle={`${active.length} ${active.length === 1 ? 'jugador suspendido' : 'jugadores suspendidos'}`} />
-      <ScrollView className="px-4" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset, gap: 20 }}>
+      <ScrollView className="px-4" keyboardShouldPersistTaps="handled" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 16, paddingBottom: bottomInset, gap: 20 }}>
         {!canEdit ? null : adding ? (
-          <View className="gap-3 rounded-2xl bg-surface-container p-3">
+          <View className="gap-3 rounded-lg border border-surface-variant p-4">
             <SectionLabel>{adding === 'SUSPENSION' ? 'Nueva suspensión' : 'Nueva quita de puntos'}</SectionLabel>
             <Text className="font-uiBold text-[13px] text-neutral-on-surface">Equipo</Text>
             <ChipGroup options={entries.map((e) => ({ value: e.entry_id, label: e.team_name }))} value={entryId ?? ''} onChange={(v) => void pickTeam(v)} />
@@ -142,7 +143,7 @@ export default function SanctionsScreen() {
         )}
 
         {adjusting ? (
-          <View className="gap-3 rounded-2xl bg-surface-container p-4">
+          <View className="gap-3 rounded-lg border border-surface-variant p-4">
             <SectionLabel>{`Fechas para ${adjusting.player_name ?? adjusting.team_name}`}</SectionLabel>
             <Text className="font-ui text-[13px] text-neutral-on-surface-variant">
               {`${adjusting.reason ?? 'Sanción automática'}. «Sin sanción» la saca. El cambio se mantiene aunque se corrija el partido.`}
@@ -180,7 +181,7 @@ export default function SanctionsScreen() {
             <Text className="font-ui text-[13px] text-neutral-on-surface-variant">Todavía no hay sanciones.</Text>
           ) : (
             rows.map((r) => (
-              <View key={r.id} className="min-h-[60px] flex-row items-center gap-3 rounded-2xl bg-surface-container px-3 py-2">
+              <View key={r.id} className="min-h-[60px] flex-row items-center gap-3 border-b border-surface-variant pb-3 pt-1">
                 <View className="min-w-0 flex-1 gap-0.5">
                   <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>
                     {r.player_name ?? r.team_name}
@@ -202,7 +203,7 @@ export default function SanctionsScreen() {
                     }}
                     accessibilityRole="button"
                     accessibilityLabel="Cambiar las fechas"
-                    className="h-11 w-11 items-center justify-center rounded-xl bg-surface-high"
+                    className="h-11 w-11 items-center justify-center rounded-lg bg-surface-high"
                   >
                     <AppIcon name="pencil-outline" size={20} color="#8CCDFF" />
                   </TouchableOpacity>
@@ -212,7 +213,7 @@ export default function SanctionsScreen() {
                     onPress={() => setRemoving(r)}
                     accessibilityRole="button"
                     accessibilityLabel="Borrar sanción"
-                    className="h-11 w-11 items-center justify-center rounded-xl bg-surface-high"
+                    className="h-11 w-11 items-center justify-center rounded-lg bg-surface-high"
                   >
                     <AppIcon name="trash-can-outline" size={20} color="#FFB4AB" />
                   </TouchableOpacity>

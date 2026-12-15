@@ -36,13 +36,13 @@ const BUTTON_HEIGHT = 52;
  *    `className`: el alto va como número.
  * 2. **No acepta `backgroundColor` ni `borderRadius` por `style`.** Apple lo
  *    prohíbe; el color se elige con `buttonStyle` y el redondeo con
- *    `cornerRadius`. Los 12 de acá son el `rounded-xl` del botón de Google.
+ *    `cornerRadius`. Los 8 de acá son el `rounded-lg` del botón de Google.
  * 3. **No tiene estado deshabilitado ni de carga.** Se resuelven en el wrapper:
  *    `pointerEvents="none"` corta el toque y el spinner se superpone, porque
  *    reemplazar el botón por otra cosa mientras carga haría saltar el layout.
  *
  * `buttonStyle` es `WHITE` a propósito: la app es dark-only (`surface-base` es
- * #131313) y el botón negro se perdería contra el fondo.
+ * #141414) y el botón negro se perdería contra el fondo.
  *
  * Si la plataforma no lo soporta el componente nativo no renderiza nada, así
  * que el llamador tiene que preguntar antes por `isAppleSignInAvailable()`
@@ -66,7 +66,7 @@ export function AppleAuthButton({
               : AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN
           }
           buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE}
-          cornerRadius={12}
+          cornerRadius={8}
           onPress={onPress}
           style={{ width: '100%', height: BUTTON_HEIGHT }}
         />
@@ -74,7 +74,7 @@ export function AppleAuthButton({
 
       {isLoading && (
         <View className="absolute inset-0 items-center justify-center">
-          <ActivityIndicator size="small" color="#131313" />
+          <ActivityIndicator size="small" color="#141414" />
         </View>
       )}
     </View>

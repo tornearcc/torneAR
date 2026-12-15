@@ -36,6 +36,7 @@ import { ScoreStepper } from '@/components/tournaments/ScoreStepper';
 import { ScrollTabs } from '@/components/tournaments/ScrollTabs';
 import { ResultEventsEditor } from '@/components/tournaments/ResultEventsEditor';
 import { ChipGroup, PrimaryButton, SectionLabel } from '@/components/tournaments/form';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 type Confirm = 'correct' | 'annul' | 'wo' | null;
 
@@ -205,9 +206,9 @@ export function ResultEntryScreen({ mode }: Props) {
         title={captain ? 'Cargar resultado' : closed ? 'Corregir resultado' : 'Cargar resultado'}
         subtitle={[formatMatchDay(detail.match.scheduled_at), formatMatchTime(detail.match.scheduled_at), detail.match.venue_name].filter(Boolean).join(' · ')}
       />
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 12, paddingBottom: 24, gap: 16 }} keyboardShouldPersistTaps="handled">
+      <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 12, paddingBottom: 24, gap: 16 }} keyboardShouldPersistTaps="handled">
         {captain ? (
-          <View className="flex-row gap-2 rounded-2xl border border-info-secondary/30 bg-info-secondary/10 p-3">
+          <View className="flex-row gap-2 rounded-lg border border-info-secondary/30 bg-info-secondary/10 p-3">
             <AppIcon name="information-outline" size={18} color="#8CCDFF" />
             <Text className="flex-1 font-ui text-[12px] leading-4 text-neutral-on-surface">
               {control.my_proposal
@@ -216,7 +217,7 @@ export function ResultEntryScreen({ mode }: Props) {
             </Text>
           </View>
         ) : !closed && control.proposal_count > 0 ? (
-          <View className="gap-2 rounded-2xl border border-warning-tertiary/40 bg-warning-tertiary/10 p-3">
+          <View className="gap-2 rounded-lg border border-warning-tertiary/40 bg-warning-tertiary/10 p-3">
             <Text className="font-ui text-[13px] text-neutral-on-surface">
               {control.proposal_count === 1 ? 'Un capitán ya cargó este partido.' : 'Los dos capitanes cargaron este partido y no coinciden.'}
             </Text>
@@ -228,7 +229,7 @@ export function ResultEntryScreen({ mode }: Props) {
             />
           </View>
         ) : null}
-        <View className="flex-row items-start justify-between rounded-3xl bg-surface-container px-2 py-4">
+        <View className="flex-row items-start justify-between border-b border-surface-variant pb-5 pt-2">
           {[
             { team: teamA, value: shownA, set: setGoalsA, min: teamGoalSum(form.goals, idsA) },
             { team: teamB, value: shownB, set: setGoalsB, min: teamGoalSum(form.goals, idsB) },
@@ -244,8 +245,8 @@ export function ResultEntryScreen({ mode }: Props) {
         </View>
 
         {withPenalties ? (
-          <View className="gap-3 rounded-3xl border border-warning-tertiary/40 bg-surface-container px-2 py-4">
-            <Text className="text-center font-uiBold text-[12px] uppercase tracking-wider text-warning-tertiary">Penales</Text>
+          <View className="gap-3 rounded-lg border border-warning-tertiary/40 bg-surface-container px-2 py-4">
+            <Text className="text-center font-uiBold text-[13px] text-warning-tertiary">Penales</Text>
             <View className="flex-row justify-between">
               {[
                 { team: teamA, value: penA, set: setPenA },
@@ -285,11 +286,11 @@ export function ResultEntryScreen({ mode }: Props) {
         ) : null}
       </ScrollView>
 
-      <View className="flex-row gap-2 border-t border-neutral-outline/20 bg-surface-base px-4 pt-3" style={{ paddingBottom: bottomInset }}>
+      <View className="flex-row gap-2 border-t border-surface-variant bg-surface-base px-4 pt-3" style={{ paddingBottom: bottomInset }}>
         <View className="flex-1">
           <PrimaryButton variant="outline" label="Marcar WO" onPress={() => setConfirm('wo')} disabled={saving} />
         </View>
-        <View className="flex-[1.6]">
+        <View className="flex-[1.3]">
           <PrimaryButton
             label={failed ? 'Reintentar' : captain ? 'Enviar resultado' : closed ? 'Guardar corrección' : 'Guardar oficial'}
             loading={saving}
@@ -324,7 +325,7 @@ export function ResultEntryScreen({ mode }: Props) {
       />
       {confirm === 'wo' ? (
         <View className="absolute inset-0 justify-end bg-black/60">
-          <View className="gap-4 rounded-t-3xl bg-surface-base px-4 pt-4" style={{ paddingBottom: bottomInset + 8 }}>
+          <View className="gap-4 rounded-t-2xl bg-surface-base px-4 pt-4" style={{ paddingBottom: bottomInset + 8 }}>
             <Text className="font-displayBlack text-[20px] uppercase text-neutral-on-surface">Marcar WO</Text>
             <SectionLabel>¿Quién ganó?</SectionLabel>
             <ChipGroup

@@ -3,6 +3,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppIcon } from './AppIcon';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 const HEADER_BREATHING_ROOM = 10;
 
@@ -26,9 +27,10 @@ export function SecondaryHeader({
 
   return (
     <View
-      className="border-b border-neutral-outline/10 bg-surface-base px-5 pb-4"
+      className="border-b border-surface-variant bg-surface-base px-4 pb-3.5"
       style={{ paddingTop: insets.top + HEADER_BREATHING_ROOM }}
     >
+      <View style={TABLE_WIDTH}>
       {/* Top navigation row */}
       <View className="min-h-[28px] flex-row items-center justify-between">
         <TouchableOpacity
@@ -43,10 +45,10 @@ export function SecondaryHeader({
             family="material-icons"
             name="arrow-back-ios-new"
             size={17}
-            color="#BCCBB9"
+            color="#A0AEA3"
           />
 
-          <Text className="font-ui text-[13px] font-medium text-neutral-on-surface-variant">
+          <Text className="font-ui text-[13px] text-neutral-on-surface-variant">
             {backLabel}
           </Text>
         </TouchableOpacity>
@@ -75,6 +77,7 @@ export function SecondaryHeader({
             {subtitle}
           </Text>
         ) : null}
+      </View>
       </View>
     </View>
   );

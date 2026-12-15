@@ -33,6 +33,7 @@ import { LegalConsentCheckbox } from '@/components/ui/LegalConsentCheckbox';
 import { LegalLinksNotice } from '@/components/ui/LegalLinksNotice';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { emailDomain, suggestEmailFix } from '@/lib/auth-hints';
+import { FORM_WIDTH } from '@/constants/layout';
 
 export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
@@ -231,7 +232,7 @@ export default function LoginScreen() {
         emailDomain: emailDomain(data.email),
         attempt: invalidCredentials ? failedLogins + 1 : undefined,
       });
-      showAlert('Error de autenticacion', getAuthErrorMessage(error, isLogin ? 'login' : 'signup'));
+      showAlert('No pudimos ingresarte', getAuthErrorMessage(error, isLogin ? 'login' : 'signup'));
     }
     // NOTA: No hacemos router.replace aca. El guard de app/_layout.tsx atrapa el
     // cambio de sesion y decide el destino de forma centralizada: si hay un
@@ -260,7 +261,7 @@ export default function LoginScreen() {
           platform: Platform.OS,
           appVersion: getCurrentAppVersion(),
         });
-        showAlert('Error de autenticacion', getAuthErrorMessage(error, 'login'));
+        showAlert('No pudimos ingresarte', getAuthErrorMessage(error, 'login'));
       } else if (cancelled) {
         Logger.info('El usuario canceló el consentimiento de Google', {
           scope: 'login.onGooglePress',
@@ -273,7 +274,7 @@ export default function LoginScreen() {
         scope: 'login.onGooglePress',
         error: unexpectedError,
       });
-      showAlert('Error de autenticacion', getAuthErrorMessage(unexpectedError, 'login'));
+      showAlert('No pudimos ingresarte', getAuthErrorMessage(unexpectedError, 'login'));
     } finally {
       setGoogleLoading(false);
     }
@@ -299,7 +300,7 @@ export default function LoginScreen() {
           platform: Platform.OS,
           appVersion: getCurrentAppVersion(),
         });
-        showAlert('Error de autenticacion', getAuthErrorMessage(error, 'login'));
+        showAlert('No pudimos ingresarte', getAuthErrorMessage(error, 'login'));
       } else if (cancelled) {
         Logger.info('El usuario canceló la hoja de Apple', { scope: 'login.onApplePress' });
       } else {
@@ -310,7 +311,7 @@ export default function LoginScreen() {
         scope: 'login.onApplePress',
         error: unexpectedError,
       });
-      showAlert('Error de autenticacion', getAuthErrorMessage(unexpectedError, 'login'));
+      showAlert('No pudimos ingresarte', getAuthErrorMessage(unexpectedError, 'login'));
     } finally {
       setAppleLoading(false);
     }
@@ -321,26 +322,26 @@ export default function LoginScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       className="flex-1 bg-surface-base"
     >
-      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24 }}>
-        <View className="mb-12 items-center">
-          <Text className="font-displayBlack mb-2 text-4xl italic tracking-tighter text-brand-primary">TorneAR</Text>
-          <Text className="font-ui text-base text-center text-neutral-on-surface-variant">
-            {isLogin ? 'Bienvenido de vuelta a la cancha' : 'Comienza tu viaje hoy'}
+      <ScrollView className="px-4" contentContainerStyle={{ ...FORM_WIDTH, flexGrow: 1, justifyContent: 'center', paddingVertical: 24 }} keyboardShouldPersistTaps="handled">
+        <View className="mb-8 items-center">
+          <Text className="font-displayBlack mb-2 text-4xl italic tracking-tighter text-[#80F329]">TorneAR</Text>
+          <Text className="font-ui text-center text-[15px] text-neutral-on-surface-variant">
+            {isLogin ? 'Bienvenido de vuelta a la cancha' : 'Creá tu cuenta y salí a jugar'}
           </Text>
         </View>
 
-        <View className="space-y-4 mb-8 gap-4">
+        <View className="mb-6 gap-4">
           <View>
-            <Text className="font-uiBold mb-2 text-neutral-on-surface">Correo Electrónico</Text>
+            <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">Correo electrónico</Text>
             {/* 4. Usamos Controller para el input */}
             <Controller
               control={control}
               name="email"
               render={({ field: { onChange, onBlur, value } }) => (
                 <TextInput
-                  className={`w-full rounded-xl border px-4 py-4 text-neutral-on-surface ${errors.email ? 'border-red-500' : 'border-neutral-outline-variant/15'} bg-surface-low`}
+                  className={`font-ui w-full rounded-lg border px-4 py-3.5 text-[15px] text-neutral-on-surface ${errors.email ? 'border-danger-error' : 'border-surface-variant'} bg-surface-low`}
                   placeholder="jugador@tornear.com"
-                  placeholderTextColor="#BCCBB9"
+                  placeholderTextColor="#869585"
                   onBlur={onBlur}
                   onChangeText={onChange}
                   value={value}
@@ -349,7 +350,7 @@ export default function LoginScreen() {
                 />
               )}
             />
-            {errors.email && <Text className="text-red-500 text-xs mt-1">{errors.email.message}</Text>}
+            {errors.email && <Text className="font-ui mt-1 text-xs text-danger-error">{errors.email.message}</Text>}
             {emailFix && (
               <TouchableOpacity
                 onPress={() => setValue('email', emailFix, { shouldValidate: true })}
@@ -364,16 +365,16 @@ export default function LoginScreen() {
           </View>
 
           <View>
-            <Text className="font-uiBold mb-2 text-neutral-on-surface">Contraseña</Text>
+            <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">Contraseña</Text>
             <Controller
               control={control}
               name="password"
               render={({ field: { onChange, onBlur, value } }) => (
                 <View className="justify-center">
                   <TextInput
-                    className={`w-full rounded-xl border py-4 pl-4 pr-12 text-neutral-on-surface ${errors.password ? 'border-red-500' : 'border-neutral-outline-variant/15'} bg-surface-low`}
+                    className={`font-ui w-full rounded-lg border py-3.5 pl-4 pr-12 text-[15px] text-neutral-on-surface ${errors.password ? 'border-danger-error' : 'border-surface-variant'} bg-surface-low`}
                     placeholder="••••••••"
-                    placeholderTextColor="#BCCBB9"
+                    placeholderTextColor="#869585"
                     onBlur={onBlur}
                     onChangeText={onChange}
                     value={value}
@@ -389,12 +390,12 @@ export default function LoginScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                   >
-                    <AppIcon name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color="#BCCBB9" />
+                    <AppIcon name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color="#A0AEA3" />
                   </TouchableOpacity>
                 </View>
               )}
             />
-            {errors.password && <Text className="text-red-500 text-xs mt-1">{errors.password.message}</Text>}
+            {errors.password && <Text className="font-ui mt-1 text-xs text-danger-error">{errors.password.message}</Text>}
 
             {/* Hint proactivo solo en registro: el usuario conoce la regla ANTES
                 de que el server rechace la contrasena. */}
@@ -413,17 +414,17 @@ export default function LoginScreen() {
         </View>
 
         {isLogin && failedLogins > 0 && (
-          <View className="mb-6 rounded-xl border border-warning-tertiary/30 bg-surface-container p-4">
+          <View className="mb-6 rounded-lg border border-warning-tertiary/30 bg-surface-container p-4">
             <Text className="font-uiBold mb-1 text-sm text-neutral-on-surface">¿No podés entrar?</Text>
             <Text className="font-ui mb-3 text-xs text-neutral-on-surface-variant">
               Si es tu primera vez, todavía no tenés cuenta: creala con estos mismos datos.
             </Text>
-            <View className="flex-row gap-3">
-              <TouchableOpacity onPress={goToSignup} className="flex-1 items-center rounded-lg bg-brand-primary py-3">
-                <Text className="font-uiBold text-sm text-surface-base">Crear cuenta</Text>
+            <View className="flex-row gap-2.5">
+              <TouchableOpacity onPress={goToSignup} className="min-h-[44px] flex-1 items-center justify-center rounded-lg bg-brand-primary px-2 py-2">
+                <Text className="font-uiBold text-center text-sm text-surface-lowest">Crear cuenta</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={goToRecovery} className="flex-1 items-center rounded-lg border border-neutral-outline/40 py-3">
-                <Text className="font-uiBold text-sm text-neutral-on-surface">Recuperar contraseña</Text>
+              <TouchableOpacity onPress={goToRecovery} className="min-h-[44px] flex-1 items-center justify-center rounded-lg border border-surface-variant px-2 py-2">
+                <Text className="font-uiBold text-center text-sm text-neutral-on-surface">Recuperar contraseña</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -441,14 +442,14 @@ export default function LoginScreen() {
           onPress={handleSubmit(onSubmit)}
           isLoading={showAuthLoader}
           disabled={anyOAuthLoading || !canSubmit}
-          label={isLogin ? 'Iniciar Sesión' : 'Crear Cuenta'}
-          style={{ marginBottom: 24, width: '100%', shadowColor: '#53E076', shadowOpacity: 0.2, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } }}
+          label={isLogin ? 'Iniciar sesión' : 'Crear cuenta'}
+          style={{ marginBottom: 20, width: '100%' }}
         />
 
-        <View className="mb-6 flex-row items-center gap-4">
-          <View className="h-px flex-1 bg-neutral-outline/30" />
-          <Text className="font-ui text-xs uppercase tracking-widest text-neutral-outline">o</Text>
-          <View className="h-px flex-1 bg-neutral-outline/30" />
+        <View className="mb-5 flex-row items-center gap-4">
+          <View className="h-px flex-1 bg-surface-variant" />
+          <Text className="font-ui text-xs text-neutral-on-surface-variant">o</Text>
+          <View className="h-px flex-1 bg-surface-variant" />
         </View>
 
         {/* Apple va PRIMERO y con el mismo ancho y alto que Google. La guideline
@@ -458,7 +459,7 @@ export default function LoginScreen() {
             Sólo se pinta si el módulo nativo confirmó disponibilidad — en
             Android y web no existe. */}
         {appleAvailable && (
-          <View className="mb-4">
+          <View className="mb-3">
             <AppleAuthButton
               onPress={onApplePress}
               isLoading={showAppleLoader}
@@ -484,12 +485,16 @@ export default function LoginScreen() {
             al crearse— pero los botones de OAuth sí pueden dar de alta una
             cuenta nueva desde esta pestaña, así que los documentos tienen que
             estar a la vista igual. */}
-        {isLogin && <LegalLinksNotice />}
+        {isLogin && (
+          <View className="mt-4">
+            <LegalLinksNotice />
+          </View>
+        )}
 
-        <TouchableOpacity onPress={toggleMode} className="items-center py-4">
+        <TouchableOpacity onPress={toggleMode} className="mt-1 min-h-[44px] items-center justify-center">
           <Text className="font-ui text-sm text-neutral-on-surface-variant">
-            {isLogin ? "¿No tienes una cuenta? " : "¿Ya tienes una cuenta? "}
-            <Text className="font-uiBold text-brand-primary">{isLogin ? 'Regístrate' : 'Inicia Sesión'}</Text>
+            {isLogin ? "¿No tenés una cuenta? " : "¿Ya tenés una cuenta? "}
+            <Text className="font-uiBold text-brand-primary">{isLogin ? 'Registrate' : 'Iniciá sesión'}</Text>
           </Text>
         </TouchableOpacity>
       </ScrollView>

@@ -17,6 +17,7 @@ import {
 import { formatMatchDay } from '@/lib/tournament-helpers';
 import type { MatchProposal, TournamentMatchDetail } from '@/lib/schemas/tournament';
 import { PrimaryButton, SectionLabel } from '@/components/tournaments/form';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 const KIND_LABEL: Record<string, string> = { GOL: 'Goles', AMARILLA: 'Amarillas', ROJA: 'Rojas', MVP: 'Figura' };
 
@@ -74,12 +75,12 @@ export default function ValidateResultScreen() {
   return (
     <View className="flex-1 bg-surface-base">
       <SecondaryHeader title="Validar resultado" subtitle={detail ? [detail.match.round_name, formatMatchDay(detail.match.scheduled_at)].filter(Boolean).join(' · ') : ''} />
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset, gap: 14 }}>
+      <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 16, paddingBottom: bottomInset, gap: 14 }}>
         {proposals.length === 0 ? (
           <EmptyState compact icon="clipboard-check-outline" title="SIN CARGAS PENDIENTES" description="Los capitanes todavía no cargaron este partido, o ya se validó." />
         ) : (
           <>
-            <View className={`flex-row gap-2 rounded-2xl p-3 ${differs ? 'bg-warning-tertiary/10' : 'bg-surface-container'}`}>
+            <View className={`flex-row gap-2 rounded-lg p-3 ${differs ? 'bg-warning-tertiary/10' : 'border border-surface-variant'}`}>
               <AppIcon name={differs ? 'alert-outline' : 'information-outline'} size={18} color={differs ? '#FABD32' : '#8CCDFF'} />
               <Text className="flex-1 font-ui text-[13px] leading-5 text-neutral-on-surface">
                 {differs
@@ -95,9 +96,9 @@ export default function ValidateResultScreen() {
                 }))
                 .filter((x) => x.names.length > 0);
               return (
-                <View key={p.team_id} className="gap-2 rounded-2xl bg-surface-container p-3">
+                <View key={p.team_id} className="gap-2 rounded-lg border border-surface-variant p-4">
                   <SectionLabel>{`Cargó ${p.team_name}`}</SectionLabel>
-                  <Text className="font-displayBlack text-[20px] leading-6 text-neutral-on-surface">{scoreText(p)}</Text>
+                  <Text className="font-uiBold text-lg leading-6 text-neutral-on-surface">{scoreText(p)}</Text>
                   <Text className="font-ui text-[12px] text-neutral-on-surface-variant">{p.submitted_by_name ?? 'Capitán'}</Text>
                   {byKind.map((x) => (
                     <Text key={x.k} className="font-ui text-[13px] leading-5 text-neutral-on-surface">

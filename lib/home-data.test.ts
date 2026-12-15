@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { buildPendingActions, fetchIncompleteCaptainTeam, marketApplicationInput } from './home-data';
+import { buildPendingActions, fetchIncompleteCaptainTeam, keepUpcomingMatches, marketApplicationInput, resolveProposalState } from './home-data';
 import { supabase } from '@/lib/supabase';
 import { createQueryBuilder } from '@/lib/test-utils/supabase-mock';
 
@@ -36,6 +36,23 @@ describe('postulaciones del Mercado en Inicio (26/11)', () => {
 
   it('sin postulaciones no aparece', () => {
     expect(buildPendingActions([marketApplicationInput([], 'PLAYER')])).toHaveLength(0);
+  });
+});
+
+describe('keepUpcomingMatches (torneos en Inicio)', () => {
+  const now = new Date('2026-12-15T12:00:00Z').getTime();
+  const row = (status: 'CONFIRMADO' | 'PENDIENTE' | 'EN_VIVO', scheduled_at: string | null, tournament_id: string | null = 'tor1') => ({ status, scheduled_at, tournament_id });
+
+  it('saca los de torneo sin día o ya jugados sin resultado', () => {
+    expect(keepUpcomingMatches([row('CONFIRMADO', '2026-12-13T15:00:00Z'), row('PENDIENTE', null)], now)).toEqual([]);
+  });
+  it('deja la próxima fecha, el que recién empezó y el que está en vivo', () => {
+    const rows = [row('CONFIRMADO', '2026-12-20T15:00:00Z'), row('CONFIRMADO', '2026-12-15T10:00:00Z'), row('EN_VIVO', '2026-12-15T08:00:00Z')];
+    expect(keepUpcomingMatches(rows, now)).toEqual(rows);
+  });
+  it('no toca los partidos comunes', () => {
+    const rows = [row('CONFIRMADO', '2026-12-13T15:00:00Z', null), row('PENDIENTE', null, null)];
+    expect(keepUpcomingMatches(rows, now)).toEqual(rows);
   });
 });
 
@@ -170,5 +187,26 @@ describe('fetchIncompleteCaptainTeam (rediseño etapa 1)', () => {
   it('un error no frena la Home: null', async () => {
     mockTables([{ team_id: 't1' }], null, { message: 'boom' });
     expect(await fetchIncompleteCaptainTeam('p1', ['t1'])).toBeNull();
+  });
+});
+
+describe('propuesta de un partido pendiente (P3-52)', () => {
+  const match = { id: 'm1', status: 'PENDIENTE' as const, team_a_id: 't1', team_b_id: 't2' };
+  const mine = new Set(['t1']);
+  const proposal = (from_team_id: string) => ({ id: 'pr', match_id: 'm1', from_team_id });
+
+  it('sin ninguna propuesta abierta, me toca proponer', () => {
+    expect(resolveProposalState(match, [], [], mine)).toBe('MISSING');
+    expect(resolveProposalState(match, [{ id: 'x', match_id: 'otro', from_team_id: 't1' }], [], mine)).toBe('MISSING');
+  });
+
+  it('con la mía enviada, espera al rival; la del rival va por otro aviso', () => {
+    expect(resolveProposalState(match, [proposal('t1')], [], mine)).toBe('SENT');
+    expect(resolveProposalState(match, [proposal('t2')], [], mine)).toBeUndefined();
+  });
+
+  it('no pide proponer con el partido confirmado ni con una cancelación en curso', () => {
+    expect(resolveProposalState({ ...match, status: 'CONFIRMADO' }, [], [], mine)).toBeUndefined();
+    expect(resolveProposalState(match, [], [{ id: 'c', match_id: 'm1', requested_by_team_id: 't1' }], mine)).toBeUndefined();
   });
 });

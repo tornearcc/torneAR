@@ -1,20 +1,30 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActivityIndicator, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { SecondaryHeader } from '@/components/ui/SecondaryHeader';
-import { TeamShield } from '@/components/ui/TeamShield';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useAuth } from '@/context/AuthContext';
 import { getGenericSupabaseErrorMessage } from '@/lib/auth-error-messages';
-import { getTeamCategoryLabel, getTeamFormatLabel } from '@/lib/team-options';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
-import { fetchTeamsMissingPlayers, findTeamByCode, sendJoinRequest, TeamPreview } from '@/lib/team-join-data';
+import {
+  cancelJoinRequest,
+  fetchMyPendingJoinRequests,
+  fetchTeamsMissingPlayers,
+  findTeamByCode,
+  sendJoinRequest,
+  type MyPendingJoinRequest,
+  type TeamPreview,
+} from '@/lib/team-join-data';
 import type { TeamMissingPlayers } from '@/lib/team-join-missing';
 import { Logger } from '@/lib/logger';
 import { normalizeTeamInviteCode } from '@/lib/team-invite-link';
 import { fetchTeamPosts, type MarketTeamPost } from '@/lib/market-api';
 import { FindTeamSection } from '@/components/team-join/FindTeamSection';
+import { PendingJoinRequests } from '@/components/team-join/PendingJoinRequests';
+import { TeamJoinCard } from '@/components/team-join/TeamJoinCard';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 export default function TeamJoinScreen() {
   const router = useRouter();
@@ -37,6 +47,27 @@ export default function TeamJoinScreen() {
   const profileId = profile?.id ?? null;
   const [teamsMissing, setTeamsMissing] = useState<TeamMissingPlayers[]>([]);
   const scrollRef = useRef<ScrollView>(null);
+  const [myRequests, setMyRequests] = useState<MyPendingJoinRequest[]>([]);
+  const [requestToCancel, setRequestToCancel] = useState<MyPendingJoinRequest | null>(null);
+  const [cancelling, setCancelling] = useState(false);
+  const requestedTeamIds = useMemo(() => new Set(myRequests.map((r) => r.team.id)), [myRequests]);
+  const sentRequest = team ? (myRequests.find((r) => r.team.id === team.id) ?? null) : null;
+
+  const loadMyRequests = useCallback(async () => {
+    if (!profileId) return;
+    try {
+      setMyRequests(await fetchMyPendingJoinRequests(profileId));
+    } catch (error) {
+      // Sin esto la pantalla sirve igual: la base no deja duplicar un pedido.
+      Logger.warn('No se pudieron cargar los pedidos de ingreso propios', { scope: 'team-join.loadMyRequests', profileId, error });
+    }
+  }, [profileId]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void loadMyRequests();
+    }, [loadMyRequests]),
+  );
 
   useEffect(() => {
     if (!zone || !profileId) return;
@@ -95,7 +126,7 @@ export default function TeamJoinScreen() {
           fromLink: code === linkCode,
         });
         setTeam(null);
-        showAlert('No encontrado', 'No existe un equipo con ese codigo.');
+        showAlert('No encontrado', 'No existe un equipo con ese código.');
         return;
       }
 
@@ -143,9 +174,8 @@ export default function TeamJoinScreen() {
         profileId: profile.id,
       });
 
-      showAlert('Solicitud enviada', `Tu solicitud para ${team.name} fue enviada.`, () => {
-        router.back();
-      });
+      // La misma tarjeta pasa a «Pedido enviado», con cancelar y ver otros equipos.
+      await loadMyRequests();
     } catch (error: any) {
       if (error?.message === 'ALREADY_MEMBER') {
         Logger.warn('Solicitud de unión rechazada: el usuario ya es miembro', {
@@ -153,14 +183,15 @@ export default function TeamJoinScreen() {
           teamId: team.id,
           profileId: profile.id,
         });
-        showAlert('Ya sos miembro', 'Ya formas parte de este equipo.');
+        showAlert('Ya sos miembro', 'Ya formás parte de este equipo.');
       } else if (error?.message === 'REQUEST_PENDING') {
         Logger.warn('Solicitud de unión rechazada: ya hay una pendiente', {
           scope: 'team-join.handleJoinTeam',
           teamId: team.id,
           profileId: profile.id,
         });
-        showAlert('Solicitud pendiente', 'Ya enviaste una solicitud. Espera la respuesta del capitan.');
+        await loadMyRequests();
+        showAlert('Pedido ya enviado', 'Ya le pediste entrar a este equipo. Esperá la respuesta del capitán.');
       } else {
         Logger.error('No se pudo enviar la solicitud de unión al equipo', {
           scope: 'team-join.handleJoinTeam',
@@ -170,12 +201,35 @@ export default function TeamJoinScreen() {
           error,
         });
         const fallbackMessage = error?.code === '42501'
-          ? 'No tienes permisos para enviar solicitudes. Revisa las politicas de RLS.'
-          : 'No se pudo completar el envio de la solicitud.';
+          ? 'No tenés permisos para enviar solicitudes. Cerrá sesión, volvé a entrar e intentá de nuevo.'
+          : 'No se pudo completar el envío de la solicitud.';
         showAlert('Error al enviar solicitud', getGenericSupabaseErrorMessage(error, fallbackMessage));
       }
     } finally {
       setSubmittingRequest(false);
+    }
+  };
+
+  const handleSeeOthers = () => {
+    setTeam(null);
+    setInviteCode('');
+  };
+
+  const handleCancelRequest = async () => {
+    if (!requestToCancel) return;
+    const { id, team: requestTeam } = requestToCancel;
+    try {
+      setCancelling(true);
+      const cancelled = await cancelJoinRequest(id);
+      Logger.info('Pedido de ingreso cancelado por el jugador', { scope: 'team-join.handleCancelRequest', requestId: id, teamId: requestTeam.id, cancelled });
+      await loadMyRequests();
+      if (!cancelled) showAlert('Ya te respondieron', `${requestTeam.name} ya respondió tu pedido. Miralo en «Mis solicitudes».`);
+    } catch (error) {
+      Logger.error('No se pudo cancelar el pedido de ingreso', { scope: 'team-join.handleCancelRequest', requestId: id, teamId: requestTeam.id, error });
+      showAlert('No se pudo cancelar', getGenericSupabaseErrorMessage(error, 'Intentá de nuevo en unos segundos.'));
+    } finally {
+      setCancelling(false);
+      setRequestToCancel(null);
     }
   };
 
@@ -187,17 +241,17 @@ export default function TeamJoinScreen() {
         subtitle="Con el código de un amigo o buscando uno en tu zona."
       />
 
-      <ScrollView ref={scrollRef} className="px-4" contentContainerStyle={{ paddingTop: 18, paddingBottom: 36 }}>
-        <View className="gap-4">
+      <ScrollView ref={scrollRef} className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 36 }}>
+        <View className="gap-3">
           <View>
-            <Text className="font-uiBold mb-2 text-[15px] text-neutral-on-surface">¿Te pasaron un código?</Text>
+            <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">¿Te pasaron un código?</Text>
             <TextInput
               value={inviteCode}
               onChangeText={(value) => setInviteCode(value.toUpperCase())}
               placeholder="Ej: A1B2C3D4"
               autoCapitalize="characters"
-              placeholderTextColor="#5E5A58"
-              className="rounded-xl border border-neutral-outline-variant/15 bg-surface-low px-4 py-4 text-neutral-on-surface"
+              placeholderTextColor="#869585"
+              className="font-ui rounded-lg border border-surface-variant bg-surface-low px-4 py-3.5 text-[15px] text-neutral-on-surface"
               maxLength={12}
             />
           </View>
@@ -206,19 +260,21 @@ export default function TeamJoinScreen() {
             onPress={handleFindTeam}
             activeOpacity={0.9}
             disabled={searching}
-            className={`flex-row items-center justify-center rounded-xl py-4 ${searching ? 'bg-info-secondary/35' : 'bg-info-secondary/80'}`}
+            className={`min-h-[48px] flex-row items-center justify-center rounded-lg bg-brand-primary ${searching ? 'opacity-50' : ''}`}
           >
             {searching ? (
-              <ActivityIndicator size="small" color="#0E2430" />
+              <ActivityIndicator size="small" color="#003914" />
             ) : (
               <>
-                <AppIcon family="material-community" name="magnify" size={18} color="#0E2430" />
-                <Text className="font-display ml-2 text-base uppercase tracking-wider text-[#0E2430]">Buscar equipo</Text>
+                <AppIcon family="material-community" name="magnify" size={18} color="#003914" />
+                <Text className="font-uiBold ml-2 text-base text-[#003914]">Buscar equipo</Text>
               </>
             )}
           </TouchableOpacity>
-          <Text className="font-ui text-[13px] text-neutral-outline">Si te mandaron un link, abrilo y entrás directo.</Text>
+          <Text className="font-ui text-[13px] text-neutral-on-surface-variant">Si te mandaron un link, abrilo y entrás directo.</Text>
         </View>
+
+        {!team && <PendingJoinRequests requests={myRequests} onCancel={setRequestToCancel} />}
 
         {!team && (
           <FindTeamSection
@@ -228,50 +284,33 @@ export default function TeamJoinScreen() {
             onPublish={() => router.push({ pathname: '/(modals)/market-create', params: { type: 'PLAYER' } })}
             teamsMissing={teamsMissing}
             onPickTeam={handlePickTeam}
+            requestedTeamIds={requestedTeamIds}
           />
         )}
 
-        {team ? (
-          <View className="mt-7 rounded-xl border border-neutral-outline-variant/40 bg-surface-low p-4">
-            {/* Escudo a la izquierda: antes del "Enviar solicitud" el usuario
-                solo tenia el nombre para confirmar que el codigo lo llevo al
-                club correcto, y los nombres se repiten entre zonas. */}
-            <View className="flex-row items-center gap-3">
-              <TeamShield shieldUrl={team.shieldUrl} name={team.name} size={52} teamId={team.id} expandable />
-              <View className="flex-1">
-                <Text className="font-display text-2xl text-neutral-on-surface" numberOfLines={1}>
-                  {team.name}
-                </Text>
-                <Text className="font-ui mt-1 text-sm text-neutral-on-surface-variant">
-                  {team.zone}
-                </Text>
-              </View>
-            </View>
-
-            <View className="mt-3 flex-row items-center gap-2">
-              <Text className="font-uiBold rounded bg-brand-primary/15 px-2 py-1 text-[10px] uppercase tracking-wide text-brand-primary">{getTeamCategoryLabel(team.category)}</Text>
-              <Text className="font-uiBold rounded bg-info-secondary/15 px-2 py-1 text-[10px] uppercase tracking-wide text-info-secondary">{getTeamFormatLabel(team.preferred_format)}</Text>
-              <Text className="font-ui text-xs text-neutral-on-surface-variant" style={{ fontVariant: ['tabular-nums'] }}>Rating {team.elo_rating}</Text>
-            </View>
-
-            <TouchableOpacity
-              onPress={handleJoinTeam}
-              activeOpacity={0.9}
-              disabled={submittingRequest}
-              className={`mt-5 flex-row items-center justify-center rounded-xl py-3 ${submittingRequest ? 'bg-brand-primary/45' : 'bg-brand-primary'}`}
-            >
-              {submittingRequest ? (
-                <ActivityIndicator size="small" color="#003914" />
-              ) : (
-                <>
-                  <AppIcon family="material-community" name="send-outline" size={18} color="#003914" />
-                  <Text className="font-display ml-2 text-sm uppercase tracking-wider text-[#003914]">Enviar solicitud</Text>
-                </>
-              )}
-            </TouchableOpacity>
-          </View>
-        ) : null}
+        {team && (
+          <TeamJoinCard
+            team={team}
+            sent={sentRequest !== null}
+            submitting={submittingRequest}
+            onSend={handleJoinTeam}
+            onCancelRequest={() => setRequestToCancel(sentRequest)}
+            onSeeOthers={handleSeeOthers}
+          />
+        )}
       </ScrollView>
+
+      <ConfirmDialog
+        visible={requestToCancel !== null}
+        title="¿Cancelar el pedido?"
+        message={`${requestToCancel?.team.name ?? 'El equipo'} ya no lo va a ver. Podés volver a pedirlo cuando quieras.`}
+        confirmLabel="Cancelar pedido"
+        cancelLabel="Volver"
+        confirmTone="danger"
+        loading={cancelling}
+        onConfirm={() => void handleCancelRequest()}
+        onCancel={() => setRequestToCancel(null)}
+      />
 
       {AlertComponent}
     </SafeAreaView>

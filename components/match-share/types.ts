@@ -78,7 +78,7 @@ export interface MatchShareCardData {
  *    acero/plomo lo comunica sin pedir perdón por el marcador.
  */
 export const OUTCOME_ACCENT: Record<MatchOutcome, { glow: string; line: string }> = {
-  WIN: { glow: '#123822', line: '#53E076' },
+  WIN: { glow: '#123822', line: '#50D675' },
   LOSS: { glow: '#16222E', line: '#7C97AD' },
   DRAW: { glow: '#212220', line: '#869585' },
 };

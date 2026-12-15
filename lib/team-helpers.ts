@@ -29,7 +29,7 @@ export function roleAppearance(role: TeamRole): { badgeBackground: string; badge
   if (role === 'DIRECTOR_TECNICO') {
     return { badgeBackground: '#8CCDFF1F', badgeText: '#8CCDFF', borderColor: '#8CCDFF' };
   }
-  return { badgeBackground: '#53E07624', badgeText: '#53E076', borderColor: '#53E076' };
+  return { badgeBackground: '#50D67524', badgeText: '#50D675', borderColor: '#50D675' };
 }
 
 export function canManageMember(currentUserRole: TeamRole | null, memberRole: TeamRole, isSelf: boolean): boolean {

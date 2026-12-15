@@ -64,12 +64,12 @@ export function GoogleAuthButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: !!isDisabled, busy: !!isLoading }}
-      className={`w-full flex-row items-center justify-center gap-3 rounded-xl border border-neutral-outline/40 bg-surface-container py-4 ${
+      className={`w-full flex-row items-center justify-center gap-3 rounded-lg min-h-[50px] border border-surface-variant bg-surface-low px-4 py-3 ${
         isDisabled ? 'opacity-60' : ''
       }`}
     >
       {isLoading ? (
-        <ActivityIndicator size="small" color="#E5E2E1" />
+        <ActivityIndicator size="small" color="#F2F2F2" />
       ) : (
         <View className="h-5 w-5 items-center justify-center rounded-full bg-white">
           <GoogleLogo size={14} />

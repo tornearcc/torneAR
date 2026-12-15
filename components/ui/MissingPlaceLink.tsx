@@ -83,21 +83,21 @@ export function MissingPlaceLink({
         activeOpacity={0.85}
         accessibilityRole="button"
         accessibilityLabel={`${text.title} ${text.detail}`}
-        className="flex-row items-center gap-3 rounded-2xl border border-brand-primary/30 bg-brand-primary/10 p-3.5"
+        className="min-h-[60px] flex-row items-center gap-3 border-y border-surface-variant py-3"
       >
-        <View className="h-10 w-10 items-center justify-center rounded-full bg-brand-primary/15">
+        <View className="h-10 w-10 items-center justify-center rounded-lg bg-brand-primary/15">
           <AppIcon
             family="material-community"
             name={kind === 'zona' ? 'map-marker-plus-outline' : 'soccer-field'}
             size={20}
-            color="#53E076"
+            color="#50D675"
           />
         </View>
         <View className="flex-1">
           <Text className="font-uiBold text-sm text-neutral-on-surface">{text.title}</Text>
           <Text className="mt-0.5 font-ui text-xs text-neutral-on-surface-variant">{hint}</Text>
         </View>
-        <AppIcon family="material-community" name={trailingIcon} size={20} color="#53E076" />
+        <AppIcon family="material-community" name={trailingIcon} size={20} color="#50D675" />
       </TouchableOpacity>
     );
   }
@@ -115,7 +115,7 @@ export function MissingPlaceLink({
         family="material-community"
         name={profileComplete ? 'plus-circle-outline' : 'instagram'}
         size={16}
-        color="#53E076"
+        color="#50D675"
       />
       <Text className="flex-1 font-ui text-xs text-neutral-on-surface-variant">
         <Text className="font-uiBold text-brand-primary">{text.title} </Text>

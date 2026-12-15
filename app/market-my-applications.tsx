@@ -15,6 +15,8 @@ import {
   type MyMarketApplicationEntry,
 } from '@/lib/market-applications-api';
 import { Logger } from '@/lib/logger';
+import { useTeamStore } from '@/stores/teamStore';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 type FilterOption = 'TODAS' | ApplicationStatus;
 
@@ -44,6 +46,7 @@ export default function MarketMyApplicationsScreen() {
   const router = useRouter();
   const { profile } = useAuth();
   const { showAlert, AlertComponent } = useCustomAlert();
+  const { myTeams, fetchMyTeams } = useTeamStore();
 
   const [loading, setLoading] = useState(true);
   const [applications, setApplications] = useState<MyMarketApplicationEntry[]>([]);
@@ -56,7 +59,8 @@ export default function MarketMyApplicationsScreen() {
     }
     try {
       setLoading(true);
-      const data = await fetchMyMarketApplications();
+      // Los equipos se refrescan junto: dicen si «Aceptada» ya es estar adentro.
+      const [data] = await Promise.all([fetchMyMarketApplications(), fetchMyTeams(profile.id)]);
       setApplications(data);
     } catch (error) {
       Logger.error('No se pudieron cargar las postulaciones del usuario', {
@@ -71,7 +75,7 @@ export default function MarketMyApplicationsScreen() {
     } finally {
       setLoading(false);
     }
-  }, [profile, showAlert]);
+  }, [profile, showAlert, fetchMyTeams]);
 
   useFocusEffect(
     useCallback(() => {
@@ -85,16 +89,10 @@ export default function MarketMyApplicationsScreen() {
   );
 
   // La única postulación con un siguiente paso propio es la aceptada en un post
-  // de EQUIPO: ahí quedó una solicitud de unión ACEPTADA esperando que el
-  // jugador confirme el traspaso (M1). El resto es informativo.
-  const handleAction = useCallback(
-    (entry: MyMarketApplicationEntry) => {
-      if (entry.postType === 'TEAM' && entry.status === 'ACEPTADA') {
-        router.push('/team-requests');
-      }
-    },
-    [router],
-  );
+  // de EQUIPO cuando ya tenía otro equipo: falta que confirme el traspaso (M1).
+  // Sin equipo se entra directo (P3-52) y no queda nada por hacer.
+  const myTeamIds = useMemo(() => new Set(myTeams.map((t) => t.id)), [myTeams]);
+  const goToTransfer = useCallback(() => router.push('/team-requests'), [router]);
 
   if (loading) return <GlobalLoader label="Cargando tus postulaciones" />;
 
@@ -103,10 +101,10 @@ export default function MarketMyApplicationsScreen() {
     <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-base">
       <SecondaryHeader
         title="Mis postulaciones"
-        subtitle="Seguimiento de las postulaciones que enviaste en el Mercado."
+        subtitle="Seguimiento de las postulaciones que enviaste."
       />
 
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 18, paddingBottom: 36 }}>
+      <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 36 }}>
         <View className="flex-row flex-wrap gap-2">
           {FILTER_OPTIONS.map((option) => {
             const active = filter === option;
@@ -115,10 +113,10 @@ export default function MarketMyApplicationsScreen() {
                 key={option}
                 activeOpacity={0.9}
                 onPress={() => setFilter(option)}
-                className={`rounded-md border px-3 py-2 ${active ? 'border-brand-primary bg-brand-primary/15' : 'border-neutral-outline-variant/15 bg-surface-low'}`}
+                className={`min-h-[40px] justify-center rounded-lg border px-3.5 ${active ? 'border-brand-primary bg-brand-primary/15' : 'border-transparent bg-surface-high'}`}
               >
                 <Text
-                  className={`font-display text-[10px] uppercase tracking-wide ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}
+                  className={`font-uiBold text-[13px] ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}
                 >
                   {FILTER_LABEL[option]}
                 </Text>
@@ -127,7 +125,7 @@ export default function MarketMyApplicationsScreen() {
           })}
         </View>
 
-        <View className="mt-4 gap-3">
+        <View className="mt-2">
           {filtered.length === 0 ? (
             applications.length === 0 ? (
               <EmptyState
@@ -146,22 +144,20 @@ export default function MarketMyApplicationsScreen() {
               />
             )
           ) : (
-            filtered.map((entry) => (
-              <MyApplicationCard
-                key={`${entry.postType}-${entry.id}`}
-                entry={entry}
-                onAction={
-                  entry.postType === 'TEAM' && entry.status === 'ACEPTADA'
-                    ? handleAction
-                    : undefined
-                }
-                actionLabel={
-                  entry.postType === 'TEAM' && entry.status === 'ACEPTADA'
-                    ? 'Confirmar traspaso'
-                    : undefined
-                }
-              />
-            ))
+            filtered.map((entry) => {
+              const accepted = entry.postType === 'TEAM' && entry.status === 'ACEPTADA';
+              const alreadyMember = accepted && entry.targetId !== null && myTeamIds.has(entry.targetId);
+              const needsTransfer = accepted && !alreadyMember;
+              return (
+                <MyApplicationCard
+                  key={`${entry.postType}-${entry.id}`}
+                  entry={entry}
+                  alreadyMember={alreadyMember}
+                  onAction={needsTransfer ? goToTransfer : undefined}
+                  actionLabel={needsTransfer ? 'Confirmar traspaso' : undefined}
+                />
+              );
+            })
           )}
         </View>
       </ScrollView>

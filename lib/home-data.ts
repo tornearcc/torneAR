@@ -44,6 +44,7 @@ type MatchRow = {
   format: string | null;
   team_a_id: string;
   team_b_id: string;
+  tournament_id: string | null;
 };
 
 type TeamSnapshotRow = {
@@ -93,6 +94,41 @@ export interface PendingActionInput {
   matchId?: string | null;
   postType?: 'TEAM' | 'PLAYER';
   postId?: string | null;
+}
+
+/** Un partido de torneo que arrancó hace más de esto ya no es «la próxima fecha». */
+const TOURNAMENT_MATCH_GRACE_MS = 3 * 60 * 60 * 1000;
+
+/**
+ * Saca del Inicio los partidos de torneo que no son la próxima fecha: los que
+ * todavía no tienen día y los ya jugados a los que el organizador no les cargó
+ * el resultado (siguen abiertos en la base). Los demás partidos no se tocan.
+ */
+export function keepUpcomingMatches<T extends { status: MatchStatus; scheduled_at: string | null; tournament_id: string | null }>(
+  rows: T[],
+  now: number,
+): T[] {
+  return rows.filter((m) => {
+    if (!m.tournament_id || m.status === 'EN_VIVO') return true;
+    return m.scheduled_at !== null && new Date(m.scheduled_at).getTime() > now - TOURNAMENT_MATCH_GRACE_MS;
+  });
+}
+
+/**
+ * En qué anda la propuesta de un partido común PENDIENTE que gestiono (P3-52: 19
+ * de 41 pendientes no tenían ninguna). Con una cancelación en curso no se pide
+ * proponer: el partido se está cayendo.
+ */
+export function resolveProposalState(
+  match: OpenMatchRow,
+  proposals: ProposalRow[],
+  cancellations: CancellationRow[],
+  managedTeamIds: ReadonlySet<string>,
+): HomeMatchEntry['proposal'] {
+  if (match.status !== 'PENDIENTE' || cancellations.some((c) => c.match_id === match.id)) return undefined;
+  const open = proposals.filter((p) => p.match_id === match.id);
+  if (open.length === 0) return 'MISSING';
+  return open.every((p) => managedTeamIds.has(p.from_team_id)) ? 'SENT' : undefined;
 }
 
 type ApplicationRow = { id: string; post_id: string };
@@ -289,11 +325,11 @@ export async function fetchHomeViewData(profileId: string): Promise<HomeViewData
     // A: upcoming active matches
     supabase
       .from('matches')
-      .select('id, status, match_type, scheduled_at, format, team_a_id, team_b_id')
+      .select('id, status, match_type, scheduled_at, format, team_a_id, team_b_id, tournament_id')
       .in('status', OPEN_MATCH_STATUSES)
       .or(matchOrFilter)
       .order('scheduled_at', { ascending: true, nullsFirst: false })
-      .limit(10),
+      .limit(20),
 
     // B: matches in dispute
     // D12: sólo los de equipos que gestiono. La disputa la resuelve un capitán;
@@ -328,12 +364,14 @@ export async function fetchHomeViewData(profileId: string): Promise<HomeViewData
 
     // E (D12): todos los partidos abiertos de los equipos que gestiono —sin el
     // `limit(10)` de A, que es para pintar la sección de próximos partidos y no
-    // sirve como universo de acciones pendientes.
+    // sirve como universo de acciones pendientes. Sin los de torneo: el
+    // resultado lo carga el organizador, no el capitán.
     captainTeamIds.length > 0
       ? supabase
           .from('matches')
           .select('id, status, team_a_id, team_b_id')
           .in('status', OPEN_MATCH_STATUSES)
+          .is('tournament_id', null)
           .or(captainMatchOrFilter)
       : Promise.resolve({ data: [], error: null }),
 
@@ -433,6 +471,21 @@ export async function fetchHomeViewData(profileId: string): Promise<HomeViewData
     (cancellationsRes.data ?? []) as unknown as CancellationRow[]
   ).filter((c) => !captainTeamIdSet.has(c.requested_by_team_id));
 
+  // Si la consulta falló no se sabe si hay propuesta: no se pide proponer de nuevo.
+  const proposalByMatch = new Map(
+    proposalsRes.error || cancellationsRes.error
+      ? []
+      : openMatchRows.map((m) => [
+          m.id,
+          resolveProposalState(
+            m,
+            (proposalsRes.data ?? []) as unknown as ProposalRow[],
+            (cancellationsRes.data ?? []) as unknown as CancellationRow[],
+            captainTeamIdSet,
+          ),
+        ]),
+  );
+
   // "Sin resultado cargado por MI equipo": el del rival no me libera de cargar
   // el mío — es justamente lo que evita que el partido termine en disputa.
   const loadedByMe = new Set(
@@ -451,7 +504,7 @@ export async function fetchHomeViewData(profileId: string): Promise<HomeViewData
 
   // Step 3 — fetch team details for all teams referenced in upcoming matches
   // (needed for opponent names/shields that aren't in my team list)
-  const upcomingRows = ((matchesRes.data ?? []) as unknown as MatchRow[]);
+  const upcomingRows = keepUpcomingMatches((matchesRes.data ?? []) as unknown as MatchRow[], Date.now());
   const allMatchTeamIds = [
     ...new Set([...upcomingRows.map((m) => m.team_a_id), ...upcomingRows.map((m) => m.team_b_id)]),
   ];
@@ -513,8 +566,21 @@ export async function fetchHomeViewData(profileId: string): Promise<HomeViewData
         eloRating: teamBData?.elo_rating ?? 1000,
       },
       myTeamId,
+      tournamentId: m.tournament_id,
+      proposal: proposalByMatch.get(m.id),
     };
   });
+
+  // El nombre del torneo no se puede leer de la tabla (solo por RPC). Se pide
+  // únicamente si hay un partido de torneo; si falla, la tarjeta dice «Torneo».
+  const tournamentTeamIds = [...new Set(upcomingMatches.filter((m) => m.tournamentId).map((m) => m.myTeamId))];
+  if (tournamentTeamIds.length > 0) {
+    const lists = await Promise.all(tournamentTeamIds.map((id) => supabase.rpc('get_team_tournaments', { p_team_id: id })));
+    const names = new Map(lists.flatMap((r) => r.data ?? []).map((t) => [t.tournament_id, t.tournament_name]));
+    upcomingMatches.forEach((m) => {
+      if (m.tournamentId) m.tournamentName = names.get(m.tournamentId) ?? null;
+    });
+  }
 
   const disputeRows = (disputesRes.data ?? []) as { id: string }[];
 

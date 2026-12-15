@@ -24,28 +24,28 @@ function statusLabel(status: string): string {
 function ResultBadge({ result }: { result: 'V' | 'E' | 'D' | null }) {
   if (result === 'V') {
     return (
-      <View className="h-10 w-10 items-center justify-center rounded-xl bg-brand-primary">
-        <Text className="font-displayBlack text-lg text-[#003914]">V</Text>
+      <View className="h-8 w-8 items-center justify-center rounded-md bg-brand-primary">
+        <Text className="font-uiBold text-sm text-[#003914]">V</Text>
       </View>
     );
   }
   if (result === 'E') {
     return (
-      <View className="h-10 w-10 items-center justify-center rounded-xl bg-warning-tertiary">
-        <Text className="font-displayBlack text-lg text-[#412D00]">E</Text>
+      <View className="h-8 w-8 items-center justify-center rounded-md bg-warning-tertiary">
+        <Text className="font-uiBold text-sm text-[#412D00]">E</Text>
       </View>
     );
   }
   if (result === 'D') {
     return (
-      <View className="h-10 w-10 items-center justify-center rounded-xl bg-danger-error/75">
-        <Text className="font-displayBlack text-lg text-[#690005]">D</Text>
+      <View className="h-8 w-8 items-center justify-center rounded-md bg-danger-error/75">
+        <Text className="font-uiBold text-sm text-[#690005]">D</Text>
       </View>
     );
   }
   return (
-    <View className="h-10 w-10 items-center justify-center rounded-xl bg-surface-variant">
-      <AppIcon family="material-community" name="clock-outline" size={18} color="#BCCBB9" />
+    <View className="h-8 w-8 items-center justify-center rounded-md bg-surface-variant">
+      <AppIcon family="material-community" name="clock-outline" size={16} color="#A0AEA3" />
     </View>
   );
 }
@@ -68,7 +68,7 @@ function RankDelta({ delta }: { delta: number }) {
 
   return (
     <Text
-      className={`font-uiBold text-[10px] uppercase tracking-wide ${tone}`}
+      className={`font-uiBold text-[11px] ${tone}`}
       style={{ fontVariant: ['tabular-nums'] }}
     >
       {delta > 0 ? `+${delta}` : delta} Rating
@@ -88,22 +88,22 @@ type RecentMatchesSectionProps = {
 
 export function RecentMatchesSection({ matches, isOwnProfile }: RecentMatchesSectionProps) {
   return (
-    <View className="mt-8">
-      <Text className="font-display mb-3 px-1 text-sm uppercase tracking-wider text-neutral-on-surface-variant">
-        Últimos Partidos
+    <View className="mt-6">
+      <Text className="mb-1 font-displayBlack text-lg uppercase text-neutral-on-surface">
+        Últimos partidos
       </Text>
       {matches.length === 0 ? (
-        <View className="rounded-xl bg-surface-low px-4 py-5">
+        <View className="py-2">
           <Text className="font-ui text-sm text-neutral-on-surface-variant">
             Todavía no hay partidos para mostrar.
           </Text>
         </View>
       ) : (
-        <View className="gap-2">
+        <View>
           {matches.map((match) => (
             <View
               key={match.id}
-              className="flex-row items-center gap-3 rounded-xl bg-surface-low px-3 py-3"
+              className="flex-row items-center gap-3 border-b border-surface-variant py-3"
             >
               <ResultBadge result={match.result} />
 
@@ -112,17 +112,17 @@ export function RecentMatchesSection({ matches, isOwnProfile }: RecentMatchesSec
                     primero, el "vs" quedaba partido al medio de la frase. */}
                 <View className="flex-row items-center gap-2">
                   <Text className="font-ui text-sm text-neutral-on-surface-variant">vs</Text>
-                  <TeamShield shieldUrl={match.rivalShieldUrl} name={match.rivalName} size={28} teamId={match.rivalTeamId} expandable />
+                  <TeamShield shieldUrl={match.rivalShieldUrl} name={match.rivalName} size={24} teamId={match.rivalTeamId} expandable />
                   <Text
                     className="font-uiBold flex-1 text-sm text-neutral-on-surface"
-                    numberOfLines={1}
+                    numberOfLines={2}
                   >
                     {match.rivalName}
                   </Text>
                 </View>
 
                 <View className="mt-1 flex-row flex-wrap items-center gap-1.5">
-                  <Text className="font-uiBold rounded bg-surface-high px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-neutral-on-surface-variant">
+                  <Text className="font-uiBold rounded bg-surface-high px-1.5 py-0.5 text-[11px] text-neutral-on-surface-variant">
                     {match.matchType === 'RANKING' ? 'Ranking' : 'Amistoso'}
                   </Text>
                   {!!match.scheduledAt && (
@@ -137,16 +137,16 @@ export function RecentMatchesSection({ matches, isOwnProfile }: RecentMatchesSec
                 {(match.playerGoals > 0 || match.isMvp) && (
                   <View className="mt-1 flex-row flex-wrap items-center gap-1.5">
                     {match.playerGoals > 0 && (
-                      <Text className="font-uiBold rounded bg-brand-primary/15 px-1.5 py-0.5 text-[9px] text-brand-primary">
-                        ⚽ {isOwnProfile ? 'Anotaste' : 'Anotó'} {match.playerGoals}
+                      <Text className="font-uiBold rounded bg-brand-primary/15 px-1.5 py-0.5 text-[11px] text-brand-primary">
+                        {isOwnProfile ? 'Anotaste' : 'Anotó'} {match.playerGoals}
                       </Text>
                     )}
                     {/* Dorado y no `warning-tertiary`: ser MVP es un logro, no
                         una advertencia. Comparten valor, pero el token dice de
                         qué se trata. */}
                     {match.isMvp && (
-                      <Text className="font-uiBold rounded bg-brand-gold/15 px-1.5 py-0.5 text-[9px] text-brand-gold">
-                        ⭐ MVP
+                      <Text className="font-uiBold rounded bg-brand-gold/15 px-1.5 py-0.5 text-[11px] text-brand-gold">
+                        MVP
                       </Text>
                     )}
                   </View>
@@ -156,13 +156,13 @@ export function RecentMatchesSection({ matches, isOwnProfile }: RecentMatchesSec
               <View className="items-end gap-0.5">
                 {match.goalsFor !== null && match.goalsAgainst !== null ? (
                   <Text
-                    className="font-displayBlack text-xl text-neutral-on-surface"
+                    className="font-uiBold text-lg text-neutral-on-surface"
                     style={{ fontVariant: ['tabular-nums'] }}
                   >
                     {match.goalsFor}-{match.goalsAgainst}
                   </Text>
                 ) : (
-                  <Text className="font-ui text-xs uppercase text-neutral-on-surface-variant">
+                  <Text className="font-ui text-xs text-neutral-on-surface-variant">
                     {statusLabel(match.status)}
                   </Text>
                 )}

@@ -20,6 +20,7 @@ import type { BracketProposal, BracketProposalSlot, DivisionBracket, TournamentD
 import { BracketView } from '@/components/tournaments/BracketView';
 import { ScoreStepper } from '@/components/tournaments/ScoreStepper';
 import { ChipGroup, PrimaryButton, SectionLabel, ToggleRow } from '@/components/tournaments/form';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 /** Armar la llave de una división: propuesta con la tabla, ajustar cruces y confirmar. */
 export default function OrganizerBracketScreen() {
@@ -133,7 +134,7 @@ export default function OrganizerBracketScreen() {
   return (
     <View className="flex-1 bg-surface-base">
       <SecondaryHeader title="Llave" subtitle={`${detail.tournament.name} · ${division.name}`} />
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 12, paddingBottom: 24, gap: 18 }}>
+      <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 12, paddingBottom: 24, gap: 18 }}>
         {built ? (
           <>
             <BracketView
@@ -160,7 +161,7 @@ export default function OrganizerBracketScreen() {
             {league ? (
               <View className="gap-2">
                 <SectionLabel>Clasifican por zona</SectionLabel>
-                <View className="flex-row items-center justify-between rounded-2xl bg-surface-container px-3 py-2">
+                <View className="flex-row items-center justify-between rounded-lg border border-surface-variant px-4 py-2">
                   <Text className="flex-1 font-ui text-[13px] text-neutral-on-surface-variant">
                     {league.group_count > 1 ? `De cada una de las ${league.group_count} zonas` : 'De la tabla'}
                   </Text>
@@ -185,7 +186,7 @@ export default function OrganizerBracketScreen() {
                 hint="Lo juegan los que pierden en semifinales."
               />
               {isSplit && roundsCount > 1 ? (
-                <View className="gap-2 rounded-2xl bg-surface-container p-3">
+                <View className="gap-2 rounded-lg border border-surface-variant p-4">
                   <Text className="font-uiBold text-[13px] text-neutral-on-surface">Los que pierden en esta ronda pasan a la Copa de Plata</Text>
                   <ChipGroup
                     options={Array.from({ length: roundsCount - 1 }, (_, i) => ({
@@ -201,14 +202,14 @@ export default function OrganizerBracketScreen() {
             </View>
 
             {proposalError ? (
-              <View className="flex-row items-start gap-2 rounded-2xl border border-warning-tertiary/40 bg-surface-container p-3">
+              <View className="flex-row items-start gap-2 rounded-lg border border-warning-tertiary/40 bg-surface-container p-3">
                 <AppIcon name="alert-outline" size={18} color="#FABD32" />
                 <Text className="flex-1 font-ui text-[13px] text-neutral-on-surface">{proposalError}</Text>
               </View>
             ) : (
               <>
-                <View className="flex-row items-start gap-2 rounded-2xl border border-brand-primary/40 bg-brand-primary/10 p-3">
-                  <AppIcon name="auto-fix" size={18} color="#53E076" />
+                <View className="flex-row items-start gap-2 rounded-lg border border-brand-primary/40 bg-brand-primary/10 p-3">
+                  <AppIcon name="auto-fix" size={18} color="#50D675" />
                   <Text className="flex-1 font-ui text-[13px] text-neutral-on-surface">
                     {league
                       ? 'Armamos la llave con la tabla: el 1.º de cada zona cruza con el 2.º de otra. Si las zonas no terminaron, es provisoria.'
@@ -222,7 +223,7 @@ export default function OrganizerBracketScreen() {
                 </Text>
                 <View className="gap-2">
                   {Array.from({ length: Math.floor(slots.length / 2) }, (_, k) => (
-                    <View key={k} className="overflow-hidden rounded-2xl bg-surface-container">
+                    <View key={k} className="overflow-hidden rounded-lg border border-surface-variant">
                       {[2 * k, 2 * k + 1].map((i, j) => (
                         <SlotRow key={i} slot={slots[i]} selected={selected === i} onPress={() => tapSlot(i)} divider={j === 1} />
                       ))}
@@ -241,7 +242,7 @@ export default function OrganizerBracketScreen() {
       </ScrollView>
 
       {!built && !proposalError && slots.length > 0 ? (
-        <View className="gap-2 border-t border-neutral-outline/20 bg-surface-base px-4 pt-3" style={{ paddingBottom: bottomInset }}>
+        <View className="gap-2 border-t border-surface-variant bg-surface-base px-4 pt-3" style={{ paddingBottom: bottomInset }}>
           <PrimaryButton label="Confirmar llave" loading={busy} onPress={() => setConfirming(true)} />
           {rebuilding ? <PrimaryButton variant="outline" label="Cancelar" onPress={() => setRebuilding(false)} /> : null}
         </View>
@@ -271,7 +272,7 @@ function SlotRow({ slot, selected, onPress, divider }: { slot: BracketProposalSl
       accessibilityRole="button"
       accessibilityState={{ selected }}
       accessibilityLabel={slot ? `${slot.team_name}, ${slot.label}` : 'Pasa directo'}
-      className={`min-h-[52px] flex-row items-center gap-3 px-3 py-2 ${divider ? 'border-t border-neutral-outline/10' : ''} ${selected ? 'bg-brand-primary/15' : ''}`}
+      className={`min-h-[52px] flex-row items-center gap-3 px-3 py-2 ${divider ? 'border-t border-surface-variant' : ''} ${selected ? 'bg-brand-primary/15' : ''}`}
     >
       <Text className="w-[64px] font-uiBold text-[11px] uppercase text-neutral-on-surface-variant" numberOfLines={2}>
         {slot?.label ?? ''}
@@ -279,7 +280,7 @@ function SlotRow({ slot, selected, onPress, divider }: { slot: BracketProposalSl
       <Text className={`flex-1 text-[14px] ${slot ? 'font-uiBold text-neutral-on-surface' : 'font-ui italic text-neutral-outline'}`} numberOfLines={1}>
         {slot?.team_name ?? 'Pasa directo'}
       </Text>
-      {selected ? <AppIcon name="swap-vertical" size={18} color="#53E076" /> : null}
+      {selected ? <AppIcon name="swap-vertical" size={18} color="#50D675" /> : null}
     </TouchableOpacity>
   );
 }

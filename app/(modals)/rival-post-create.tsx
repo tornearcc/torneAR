@@ -39,10 +39,11 @@ import {
   type TimeSlot,
 } from '@/lib/rival-posts-utils';
 import { TEAM_FORMAT_OPTIONS } from '@/lib/team-options';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 function SectionLabel({ children }: { children: string }) {
   return (
-    <Text className="mb-2 font-uiBold text-xs uppercase tracking-wider text-neutral-on-surface-variant">
+    <Text className="mb-2 font-uiBold text-sm text-neutral-on-surface">
       {children}
     </Text>
   );
@@ -65,11 +66,11 @@ function ChoiceChip({
       activeOpacity={0.75}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
-      className={`items-center rounded-xl border px-3 py-2.5 ${grow ? 'flex-1' : ''} ${
-        active ? 'border-brand-primary bg-brand-primary/15' : 'border-surface-high bg-transparent'
+      className={`min-h-[40px] items-center justify-center rounded-lg border ${grow ? 'flex-1 px-1' : 'px-3.5'} ${
+        active ? 'border-brand-primary bg-brand-primary/15' : 'border-transparent bg-surface-high'
       }`}
     >
-      <Text className={`font-uiBold text-xs ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
+      <Text className={`font-uiBold text-center text-[13px] ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
         {label}
       </Text>
     </TouchableOpacity>
@@ -278,18 +279,18 @@ export default function RivalPostCreateModal() {
 
       {loading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#53E076" />
+          <ActivityIndicator size="large" color="#50D675" />
         </View>
       ) : (
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
           <ScrollView
-            className="flex-1 px-5 pt-5"
-            contentContainerStyle={{ paddingBottom: 48 }}
+            className="flex-1 px-4 pt-[18px]"
+            contentContainerStyle={{ ...TABLE_WIDTH, paddingBottom: 48 }}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
           >
             <Text className="mb-6 font-ui text-sm leading-5 text-neutral-on-surface-variant">
-              Tu equipo aparece en Mercado › Buscan rival y les avisamos a los equipos de tu zona. El que quiera
+              Tu equipo aparece en Buscar › Rival y les avisamos a los equipos de tu zona. El que quiera
               jugar ve tu ficha y te desafía.
             </Text>
 
@@ -309,16 +310,15 @@ export default function RivalPostCreateModal() {
 
             <View className="mb-6">
               <SectionLabel>¿Cuándo?</SectionLabel>
-              <View className="mb-3 flex-row gap-1 rounded-xl bg-surface-low p-1">
+              <View className="mb-2.5 flex-row gap-2.5">
                 {(['DAYS', 'DATE'] as const).map((value) => (
                   <TouchableOpacity
                     key={value}
                     onPress={() => setMode(value)}
                     activeOpacity={0.8}
-                    className="flex-1 items-center rounded-lg py-2.5"
-                    style={mode === value ? { backgroundColor: '#53E076' } : undefined}
+                    className={`min-h-[44px] flex-1 items-center justify-center rounded-lg border px-2 ${mode === value ? 'border-brand-primary bg-brand-primary/10' : 'border-surface-variant'}`}
                   >
-                    <Text className="font-uiBold text-xs" style={{ color: mode === value ? '#003914' : '#BCCBB9' }}>
+                    <Text className={`font-uiBold text-center text-sm ${mode === value ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
                       {value === 'DAYS' ? 'Días que pueden' : 'Fecha puntual'}
                     </Text>
                   </TouchableOpacity>
@@ -326,7 +326,7 @@ export default function RivalPostCreateModal() {
               </View>
 
               {mode === 'DAYS' ? (
-                <View className="mb-2 flex-row gap-1.5">
+                <View className="mb-2.5 flex-row gap-1.5">
                   {WEEK_DAYS.map((day) => (
                     <ChoiceChip
                       key={day.value}
@@ -338,20 +338,20 @@ export default function RivalPostCreateModal() {
                   ))}
                 </View>
               ) : (
-                <View className="mb-2 gap-2">
+                <View className="mb-2.5 gap-2.5">
                   <TouchableOpacity
                     onPress={() => setShowDatePicker(true)}
                     activeOpacity={0.7}
-                    className="flex-row items-center justify-between rounded-xl bg-surface-low p-3"
+                    className="min-h-[48px] flex-row items-center justify-between rounded-lg border border-surface-variant bg-surface-low px-4"
                   >
-                    <Text className={`font-ui ${matchDate ? 'text-neutral-on-surface' : 'text-neutral-outline'}`}>
+                    <Text className={`font-ui text-[15px] ${matchDate ? 'text-neutral-on-surface' : 'text-neutral-outline'}`}>
                       {matchDate ? formatDate(matchDate) : 'Elegir fecha'}
                     </Text>
                     <AppIcon family="material-community" name="calendar" size={18} color="#869585" />
                   </TouchableOpacity>
-                  <View className="flex-row items-center rounded-xl bg-surface-low">
-                    <TouchableOpacity onPress={() => setShowTimePicker(true)} activeOpacity={0.7} className="flex-1 p-3">
-                      <Text className={`font-ui ${matchTime ? 'text-neutral-on-surface' : 'text-neutral-outline'}`}>
+                  <View className="min-h-[48px] flex-row items-center rounded-lg border border-surface-variant bg-surface-low">
+                    <TouchableOpacity onPress={() => setShowTimePicker(true)} activeOpacity={0.7} className="flex-1 px-4 py-3">
+                      <Text className={`font-ui text-[15px] ${matchTime ? 'text-neutral-on-surface' : 'text-neutral-outline'}`}>
                         {matchTime
                           ? `${matchTime.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false })} hs`
                           : 'Hora (opcional)'}
@@ -372,7 +372,7 @@ export default function RivalPostCreateModal() {
               )}
 
               {mode === 'DAYS' || !matchTime ? (
-                <View className="flex-row gap-2">
+                <View className="flex-row gap-2.5">
                   {TIME_SLOTS.map((slot) => (
                     <ChoiceChip
                       key={slot.value}
@@ -391,20 +391,20 @@ export default function RivalPostCreateModal() {
               <TouchableOpacity
                 onPress={() => setShowZonePicker(true)}
                 activeOpacity={0.7}
-                className="mb-2 flex-row items-center justify-between rounded-xl bg-surface-low p-3"
+                className="mb-2 min-h-[48px] flex-row items-center justify-between rounded-lg border border-surface-variant bg-surface-low px-4"
               >
-                <Text className={`font-ui ${zone ? 'text-neutral-on-surface' : 'text-neutral-outline'}`}>
+                <Text className={`font-ui text-[15px] ${zone ? 'text-neutral-on-surface' : 'text-neutral-outline'}`}>
                   {zone || 'Elegir zona'}
                 </Text>
-                <Text className="font-ui text-xs text-neutral-outline">Cambiar</Text>
+                <Text className="font-ui text-xs text-neutral-on-surface-variant">Cambiar</Text>
               </TouchableOpacity>
 
-              <Text className="mb-1.5 mt-2 font-ui text-xs text-neutral-on-surface-variant">Cancha (opcional)</Text>
+              <Text className="mb-2 mt-3 font-uiBold text-sm text-neutral-on-surface">Cancha (opcional)</Text>
               {loadingVenues ? (
-                <ActivityIndicator size="small" color="#53E076" style={{ alignSelf: 'flex-start' }} />
+                <ActivityIndicator size="small" color="#50D675" style={{ alignSelf: 'flex-start' }} />
               ) : venues.length === 0 ? (
                 <View className="gap-2">
-                  <Text className="font-ui text-xs text-neutral-outline">
+                  <Text className="font-ui text-xs text-neutral-on-surface-variant">
                     {zone ? 'No hay canchas cargadas en esta zona.' : 'Elegí una zona para ver sus canchas.'}
                   </Text>
                   {zone ? (
@@ -420,8 +420,8 @@ export default function RivalPostCreateModal() {
                         key={venue.id}
                         onPress={() => setVenueId(selected ? null : venue.id)}
                         activeOpacity={0.8}
-                        className={`flex-row items-center gap-3 rounded-xl p-3 ${
-                          selected ? 'border border-brand-primary/40 bg-brand-primary/10' : 'bg-surface-low'
+                        className={`min-h-[52px] flex-row items-center gap-3 rounded-lg border px-4 py-2.5 ${
+                          selected ? 'border-brand-primary bg-brand-primary/10' : 'border-surface-variant'
                         }`}
                       >
                         <View
@@ -447,7 +447,7 @@ export default function RivalPostCreateModal() {
 
             <View className="mb-6">
               <SectionLabel>Tipo de partido</SectionLabel>
-              <View className="flex-row gap-2">
+              <View className="flex-row gap-2.5">
                 {MATCH_TYPE_PREFS.map((option) => (
                   <ChoiceChip
                     key={option.value}
@@ -460,10 +460,10 @@ export default function RivalPostCreateModal() {
               </View>
             </View>
 
-            <View className="mb-8">
-              <View className="mb-2 flex-row items-center justify-between">
+            <View className="mb-6">
+              <View className="flex-row items-baseline justify-between">
                 <SectionLabel>Mensaje (opcional)</SectionLabel>
-                <Text className="font-ui text-xs text-neutral-outline">
+                <Text className="font-ui text-xs text-neutral-on-surface-variant">
                   {note.length}/{RIVAL_POST_NOTE_MAX_LENGTH}
                 </Text>
               </View>
@@ -473,11 +473,11 @@ export default function RivalPostCreateModal() {
                 maxLength={RIVAL_POST_NOTE_MAX_LENGTH}
                 placeholder="Ej: Tranqui, amistoso, después tercer tiempo"
                 placeholderTextColor="#869585"
-                className="rounded-xl bg-surface-low p-3 font-ui text-neutral-on-surface"
+                className="min-h-[48px] rounded-lg border border-surface-variant bg-surface-low px-4 font-ui text-[15px] text-neutral-on-surface"
               />
             </View>
 
-            <Text className="mb-3 text-center font-ui text-xs text-neutral-outline">
+            <Text className="mb-3 text-center font-ui text-xs text-neutral-on-surface-variant">
               Se ve 7 días (con fecha puntual, hasta ese día). Podés editarla o sacarla cuando quieras.
             </Text>
             <HeroButton
@@ -487,7 +487,7 @@ export default function RivalPostCreateModal() {
             />
 
             {isEditing ? (
-              <TouchableOpacity onPress={handleClose} activeOpacity={0.8} className="mt-4 items-center py-3">
+              <TouchableOpacity onPress={handleClose} activeOpacity={0.8} className="mt-2.5 min-h-[44px] items-center justify-center rounded-lg border border-surface-variant">
                 <Text className="font-uiBold text-sm text-danger-error">Sacar publicación</Text>
               </TouchableOpacity>
             ) : null}

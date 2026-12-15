@@ -36,6 +36,16 @@ export interface HomeMatchEntry {
   teamA: { id: string; name: string; shieldUrl: string | null; eloRating: number };
   teamB: { id: string; name: string; shieldUrl: string | null; eloRating: number };
   myTeamId: string;
+  /** Partido de torneo: lo coordina el organizador y se abre en la ficha del torneo. */
+  tournamentId?: string | null;
+  /** Nombre del torneo; null si no se pudo leer. */
+  tournamentName?: string | null;
+  /**
+   * Solo partidos comunes PENDIENTE de un equipo que gestiono (P3-52):
+   * `MISSING` = nadie propuso día y cancha, me toca a mí; `SENT` = ya propuse y
+   * responde el rival. La propuesta DEL rival va por `MATCH_PROPOSAL`.
+   */
+  proposal?: 'MISSING' | 'SENT';
 }
 
 /**

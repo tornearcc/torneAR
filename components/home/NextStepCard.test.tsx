@@ -57,6 +57,50 @@ describe('NextStepCard (rediseño etapa 1)', () => {
     expect(screen.queryByText(/que busca/)).toBeNull();
   });
 
+  it('próxima fecha de un torneo: nombre del torneo y nada que acordar', () => {
+    const side = (id: string, name: string) => ({ id, name, shieldUrl: null, eloRating: 1000 });
+    render(
+      <NextStepCard
+        next={{ kind: 'NEXT_MATCH', match: { id: 'm1', status: 'PENDIENTE', matchType: 'AMISTOSO', scheduledAt: '2026-12-20T18:00:00Z', format: 'FUTBOL_7', teamA: side('t1', 'Los Pibes'), teamB: side('t2', 'Rival'), myTeamId: 't1', tournamentId: 'tor1', tournamentName: 'Copa Barrio' } }}
+        onAction={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('Próxima fecha · Copa Barrio')).toBeTruthy();
+    expect(screen.queryByText(/Falta acordar/)).toBeNull();
+  });
+
+  describe('partido común PENDIENTE (P3-52)', () => {
+    const side = (id: string, name: string) => ({ id, name, shieldUrl: null, eloRating: 1000 });
+    const pending = (proposal?: 'MISSING' | 'SENT') => ({
+      kind: 'NEXT_MATCH' as const,
+      match: { id: 'm1', status: 'PENDIENTE' as const, matchType: 'AMISTOSO' as const, scheduledAt: null, format: null, teamA: side('t1', 'Los Pibes'), teamB: side('t2', 'La Banda'), myTeamId: 't1', proposal },
+    });
+
+    it('sin propuesta, el paso es proponer día y cancha', () => {
+      const onAction = vi.fn();
+      render(<NextStepCard next={pending('MISSING')} onAction={onAction} matchDateLabel="Sin fecha todavía" />);
+      expect(screen.getByText('Proponé día y cancha')).toBeTruthy();
+      expect(screen.getByText(/y La Banda lo acepta/)).toBeTruthy();
+      expect(screen.queryByText('Sin fecha todavía')).toBeNull();
+      fireEvent.click(screen.getByText('Proponer día y cancha'));
+      expect(onAction).toHaveBeenCalledWith('propose_match');
+    });
+
+    it('con mi propuesta enviada, se espera al rival', () => {
+      const onAction = vi.fn();
+      render(<NextStepCard next={pending('SENT')} onAction={onAction} />);
+      expect(screen.getByText(/Propuesta enviada/)).toBeTruthy();
+      fireEvent.click(screen.getByText('Ver el partido'));
+      expect(onAction).toHaveBeenCalledWith('match');
+    });
+
+    it('quien no gestiona el equipo no ve «proponer»', () => {
+      render(<NextStepCard next={pending()} onAction={vi.fn()} />);
+      expect(screen.getByText(/Falta acordar día y cancha/)).toBeTruthy();
+      expect(screen.queryByText('Proponer día y cancha')).toBeNull();
+    });
+  });
+
   it('equipo listo: «Buscar rival»', () => {
     const onAction = vi.fn();
     render(<NextStepCard next={{ kind: 'FIND_RIVAL' }} onAction={onAction} />);

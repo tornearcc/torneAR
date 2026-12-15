@@ -150,6 +150,6 @@ describe('getCheckinErrorMessage', () => {
 
   it('cae al mensaje genérico cuando no hay código estable', () => {
     expect(getCheckinErrorMessage({ message: 'algo inesperado' })).toMatch(/No se pudo completar/i);
-    expect(getCheckinErrorMessage({ message: 'Network request failed' })).toMatch(/conexion/i);
+    expect(getCheckinErrorMessage({ message: 'Network request failed' })).toMatch(/conexión/i);
   });
 });

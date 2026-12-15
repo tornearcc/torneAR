@@ -30,7 +30,7 @@ interface Props {
  */
 export function LegalLinksNotice({ lead = 'Al continuar, aceptás los' }: Props) {
   return (
-    <View className="mb-6 px-2">
+    <View className="mb-3 px-2">
       <Text className="font-ui text-center text-xs leading-5 text-neutral-on-surface-variant">
         {lead}{' '}
         <Text

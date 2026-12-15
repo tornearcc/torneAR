@@ -13,6 +13,7 @@ import { getMyTournaments, type MyTournamentRow } from '@/lib/tournaments-api';
 import { Badge } from '@/components/tournaments/Badge';
 import { PrimaryButton } from '@/components/tournaments/form';
 import { TOURNAMENT_STATUS_LABEL } from '@/components/tournaments/types';
+import { PADDED_WIDTH } from '@/constants/layout';
 
 const ROLE_LABEL: Record<string, string> = { ORGANIZADOR: 'Organizador', ADMINISTRADOR: 'Administrador', ARBITRO: 'Árbitro' };
 
@@ -42,12 +43,11 @@ export default function OrganizerHomeScreen() {
     <View className="flex-1 bg-surface-base">
       <SecondaryHeader title="Mis torneos" />
       <ScrollView
-        className="px-4"
-        contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset, gap: 12 }}
+        contentContainerStyle={{ ...PADDED_WIDTH, paddingHorizontal: 16, paddingTop: 16, paddingBottom: bottomInset, gap: 12 }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            tintColor="#53E076"
+            tintColor="#50D675"
             onRefresh={async () => {
               setRefreshing(true);
               await load();
@@ -80,11 +80,11 @@ export default function OrganizerHomeScreen() {
                 onPress={() => router.push(`/organizer/${t.id}` as never)}
                 activeOpacity={0.85}
                 accessibilityRole="button"
-                className="flex-row items-center gap-3 rounded-2xl bg-surface-container p-3"
+                className="flex-row items-center gap-3 border-b border-surface-variant pb-3 pt-1"
               >
                 <TeamShield shieldUrl={resolveShieldUrl(t.shield_url)} size={48} name={t.name} isMyTeam />
                 <View className="flex-1 gap-1">
-                  <Text className="font-uiBold text-[15px] text-neutral-on-surface" numberOfLines={2}>
+                  <Text className="font-uiBold text-base text-neutral-on-surface" numberOfLines={2}>
                     {t.name}
                   </Text>
                   <Text className="font-ui text-[12px] text-neutral-on-surface-variant">{ROLE_LABEL[t.my_role] ?? t.my_role}</Text>
@@ -97,8 +97,8 @@ export default function OrganizerHomeScreen() {
         )}
 
         {isOrganizer ? (
-          <View className="flex-row gap-2 rounded-2xl border border-brand-primary/30 bg-brand-primary/10 p-3">
-            <AppIcon name="account-group-outline" size={18} color="#53E076" />
+          <View className="flex-row gap-2 rounded-lg border border-brand-primary/30 bg-brand-primary/10 p-3">
+            <AppIcon name="account-group-outline" size={18} color="#50D675" />
             <Text className="flex-1 font-ui text-[12px] leading-4 text-neutral-on-surface">
               Sos organizador: podés crear torneos, sumar equipos con o sin cuenta y cargar los resultados.
             </Text>

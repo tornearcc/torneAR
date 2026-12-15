@@ -20,9 +20,10 @@ import { GuestJoinModal } from '@/components/matches/GuestJoinModal';
 import { ReceivedChallengesSection } from '@/components/matches/ReceivedChallengesSection';
 import { useReceivedChallenges } from '@/hooks/useReceivedChallenges';
 import type { MatchesViewData } from '@/components/matches/types';
+import { PADDED_WIDTH, TABLE_WIDTH } from '@/constants/layout';
 
 export default function MatchesScreen() {
-  const { activeTeamId, activeTeamName, myTeams, setActiveTeam } = useTeamStore();
+  const { activeTeamId, myTeams, setActiveTeam } = useTeamStore();
   const { profile } = useAuth();
   const profileId = profile?.id;
   const { showAlert, AlertComponent } = useCustomAlert();
@@ -221,8 +222,8 @@ export default function MatchesScreen() {
       {/* Sin equipo Y sin partidos como invitado no hay nada que mostrar. Con
           partidos de invitado sí lo hay, aunque no pertenezca a ningún club. */}
       {!isInitialLoad && !activeTeamId && !hasGuestMatches && (
-        <View className="flex-1 items-center justify-center px-6">
-          <Text className="font-displayBlack text-2xl text-neutral-on-surface">Partidos</Text>
+        <View className="flex-1 items-center justify-center px-4" style={PADDED_WIDTH}>
+          <Text className="font-displayBlack text-[28px] uppercase text-neutral-on-surface">Partidos</Text>
           {/* 26/11: el único botón era el código de PARTIDO y la gente ponía ahí el
               de su equipo. Ahora el de equipo va primero y el de partido abajo. */}
           <Text className="font-ui mt-2 text-center text-neutral-on-surface-variant">
@@ -231,7 +232,7 @@ export default function MatchesScreen() {
           <TouchableOpacity
             onPress={() => router.push('/team-join')}
             activeOpacity={0.8}
-            className="mt-6 w-full flex-row items-center gap-2 rounded-xl bg-brand-primary px-4 py-3"
+            className="mt-6 min-h-[48px] w-full flex-row items-center gap-2 rounded-lg bg-brand-primary px-4 py-3"
           >
             <AppIcon family="material-community" name="account-plus" size={16} color="#003914" />
             <Text className="font-uiBold flex-1 text-sm text-[#003914]">Tengo el código de un equipo</Text>
@@ -240,11 +241,11 @@ export default function MatchesScreen() {
           <TouchableOpacity
             onPress={() => setShowGuestModal(true)}
             activeOpacity={0.8}
-            className="mt-3 w-full flex-row items-center gap-2 rounded-xl border border-neutral-outline/30 px-4 py-3"
+            className="mt-2.5 min-h-[48px] w-full flex-row items-center gap-2 rounded-lg border border-surface-variant bg-surface-low px-4 py-3"
           >
-            <AppIcon family="material-community" name="ticket-confirmation-outline" size={16} color="#BCCBB9" />
+            <AppIcon family="material-community" name="ticket-confirmation-outline" size={16} color="#A0AEA3" />
             <Text className="font-uiBold flex-1 text-sm text-neutral-on-surface-variant">Me invitaron a jugar un partido</Text>
-            <AppIcon family="material-community" name="chevron-right" size={18} color="#BCCBB9" />
+            <AppIcon family="material-community" name="chevron-right" size={18} color="#A0AEA3" />
           </TouchableOpacity>
         </View>
       )}
@@ -252,41 +253,36 @@ export default function MatchesScreen() {
       {!isInitialLoad && (activeTeamId || hasGuestMatches) && (
         <ScrollView
           className="px-4"
-          contentContainerStyle={{ paddingTop: 18, paddingBottom: 114 }}
+          contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 114 }}
           showsVerticalScrollIndicator={false}
         >
           {/* Rediseño: título de la pestaña, y el selector de equipo solo con varios equipos.
               Desde el 25/11 el header ya no lo muestra: se cambia acá o en Perfil › Mis equipos. */}
-          <Text className="mb-4 font-displayBlack text-[32px] uppercase text-neutral-on-surface">Partidos</Text>
+          <Text className="mb-3 font-displayBlack text-[28px] uppercase text-neutral-on-surface">Partidos</Text>
           {activeTeamId && myTeams.length > 1 && (
-            <View className="mb-4 flex-row items-center justify-between rounded-2xl bg-surface-container px-4 py-3">
-              <View>
-                <Text className="font-ui text-[10px] uppercase tracking-widest text-neutral-outline">
-                  Equipo activo
-                </Text>
-                <Text className="font-uiBold text-[14px] text-neutral-on-surface">
-                  {activeTeamName ?? '—'}
-                </Text>
-              </View>
-              {myTeams.length > 1 && (
-                <View className="flex-row gap-2">
-                  {myTeams.map((t) => (
-                    t.id !== activeTeamId ? (
-                      <TouchableOpacity
-                        key={t.id}
-                        activeOpacity={0.8}
-                        onPress={() => setActiveTeam(t.id, t.name)}
-                        className="rounded-xl border border-neutral-outline/30 px-3 py-1.5"
-                      >
-                        <Text className="font-uiBold text-[11px] text-neutral-on-surface-variant">
-                          {t.name}
-                        </Text>
-                      </TouchableOpacity>
-                    ) : null
-                  ))}
-                </View>
-              )}
-            </View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              className="-mx-4 mb-5"
+              contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}
+              accessibilityRole="radiogroup"
+            >
+              {myTeams.map((t) => {
+                const active = t.id === activeTeamId;
+                return (
+                  <TouchableOpacity
+                    key={t.id}
+                    activeOpacity={0.8}
+                    onPress={() => setActiveTeam(t.id, t.name)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: active }}
+                    className={`min-h-[40px] justify-center rounded-lg border px-3.5 ${active ? 'border-brand-primary bg-brand-primary/15' : 'border-transparent bg-surface-high'}`}
+                  >
+                    <Text className={`font-uiBold text-[13px] ${active ? 'text-brand-primary' : 'text-neutral-on-surface'}`}>{t.name}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
           )}
 
           {/* «Te desafiaron» (rediseño, etapa 3): antes, detrás del ícono de espadas del header. */}
@@ -388,8 +384,8 @@ export default function MatchesScreen() {
             !hasGuestMatches &&
             (viewData?.upcomingMatches.length ?? 0) === 0 &&
             (viewData?.historyMatches.length ?? 0) === 0 && (
-              <View className="mt-16 items-center px-6">
-                <Text className="font-displayBlack text-[18px] text-neutral-on-surface">
+              <View className="mt-12 items-center px-4">
+                <Text className="font-displayBlack text-lg uppercase text-neutral-on-surface">
                   Sin partidos
                 </Text>
                 <Text className="font-ui mt-2 text-center text-[13px] text-neutral-on-surface-variant">
@@ -401,11 +397,11 @@ export default function MatchesScreen() {
           <TouchableOpacity
             onPress={() => setShowGuestModal(true)}
             activeOpacity={0.8}
-            className="mt-6 flex-row items-center gap-2 rounded-xl border border-brand-primary/20 bg-brand-primary/8 px-4 py-3"
+            className="mt-5 min-h-[48px] flex-row items-center gap-2 rounded-lg border border-surface-variant bg-surface-low px-4 py-2.5"
           >
-            <AppIcon family="material-community" name="ticket-confirmation-outline" size={16} color="#53E076" />
+            <AppIcon family="material-community" name="ticket-confirmation-outline" size={16} color="#50D675" />
             <Text className="font-uiBold flex-1 text-sm text-brand-primary">¿Te invitaron a un partido? Ingresá el código</Text>
-            <AppIcon family="material-community" name="chevron-right" size={18} color="#53E076" />
+            <AppIcon family="material-community" name="chevron-right" size={18} color="#50D675" />
           </TouchableOpacity>
         </ScrollView>
       )}

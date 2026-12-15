@@ -36,7 +36,7 @@ export function ScrollTabs({ tabs, active, onChange, variant = 'underline' }: Pr
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={{ gap: pill ? 8 : 18, paddingRight: 8 }}
-      className={pill ? '' : 'border-b border-neutral-outline/10'}
+      className={pill ? '' : 'border-b border-surface-variant'}
       accessibilityRole="tablist"
     >
       {tabs.map((tab) => {
@@ -55,7 +55,7 @@ export function ScrollTabs({ tabs, active, onChange, variant = 'underline' }: Pr
             activeOpacity={0.8}
             className={
               pill
-                ? `min-h-[40px] min-w-[56px] items-center justify-center rounded-xl px-4 ${selected ? 'bg-brand-primary' : 'bg-surface-container'}`
+                ? `min-h-[40px] min-w-[56px] items-center justify-center rounded-lg border px-4 ${selected ? 'border-brand-primary bg-brand-primary/15' : 'border-transparent bg-surface-high'}`
                 : `min-h-[44px] justify-center border-b-2 ${selected ? 'border-brand-primary' : 'border-transparent'}`
             }
           >
@@ -63,7 +63,7 @@ export function ScrollTabs({ tabs, active, onChange, variant = 'underline' }: Pr
               <Text
                 className={
                   pill
-                    ? `font-uiBold text-[13px] ${selected ? 'text-surface-lowest' : 'text-neutral-on-surface-variant'}`
+                    ? `font-uiBold text-[13px] ${selected ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`
                     : `font-uiBold text-[14px] ${selected ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`
                 }
               >

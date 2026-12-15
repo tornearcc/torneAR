@@ -63,17 +63,17 @@ export function ShareTournamentButton({ tournamentName, tournamentShield, subtit
           accessibilityLabel={label}
           className="h-11 w-11 items-center justify-center rounded-full bg-surface-container"
         >
-          <AppIcon name="share-variant" size={20} color="#53E076" />
+          <AppIcon name="share-variant" size={20} color="#50D675" />
         </TouchableOpacity>
       ) : (
         <TouchableOpacity
           onPress={open}
           activeOpacity={0.85}
           accessibilityRole="button"
-          className="min-h-[48px] flex-row items-center justify-center gap-2 rounded-xl border border-brand-primary/50 px-3"
+          className="min-h-[48px] flex-row items-center justify-center gap-2 rounded-lg border border-brand-primary/50 px-3"
         >
-          <AppIcon name="share-variant" size={18} color="#53E076" />
-          <Text className="font-displayBlack text-[15px] uppercase text-brand-primary">{label}</Text>
+          <AppIcon name="share-variant" size={18} color="#50D675" />
+          <Text className="font-uiBold text-sm text-brand-primary">{label}</Text>
         </TouchableOpacity>
       )}
 
@@ -92,14 +92,14 @@ export function ShareTournamentButton({ tournamentName, tournamentShield, subtit
               activeOpacity={0.85}
               disabled={!!sharing}
               onPress={() => void share('instagram')}
-              className={`min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-[#E1306C] ${sharing ? 'opacity-60' : ''}`}
+              className={`min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-lg bg-[#E1306C] ${sharing ? 'opacity-60' : ''}`}
             >
               {sharing === 'instagram' ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
                 <>
                   <AppIcon name="instagram" size={18} color="#FFFFFF" />
-                  <Text className="font-displayBlack text-xs uppercase tracking-wide text-white">Instagram</Text>
+                  <Text className="font-uiBold text-xs text-white">Instagram</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -107,14 +107,14 @@ export function ShareTournamentButton({ tournamentName, tournamentShield, subtit
               activeOpacity={0.85}
               disabled={!!sharing}
               onPress={() => void share('generic')}
-              className={`min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-surface-container ${sharing ? 'opacity-60' : ''}`}
+              className={`min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-lg border border-surface-variant ${sharing ? 'opacity-60' : ''}`}
             >
               {sharing === 'generic' ? (
-                <ActivityIndicator size="small" color="#E5E2E1" />
+                <ActivityIndicator size="small" color="#F2F2F2" />
               ) : (
                 <>
-                  <AppIcon name="share-variant" size={18} color="#E5E2E1" />
-                  <Text className="font-displayBlack text-xs uppercase tracking-wide text-neutral-on-surface">Más opciones</Text>
+                  <AppIcon name="share-variant" size={18} color="#F2F2F2" />
+                  <Text className="font-uiBold text-xs text-neutral-on-surface">Más opciones</Text>
                 </>
               )}
             </TouchableOpacity>

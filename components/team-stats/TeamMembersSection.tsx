@@ -1,4 +1,6 @@
-import { Text, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
+import { router } from 'expo-router';
+import { AppIcon } from '@/components/ui/AppIcon';
 import { formatAge } from '@/lib/age';
 import { Avatar } from '@/components/ui/Avatar';
 import { resolveAvatarUrl } from '@/lib/supabase-storage';
@@ -28,105 +30,62 @@ type TeamMembersSectionProps = {
 
 export function TeamMembersSection({ members }: TeamMembersSectionProps) {
   return (
-    <View className="mt-4">
-      <Text className="font-display mb-3 px-1 text-sm uppercase tracking-wider text-neutral-on-surface-variant">
+    <View className="mt-6">
+      <Text className="mb-1 font-displayBlack text-lg uppercase text-neutral-on-surface">
         Plantilla · {members.length}
       </Text>
       {members.length === 0 ? (
-        <View className="rounded-xl bg-surface-low px-4 py-5">
-          <Text className="font-ui text-sm text-neutral-on-surface-variant">
-            No hay miembros para mostrar.
-          </Text>
-        </View>
+        <Text className="py-2 font-ui text-sm text-neutral-on-surface-variant">
+          No hay miembros para mostrar.
+        </Text>
       ) : (
-        <View className="gap-2">
-          {members.map((member) => {
-            const avatarUrl = resolveAvatarUrl(member.avatarUrl);
-            // `null` cuando el jugador no cargo la fecha: no se muestra nada en
-            // vez de un "0 años" o un guion, que se leerian como un dato real.
-            const age = formatAge(member.age);
-            return (
-              <View
-                key={member.profileId}
-                className="flex-row items-center gap-3 rounded-xl bg-surface-low px-3 py-3"
-              >
-                <Avatar
-                  uri={avatarUrl}
-                  size={40}
-                  profileId={member.profileId}
-                  name={member.fullName}
-                  backgroundClassName="bg-surface-variant"
-                  expandable
-                />
-
-                {/* Name + role */}
-                <View className="flex-1">
-                  <View className="flex-row items-center gap-2">
-                    <Text
-                      className="font-uiBold text-sm text-neutral-on-surface"
-                      numberOfLines={1}
-                    >
-                      {member.fullName}
-                    </Text>
-                    <Text
-                      className={`font-uiBold rounded px-1.5 py-0.5 text-[8px] uppercase ${roleClass(member.role)}`}
-                    >
-                      {getTeamRoleLabel(member.role)}
-                    </Text>
-                  </View>
-                  <View className="mt-1 flex-row items-center gap-2">
-                    <Text className="font-uiBold rounded bg-surface-high px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-neutral-on-surface-variant">
-                      {positionLabel(member.position)}
-                    </Text>
-                    {!!age && (
-                      <Text className="font-ui text-[11px] text-neutral-on-surface-variant">
-                        {age}
-                      </Text>
-                    )}
-                    <Text
-                      className="font-ui flex-1 text-[11px] text-neutral-on-surface-variant"
-                      numberOfLines={1}
-                    >
-                      @{member.username}
-                    </Text>
-                  </View>
-                </View>
-
-                {/* Stats */}
-                <View className="items-end gap-1">
-                  <View className="flex-row items-center gap-3">
-                    <View className="items-center">
-                      <Text
-                        className="font-displayBlack text-base text-neutral-on-surface"
-                        style={{ fontVariant: ['tabular-nums'] }}
-                      >
-                        {member.matchesPlayed}
-                      </Text>
-                      <Text className="font-ui text-[9px] uppercase text-neutral-on-surface-variant">
-                        PJ
-                      </Text>
-                    </View>
-                    <View className="items-center">
-                      <Text
-                        className="font-displayBlack text-base text-brand-primary"
-                        style={{ fontVariant: ['tabular-nums'] }}
-                      >
-                        {member.goals}
-                      </Text>
-                      <Text className="font-ui text-[9px] uppercase text-neutral-on-surface-variant">
-                        Goles
-                      </Text>
-                    </View>
-                  </View>
-                  <Text className="font-ui text-[10px] text-neutral-on-surface-variant">
-                    {member.presencePercent} presencia
+        members.map((member) => {
+          // `null` cuando el jugador no cargó la fecha: no se muestra nada en
+          // vez de un "0 años" o un guion, que se leerían como un dato real.
+          const detail = [positionLabel(member.position), formatAge(member.age), `${member.presencePercent} presencia`]
+            .filter(Boolean)
+            .join(' · ');
+          return (
+            <TouchableOpacity
+              key={member.profileId}
+              onPress={() => router.push({ pathname: '/profile-stats', params: { profileId: member.profileId } })}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel={`Ver el perfil de ${member.fullName}`}
+              className="min-h-[68px] flex-row items-center gap-3 border-b border-surface-variant py-2.5"
+            >
+              <Avatar uri={resolveAvatarUrl(member.avatarUrl)} size={40} backgroundClassName="bg-surface-variant" />
+              <View className="min-w-0 flex-1">
+                <Text className="font-uiBold text-sm text-neutral-on-surface" numberOfLines={2}>
+                  {member.fullName}
+                </Text>
+                {member.role !== 'JUGADOR' ? (
+                  <Text className={`mt-0.5 self-start rounded px-1.5 py-0.5 font-uiBold text-[11px] ${roleClass(member.role)}`}>
+                    {getTeamRoleLabel(member.role)}
                   </Text>
-                </View>
+                ) : null}
+                <Text className="mt-0.5 font-ui text-xs text-neutral-on-surface-variant">
+                  {detail}
+                </Text>
               </View>
-            );
-          })}
-        </View>
+              <Stat value={member.matchesPlayed} label="PJ" />
+              <Stat value={member.goals} label="Goles" />
+              <AppIcon family="material-icons" name="chevron-right" size={20} color="#869585" />
+            </TouchableOpacity>
+          );
+        })
       )}
+    </View>
+  );
+}
+
+function Stat({ value, label }: { value: number; label: string }) {
+  return (
+    <View className="w-9 items-center">
+      <Text className="font-uiBold text-base text-neutral-on-surface" style={{ fontVariant: ['tabular-nums'] }}>
+        {value}
+      </Text>
+      <Text className="font-ui text-[11px] text-neutral-on-surface-variant">{label}</Text>
     </View>
   );
 }

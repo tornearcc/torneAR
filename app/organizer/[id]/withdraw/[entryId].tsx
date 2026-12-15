@@ -17,6 +17,7 @@ import {
 import type { DivisionFixtureRow } from '@/lib/tournament-helpers';
 import { isMatchClosed } from '@/lib/tournament-helpers';
 import { PrimaryButton, RadioCard, SectionLabel, TextField } from '@/components/tournaments/form';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 type Choice = WithdrawMode | 'EXPULSAR';
 
@@ -83,7 +84,7 @@ export default function WithdrawEntryScreen() {
   return (
     <KeyboardAvoidingView className="flex-1 bg-surface-base" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <SecondaryHeader title="Dar de baja" subtitle={teamName ?? me?.team_name ?? ''} />
-      <ScrollView className="px-4" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset, gap: 14 }}>
+      <ScrollView className="px-4" keyboardShouldPersistTaps="handled" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 16, paddingBottom: bottomInset, gap: 14 }}>
         <Text className="font-ui text-[14px] leading-5 text-neutral-on-surface">
           {pending.length === 0
             ? 'No le quedan partidos por jugar. Lo que ya jugó sigue contando para sus rivales.'

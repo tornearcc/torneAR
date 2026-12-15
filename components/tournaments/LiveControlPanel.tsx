@@ -29,7 +29,7 @@ export function LiveControlPanel({ detail, live, onLiveChange, onChanged, showEr
   if (m.status === 'PENDIENTE' || m.status === 'CONFIRMADO') {
     if (!teamA || !teamB) return null;
     return (
-      <View className="gap-2 rounded-2xl bg-surface-container p-4">
+      <View className="gap-2 border-b border-surface-variant pb-4">
         <SectionLabel>En vivo</SectionLabel>
         <Text className="font-ui text-[13px] text-neutral-on-surface-variant">
           Cuando arranque, tocá «Empezar en vivo»: todos ven el marcador en la ficha del torneo mientras se juega.
@@ -66,7 +66,7 @@ export function LiveControlPanel({ detail, live, onLiveChange, onChanged, showEr
   };
 
   return (
-    <View className="gap-3 rounded-2xl border border-danger-error/30 bg-danger-error/5 p-4">
+    <View className="gap-3 rounded-lg border border-danger-error/30 bg-danger-error/5 p-4">
       <SectionLabel>Marcador en vivo</SectionLabel>
       {[
         { team: teamA, value: score.a, set: (v: number) => void update({ a: v, b: score.b }) },

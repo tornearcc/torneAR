@@ -12,11 +12,11 @@ interface Props {
   onTournaments?: () => void;
 }
 
-function Row({ icon, color, title, badge, first, onPress }: { icon: string; color: string; title: string; badge?: number; first?: boolean; onPress: () => void }) {
+function Row({ icon, color, title, badge, onPress }: { icon: string; color: string; title: string; badge?: number; onPress: () => void }) {
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.85} className={`flex-row items-center gap-3 px-4 py-3.5 ${first ? '' : 'border-t border-surface-high'}`}>
+    <TouchableOpacity onPress={onPress} activeOpacity={0.85} className="min-h-[52px] flex-row items-center gap-3 border-b border-surface-variant py-3">
       <AppIcon family="material-community" name={icon} size={20} color={color} />
-      <Text className="font-ui flex-1 text-[15px] text-neutral-on-surface">{title}</Text>
+      <Text className="font-ui flex-1 text-sm text-neutral-on-surface">{title}</Text>
       {badge && badge > 0 ? (
         <View className="h-[22px] min-w-[22px] items-center justify-center rounded-full bg-brand-primary px-1.5">
           <Text className="font-uiBold text-xs text-surface-lowest">{badge > 9 ? '9+' : badge}</Text>
@@ -34,11 +34,11 @@ function Row({ icon, color, title, badge, first, onPress }: { icon: string; colo
  */
 export function ProfileMoreSection({ unreadMessages, onMessages, onCensus, onAmbassador, onTournaments }: Props) {
   return (
-    <View className="mt-5">
-      <Text className="font-uiBold mb-2.5 text-xs uppercase tracking-wider text-neutral-on-surface-variant">Más</Text>
-      <View className="rounded-2xl bg-surface-container">
-        {onTournaments ? <Row first icon="trophy-outline" color="#FABD32" title="Mis torneos" onPress={onTournaments} /> : null}
-        <Row first={!onTournaments} icon="message-text-outline" color="#53E076" title="Mensajes" badge={unreadMessages} onPress={onMessages} />
+    <View className="mt-6">
+      <Text className="font-displayBlack mb-1 text-lg uppercase text-neutral-on-surface">Más</Text>
+      <View>
+        {onTournaments ? <Row icon="trophy-outline" color="#FABD32" title="Mis torneos" onPress={onTournaments} /> : null}
+        <Row icon="message-text-outline" color="#50D675" title="Mensajes" badge={unreadMessages} onPress={onMessages} />
         <Row icon="chart-line" color="#8CCDFF" title="Censo de hinchas" onPress={onCensus} />
         <Row icon="cash-multiple" color="#FABD32" title="Invitá equipos y ganá (embajadores)" onPress={onAmbassador} />
       </View>

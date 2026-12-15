@@ -33,31 +33,30 @@ export function LiveMatchBanner({ match, myTeamId, isStaff, onPress, onLoadResul
     <TouchableOpacity
       activeOpacity={0.88}
       onPress={() => onPress(match.id)}
-      className="mb-4 rounded-2xl border border-danger-error/30 bg-danger-error/10 p-4"
+      className="mb-1 rounded-lg border border-danger-error/30 bg-danger-error/10 p-4"
     >
       {/* Live indicator */}
       <View className="mb-3 flex-row items-center gap-2">
         <View className="h-2 w-2 rounded-full bg-danger-error" />
-        <Text className="font-displayBlack text-[11px] uppercase tracking-widest text-danger-error">
+        <Text className="font-uiBold text-xs text-danger-error">
           En vivo
         </Text>
       </View>
 
       {/* Teams + Score */}
-      <View className="flex-row items-center">
+      <View className="flex-row items-start">
         <View className="flex-1 items-center gap-1.5">
           <TeamShield shieldUrl={match.teamA.shieldUrl} size={52} isMyTeam={isMyTeamA} teamId={match.teamA.id} viewerTitle={match.teamA.name} expandable />
           <Text
-            className="font-uiBold text-[13px] text-neutral-on-surface"
-            numberOfLines={1}
-            style={{ maxWidth: 90 }}
+            className="text-center font-uiBold text-sm leading-[18px] text-neutral-on-surface"
+            numberOfLines={2}
           >
             {match.teamA.name}
           </Text>
         </View>
 
-        <View className="w-24 items-center">
-          <Text className="font-displayBlack text-[32px] leading-none text-danger-error">
+        <View className="h-[52px] w-24 items-center justify-center">
+          <Text className="font-uiBold text-[26px] leading-8 text-danger-error">
             {scoreA} – {scoreB}
           </Text>
         </View>
@@ -65,9 +64,8 @@ export function LiveMatchBanner({ match, myTeamId, isStaff, onPress, onLoadResul
         <View className="flex-1 items-center gap-1.5">
           <TeamShield shieldUrl={match.teamB.shieldUrl} size={52} isMyTeam={isMyTeamB} teamId={match.teamB.id} viewerTitle={match.teamB.name} expandable />
           <Text
-            className="font-uiBold text-[13px] text-neutral-on-surface"
-            numberOfLines={1}
-            style={{ maxWidth: 90 }}
+            className="text-center font-uiBold text-sm leading-[18px] text-neutral-on-surface"
+            numberOfLines={2}
           >
             {match.teamB.name}
           </Text>
@@ -80,9 +78,9 @@ export function LiveMatchBanner({ match, myTeamId, isStaff, onPress, onLoadResul
         <TouchableOpacity
           activeOpacity={0.8}
           onPress={() => onLoadResult(match.id)}
-          className="mt-4 items-center rounded-xl border border-danger-error/50 py-3"
+          className="mt-4 min-h-[44px] items-center justify-center rounded-lg border border-danger-error/50 px-2 py-2"
         >
-          <Text className="font-uiBold text-[13px] text-danger-error">→ Cargar resultado</Text>
+          <Text className="font-uiBold text-[13px] text-danger-error">Cargar resultado</Text>
         </TouchableOpacity>
       )}
     </TouchableOpacity>

@@ -1,4 +1,4 @@
-import { StatCard, StatGrid } from '@/components/ui/StatCard';
+import { Text, View } from 'react-native';
 import { ProfileStats } from './types';
 
 type ProfileStatsGridProps = {
@@ -6,12 +6,33 @@ type ProfileStatsGridProps = {
 };
 
 export function ProfileStatsGrid({ stats }: ProfileStatsGridProps) {
+  const cells = [
+    { label: 'Partidos', value: stats.matchesPlayed, color: 'text-neutral-on-surface' },
+    { label: 'Goles', value: stats.goals, color: 'text-brand-primary' },
+    { label: 'MVPs', value: stats.mvps, color: 'text-brand-gold' },
+    { label: 'Victorias', value: stats.wins, color: 'text-neutral-on-surface' },
+  ];
+
   return (
-    <StatGrid className="mt-7">
-      <StatCard size="lg" label="Partidos" value={String(stats.matchesPlayed)} />
-      <StatCard size="lg" label="Goles" value={String(stats.goals)} colorClass="text-brand-primary" />
-      <StatCard size="lg" label="MVPs" value={String(stats.mvps)} colorClass="text-brand-gold" />
-      <StatCard size="lg" label="Victorias" value={String(stats.wins)} colorClass="text-info-secondary" />
-    </StatGrid>
+    <View className="mt-5 flex-row border-y border-surface-variant">
+      {cells.map((cell, index) => (
+        <View
+          key={cell.label}
+          className={`min-w-0 flex-1 items-center px-1 py-3 ${index > 0 ? 'border-l border-surface-variant' : ''}`}
+        >
+          <Text
+            className={`font-uiBold text-xl ${cell.color}`}
+            style={{ fontVariant: ['tabular-nums'] }}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          >
+            {cell.value}
+          </Text>
+          <Text className="font-ui mt-0.5 text-xs text-neutral-on-surface-variant" numberOfLines={1} adjustsFontSizeToFit>
+            {cell.label}
+          </Text>
+        </View>
+      ))}
+    </View>
   );
 }

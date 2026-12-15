@@ -193,8 +193,8 @@ export function GuestJoinModal({ visible, onClose, onJoined, onTeamCode }: Props
     >
       {/* Header fijo: queda fuera del ScrollView para que no se vaya con el
           contenido al scrollear. */}
-      <View className="flex-row items-center justify-between px-5 py-4">
-        <Text className="font-uiBold text-lg text-neutral-on-surface">Unirse como invitado</Text>
+      <View className="flex-row items-center justify-between px-5 pb-3 pt-4">
+        <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">Unirse como invitado</Text>
         <TouchableOpacity
           onPress={handleClose}
           activeOpacity={0.7}
@@ -212,7 +212,7 @@ export function GuestJoinModal({ visible, onClose, onJoined, onTeamCode }: Props
       >
         {/* Code input + search button */}
         <View>
-          <Text className="font-ui mb-2 text-xs uppercase tracking-widest text-neutral-outline">
+          <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">
             Código del partido
           </Text>
           <View className="flex-row gap-2">
@@ -224,18 +224,18 @@ export function GuestJoinModal({ visible, onClose, onJoined, onTeamCode }: Props
               autoCapitalize="characters"
               autoCorrect={false}
               maxLength={8}
-              className="flex-1 rounded-xl border border-neutral-outline/30 bg-surface-high px-4 py-3 font-displayBlack text-2xl tracking-[6px] text-neutral-on-surface"
+              className="min-w-0 flex-1 rounded-lg border border-surface-variant bg-surface-base px-4 py-3 font-uiBold text-xl tracking-[4px] text-neutral-on-surface"
             />
             <TouchableOpacity
               onPress={() => void lookupMatch(code)}
               activeOpacity={0.8}
               disabled={lookupLoading || code.trim().length === 0}
-              className="items-center justify-center rounded-xl bg-surface-high px-4 border border-neutral-outline/30"
+              className="items-center justify-center rounded-lg border border-surface-variant bg-surface-base px-4"
             >
               {lookupLoading ? (
-                <ActivityIndicator size="small" color="#53E076" />
+                <ActivityIndicator size="small" color="#50D675" />
               ) : (
-                <AppIcon family="material-community" name="magnify" size={22} color="#53E076" />
+                <AppIcon family="material-community" name="magnify" size={22} color="#50D675" />
               )}
             </TouchableOpacity>
           </View>
@@ -244,7 +244,7 @@ export function GuestJoinModal({ visible, onClose, onJoined, onTeamCode }: Props
         {/* Team side selector — shown only after match is found */}
         {matchPreview && (
           <View>
-            <Text className="font-ui mb-2 text-xs uppercase tracking-widest text-neutral-outline">
+            <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">
               ¿En qué equipo jugás?
             </Text>
             <View className="flex-row gap-3">
@@ -256,10 +256,10 @@ export function GuestJoinModal({ visible, onClose, onJoined, onTeamCode }: Props
                   key={side}
                   onPress={() => setTeamSide(side)}
                   activeOpacity={0.8}
-                  className={`flex-1 rounded-xl border py-3 px-2 ${
+                  className={`min-h-[48px] flex-1 justify-center rounded-lg border px-2 py-2 ${
                     teamSide === side
                       ? 'border-brand-primary bg-brand-primary/15'
-                      : 'border-neutral-outline/30 bg-surface-high'
+                      : 'border-transparent bg-surface-high'
                   }`}
                 >
                   <Text
@@ -277,7 +277,7 @@ export function GuestJoinModal({ visible, onClose, onJoined, onTeamCode }: Props
         )}
 
         {/* Info note */}
-        <View className="flex-row items-start gap-2 rounded-xl bg-info-secondary/10 px-4 py-3">
+        <View className="flex-row items-start gap-2 rounded-lg bg-info-secondary/10 px-4 py-3">
           <AppIcon family="material-community" name="information-outline" size={16} color="#8CCDFF" />
           <Text className="font-ui flex-1 text-xs leading-5 text-info-secondary">
             Como invitado podés hacer check-in y cargar el resultado del partido, pero no formás parte del equipo de forma permanente.
@@ -289,7 +289,7 @@ export function GuestJoinModal({ visible, onClose, onJoined, onTeamCode }: Props
         {matchPreview?.expiresAt ? (
           <View className="flex-row items-center gap-2">
             <AppIcon family="material-community" name="clock-alert-outline" size={14} color="#869585" />
-            <Text className="font-ui flex-1 text-[11px] text-neutral-outline">
+            <Text className="font-ui flex-1 text-xs text-neutral-on-surface-variant">
               Este código vale hasta el {formatGuestCodeExpiry(matchPreview.expiresAt)}.
             </Text>
           </View>
@@ -300,7 +300,7 @@ export function GuestJoinModal({ visible, onClose, onJoined, onTeamCode }: Props
           onPress={() => void handleJoin()}
           disabled={loading || !matchPreview || !teamSide}
           activeOpacity={0.8}
-          className={`rounded-xl py-3.5 ${matchPreview && teamSide ? 'bg-brand-primary' : 'bg-surface-high'}`}
+          className={`rounded-lg py-3.5 ${matchPreview && teamSide ? 'bg-brand-primary' : 'bg-surface-high'}`}
         >
           <Text className={`font-uiBold text-center text-sm ${matchPreview && teamSide ? 'text-[#003914]' : 'text-neutral-outline'}`}>
             {loading ? 'Uniéndose...' : 'Unirse al partido'}

@@ -8,13 +8,13 @@ const CHART_WIDTH = 300;
 const CHART_HEIGHT = 120;
 
 const TREND_COLOR: Record<EloTrend, string> = {
-  up: '#53E076', // brand-primary
+  up: '#50D675', // brand-primary
   down: '#FFB4AB', // danger-error
-  flat: '#BCCBB9', // neutral-on-surface-variant
+  flat: '#A0AEA3', // neutral-on-surface-variant
 };
 
 const TREND_BG: Record<EloTrend, string> = {
-  up: 'rgba(83,224,118,0.12)',
+  up: 'rgba(80,214,117,0.12)',
   down: 'rgba(255,180,171,0.12)',
   flat: 'rgba(188,203,185,0.12)',
 };
@@ -41,14 +41,14 @@ export function TeamEloChart({ history, currentElo }: TeamEloChartProps) {
 
   return (
     <View className="mt-6">
-      <Text className="font-display mb-3 px-1 text-sm uppercase tracking-wider text-neutral-on-surface-variant">
+      <Text className="mb-2.5 font-displayBlack text-lg uppercase text-neutral-on-surface">
         Evolución del Rating
       </Text>
 
       {history.length < 2 ? (
-        <View className="items-center rounded-xl bg-surface-low px-4 py-6">
+        <View className="items-center border-y border-surface-variant py-5">
           <Text
-            className="font-displayBlack text-2xl text-neutral-on-surface"
+            className="font-uiBold text-xl text-neutral-on-surface"
             style={{ fontVariant: ['tabular-nums'] }}
           >
             {currentElo}
@@ -60,20 +60,20 @@ export function TeamEloChart({ history, currentElo }: TeamEloChartProps) {
           </Text>
         </View>
       ) : (
-        <View className="rounded-xl bg-surface-low p-4">
-          <View className="mb-3 flex-row items-center justify-between">
+        <View className="border-y border-surface-variant py-4">
+          <View className="mb-3 flex-row items-center justify-between gap-3">
             <View>
-              <Text className="font-ui text-[11px] uppercase tracking-wide text-neutral-on-surface-variant">
+              <Text className="font-ui text-[11px] text-neutral-on-surface-variant">
                 Actual
               </Text>
               <Text
-                className="font-displayBlack mt-1 text-2xl text-neutral-on-surface"
+                className="font-uiBold mt-0.5 text-xl text-neutral-on-surface"
                 style={{ fontVariant: ['tabular-nums'] }}
               >
                 {currentElo}
               </Text>
             </View>
-            <View className="rounded-lg px-2.5 py-1" style={{ backgroundColor: TREND_BG[layout.trend] }}>
+            <View className="shrink rounded px-2 py-0.5" style={{ backgroundColor: TREND_BG[layout.trend] }}>
               <Text className="font-uiBold text-xs" style={{ color }}>
                 {layout.netDelta > 0 ? `+${layout.netDelta}` : layout.netDelta} en los últimos {history.length}
               </Text>
@@ -87,7 +87,7 @@ export function TeamEloChart({ history, currentElo }: TeamEloChartProps) {
               y1={referenceY}
               x2={CHART_WIDTH}
               y2={referenceY}
-              stroke="#353534"
+              stroke="#303030"
               strokeWidth={1}
               strokeDasharray="4,4"
             />
@@ -103,10 +103,10 @@ export function TeamEloChart({ history, currentElo }: TeamEloChartProps) {
           </Svg>
 
           <View className="mt-1 flex-row justify-between">
-            <Text className="font-ui text-[10px] text-neutral-on-surface-variant">
+            <Text className="font-ui text-[11px] text-neutral-on-surface-variant">
               {formatShortDate(history[0].createdAt)}
             </Text>
-            <Text className="font-ui text-[10px] text-neutral-on-surface-variant">
+            <Text className="font-ui text-[11px] text-neutral-on-surface-variant">
               {formatShortDate(history[history.length - 1].createdAt)}
             </Text>
           </View>

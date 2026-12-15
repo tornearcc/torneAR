@@ -15,10 +15,10 @@ interface Props {
 export function RivalPostBanner({ post }: Props) {
   const where = post.venueName ? `tienen cancha en ${post.venueName}` : `en ${post.postZone}, sin cancha`;
   return (
-    <View className="mb-4 flex-row gap-3 rounded-2xl border border-brand-primary/45 bg-brand-primary/10 px-4 py-3">
+    <View className="mt-4 flex-row gap-3 rounded-lg bg-brand-primary/10 px-3 py-3">
       <View className="mt-1.5 h-2.5 w-2.5 rounded-full bg-brand-primary" />
       <View className="flex-1">
-        <Text className="font-uiBold text-[13px] text-brand-primary">BUSCA RIVAL</Text>
+        <Text className="font-uiBold text-[13px] text-brand-primary">Busca rival</Text>
         <Text className="mt-0.5 font-ui text-[13px] leading-5 text-neutral-on-surface">
           {capitalize(post.whenLabel)} · {longFormat(post.format)} · {where}
         </Text>

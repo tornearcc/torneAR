@@ -33,7 +33,7 @@ export function MatchTeamsRow({ teamA, teamB, children, shieldSize = 28 }: Props
           {[teamA, teamB].map((t, i) => (
             <View key={i} className="flex-row items-center gap-2">
               <TeamShield shieldUrl={resolveShieldUrl(t.shieldUrl)} size={Math.min(shieldSize, 24)} name={t.name} />
-              <Text className="min-w-0 flex-1 font-uiBold text-[13px] leading-4 text-neutral-on-surface" numberOfLines={2}>
+              <Text className="min-w-0 flex-1 font-uiBold text-sm leading-[18px] text-neutral-on-surface" numberOfLines={2}>
                 {t.name}
               </Text>
             </View>
@@ -48,13 +48,13 @@ export function MatchTeamsRow({ teamA, teamB, children, shieldSize = 28 }: Props
     <View className="flex-row items-center gap-1">
       <View className="min-w-0 flex-1 flex-row items-center gap-2">
         <TeamShield shieldUrl={resolveShieldUrl(teamA.shieldUrl)} size={shieldSize} name={teamA.name} />
-        <Text className="min-w-0 flex-1 font-uiBold text-[13px] leading-4 text-neutral-on-surface" numberOfLines={2}>
+        <Text className="min-w-0 flex-1 font-uiBold text-sm leading-[18px] text-neutral-on-surface" numberOfLines={2}>
           {teamA.name}
         </Text>
       </View>
       <View className="min-w-[60px] shrink-0 items-center">{children}</View>
       <View className="min-w-0 flex-1 flex-row items-center justify-end gap-2">
-        <Text className="min-w-0 flex-1 text-right font-uiBold text-[13px] leading-4 text-neutral-on-surface" numberOfLines={2}>
+        <Text className="min-w-0 flex-1 text-right font-uiBold text-sm leading-[18px] text-neutral-on-surface" numberOfLines={2}>
           {teamB.name}
         </Text>
         <TeamShield shieldUrl={resolveShieldUrl(teamB.shieldUrl)} size={shieldSize} name={teamB.name} />

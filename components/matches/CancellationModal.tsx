@@ -84,7 +84,7 @@ export function CancellationModal({ visible, onClose, onSubmit, isLateWarning }:
       // feedback para el usuario.
       showAlert(
         'No se pudo solicitar',
-        getGenericSupabaseErrorMessage(err, 'No pudimos enviar la solicitud. Intenta de nuevo.'),
+        getGenericSupabaseErrorMessage(err, 'No pudimos enviar la solicitud. Intentá de nuevo.'),
       );
     } finally {
       setLoading(false);
@@ -100,8 +100,8 @@ export function CancellationModal({ visible, onClose, onSubmit, isLateWarning }:
       overlay={AlertComponent}
     >
       {/* Header */}
-      <View className="flex-row items-center justify-between px-5 py-4">
-        <Text className="font-uiBold text-lg text-neutral-on-surface">
+      <View className="flex-row items-center justify-between px-5 pb-3 pt-4">
+        <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">
           Solicitar cancelación
         </Text>
         <TouchableOpacity onPress={onClose} activeOpacity={0.7}>
@@ -117,7 +117,7 @@ export function CancellationModal({ visible, onClose, onSubmit, isLateWarning }:
       >
         {/* Late warning */}
         {isLateWarning && (
-          <View className="mb-4 flex-row gap-3 rounded-xl bg-warning-tertiary/10 p-3">
+          <View className="mb-4 flex-row gap-3 rounded-lg bg-warning-tertiary/10 p-3">
             <AppIcon
               family="material-community"
               name="alert"
@@ -132,7 +132,7 @@ export function CancellationModal({ visible, onClose, onSubmit, isLateWarning }:
         )}
 
         {/* Reason selector */}
-        <Text className="font-ui mb-3 text-xs uppercase tracking-widest text-neutral-outline">
+        <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">
           Motivo
         </Text>
         <View className="mb-4 gap-2">
@@ -141,10 +141,10 @@ export function CancellationModal({ visible, onClose, onSubmit, isLateWarning }:
               key={r.value}
               onPress={() => setReason(r.value)}
               activeOpacity={0.8}
-              className={`flex-row items-center gap-3 rounded-xl p-3 ${
+              className={`min-h-[56px] flex-row items-center gap-3 rounded-lg border px-3 py-2.5 ${
                 reason === r.value
-                  ? 'border border-brand-primary/40 bg-brand-primary/10'
-                  : 'bg-surface-high'
+                  ? 'border-brand-primary bg-brand-primary/10'
+                  : 'border-surface-variant'
               }`}
             >
               <View
@@ -167,7 +167,7 @@ export function CancellationModal({ visible, onClose, onSubmit, isLateWarning }:
         </View>
 
         {/* Notes */}
-        <Text className="font-ui mb-2 text-xs uppercase tracking-widest text-neutral-outline">
+        <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">
           Notas adicionales (opcional)
         </Text>
         <TextInput
@@ -177,7 +177,7 @@ export function CancellationModal({ visible, onClose, onSubmit, isLateWarning }:
           numberOfLines={3}
           placeholder="Describe la situación..."
           placeholderTextColor="#869585"
-          className="mb-4 rounded-xl bg-surface-high px-4 py-3 text-sm text-neutral-on-surface"
+          className="font-ui mb-4 min-h-[48px] justify-center rounded-lg border border-surface-variant bg-surface-base px-4 py-3 text-[15px] text-neutral-on-surface"
           style={{ height: 80, textAlignVertical: 'top' }}
         />
 
@@ -186,7 +186,7 @@ export function CancellationModal({ visible, onClose, onSubmit, isLateWarning }:
           onPress={() => void handleSubmit()}
           disabled={loading}
           activeOpacity={0.8}
-          className="rounded-xl bg-danger-error/80 py-3.5"
+          className="rounded-lg bg-danger-error/80 py-3.5"
         >
           <Text className="font-uiBold text-center text-sm text-surface-base">
             {loading ? 'Enviando...' : 'Solicitar cancelación'}

@@ -21,14 +21,14 @@ export function getAuthErrorMessage(error: unknown, mode: 'login' | 'signup' = '
 
   if (!msg) {
     return mode === 'login'
-      ? 'No se pudo iniciar sesion. Intentalo nuevamente.'
-      : 'No se pudo crear la cuenta. Intentalo nuevamente.';
+      ? 'No se pudo iniciar sesión. Intentá de nuevo.'
+      : 'No se pudo crear la cuenta. Intentá de nuevo.';
   }
 
   if (msg.includes('invalid login credentials')) {
     // La pantalla abre en modo login: quien recién baja la app suele cargar sus
     // datos ahí sin tener cuenta (72 rechazos entre el 02 y el 03/12/2026).
-    return 'Correo o contraseña incorrectos. Si todavía no tenés cuenta, tocá «Regístrate» abajo. Si te registraste con Google o Apple, entrá con ese botón.';
+    return 'Correo o contraseña incorrectos. Si todavía no tenés cuenta, tocá «Registrate» abajo. Si te registraste con Google o Apple, entrá con ese botón.';
   }
 
   // Protección de contraseñas filtradas de Supabase. Sin este caso caía en el
@@ -38,39 +38,39 @@ export function getAuthErrorMessage(error: unknown, mode: 'login' | 'signup' = '
   }
 
   if (msg.includes('email not confirmed')) {
-    return 'Tu correo aun no fue confirmado. Revisa tu bandeja de entrada.';
+    return 'Tu correo todavía no fue confirmado. Revisá tu bandeja de entrada.';
   }
 
   if (msg.includes('user already registered') || msg.includes('already been registered')) {
-    return 'Ese correo ya esta registrado. Proba iniciar sesion.';
+    return 'Ese correo ya está registrado. Probá iniciar sesión.';
   }
 
   // El minimo viaja desde la constante compartida: hardcodear 6 aca hacia que
   // la UI reportara un limite distinto al que aplica el server (config.toml).
   if (msg.includes('password should be at least')) {
-    return `La contrasena debe tener al menos ${PASSWORD_MIN_LENGTH} caracteres.`;
+    return `La contraseña debe tener al menos ${PASSWORD_MIN_LENGTH} caracteres.`;
   }
 
   if (msg.includes('unable to validate email address') || msg.includes('invalid email')) {
-    return 'El formato del correo no es valido.';
+    return 'El formato del correo no es válido.';
   }
 
   if (msg.includes('signup is disabled')) {
-    return 'El registro de nuevas cuentas esta deshabilitado temporalmente.';
+    return 'El registro de nuevas cuentas está deshabilitado temporalmente.';
   }
 
   if (msg.includes('email rate limit exceeded') || msg.includes('too many requests')) {
-    return 'Hiciste demasiados intentos. Espera unos minutos y volve a intentar.';
+    return 'Hiciste demasiados intentos. Esperá unos minutos y volvé a intentar.';
   }
 
   if (msg.includes('network request failed') || msg.includes('failed to fetch')) {
-    return 'No hay conexion con el servidor. Verifica internet e intentalo nuevamente.';
+    return 'No hay conexión con el servidor. Revisá tu internet e intentá de nuevo.';
   }
 
   // ── Login federado (Google) ────────────────────────────────────────────────
   // El proveedor no esta habilitado en el panel de Supabase (Auth > Providers).
   if (msg.includes('provider is not enabled') || msg.includes('unsupported provider')) {
-    return 'El acceso con Google no esta disponible por ahora. Entra con tu correo.';
+    return 'El acceso con Google no está disponible por ahora. Entrá con tu correo.';
   }
 
   // El usuario rechazo el consentimiento en la pantalla de Google.
@@ -81,17 +81,17 @@ export function getAuthErrorMessage(error: unknown, mode: 'login' | 'signup' = '
   // Mismo correo ya registrado con otro metodo y sin verificar: Supabase se
   // niega a vincular las identidades en silencio.
   if (msg.includes('identity is already linked') || msg.includes('email address is already')) {
-    return 'Ese correo ya tiene una cuenta. Entra con tu contrasena y despues vincula Google.';
+    return 'Ese correo ya tiene una cuenta. Entrá con tu contraseña y después vinculá Google.';
   }
 
   // redirect_uri / client_id mal configurados en Google Cloud o en Supabase.
   if (msg.includes('redirect_uri_mismatch') || msg.includes('invalid_client')) {
-    return 'El acceso con Google esta mal configurado. Avisanos e intenta con tu correo.';
+    return 'El acceso con Google está mal configurado. Avisanos y entrá con tu correo.';
   }
 
   return mode === 'login'
-    ? 'No se pudo iniciar sesion. Verifica tus datos e intentalo otra vez.'
-    : 'No se pudo crear la cuenta. Revisa los datos e intentalo otra vez.';
+    ? 'No se pudo iniciar sesión. Revisá tus datos e intentá otra vez.'
+    : 'No se pudo crear la cuenta. Revisá los datos e intentá otra vez.';
 }
 
 /**
@@ -107,28 +107,28 @@ export function getRecoveryLinkErrorMessage(error: unknown): string {
   const msg = normalizeMessage(error);
 
   if (msg.includes('network request failed') || msg.includes('failed to fetch')) {
-    return 'No hay conexion con el servidor. Verifica internet y volve a abrir el enlace del correo.';
+    return 'No hay conexión con el servidor. Revisá tu internet y volvé a abrir el enlace del correo.';
   }
 
   // `otp_expired` es el caso dominante: el link dura una hora y es de un solo
   // uso, asi que tambien cae aca el usuario que lo abrio dos veces.
   if (msg.includes('expired') || msg.includes('invalid') || msg.includes('access_denied')) {
-    return 'Este enlace ya se uso o expiro. Pedi uno nuevo desde «Olvide mi contrasena».';
+    return 'Este enlace ya se usó o venció. Pedí uno nuevo desde «¿Olvidaste tu contraseña?».';
   }
 
-  return 'No pudimos validar el enlace. Pedi uno nuevo desde «Olvide mi contrasena».';
+  return 'No pudimos validar el enlace. Pedí uno nuevo desde «¿Olvidaste tu contraseña?».';
 }
 
 export function getGenericSupabaseErrorMessage(
   error: unknown,
-  fallback = 'No se pudo completar la operacion. Intentalo nuevamente.'
+  fallback = 'No se pudo completar la operación. Intentá de nuevo.'
 ): string {
   const msg = normalizeMessage(error);
 
   if (!msg) return fallback;
 
   if (msg.includes('network request failed') || msg.includes('failed to fetch')) {
-    return 'No hay conexion con el servidor. Verifica internet e intentalo nuevamente.';
+    return 'No hay conexión con el servidor. Revisá tu internet e intentá de nuevo.';
   }
 
   // Partido de torneo tocado por el flujo común (20261214160000).
@@ -142,11 +142,11 @@ export function getGenericSupabaseErrorMessage(
   }
 
   if (msg.includes('duplicate key value') || msg.includes('unique constraint')) {
-    return 'Ya existe un registro con esos datos. Revisa e intentalo nuevamente.';
+    return 'Ya existe un registro con esos datos. Revisalos e intentá de nuevo.';
   }
 
   if (msg.includes('permission denied') || msg.includes('row-level security')) {
-    return 'No tienes permisos para realizar esta accion.';
+    return 'No tenés permisos para realizar esta acción.';
   }
 
   // Códigos que levantan las RPCs de moderación (submit_content_report,

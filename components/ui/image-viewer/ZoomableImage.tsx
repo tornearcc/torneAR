@@ -143,7 +143,7 @@ export function ZoomableImage({ uri, accessibilityLabel, onDismiss }: Props) {
       <View style={StyleSheet.absoluteFill}>
         <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#000' }, backdropStyle]} />
         <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
-          {loading && <ActivityIndicator color="#53E076" style={StyleSheet.absoluteFill} />}
+          {loading && <ActivityIndicator color="#50D675" style={StyleSheet.absoluteFill} />}
           <Animated.View style={[{ width: boxSize, height: boxSize }, imageStyle]}>
             <Image
               source={{ uri }}

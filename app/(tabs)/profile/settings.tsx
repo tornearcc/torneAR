@@ -9,6 +9,7 @@ import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { deleteOwnAccount } from '@/lib/account-data';
 import { getGenericSupabaseErrorMessage } from '@/lib/auth-error-messages';
 import { Logger } from '@/lib/logger';
+import { PADDED_WIDTH } from '@/constants/layout';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -90,77 +91,77 @@ export default function SettingsScreen() {
 
       {/* El `padding: 24` uniforme apretaba las filas contra el centro y
           desalineaba esta pantalla del resto, que usa px-4. */}
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 24, paddingBottom: 60 }}>
+      <ScrollView contentContainerStyle={{ ...PADDED_WIDTH, paddingHorizontal: 16, paddingTop: 18, paddingBottom: 60 }}>
 
         {/* Settings Block: Privacidad y seguridad.
             Va PRIMERO y no enterrado al final: es la pantalla que Apple pide
             poder ver en el video de revisión (guideline 1.2, el bloqueo tiene
             que ser reversible desde algún lado). */}
         <View className="mb-6">
-          <Text className="font-display mb-4 px-1 text-sm uppercase tracking-wider text-neutral-on-surface-variant">
+          <Text className="mb-1 font-displayBlack text-lg uppercase text-neutral-on-surface">
             Privacidad y seguridad
           </Text>
-          <View className="overflow-hidden rounded-xl bg-surface-low">
+          <View>
             <TouchableOpacity
               activeOpacity={0.85}
               onPress={() => router.push('/blocked-users' as any)}
-              className="w-full flex-row items-center justify-between px-5 py-4"
+              className="min-h-[52px] w-full flex-row items-center justify-between gap-3 border-b border-surface-variant py-3"
             >
-              <View className="flex-row items-center gap-4">
-                <AppIcon family="material-community" name="account-cancel-outline" size={18} color="#BCCBB9" />
+              <View className="flex-row items-center gap-3">
+                <AppIcon family="material-community" name="account-cancel-outline" size={18} color="#A0AEA3" />
                 <Text className="font-ui text-sm text-neutral-on-surface">Usuarios bloqueados</Text>
               </View>
-              <AppIcon family="material-icons" name="chevron-right" size={18} color="#BCCBB9" />
+              <AppIcon family="material-icons" name="chevron-right" size={18} color="#A0AEA3" />
             </TouchableOpacity>
           </View>
         </View>
 
         {/* Settings Block: Legal */}
         <View className="mb-6">
-          <Text className="font-display mb-4 px-1 text-sm uppercase tracking-wider text-neutral-on-surface-variant">
+          <Text className="mb-1 font-displayBlack text-lg uppercase text-neutral-on-surface">
             Legal
           </Text>
-          <View className="overflow-hidden rounded-xl bg-surface-low">
+          <View>
             <TouchableOpacity
               activeOpacity={0.85}
               onPress={() => router.push('/(modals)/terms' as any)}
-              className="w-full flex-row items-center justify-between border-b border-neutral-outline-variant/35 px-5 py-4"
+              className="min-h-[52px] w-full flex-row items-center justify-between gap-3 border-b border-surface-variant py-3"
             >
-              <View className="flex-row items-center gap-4">
-                <AppIcon family="material-community" name="file-document-outline" size={18} color="#BCCBB9" />
+              <View className="flex-row items-center gap-3">
+                <AppIcon family="material-community" name="file-document-outline" size={18} color="#A0AEA3" />
                 <Text className="font-ui text-sm text-neutral-on-surface">Términos y Condiciones</Text>
               </View>
-              <AppIcon family="material-icons" name="chevron-right" size={18} color="#BCCBB9" />
+              <AppIcon family="material-icons" name="chevron-right" size={18} color="#A0AEA3" />
             </TouchableOpacity>
 
             <TouchableOpacity
               activeOpacity={0.85}
               onPress={() => router.push('/(modals)/privacy' as any)}
-              className="w-full flex-row items-center justify-between px-5 py-4"
+              className="min-h-[52px] w-full flex-row items-center justify-between gap-3 border-b border-surface-variant py-3"
             >
-              <View className="flex-row items-center gap-4">
-                <AppIcon family="material-community" name="shield-check-outline" size={18} color="#BCCBB9" />
+              <View className="flex-row items-center gap-3">
+                <AppIcon family="material-community" name="shield-check-outline" size={18} color="#A0AEA3" />
                 <Text className="font-ui text-sm text-neutral-on-surface">Política de Privacidad</Text>
               </View>
-              <AppIcon family="material-icons" name="chevron-right" size={18} color="#BCCBB9" />
+              <AppIcon family="material-icons" name="chevron-right" size={18} color="#A0AEA3" />
             </TouchableOpacity>
           </View>
         </View>
 
         {/* Settings Block: Zona de riesgo */}
         <View className="mb-6">
-          <Text className="font-display mb-4 px-1 text-sm uppercase tracking-wider text-neutral-on-surface-variant">
+          <Text className="mb-1 font-displayBlack text-lg uppercase text-neutral-on-surface">
             Zona de riesgo
           </Text>
           <TouchableOpacity
             activeOpacity={0.85}
             onPress={confirmDeleteAccount}
             disabled={deleting}
-            className={`w-full flex-row items-center justify-between rounded-xl border border-danger-error/30 bg-danger-error/10 px-5 py-4 ${
+            className={`min-h-[52px] w-full flex-row items-center justify-between gap-3 border-b border-surface-variant py-3 ${
               deleting ? 'opacity-60' : ''
             }`}
           >
-            <View className="flex-row items-center gap-4">
+            <View className="flex-row items-center gap-3">
               <AppIcon family="material-community" name="account-remove-outline" size={18} color="#FFB4AB" />
               <Text className="font-uiBold text-sm text-danger-error">Eliminar mi cuenta</Text>
             </View>

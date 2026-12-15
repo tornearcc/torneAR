@@ -13,6 +13,7 @@ import { NotificationsListSection } from '@/components/notifications/Notificatio
 import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { Logger } from '@/lib/logger';
 import { deepLinkToHref } from '@/lib/deep-linking';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 export default function NotificationsScreen() {
   const router = useRouter();
@@ -142,6 +143,7 @@ export default function NotificationsScreen() {
         url?: unknown;
         conversation_id?: unknown;
         tournament_id?: unknown;
+        joined?: unknown;
       };
       const teamId = typeof maybeData.team_id === 'string' ? maybeData.team_id : null;
       const matchId = typeof maybeData.match_id === 'string' ? maybeData.match_id : null;
@@ -156,6 +158,13 @@ export default function NotificationsScreen() {
       // respuestas —rechazos, y las de posts de JUGADOR, donde el aceptado es
       // el equipo y no hay traspaso que confirmar— siguen yendo al chat.
       const isAcceptedTeamApplication = item.type === 'POSTULACION_RESPONDIDA' && teamId !== null;
+
+      // Te aceptaron y ya estás en el plantel (no tenías equipo): se abre el
+      // equipo. La base marca `joined` al guardar el aviso (20261215150000).
+      if (maybeData.joined === true && teamId) {
+        router.push({ pathname: '/team-manage', params: { teamId } });
+        return;
+      }
 
       switch (item.type) {
         case 'SOLICITUD_UNION_EQUIPO':
@@ -276,7 +285,7 @@ export default function NotificationsScreen() {
         type: item.type,
         error,
       });
-      showAlert('No se pudo abrir', getGenericSupabaseErrorMessage(error, 'No se pudo abrir la notificacion.'));
+      showAlert('No se pudo abrir', getGenericSupabaseErrorMessage(error, 'No se pudo abrir la notificación.'));
     } finally {
       setOpeningNotificationId(null);
     }
@@ -285,7 +294,7 @@ export default function NotificationsScreen() {
   if (!profile && !loading) {
     return (
       <View className="flex-1 items-center justify-center bg-surface-base px-6">
-        <Text className="font-display text-xl text-neutral-on-surface">No disponible</Text>
+        <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">No disponible</Text>
         {AlertComponent}
       </View>
     );
@@ -308,35 +317,31 @@ export default function NotificationsScreen() {
             onPress={markAllAsRead}
             disabled={markingAllRead || unreadCount === 0}
             activeOpacity={0.9}
-            className={`rounded-md px-3 py-1.5 ${unreadCount > 0 ? 'bg-surface-low' : 'bg-surface-low/40'}`}
+            className={`min-h-[32px] justify-center ${unreadCount > 0 ? '' : 'opacity-50'}`}
           >
             {markingAllRead ? (
-              <ActivityIndicator size="small" color="#BCCBB9" />
+              <ActivityIndicator size="small" color="#A0AEA3" />
             ) : (
-              <Text className={`font-display text-[10px] uppercase tracking-wide ${unreadCount > 0 ? 'text-neutral-on-surface-variant' : 'text-neutral-on-surface-variant/50'}`}>
-                Marcar leidas
+              <Text className={`font-uiBold text-[13px] ${unreadCount > 0 ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
+                Marcar leídas
               </Text>
             )}
           </TouchableOpacity>
         }
       />
 
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 18, paddingBottom: 32 }}>
+      <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 32 }}>
         {/* El conteo pasa de texto gris perdido a badge con peso propio: es el
             dato que el usuario viene a buscar al entrar. Cuando es 0 no
             mostramos un "0 sin leer" en verde — ahi el mensaje tranquilizador
             es el correcto. */}
         {unreadCount > 0 ? (
-          <View className="self-start rounded-full border border-brand-primary/40 bg-brand-primary/15 px-3 py-1">
-            <Text className="font-uiBold text-xs uppercase tracking-wide text-brand-primary">
-              {unreadCount} sin leer
-            </Text>
-          </View>
+          <Text className="font-uiBold text-sm text-brand-primary">{unreadCount} sin leer</Text>
         ) : (
-          <Text className="font-ui text-sm text-neutral-on-surface-variant">Estas al dia</Text>
+          <Text className="font-ui text-sm text-neutral-on-surface-variant">Estás al día</Text>
         )}
 
-        <View className="mt-5 gap-2">
+        <View className="mt-2">
           <NotificationsListSection
             notifications={notifications}
             openingNotificationId={openingNotificationId}

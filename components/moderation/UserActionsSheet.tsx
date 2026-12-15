@@ -125,20 +125,20 @@ export function UserActionsSheet({
         </>
       }
     >
-      <View className="flex-row items-center justify-between px-5 py-4">
-        <Text className="font-uiBold text-lg text-neutral-on-surface">{targetName}</Text>
+      <View className="flex-row items-center justify-between gap-3 px-5 py-4">
+        <Text className="font-displayBlack flex-1 text-xl uppercase text-neutral-on-surface">{targetName}</Text>
         <TouchableOpacity onPress={onClose} activeOpacity={0.7} disabled={working}>
           <AppIcon family="material-community" name="close" size={22} color="#869585" />
         </TouchableOpacity>
       </View>
 
-      <View className="gap-2 px-5 pb-2">
+      <View className="px-5 pb-2">
         <TouchableOpacity
           onPress={onReport}
           disabled={working}
           activeOpacity={0.8}
           accessibilityRole="button"
-          className="flex-row items-center gap-3 rounded-xl bg-surface-high p-4"
+          className="min-h-[60px] flex-row items-center gap-3 border-t border-surface-variant py-3"
         >
           <AppIcon family="material-community" name="flag-outline" size={20} color="#FABD32" />
           <View className="flex-1">
@@ -154,13 +154,13 @@ export function UserActionsSheet({
           disabled={working}
           activeOpacity={0.8}
           accessibilityRole="button"
-          className={`flex-row items-center gap-3 rounded-xl bg-surface-high p-4 ${working ? 'opacity-40' : ''}`}
+          className={`min-h-[60px] flex-row items-center gap-3 border-t border-surface-variant py-3 ${working ? 'opacity-40' : ''}`}
         >
           <AppIcon
             family="material-community"
             name={isBlocked ? 'account-check-outline' : 'account-cancel-outline'}
             size={20}
-            color={isBlocked ? '#53E076' : '#FFB4AB'}
+            color={isBlocked ? '#50D675' : '#FFB4AB'}
           />
           <View className="flex-1">
             <Text className="font-uiBold text-sm text-neutral-on-surface">

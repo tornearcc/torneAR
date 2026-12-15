@@ -56,7 +56,7 @@ export function ImageViewerModal({ visible, uri, title, access, action, onClose,
         ) : (
           <View className="flex-1 items-center justify-center bg-black px-8">
             {access === 'checking' ? (
-              <ActivityIndicator color="#53E076" />
+              <ActivityIndicator color="#50D675" />
             ) : (
               <>
                 <AppIcon family="material-community" name="eye-off-outline" size={36} color="#869585" />
@@ -84,7 +84,7 @@ export function ImageViewerModal({ visible, uri, title, access, action, onClose,
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
             className="h-10 w-10 items-center justify-center rounded-full bg-black/50"
           >
-            <AppIcon family="material-community" name="close" size={22} color="#E5E2E1" />
+            <AppIcon family="material-community" name="close" size={22} color="#F2F2F2" />
           </TouchableOpacity>
           {title ? (
             <Text className="flex-1 font-uiBold text-base text-neutral-on-surface" numberOfLines={1}>
@@ -108,7 +108,7 @@ export function ImageViewerModal({ visible, uri, title, access, action, onClose,
                 family="material-community"
                 name={action.icon}
                 size={16}
-                color={action.tone === 'danger' ? '#FFB4AB' : '#E5E2E1'}
+                color={action.tone === 'danger' ? '#FFB4AB' : '#F2F2F2'}
               />
               <Text
                 className={`font-uiBold text-sm ${action.tone === 'danger' ? 'text-danger-error' : 'text-neutral-on-surface'}`}

@@ -5,7 +5,9 @@ import { GlobalLoader } from '@/components/GlobalLoader';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { ExpandablePhoto } from '@/components/ui/image-viewer/ExpandablePhoto';
 import { SecondaryHeader } from '@/components/ui/SecondaryHeader';
+import { useAuth } from '@/context/AuthContext';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
+import { useTeamStore } from '@/stores/teamStore';
 import { getGenericSupabaseErrorMessage } from '@/lib/auth-error-messages';
 import { getSupabaseStorageUrl } from '@/lib/supabase-storage';
 import { Logger } from '@/lib/logger';
@@ -20,9 +22,14 @@ import {
   APPLICATION_STATUS_CLASS,
   APPLICATION_STATUS_LABEL,
 } from '@/components/market/applicationStatus';
+import { isTeamMember } from '@/lib/team-manage-data';
+import { PADDED_WIDTH } from '@/constants/layout';
+import { firstLetterUpper } from '@/lib/team-helpers';
 
 export default function MarketApplicationsScreen() {
   const { postId, postType } = useLocalSearchParams<{ postId: string; postType: MarketPostType }>();
+  const { profile } = useAuth();
+  const fetchMyTeams = useTeamStore((s) => s.fetchMyTeams);
   const { showAlert, AlertComponent } = useCustomAlert();
 
   const [loading, setLoading] = useState(true);
@@ -78,20 +85,33 @@ export default function MarketApplicationsScreen() {
   async function handleRespond(entry: MarketApplicationEntry, status: 'ACEPTADA' | 'RECHAZADA') {
     setRespondingId(entry.id);
     try {
-      await respondToApplication(entry.id, postType, status, entry.notifyProfileId, postId);
+      const postTeamId = await respondToApplication(entry.id, postType, status, entry.notifyProfileId, postId);
       await loadData();
 
-      // El alta NO ocurre acá: aceptar deja una solicitud de unión ACEPTADA y
-      // el jugador confirma el traspaso desde "Mis solicitudes". El mensaje
-      // tiene que decir eso — mismo criterio que la aprobación de solicitudes
-      // en team-manage.tsx, para que el capitán no se quede esperando a alguien
-      // que todavía no aparece en el plantel.
+      // Sin equipo, el jugador entra en el momento; con equipo, confirma el
+      // traspaso desde "Mis solicitudes" (P3-52). El mensaje dice cuál de las
+      // dos pasó, para que el capitán no espere a alguien que no aparece.
       //
       // M5: y tiene que decir además que el aviso se cerró y que el resto quedó
       // rechazado. Es un efecto irreversible desde la UI (para volver a buscar
       // hay que publicar de nuevo): enterarse al no encontrar la publicación en
       // el Mercado no es aceptable.
       if (status === 'ACEPTADA') {
+        const teamId = postType === 'TEAM' ? postTeamId : entry.displayId;
+        const playerId = postType === 'TEAM' ? entry.notifyProfileId : profile?.id;
+        const joined = teamId && playerId ? await isTeamMember(teamId, playerId) : false;
+        // El que entró soy yo: que Inicio y el selector ya muestren el equipo.
+        if (joined && postType === 'PLAYER' && playerId) await fetchMyTeams(playerId);
+
+        if (joined) {
+          showAlert(
+            postType === 'TEAM' ? '¡Ya está en el equipo!' : `¡Ya estás en ${entry.displayName}!`,
+            postType === 'TEAM'
+              ? `${entry.displayName} ya aparece en tu plantel. Cerramos la publicación y rechazamos las postulaciones que quedaban.`
+              : 'Ya sos parte del plantel. Cerramos tu publicación y rechazamos las postulaciones que quedaban.',
+          );
+          return;
+        }
         showAlert(
           'Postulación aceptada',
           postType === 'TEAM'
@@ -133,10 +153,10 @@ export default function MarketApplicationsScreen() {
       <FlatList
         data={applications}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 100 }}
+        contentContainerStyle={{ ...PADDED_WIDTH, paddingHorizontal: 16, paddingTop: 4, paddingBottom: 48 }}
         ListEmptyComponent={
           <View className="items-center py-16">
-            <AppIcon family="material-community" name="inbox-outline" size={40} color="#3F4943" />
+            <AppIcon family="material-community" name="inbox-outline" size={40} color="#869585" />
             <Text className="mt-3 text-center font-ui text-sm text-neutral-on-surface-variant">
               Todavía no recibiste postulaciones.
             </Text>
@@ -148,7 +168,7 @@ export default function MarketApplicationsScreen() {
           const isResponding = respondingId === item.id;
 
           return (
-            <View className="mb-3 rounded-xl bg-surface-container p-4">
+            <View className="border-b border-surface-variant py-4">
               <View className="flex-row items-center gap-3">
                 {imageUrl ? (
                   // Post de EQUIPO: se postulan jugadores (displayId = profile.id).
@@ -168,44 +188,44 @@ export default function MarketApplicationsScreen() {
                       family="material-community"
                       name={postType === 'TEAM' ? 'account' : 'shield-account'}
                       size={20}
-                      color="#53E076"
+                      color="#50D675"
                     />
                   </View>
                 )}
                 <View className="flex-1">
-                  <Text className="font-uiBold text-sm text-neutral-on-surface" numberOfLines={1}>
+                  <Text className="font-uiBold text-[15px] text-neutral-on-surface" numberOfLines={2}>
                     {item.displayName}
                   </Text>
                   {item.displaySubtitle ? (
                     <Text className="font-ui text-xs text-neutral-on-surface-variant" numberOfLines={1}>
-                      {item.displaySubtitle}
+                      {item.displaySubtitle === item.displaySubtitle.toUpperCase() ? firstLetterUpper(item.displaySubtitle.replaceAll('_', ' ')) : item.displaySubtitle}
                     </Text>
                   ) : null}
                 </View>
-                <View className={`rounded-full px-2.5 py-1 ${APPLICATION_STATUS_CLASS[item.status].bg}`}>
-                  <Text className={`font-uiBold text-[10px] uppercase ${APPLICATION_STATUS_CLASS[item.status].text}`}>
+                <View className={`rounded px-2 py-0.5 ${APPLICATION_STATUS_CLASS[item.status].bg}`}>
+                  <Text className={`font-uiBold text-[11px] ${APPLICATION_STATUS_CLASS[item.status].text}`}>
                     {APPLICATION_STATUS_LABEL[item.status]}
                   </Text>
                 </View>
               </View>
 
               {isPending && (
-                <View className="mt-3 flex-row gap-2">
+                <View className="mt-3 flex-row gap-2.5">
                   <TouchableOpacity
                     onPress={() => void handleRespond(item, 'RECHAZADA')}
                     disabled={isResponding}
                     activeOpacity={0.8}
-                    className="flex-1 items-center rounded-lg border border-danger-error/30 bg-danger-error/10 py-2.5"
+                    className="min-h-[44px] flex-1 items-center justify-center rounded-lg border border-surface-variant"
                   >
-                    <Text className="font-uiBold text-xs text-danger-error">Rechazar</Text>
+                    <Text className="font-uiBold text-sm text-danger-error">Rechazar</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => void handleRespond(item, 'ACEPTADA')}
                     disabled={isResponding}
                     activeOpacity={0.8}
-                    className="flex-1 items-center rounded-lg bg-brand-primary py-2.5"
+                    className="min-h-[44px] flex-1 items-center justify-center rounded-lg bg-brand-primary"
                   >
-                    <Text className="font-uiBold text-xs" style={{ color: '#003914' }}>Aceptar</Text>
+                    <Text className="font-uiBold text-sm" style={{ color: '#003914' }}>Aceptar</Text>
                   </TouchableOpacity>
                 </View>
               )}

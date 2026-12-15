@@ -19,13 +19,11 @@ function formatFairPlay(value: number): string {
 function ClaimRow({ claim, highlight }: { claim: DisputeClaim; highlight: boolean }) {
   return (
     <View
-      className={`flex-row items-center justify-between rounded-xl px-3 py-2.5 ${
-        highlight ? 'bg-brand-primary/10' : 'bg-surface-high/60'
-      }`}
+      className={'min-h-[42px] flex-row items-center justify-between border-b border-surface-variant py-2'}
     >
       <Text
-        className="font-uiBold flex-1 text-sm text-neutral-on-surface"
-        numberOfLines={1}
+        className={`min-w-0 flex-1 font-uiBold text-sm ${highlight ? 'text-brand-primary' : 'text-neutral-on-surface'}`}
+        numberOfLines={2}
         ellipsizeMode="tail"
       >
         {claim.teamName}
@@ -34,7 +32,7 @@ function ClaimRow({ claim, highlight }: { claim: DisputeClaim; highlight: boolea
         )}
       </Text>
       <Text
-        className={`font-displayBlack ml-3 text-xl leading-none ${
+        className={`ml-3 font-uiBold text-lg ${
           claim.scoreline ? 'text-neutral-on-surface' : 'text-neutral-outline'
         }`}
       >
@@ -104,9 +102,9 @@ export function DisputeSection({ match, profileId, disputeState, onVote }: Props
   });
 
   return (
-    <View className="mt-4 gap-3">
+    <View className="mt-3 gap-4">
       {/* ── Estado de la disputa + conteo en vivo ─────────────────────────── */}
-      <View className="rounded-2xl bg-warning-tertiary/10 p-4">
+      <View className="border-b border-surface-variant pb-4">
         <View className="mb-2 flex-row items-center gap-2">
           <AppIcon family="material-community" name="alert" size={18} color="#FABD32" />
           <Text className="font-uiBold text-sm text-warning-tertiary">Resultado en disputa</Text>
@@ -121,21 +119,21 @@ export function DisputeSection({ match, profileId, disputeState, onVote }: Props
             qué resultado propuso cada uno. Ahora las dos planillas se leen
             enfrentadas y siempre como "equipo A – equipo B", así la
             discrepancia se ve sin hacer la cuenta mental. */}
-        <View className="mt-3 gap-2">
-          <Text className="font-ui text-[10px] uppercase tracking-widest text-neutral-outline">
+        <View className="mt-3">
+          <Text className="font-ui text-[11px] text-neutral-outline">
             Marcadores cargados ({match.teamA.name} – {match.teamB.name})
           </Text>
           <ClaimRow claim={scoreboard.teamA} highlight={isMyTeamA} />
           <ClaimRow claim={scoreboard.teamB} highlight={!isMyTeamA} />
           {scoreboard.hasMissingClaim && (
-            <Text className="font-ui text-[11px] leading-4 text-neutral-on-surface-variant">
+            <Text className="font-ui mt-2 text-xs leading-4 text-neutral-on-surface-variant">
               El equipo marcado con “—” nunca cargó su planilla.
             </Text>
           )}
         </View>
 
         {disputeState && (
-          <View className="mt-3 flex-row gap-6">
+          <View className="mt-3 flex-row flex-wrap gap-x-6 gap-y-1">
             <Text className="font-uiBold text-xs text-neutral-on-surface-variant">
               {match.teamA.name}:{' '}
               <Text className="text-warning-tertiary">
@@ -153,7 +151,7 @@ export function DisputeSection({ match, profileId, disputeState, onVote }: Props
       </View>
 
       {/* ── Cierre automático ─────────────────────────────────────────────── */}
-      <View className="flex-row items-start gap-2.5 rounded-xl border border-info-secondary/20 bg-info-secondary/10 px-4 py-3">
+      <View className="flex-row items-start gap-2 border-b border-surface-variant pb-4">
         <AppIcon family="material-community" name="clock-outline" size={16} color="#8CCDFF" />
         <View className="flex-1">
           <Text className="font-uiBold text-sm text-info-secondary">
@@ -170,9 +168,9 @@ export function DisputeSection({ match, profileId, disputeState, onVote }: Props
       {didCheckin && (
         <>
           {disputeState?.hasVoted ? (
-            <View className="rounded-xl border border-brand-primary/20 bg-brand-primary/10 px-4 py-3">
+            <View className="border-b border-surface-variant pb-4">
               <View className="flex-row items-center gap-2">
-                <AppIcon family="material-community" name="check-circle" size={16} color="#53E076" />
+                <AppIcon family="material-community" name="check-circle" size={16} color="#50D675" />
                 <Text className="font-uiBold text-sm text-brand-primary">Voto registrado</Text>
               </View>
               <Text className="font-ui mt-1 text-xs text-neutral-on-surface-variant">
@@ -185,7 +183,7 @@ export function DisputeSection({ match, profileId, disputeState, onVote }: Props
             </View>
           ) : (
             <View className="gap-2">
-              <Text className="font-uiBold text-xs uppercase tracking-widest text-neutral-on-surface-variant">
+              <Text className="font-uiBold text-sm text-neutral-on-surface">
                 Votá por el resultado correcto
               </Text>
               {/* El botón lleva el marcador que se está votando: el voto define
@@ -196,12 +194,12 @@ export function DisputeSection({ match, profileId, disputeState, onVote }: Props
                   key={claim.teamId}
                   activeOpacity={0.8}
                   onPress={() => onVote(claim.teamId)}
-                  className="flex-row items-center justify-between rounded-xl border border-warning-tertiary/30 bg-warning-tertiary/10 px-4 py-3"
+                  className="flex-row items-center justify-between rounded-lg border border-warning-tertiary/30 bg-warning-tertiary/10 px-3.5 py-2.5"
                 >
                   <View className="flex-1">
                     <Text
                       className="font-uiBold text-sm text-warning-tertiary"
-                      numberOfLines={1}
+                      numberOfLines={2}
                       ellipsizeMode="tail"
                     >
                       Votar por {claim.teamName}
@@ -222,9 +220,9 @@ export function DisputeSection({ match, profileId, disputeState, onVote }: Props
 
       {/* ── Sin check-in ──────────────────────────────────────────────────── */}
       {!didCheckin && (
-        <View className="rounded-xl bg-surface-container px-4 py-3">
+        <View className="border-b border-surface-variant pb-4">
           <Text className="font-ui text-sm text-neutral-on-surface-variant">
-            No puedes votar porque no hiciste check-in en la cancha.
+            No podés votar porque no hiciste check-in en la cancha.
           </Text>
         </View>
       )}
@@ -234,7 +232,7 @@ export function DisputeSection({ match, profileId, disputeState, onVote }: Props
           convenía apretar el botón, y ahora sirve para que el equipo sepa que le
           conviene juntar votos antes de que cierre. */}
       {votesTied && myFairPlay !== null && opponentFairPlay !== null && (
-        <View className="rounded-xl border border-neutral-outline/20 bg-surface-container px-4 py-3">
+        <View className="pb-1">
           <View className="mb-1 flex-row items-center gap-2">
             <AppIcon family="material-community" name="scale-balance" size={16} color="#869585" />
             <Text className="font-uiBold text-sm text-neutral-on-surface">

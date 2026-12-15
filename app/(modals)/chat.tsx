@@ -18,6 +18,7 @@ import { useKeyboardAwareBottomInset } from '@/hooks/useKeyboardAwareBottomInset
 import { fetchMessages, sendMessage, markConversationAsRead } from '@/lib/chat-api';
 import { isTeamMatchStaff } from '@/lib/match-permissions';
 import type { MarketMessage } from '@/lib/chat-api';
+import { PADDED_WIDTH, TABLE_WIDTH } from '@/constants/layout';
 
 interface MatchChatHeader {
   teamAName: string;
@@ -252,15 +253,15 @@ export default function MatchChatScreen() {
       <View className={`mb-3 px-4 flex-row ${isMine ? 'justify-end' : 'justify-start'}`}>
         <View className="max-w-[80%]">
           {!isMine && senderLabel && (
-            <Text className="font-ui text-[10px] text-neutral-on-surface-variant mb-1 ml-1">
+            <Text className="font-ui text-[11px] text-neutral-on-surface-variant mb-1 ml-1">
               {senderLabel}
             </Text>
           )}
           <View
-            className={`rounded-2xl px-3 py-2.5 ${
+            className={`rounded-lg px-3 py-2.5 ${
               isMine
-                ? 'bg-brand-primary rounded-tr-sm'
-                : 'bg-surface-high rounded-tl-sm'
+                ? 'bg-brand-primary rounded-br-sm'
+                : 'bg-surface-high rounded-bl-sm'
             } ${isInFlight ? 'opacity-60' : ''} ${
               hasFailed ? 'border border-danger-error/60' : ''
             }`}
@@ -271,7 +272,7 @@ export default function MatchChatScreen() {
               {item.content}
             </Text>
             <Text
-              className={`font-ui text-[10px] text-right mt-1 opacity-60 ${
+              className={`font-ui text-[11px] text-right mt-1 opacity-60 ${
                 isMine ? 'text-[#003914]' : 'text-neutral-on-surface-variant'
               }`}
             >
@@ -288,7 +289,7 @@ export default function MatchChatScreen() {
               className="mt-1 flex-row items-center justify-end gap-1"
             >
               <AppIcon family="material-community" name="alert-circle-outline" size={12} color="#FFB4AB" />
-              <Text className="font-ui text-[10px] text-danger-error">
+              <Text className="font-ui text-[11px] text-danger-error">
                 No enviado · Tocá para reintentar
               </Text>
             </TouchableOpacity>
@@ -308,13 +309,13 @@ export default function MatchChatScreen() {
         <SecondaryHeader
           title={headerTitle}
           subtitle={header ? `Código: ${header.uniqueCode}` : undefined}
-          rightSlot={<AppIcon family="material-community" name="soccer" size={20} color="#53E076" />}
+          rightSlot={<AppIcon family="material-community" name="soccer" size={20} color="#50D675" />}
         />
       </View>
 
       {loadingInit ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#53E076" />
+          <ActivityIndicator size="large" color="#50D675" />
         </View>
       ) : loadError ? (
         <View className="flex-1 items-center justify-center px-6">
@@ -339,7 +340,7 @@ export default function MatchChatScreen() {
             data={messages}
             renderItem={renderMessage}
             keyExtractor={(item) => item.id}
-            contentContainerStyle={{ paddingVertical: 16 }}
+            contentContainerStyle={{ ...PADDED_WIDTH, paddingVertical: 16 }}
             onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: false })}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={
@@ -357,21 +358,24 @@ export default function MatchChatScreen() {
               teclado cuando está abierto. */}
           {!canWrite ? (
             <View
-              className="flex-row items-center gap-2 border-t border-surface-high bg-surface-low px-4 pt-4"
+              className="border-t border-surface-variant bg-surface-low px-4 pt-3"
               style={{ paddingBottom: inputBottomInset }}
             >
+              <View className="flex-row items-center gap-2" style={TABLE_WIDTH}>
               <AppIcon family="material-community" name="eye-outline" size={18} color="#869585" />
               <Text className="flex-1 font-ui text-xs text-neutral-on-surface-variant">
                 En el chat del partido escriben el capitán, el subcapitán y el DT de cada equipo. Vos podés leer todo.
               </Text>
+              </View>
             </View>
           ) : (
             <View
-              className="flex-row items-center gap-2 border-t border-surface-high bg-surface-low px-4 pt-4"
+              className="border-t border-surface-variant bg-surface-low px-4 pt-3"
               style={{ paddingBottom: inputBottomInset }}
             >
+              <View className="flex-row items-center gap-2.5" style={TABLE_WIDTH}>
               <TextInput
-                className="flex-1 rounded-full bg-surface-high px-4 py-3 font-ui text-sm text-neutral-on-surface"
+                className="font-ui min-h-[46px] flex-1 rounded-lg border border-surface-variant bg-surface-base px-4 py-3 text-[15px] text-neutral-on-surface"
                 placeholder="Escribí un mensaje..."
                 placeholderTextColor="#869585"
                 value={inputText}
@@ -383,12 +387,12 @@ export default function MatchChatScreen() {
                 onPress={() => void handleSend()}
                 disabled={!inputText.trim() || isSending}
                 activeOpacity={0.8}
-                className={`h-11 w-11 items-center justify-center rounded-full ${
+                className={`h-[46px] w-[46px] items-center justify-center rounded-lg ${
                   inputText.trim() && !isSending ? 'bg-brand-primary' : 'bg-surface-high'
                 }`}
               >
                 {isSending ? (
-                  <ActivityIndicator size="small" color="#53E076" />
+                  <ActivityIndicator size="small" color="#50D675" />
                 ) : (
                   <AppIcon
                     family="material-community"
@@ -398,6 +402,7 @@ export default function MatchChatScreen() {
                   />
                 )}
               </TouchableOpacity>
+              </View>
             </View>
           )}
         </View>

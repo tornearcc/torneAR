@@ -24,6 +24,7 @@ import { Logger } from '@/lib/logger';
 import { fetchTeamRivalPost, type RivalPost } from '@/lib/rival-posts-api';
 import { RivalPostBanner } from '@/components/rival/RivalPostBanner';
 import { TeamTournamentsSection } from '@/components/tournaments/TeamTournamentsSection';
+import { TABLE_WIDTH } from '@/constants/layout';
 
 export default function TeamStatsScreen() {
   const router = useRouter();
@@ -164,13 +165,13 @@ export default function TeamStatsScreen() {
   if (!viewData) {
     return (
       <View className="flex-1 items-center justify-center bg-surface-base px-6">
-        <Text className="font-display text-xl text-neutral-on-surface">Equipo no disponible</Text>
+        <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">Equipo no disponible</Text>
         <TouchableOpacity
           onPress={() => router.back()}
           activeOpacity={0.8}
-          className="mt-4 rounded-lg bg-surface-high px-4 py-2"
+          className="mt-4 min-h-[44px] justify-center rounded-lg border border-surface-variant px-5"
         >
-          <Text className="font-ui text-neutral-on-surface">Volver</Text>
+          <Text className="font-uiBold text-sm text-neutral-on-surface">Volver</Text>
         </TouchableOpacity>
         {AlertComponent}
       </View>
@@ -182,7 +183,7 @@ export default function TeamStatsScreen() {
       {/* Reemplaza al GlobalHeader + boton "Volver" con caja: esta es una
           pantalla de detalle a la que se llega desde otra, no una tab. */}
       <SecondaryHeader
-        title="Stats del Equipo"
+        title="Stats del equipo"
         // El nombre y el escudo de un equipo los carga un usuario, así que son
         // contenido denunciable como cualquier otro (guideline 1.2). Sólo
         // aparece sobre equipos ajenos: la pertenencia se deriva del plantel
@@ -202,7 +203,7 @@ export default function TeamStatsScreen() {
           )
         }
       />
-      <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 16, paddingBottom: 114 }}>
+      <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 114 }}>
         <TeamHeader header={viewData.header} />
         {rivalPost ? <RivalPostBanner post={rivalPost} /> : null}
         <TeamEloChart history={viewData.eloHistory} currentElo={viewData.header.prRating} />
@@ -225,7 +226,7 @@ export default function TeamStatsScreen() {
 
         {/* Botones de desafío al final, después de ver la plantilla */}
         {isRival && profile && viewerTeamId && (
-          <View className="mt-4 gap-3">
+          <View className="mt-6 gap-2.5">
             <ChallengeButton
               challengerTeamId={viewerTeamId}
               opponentTeamId={teamId}

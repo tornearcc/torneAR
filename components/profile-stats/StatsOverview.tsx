@@ -9,16 +9,16 @@ type StatsOverviewProps = {
 export function StatsOverview({ stats }: StatsOverviewProps) {
   return (
     <View className="mt-6">
-      <Text className="font-display mb-3 px-1 text-sm uppercase tracking-wider text-neutral-on-surface-variant">
+      <Text className="mb-1 font-displayBlack text-lg uppercase text-neutral-on-surface">
         Estadísticas
       </Text>
       <StatGrid>
         <StatCard label="Partidos" value={String(stats.matchesPlayed)} />
         <StatCard label="Goles" value={String(stats.goals)} colorClass="text-brand-primary" />
         <StatCard label="MVPs" value={String(stats.mvps)} colorClass="text-brand-gold" />
-        <StatCard label="Victorias" value={String(stats.wins)} colorClass="text-info-secondary" />
-        <StatCard label="Prom. Goles" value={stats.avgGoals} colorClass="text-brand-primary" />
-        <StatCard label="% Victorias" value={stats.winPercent} colorClass="text-info-secondary" />
+        <StatCard label="Victorias" value={String(stats.wins)} colorClass="text-neutral-on-surface" />
+        <StatCard label="Prom. goles" value={stats.avgGoals} colorClass="text-brand-primary" />
+        <StatCard label="% Victorias" value={stats.winPercent} colorClass="text-neutral-on-surface" />
       </StatGrid>
     </View>
   );

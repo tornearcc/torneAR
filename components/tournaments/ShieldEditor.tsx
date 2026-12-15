@@ -64,13 +64,13 @@ export function ShieldEditor({ value, onChange, name, showError }: Props) {
           activeOpacity={0.85}
           accessibilityRole="button"
           accessibilityLabel="Subir una foto"
-          className="min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-brand-primary/40 bg-brand-primary/10 px-3"
+          className="min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-lg border border-brand-primary/40 bg-brand-primary/10 px-3"
         >
           {uploading ? (
-            <ActivityIndicator color="#53E076" />
+            <ActivityIndicator color="#50D675" />
           ) : (
             <>
-              <AppIcon name="image-plus" size={20} color="#53E076" />
+              <AppIcon name="image-plus" size={20} color="#50D675" />
               <Text className="font-uiBold text-[14px] text-brand-primary">Subir una foto</Text>
             </>
           )}

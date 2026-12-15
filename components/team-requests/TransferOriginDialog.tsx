@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { getTeamRoleLabel, TeamRole } from '@/lib/team-options';
@@ -39,10 +40,12 @@ function OriginRow({ title, subtitle, selected, warning, disabled, onPress }: Or
       onPress={onPress}
       disabled={disabled}
       activeOpacity={0.8}
-      className={`rounded-xl border p-3 ${
+      accessibilityRole="radio"
+      accessibilityState={{ selected, disabled: !!disabled }}
+      className={`rounded-lg border p-3 ${
         selected
           ? 'border-brand-primary bg-brand-primary/10'
-          : 'border-neutral-outline-variant/15 bg-surface-low'
+          : 'border-surface-variant bg-surface-low'
       } ${disabled ? 'opacity-50' : ''}`}
     >
       <View className="flex-row items-center gap-3">
@@ -71,7 +74,7 @@ function OriginRow({ title, subtitle, selected, warning, disabled, onPress }: Or
       {warning ? (
         <View className="mt-2 flex-row items-start gap-1.5 rounded-lg bg-warning-tertiary/10 px-2.5 py-2">
           <AppIcon family="material-community" name="alert-circle-outline" size={13} color="#FABD32" />
-          <Text className="font-ui flex-1 text-[10px] text-warning-tertiary">{warning}</Text>
+          <Text className="font-ui flex-1 text-[11px] text-warning-tertiary">{warning}</Text>
         </View>
       ) : null}
     </TouchableOpacity>
@@ -95,28 +98,37 @@ function OriginRow({ title, subtitle, selected, warning, disabled, onPress }: Or
  * volver la salida una elección, CAPTAIN_MUST_TRANSFER queda reservado para el
  * caso donde tiene sentido, y la opción bloqueada se muestra deshabilitada con
  * el motivo en vez de fallar después del tap.
+ *
+ * Tocar una opción solo la ELIGE; el traspaso sale con «Confirmar» (P3-52).
+ * Antes un toque lo ejecutaba, y dejar un equipo no se deshace.
  */
-export function TransferOriginDialog({
-  visible,
+export function TransferOriginDialog({ visible, ...props }: TransferOriginDialogProps) {
+  // Se desmonta al cerrar: cada vez que se abre arranca sin nada elegido.
+  return visible ? <TransferOriginContent {...props} /> : null;
+}
+
+function TransferOriginContent({
   targetTeamName,
   teams,
   submitting = false,
   onCancel,
   onConfirm,
-}: TransferOriginDialogProps) {
-  if (!visible) return null;
+}: Omit<TransferOriginDialogProps, 'visible'>) {
+  // `undefined` = todavía no eligió; `null` = no deja ningún equipo.
+  const [origin, setOrigin] = useState<string | null | undefined>(undefined);
+  const canConfirm = origin !== undefined && !submitting;
 
   return (
     <View className="absolute inset-0 z-[9999]" style={{ elevation: 99 }}>
       <TouchableWithoutFeedback onPress={submitting ? undefined : onCancel}>
         <View className="flex-1 items-center justify-center bg-black/80 px-6">
           <TouchableWithoutFeedback>
-            <View className="w-full max-w-sm rounded-2xl border border-neutral-outline-variant/15 bg-surface-container p-5">
-              <Text className="font-display text-lg text-neutral-on-surface">
+            <View className="w-full max-w-sm rounded-xl border border-surface-variant bg-surface-container p-5">
+              <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">
                 Confirmar traspaso
               </Text>
               <Text
-                className="font-ui mt-1 text-xs text-neutral-on-surface-variant"
+                className="font-ui mt-1 text-[13px] leading-5 text-neutral-on-surface-variant"
                 numberOfLines={2}
                 ellipsizeMode="tail"
               >
@@ -132,8 +144,8 @@ export function TransferOriginDialog({
                 <OriginRow
                   title="No dejo ningún equipo"
                   subtitle="Te sumás y seguís en tus equipos actuales."
-                  selected={false}
-                  onPress={() => onConfirm(null)}
+                  selected={origin === null}
+                  onPress={() => setOrigin(null)}
                   disabled={submitting}
                 />
 
@@ -144,30 +156,42 @@ export function TransferOriginDialog({
                       key={team.id}
                       title={`Dejo ${team.name}`}
                       subtitle={`Tu rol hoy: ${getTeamRoleLabel(team.role as TeamRole)} · se registra como transferencia.`}
-                      selected={false}
+                      selected={origin === team.id}
                       disabled={submitting || isCaptain}
                       warning={
                         isCaptain
                           ? 'Sos capitán de este equipo: cedé la capitanía antes de dejarlo. Podés sumarte al nuevo equipo sin dejar este.'
                           : null
                       }
-                      onPress={() => onConfirm(team.id)}
+                      onPress={() => setOrigin(team.id)}
                     />
                   );
                 })}
               </ScrollView>
 
-              <TouchableOpacity
-                onPress={onCancel}
-                disabled={submitting}
-                activeOpacity={0.8}
-                className="mt-4 flex-row items-center justify-center gap-2 rounded-xl bg-surface-high py-3"
-              >
-                {submitting ? <ActivityIndicator size="small" color="#BCCBB9" /> : null}
-                <Text className="font-display text-xs uppercase tracking-wider text-neutral-on-surface-variant">
-                  {submitting ? 'Confirmando…' : 'Cancelar'}
-                </Text>
-              </TouchableOpacity>
+              <View className="mt-4 flex-row gap-2.5">
+                <TouchableOpacity
+                  onPress={onCancel}
+                  disabled={submitting}
+                  activeOpacity={0.8}
+                  className="min-h-[44px] flex-1 items-center justify-center rounded-lg border border-surface-variant px-3 py-2.5"
+                >
+                  <Text className="font-uiBold text-sm text-neutral-on-surface">Cancelar</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    if (origin !== undefined) onConfirm(origin);
+                  }}
+                  disabled={!canConfirm}
+                  activeOpacity={0.8}
+                  className={`min-h-[44px] flex-1 flex-row items-center justify-center gap-2 rounded-lg px-3 py-2.5 ${
+                    canConfirm ? 'bg-brand-primary' : 'bg-brand-primary/45'
+                  }`}
+                >
+                  {submitting ? <ActivityIndicator size="small" color="#003914" /> : null}
+                  <Text className="font-uiBold text-sm text-[#003914]">{submitting ? 'Confirmando…' : 'Confirmar'}</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </TouchableWithoutFeedback>
         </View>

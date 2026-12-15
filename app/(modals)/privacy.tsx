@@ -7,6 +7,7 @@ import {
   PRIVACY_LAST_UPDATED,
   PRIVACY_SECTIONS,
 } from '@/components/legal/privacyContent';
+import { PADDED_WIDTH } from '@/constants/layout';
 
 /**
  * Pantalla de Política de Privacidad.
@@ -20,16 +21,16 @@ export default function PrivacyScreen() {
     <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-base">
       <SecondaryHeader title="Política de Privacidad" />
 
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 60 }}>
-        <Text className="font-displayBlack mb-1 text-2xl text-neutral-on-surface">
+      <ScrollView contentContainerStyle={{ ...PADDED_WIDTH, paddingHorizontal: 16, paddingTop: 18, paddingBottom: 60 }}>
+        <Text className="font-displayBlack mb-1 text-xl uppercase text-neutral-on-surface">
           Política de Privacidad
         </Text>
 
-        <Text className="font-ui mb-5 text-xs uppercase tracking-wider text-neutral-outline">
+        <Text className="font-ui mb-5 text-xs text-neutral-on-surface-variant">
           Última actualización: {PRIVACY_LAST_UPDATED}
         </Text>
 
-        <Text className="font-ui mb-8 text-sm leading-6 text-neutral-on-surface-variant">
+        <Text className="font-ui mb-6 text-sm leading-6 text-neutral-on-surface-variant">
           {PRIVACY_INTRO}
         </Text>
 
@@ -40,7 +41,7 @@ export default function PrivacyScreen() {
             tal cual. Mismo criterio que la pantalla de Términos. */}
         {PRIVACY_SECTIONS.map((section) => (
           <View key={section.title} className="mb-6">
-            <Text className="font-display mb-2 text-lg uppercase tracking-wider text-brand-primary">
+            <Text className="mb-1.5 font-uiBold text-base text-neutral-on-surface">
               {section.title}
             </Text>
             {section.paragraphs.map((paragraph) => (

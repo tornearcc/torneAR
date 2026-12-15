@@ -27,7 +27,8 @@ export type PlaceRequestSurface =
   | 'market_create'
   | 'rival_post_create'
   | 'proposal'
-  | 'profile';
+  | 'profile'
+  | 'header';
 
 export const TORNEAR_INSTAGRAM_DM_URL = 'https://ig.me/m/tornear.app';
 const TORNEAR_INSTAGRAM_PROFILE_URL = 'https://www.instagram.com/tornear.app';

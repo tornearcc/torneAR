@@ -119,18 +119,18 @@ export function ProfileInviteCard({
   }, [sharing, username, displayName, profileId, onError]);
 
   return (
-    <View className="mt-8 rounded-2xl border border-brand-primary/40 bg-surface-container p-4">
+    <View className="mt-6 border-b border-surface-variant pb-5">
       <View className="flex-row items-center gap-3">
-        <View className="h-11 w-11 items-center justify-center rounded-xl bg-brand-primary/15">
+        <View className="h-10 w-10 items-center justify-center rounded-lg bg-brand-primary/15">
           <AppIcon
             family="material-community"
             name="account-multiple-plus-outline"
             size={22}
-            color="#53E076"
+            color="#50D675"
           />
         </View>
         <View className="flex-1">
-          <Text className="font-uiBold text-sm text-neutral-on-surface">Invitá amigos</Text>
+          <Text className="font-displayBlack text-lg uppercase text-neutral-on-surface">Invitá amigos</Text>
           <Text className="font-ui mt-0.5 text-xs leading-4 text-neutral-on-surface-variant">
             {isEmbajador
               ? 'Ya sos Reclutador. Seguí sumando jugadores a la liga.'
@@ -150,14 +150,14 @@ export function ProfileInviteCard({
         onPress={() => void handleCopy()}
         accessibilityRole="button"
         accessibilityLabel={`Copiar tu código de referido: ${username}`}
-        className="mt-4 flex-row items-center justify-between rounded-xl border border-brand-primary/25 bg-brand-primary/8 px-4 py-3"
+        className="mt-3 min-h-[52px] flex-row items-center justify-between border-y border-surface-variant py-2"
       >
         <View className="flex-1 pr-3">
-          <Text className="font-ui text-[10px] uppercase tracking-widest text-brand-primary opacity-70">
+          <Text className="font-ui text-xs text-neutral-on-surface-variant">
             Tu código
           </Text>
           <Text
-            className="font-displayBlack mt-0.5 text-2xl uppercase tracking-tight text-brand-primary"
+            className="font-uiBold mt-0.5 text-base text-neutral-on-surface"
             numberOfLines={1}
           >
             {username}
@@ -168,9 +168,9 @@ export function ProfileInviteCard({
             family="material-community"
             name={copied ? 'check-circle' : 'content-copy'}
             size={16}
-            color="#53E076"
+            color="#50D675"
           />
-          <Text className="font-uiBold text-xs text-brand-primary">
+          <Text className="font-uiBold text-[13px] text-brand-primary">
             {copied ? '¡Copiado!' : 'Copiar'}
           </Text>
         </View>
@@ -181,10 +181,10 @@ export function ProfileInviteCard({
         disabled={sharing}
         onPress={() => void handleShare()}
         accessibilityRole="button"
-        className="mt-3 flex-row items-center justify-center gap-2 rounded-xl bg-brand-primary py-3.5"
+        className="mt-3 min-h-[44px] flex-row items-center justify-center gap-2 rounded-lg bg-brand-primary"
       >
         <AppIcon family="material-community" name="share-variant" size={18} color="#003914" />
-        <Text className="font-displayBlack text-sm uppercase tracking-wide text-[#003914]">
+        <Text className="font-uiBold text-sm text-[#003914]">
           Compartir invitación
         </Text>
       </TouchableOpacity>
@@ -194,16 +194,16 @@ export function ProfileInviteCard({
           activeOpacity={0.85}
           onPress={() => router.push('/ambassador')}
           accessibilityRole="button"
-          className="mt-3 flex-row items-center justify-between rounded-xl border border-brand-gold/40 bg-brand-gold/10 px-4 py-3"
+          className="mt-2 min-h-[44px] flex-row items-center justify-between"
         >
-          <Text className="font-uiBold flex-1 text-xs text-brand-gold">
+          <Text className="font-uiBold flex-1 text-sm text-brand-gold">
             Sé embajador: ganá $5.000 por equipo
           </Text>
           <AppIcon family="material-community" name="chevron-right" size={18} color="#FABD32" />
         </TouchableOpacity>
       )}
 
-      <Text className="font-ui mt-2 text-center text-[10px] leading-4 text-neutral-outline">
+      <Text className="font-ui mt-2 text-xs leading-4 text-neutral-on-surface-variant">
         Quien use tu código queda vinculado a vos al crear la cuenta.
       </Text>
     </View>
