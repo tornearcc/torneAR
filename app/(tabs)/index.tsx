@@ -194,6 +194,10 @@ export default function HomeScreen() {
         if (next.match.tournamentId) router.push(`/tournament/match/${next.match.id}` as never);
         else router.push({ pathname: '/match-detail', params: { matchId: next.match.id } });
         break;
+      case 'propose_match':
+        // Abre el partido con el formulario de propuesta ya desplegado.
+        if (next.kind === 'NEXT_MATCH') router.push({ pathname: '/match-detail', params: { matchId: next.match.id, openProposalModal: 'true' } });
+        break;
       case 'find_rival':
         router.navigate({ pathname: '/(tabs)/market', params: { tab: 'rivales', ts: String(Date.now()) } });
         break;

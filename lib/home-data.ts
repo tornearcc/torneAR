@@ -114,6 +114,23 @@ export function keepUpcomingMatches<T extends { status: MatchStatus; scheduled_a
   });
 }
 
+/**
+ * En qué anda la propuesta de un partido común PENDIENTE que gestiono (P3-52: 19
+ * de 41 pendientes no tenían ninguna). Con una cancelación en curso no se pide
+ * proponer: el partido se está cayendo.
+ */
+export function resolveProposalState(
+  match: OpenMatchRow,
+  proposals: ProposalRow[],
+  cancellations: CancellationRow[],
+  managedTeamIds: ReadonlySet<string>,
+): HomeMatchEntry['proposal'] {
+  if (match.status !== 'PENDIENTE' || cancellations.some((c) => c.match_id === match.id)) return undefined;
+  const open = proposals.filter((p) => p.match_id === match.id);
+  if (open.length === 0) return 'MISSING';
+  return open.every((p) => managedTeamIds.has(p.from_team_id)) ? 'SENT' : undefined;
+}
+
 type ApplicationRow = { id: string; post_id: string };
 
 /**
@@ -454,6 +471,21 @@ export async function fetchHomeViewData(profileId: string): Promise<HomeViewData
     (cancellationsRes.data ?? []) as unknown as CancellationRow[]
   ).filter((c) => !captainTeamIdSet.has(c.requested_by_team_id));
 
+  // Si la consulta falló no se sabe si hay propuesta: no se pide proponer de nuevo.
+  const proposalByMatch = new Map(
+    proposalsRes.error || cancellationsRes.error
+      ? []
+      : openMatchRows.map((m) => [
+          m.id,
+          resolveProposalState(
+            m,
+            (proposalsRes.data ?? []) as unknown as ProposalRow[],
+            (cancellationsRes.data ?? []) as unknown as CancellationRow[],
+            captainTeamIdSet,
+          ),
+        ]),
+  );
+
   // "Sin resultado cargado por MI equipo": el del rival no me libera de cargar
   // el mío — es justamente lo que evita que el partido termine en disputa.
   const loadedByMe = new Set(
@@ -535,6 +567,7 @@ export async function fetchHomeViewData(profileId: string): Promise<HomeViewData
       },
       myTeamId,
       tournamentId: m.tournament_id,
+      proposal: proposalByMatch.get(m.id),
     };
   });
 

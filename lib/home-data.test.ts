@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { buildPendingActions, fetchIncompleteCaptainTeam, keepUpcomingMatches, marketApplicationInput } from './home-data';
+import { buildPendingActions, fetchIncompleteCaptainTeam, keepUpcomingMatches, marketApplicationInput, resolveProposalState } from './home-data';
 import { supabase } from '@/lib/supabase';
 import { createQueryBuilder } from '@/lib/test-utils/supabase-mock';
 
@@ -187,5 +187,26 @@ describe('fetchIncompleteCaptainTeam (rediseño etapa 1)', () => {
   it('un error no frena la Home: null', async () => {
     mockTables([{ team_id: 't1' }], null, { message: 'boom' });
     expect(await fetchIncompleteCaptainTeam('p1', ['t1'])).toBeNull();
+  });
+});
+
+describe('propuesta de un partido pendiente (P3-52)', () => {
+  const match = { id: 'm1', status: 'PENDIENTE' as const, team_a_id: 't1', team_b_id: 't2' };
+  const mine = new Set(['t1']);
+  const proposal = (from_team_id: string) => ({ id: 'pr', match_id: 'm1', from_team_id });
+
+  it('sin ninguna propuesta abierta, me toca proponer', () => {
+    expect(resolveProposalState(match, [], [], mine)).toBe('MISSING');
+    expect(resolveProposalState(match, [{ id: 'x', match_id: 'otro', from_team_id: 't1' }], [], mine)).toBe('MISSING');
+  });
+
+  it('con la mía enviada, espera al rival; la del rival va por otro aviso', () => {
+    expect(resolveProposalState(match, [proposal('t1')], [], mine)).toBe('SENT');
+    expect(resolveProposalState(match, [proposal('t2')], [], mine)).toBeUndefined();
+  });
+
+  it('no pide proponer con el partido confirmado ni con una cancelación en curso', () => {
+    expect(resolveProposalState({ ...match, status: 'CONFIRMADO' }, [], [], mine)).toBeUndefined();
+    expect(resolveProposalState(match, [], [{ id: 'c', match_id: 'm1', requested_by_team_id: 't1' }], mine)).toBeUndefined();
   });
 });

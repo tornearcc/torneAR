@@ -40,6 +40,12 @@ export interface HomeMatchEntry {
   tournamentId?: string | null;
   /** Nombre del torneo; null si no se pudo leer. */
   tournamentName?: string | null;
+  /**
+   * Solo partidos comunes PENDIENTE de un equipo que gestiono (P3-52):
+   * `MISSING` = nadie propuso día y cancha, me toca a mí; `SENT` = ya propuse y
+   * responde el rival. La propuesta DEL rival va por `MATCH_PROPOSAL`.
+   */
+  proposal?: 'MISSING' | 'SENT';
 }
 
 /**

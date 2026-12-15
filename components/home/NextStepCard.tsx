@@ -6,7 +6,7 @@ import { TeamShield } from '@/components/ui/TeamShield';
 import type { HomeNextStep } from '@/lib/home-next-step';
 
 /** A dónde lleva cada botón de la tarjeta. La pantalla resuelve la navegación. */
-export type NextStepTarget = 'join_code' | 'team_create' | 'invite' | 'copy_code' | 'find_players' | 'pending' | 'match' | 'find_rival';
+export type NextStepTarget = 'join_code' | 'team_create' | 'invite' | 'copy_code' | 'find_players' | 'pending' | 'match' | 'propose_match' | 'find_rival';
 
 interface Props {
   next: HomeNextStep;
@@ -20,6 +20,8 @@ const STATUS: Record<string, { label: string; className: string }> = {
   CONFIRMADO: { label: 'Confirmado', className: 'text-info-secondary' },
   EN_VIVO: { label: 'En vivo', className: 'text-brand-primary' },
 };
+
+const PROPOSAL_SENT = { label: 'Propuesta enviada · responde el rival', className: 'text-info-secondary' };
 
 /**
  * «Tu próximo paso» de Inicio (rediseño, etapa 1; spec §8). Un solo bloque
@@ -125,7 +127,14 @@ function Body({ next, onAction, matchDateLabel }: Props) {
     case 'NEXT_MATCH': {
       const { match } = next;
       // En un torneo el día y la cancha los pone el organizador, no hay nada que acordar.
-      const status = match.tournamentId && match.status !== 'EN_VIVO' ? null : STATUS[match.status];
+      // Partido común sin propuesta: el paso es proponer, no «ver el partido» (P3-52).
+      const mustPropose = match.proposal === 'MISSING';
+      const status = mustPropose || (match.tournamentId && match.status !== 'EN_VIVO')
+        ? null
+        : match.proposal === 'SENT'
+          ? PROPOSAL_SENT
+          : STATUS[match.status];
+      const rival = match.myTeamId === match.teamA.id ? match.teamB : match.teamA;
       return (
         <View>
           {match.tournamentId ? (
@@ -136,6 +145,7 @@ function Body({ next, onAction, matchDateLabel }: Props) {
               </Text>
             </View>
           ) : null}
+          {mustPropose ? <Title>Proponé día y cancha</Title> : null}
           {status ? <Text className={`font-uiBold text-[13px] ${status.className}`}>● {status.label}</Text> : null}
           <View className="mt-3 flex-row items-center justify-between">
             <View className="w-[42%] items-center gap-1.5">
@@ -148,8 +158,14 @@ function Body({ next, onAction, matchDateLabel }: Props) {
               <Text className="font-uiBold text-center text-[13px] text-neutral-on-surface" numberOfLines={2}>{match.teamB.name}</Text>
             </View>
           </View>
-          {matchDateLabel ? <Text className="font-uiBold mt-3 text-center text-[15px] text-neutral-on-surface">{matchDateLabel}</Text> : null}
-          <PrimaryButton label="Ver el partido" onPress={() => onAction('match')} />
+          {mustPropose ? (
+            <Detail>{`Sin eso no se juega. Elegí cuándo y dónde, y ${rival.name} lo acepta o te propone otra cosa.`}</Detail>
+          ) : matchDateLabel ? <Text className="font-uiBold mt-3 text-center text-[15px] text-neutral-on-surface">{matchDateLabel}</Text> : null}
+          {mustPropose ? (
+            <PrimaryButton label="Proponer día y cancha" onPress={() => onAction('propose_match')} />
+          ) : (
+            <PrimaryButton label="Ver el partido" onPress={() => onAction('match')} />
+          )}
         </View>
       );
     }
