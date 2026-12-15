@@ -9,6 +9,8 @@ interface Props {
   players: EntryPlayerRow[];
   /** DNI por jugador (`player_id`). */
   documents: Record<string, string>;
+  /** El torneo usa DNI: si no, el campo no aparece. */
+  usesDocuments: boolean;
   minRoster?: number | null;
   onAdd: (name: string, shirt: number | null, document: string) => Promise<boolean>;
   onUpdate: (player: EntryPlayerRow, name: string, shirt: number | null, document: string) => Promise<boolean>;
@@ -21,7 +23,7 @@ interface Props {
  * jugadores seguidos sin tocar la pantalla. Los que tienen cuenta en TorneAR
  * llevan una marca. El DNI lo ve solo el staff del torneo.
  */
-export function RosterEditor({ players, documents, minRoster, onAdd, onUpdate, onRemove }: Props) {
+export function RosterEditor({ players, documents, usesDocuments, minRoster, onAdd, onUpdate, onRemove }: Props) {
   const [name, setName] = useState('');
   const [shirt, setShirt] = useState('');
   const [document, setDocument] = useState('');
@@ -75,23 +77,25 @@ export function RosterEditor({ players, documents, minRoster, onAdd, onUpdate, o
               keyboardType="number-pad"
               returnKeyType="next"
               blurOnSubmit={false}
-              onSubmitEditing={() => documentRef.current?.focus()}
+              onSubmitEditing={() => (usesDocuments ? documentRef.current?.focus() : void add())}
               accessibilityLabel="Número de camiseta"
               className="min-h-[48px] w-[64px] rounded-xl border border-neutral-outline-variant/15 bg-surface-low text-center font-uiBold text-[15px] text-neutral-on-surface"
             />
-            <TextInput
-              ref={documentRef}
-              value={document}
-              onChangeText={(v) => setDocument(v.replace(/\D/g, '').slice(0, 9))}
-              placeholder="DNI (opcional)"
-              placeholderTextColor="#5E5A58"
-              keyboardType="number-pad"
-              returnKeyType="done"
-              blurOnSubmit={false}
-              onSubmitEditing={() => void add()}
-              accessibilityLabel="DNI del jugador, opcional"
-              className="min-h-[48px] min-w-0 flex-1 rounded-xl border border-neutral-outline-variant/15 bg-surface-low px-4 font-ui text-[15px] text-neutral-on-surface"
-            />
+            {usesDocuments ? (
+              <TextInput
+                ref={documentRef}
+                value={document}
+                onChangeText={(v) => setDocument(v.replace(/\D/g, '').slice(0, 9))}
+                placeholder="DNI (opcional)"
+                placeholderTextColor="#5E5A58"
+                keyboardType="number-pad"
+                returnKeyType="done"
+                blurOnSubmit={false}
+                onSubmitEditing={() => void add()}
+                accessibilityLabel="DNI del jugador, opcional"
+                className="min-h-[48px] min-w-0 flex-1 rounded-xl border border-neutral-outline-variant/15 bg-surface-low px-4 font-ui text-[15px] text-neutral-on-surface"
+              />
+            ) : <View className="flex-1" />}
             <TouchableOpacity
               onPress={() => void add()}
               disabled={name.trim().length < 2}
@@ -102,9 +106,11 @@ export function RosterEditor({ players, documents, minRoster, onAdd, onUpdate, o
               <AppIcon name="plus" size={22} color="#003914" />
             </TouchableOpacity>
           </View>
-          <Text className="font-ui text-[12px] text-neutral-on-surface-variant">
-            El DNI sale en la planilla para imprimir. Lo ven solo vos y tu equipo organizador, nunca el público.
-          </Text>
+          {usesDocuments ? (
+            <Text className="font-ui text-[12px] text-neutral-on-surface-variant">
+              El DNI sale en la planilla para imprimir. Lo ven solo vos y tu equipo organizador, nunca el público.
+            </Text>
+          ) : null}
         </View>
       </View>
 
@@ -142,15 +148,17 @@ export function RosterEditor({ players, documents, minRoster, onAdd, onUpdate, o
                     />
                   </View>
                   <View className="flex-row items-center gap-2">
-                    <TextInput
-                      value={editDocument}
-                      onChangeText={(v) => setEditDocument(v.replace(/\D/g, '').slice(0, 9))}
-                      placeholder="DNI (opcional)"
-                      placeholderTextColor="#5E5A58"
-                      keyboardType="number-pad"
-                      accessibilityLabel="DNI, opcional"
-                      className="min-h-[44px] min-w-0 flex-1 rounded-lg bg-surface-low px-3 font-ui text-neutral-on-surface"
-                    />
+                    {usesDocuments ? (
+                      <TextInput
+                        value={editDocument}
+                        onChangeText={(v) => setEditDocument(v.replace(/\D/g, '').slice(0, 9))}
+                        placeholder="DNI (opcional)"
+                        placeholderTextColor="#5E5A58"
+                        keyboardType="number-pad"
+                        accessibilityLabel="DNI, opcional"
+                        className="min-h-[44px] min-w-0 flex-1 rounded-lg bg-surface-low px-3 font-ui text-neutral-on-surface"
+                      />
+                    ) : null}
                     <TouchableOpacity
                       onPress={async () => {
                         if (await onUpdate(p, editName.trim() || p.display_name, parseShirtNumber(editShirt), editDocument)) setEditing(null);

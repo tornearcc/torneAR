@@ -193,6 +193,10 @@ export const updateTournamentPlayer = (playerId: string, displayName: string, sh
 export const removeTournamentPlayer = (playerId: string) =>
   run<null>('remove_tournament_player', supabase.rpc('remove_tournament_player', { p_player_id: playerId }));
 
+/** Si el torneo de este plantel usa DNI (`documents_enabled`, se prende por SQL). */
+export const entryDocumentsEnabled = (entryId: string) =>
+  run<boolean>('entry_documents_enabled', supabase.rpc('entry_documents_enabled', { p_entry_id: entryId }));
+
 /** DNI de un plantel, por jugador. Solo organizador y administradores del torneo. */
 export const getEntryDocuments = (entryId: string) =>
   run<Fns['get_entry_documents']['Returns']>('get_entry_documents', supabase.rpc('get_entry_documents', { p_entry_id: entryId }));

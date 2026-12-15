@@ -69,6 +69,19 @@ const REASONS: Record<ReportEntityType, readonly string[]> = {
     'Comportamiento antideportivo',
     'Contenido inapropiado',
   ],
+  TOURNAMENT: [
+    'Nombre, descripción o sponsors inapropiados',
+    'Estafa o engaño',
+    'Suplantación o uso de una marca ajena',
+    'Discurso de odio o discriminación',
+    'Spam',
+  ],
+  TOURNAMENT_PLAYER: [
+    'Nombre inapropiado o falso',
+    'Me cargaron sin mi permiso',
+    'Acoso o amenazas',
+    'Comportamiento antideportivo',
+  ],
 };
 
 const PROMPTS: Record<ReportEntityType, string> = {
@@ -78,6 +91,8 @@ const PROMPTS: Record<ReportEntityType, string> = {
   MARKET_PLAYER_POST: '¿Por qué querés denunciar esta publicación?',
   TEAM: '¿Por qué querés denunciar este equipo?',
   MATCH: '¿Por qué querés denunciar este partido?',
+  TOURNAMENT: '¿Por qué querés denunciar este torneo?',
+  TOURNAMENT_PLAYER: '¿Por qué querés denunciar a este jugador?',
 };
 
 /**

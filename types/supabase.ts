@@ -4540,6 +4540,7 @@ export type Database = {
       }
       tournaments: {
         Row: {
+          documents_enabled: boolean
           contact: string | null
           created_at: string
           description: string | null
@@ -4560,6 +4561,7 @@ export type Database = {
           zone: string
         }
         Insert: {
+          documents_enabled?: boolean
           contact?: string | null
           created_at?: string
           description?: string | null
@@ -4580,6 +4582,7 @@ export type Database = {
           zone: string
         }
         Update: {
+          documents_enabled?: boolean
           contact?: string | null
           created_at?: string
           description?: string | null
@@ -6038,6 +6041,10 @@ export type Database = {
           won: number
         }[]
       }
+      entry_documents_enabled: {
+        Args: { p_entry_id: string }
+        Returns: boolean
+      }
       get_entry_documents: {
         Args: { p_entry_id: string }
         Returns: {
@@ -7189,6 +7196,8 @@ export type Database = {
         | "MARKET_TEAM_POST"
         | "MARKET_PLAYER_POST"
         | "TEAM"
+        | "TOURNAMENT"
+        | "TOURNAMENT_PLAYER"
       report_status: "PENDING" | "REVIEWED" | "DISMISSED" | "ACTIONED"
       result_status: "PENDIENTE" | "CARGADO" | "CONFIRMADO" | "EN_DISPUTA"
       stint_leave_reason:
@@ -7414,6 +7423,8 @@ export const Constants = {
         "MARKET_TEAM_POST",
         "MARKET_PLAYER_POST",
         "TEAM",
+        "TOURNAMENT",
+        "TOURNAMENT_PLAYER",
       ],
       report_status: ["PENDING", "REVIEWED", "DISMISSED", "ACTIONED"],
       result_status: ["PENDIENTE", "CARGADO", "CONFIRMADO", "EN_DISPUTA"],
