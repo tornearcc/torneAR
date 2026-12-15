@@ -27,7 +27,7 @@ export function MyApplicationCard({ entry, onAction, actionLabel }: Props) {
   const isTeamPost = entry.postType === 'TEAM';
 
   return (
-    <View className="rounded-lg bg-surface-container p-4">
+    <View className="border-b border-surface-variant py-4">
       <View className="flex-row items-center gap-3">
         {entry.targetImageUrl && entry.targetId ? (
           <ExpandablePhoto
@@ -59,7 +59,7 @@ export function MyApplicationCard({ entry, onAction, actionLabel }: Props) {
         )}
 
         <View className="flex-1">
-          <Text className="font-uiBold text-sm text-neutral-on-surface" numberOfLines={1}>
+          <Text className="font-uiBold text-[15px] text-neutral-on-surface" numberOfLines={2}>
             {entry.targetName}
           </Text>
           {entry.targetSubtitle ? (
@@ -72,7 +72,7 @@ export function MyApplicationCard({ entry, onAction, actionLabel }: Props) {
           ) : null}
         </View>
 
-        <View className={`rounded-full px-2.5 py-1 ${tone.bg}`}>
+        <View className={`rounded px-2 py-0.5 ${tone.bg}`}>
           <Text className={`font-uiBold text-[11px] ${tone.text}`}>
             {APPLICATION_STATUS_LABEL[entry.status]}
           </Text>
@@ -82,7 +82,7 @@ export function MyApplicationCard({ entry, onAction, actionLabel }: Props) {
       {/* En posts de jugador el postulante es un EQUIPO: sin esta línea no se
           sabe con cuál de mis equipos me postulé. */}
       {entry.appliedWithTeamName ? (
-        <Text className="font-ui mt-2 text-xs text-neutral-outline">
+        <Text className="font-ui mt-2 text-xs text-neutral-on-surface-variant">
           Te postulaste con {entry.appliedWithTeamName}
         </Text>
       ) : null}
@@ -95,7 +95,7 @@ export function MyApplicationCard({ entry, onAction, actionLabel }: Props) {
       {!entry.postIsActive && entry.status !== 'ACEPTADA' ? (
         <View className="mt-2 flex-row items-center gap-1.5">
           <AppIcon family="material-community" name="lock-outline" size={12} color="#869585" />
-          <Text className="font-ui text-[11px] text-neutral-outline">
+          <Text className="font-ui text-xs text-neutral-on-surface-variant">
             La publicación ya no está activa.
           </Text>
         </View>
@@ -105,9 +105,9 @@ export function MyApplicationCard({ entry, onAction, actionLabel }: Props) {
         <TouchableOpacity
           onPress={() => onAction(entry)}
           activeOpacity={0.85}
-          className="mt-3 items-center rounded-lg bg-brand-primary py-2.5"
+          className="mt-3 min-h-[44px] items-center justify-center rounded-lg bg-brand-primary"
         >
-          <Text className="font-uiBold text-xs" style={{ color: '#003914' }}>
+          <Text className="font-uiBold text-sm" style={{ color: '#003914' }}>
             {actionLabel}
           </Text>
         </TouchableOpacity>

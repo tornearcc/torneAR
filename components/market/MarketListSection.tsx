@@ -168,8 +168,8 @@ export function MarketListSection({
         <RefreshControl
           refreshing={isRefreshing}
           onRefresh={onRefresh}
-          tintColor="#00E65B"
-          colors={['#00E65B']}
+          tintColor="#50D675"
+          colors={['#50D675']}
         />
       }
       /* `flex-1` en el contenedor sólo centra si el contenedor tiene alto que
@@ -178,11 +178,11 @@ export function MarketListSection({
       contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 0, paddingBottom: 100, flexGrow: 1 }}
       ListEmptyComponent={
         <View className="flex-1 items-center justify-center px-8 py-20">
-          <AppIcon family="material-community" name="soccer-field" size={64} color="#869585" />
-          <Text className="font-displayBlack mt-5 text-center text-lg uppercase tracking-wide text-neutral-on-surface">
+          <AppIcon family="material-community" name="soccer-field" size={44} color="#869585" />
+          <Text className="font-displayBlack mt-4 text-center text-lg uppercase text-neutral-on-surface">
             {activeTab === 'TEAMS_LOOKING' ? 'Ningún equipo busca jugadores' : 'Ningún jugador busca equipo'}
           </Text>
-          <Text className="font-ui mt-2 text-center text-sm leading-5 text-neutral-outline">
+          <Text className="font-ui mt-2 text-center text-sm leading-5 text-neutral-on-surface-variant">
             {activeTab === 'TEAMS_LOOKING'
               ? 'Probá quitando filtros o volvé más tarde: las publicaciones aparecen apenas un capitán arma partido.'
               : 'Probá quitando filtros o volvé más tarde. También podés publicar que buscás equipo con el botón +.'}

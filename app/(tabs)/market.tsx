@@ -653,26 +653,26 @@ export default function MarketScreen() {
         onRequestClose={() => setPostPendingDelete(null)}
       >
         <View className="flex-1 bg-black/65 items-center justify-center px-6">
-          <View className="w-full rounded-2xl border border-surface-high bg-surface-container p-5">
-            <Text className="text-neutral-on-surface font-displayBlack text-lg mb-2">Cancelar publicación</Text>
+          <View className="w-full max-w-sm rounded-xl border border-surface-variant bg-surface-container p-5">
+            <Text className="mb-2 font-displayBlack text-xl uppercase text-neutral-on-surface">Cancelar publicación</Text>
             <Text className="text-neutral-on-surface-variant font-ui text-sm mb-5">
               ¿Seguro que querés cancelar tu publicación? Esta acción la va a sacar del mercado.
             </Text>
-            <View className="flex-row gap-3">
+            <View className="flex-row gap-2.5">
               <TouchableOpacity
                 onPress={() => setPostPendingDelete(null)}
                 activeOpacity={0.8}
-                className="flex-1 py-3 rounded-xl bg-surface-high items-center"
+                className="min-h-[44px] flex-1 items-center justify-center rounded-lg border border-surface-variant"
               >
-                <Text className="text-neutral-on-surface font-uiBold">Volver</Text>
+                <Text className="font-uiBold text-sm text-neutral-on-surface">Volver</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={confirmDeletePost}
                 activeOpacity={0.8}
-                className="flex-1 py-3 rounded-xl items-center"
+                className="min-h-[44px] flex-1 items-center justify-center rounded-lg"
                 style={{ backgroundColor: 'rgba(255,84,73,0.2)', borderWidth: 1, borderColor: 'rgba(255,84,73,0.5)' }}
               >
-                <Text className="text-[#FF8A80] font-uiBold">Sí, cancelar</Text>
+                <Text className="font-uiBold text-sm text-[#FF8A80]">Sí, cancelar</Text>
               </TouchableOpacity>
             </View>
           </View>

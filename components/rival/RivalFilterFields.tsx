@@ -52,8 +52,8 @@ export function RivalFilterFields({ value, onChange }: Props) {
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <View className="mb-6 px-5">
-      <Text className="mb-3 text-sm font-medium uppercase tracking-wider text-neutral-on-surface-variant">{title}</Text>
+    <View className="mb-5 px-5">
+      <Text className="mb-2 font-uiBold text-sm text-neutral-on-surface">{title}</Text>
       <View className="flex-row flex-wrap gap-2">{children}</View>
     </View>
   );
@@ -66,9 +66,9 @@ function Pill({ label, selected, onPress }: { label: string; selected: boolean; 
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      className={`rounded-full border px-4 py-2 ${selected ? 'border-brand-primary bg-brand-primary' : 'border-surface-high bg-surface-high'}`}
+      className={`min-h-[40px] justify-center rounded-lg border px-3.5 ${selected ? 'border-brand-primary bg-brand-primary/15' : 'border-transparent bg-surface-high'}`}
     >
-      <Text className={`text-sm font-medium ${selected ? 'text-black' : 'text-neutral-on-surface'}`}>{label}</Text>
+      <Text className={`font-uiBold text-[13px] ${selected ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>{label}</Text>
     </TouchableOpacity>
   );
 }

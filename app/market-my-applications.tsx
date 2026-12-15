@@ -104,7 +104,7 @@ export default function MarketMyApplicationsScreen() {
     <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-base">
       <SecondaryHeader
         title="Mis postulaciones"
-        subtitle="Seguimiento de las postulaciones que enviaste en el Mercado."
+        subtitle="Seguimiento de las postulaciones que enviaste."
       />
 
       <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 36 }}>
@@ -116,10 +116,10 @@ export default function MarketMyApplicationsScreen() {
                 key={option}
                 activeOpacity={0.9}
                 onPress={() => setFilter(option)}
-                className={`rounded-md border px-3 py-2 ${active ? 'border-brand-primary bg-brand-primary/15' : 'border-surface-variant bg-surface-low'}`}
+                className={`min-h-[40px] justify-center rounded-lg border px-3.5 ${active ? 'border-brand-primary bg-brand-primary/15' : 'border-transparent bg-surface-high'}`}
               >
                 <Text
-                  className={`font-uiBold text-[11px] ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}
+                  className={`font-uiBold text-[13px] ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}
                 >
                   {FILTER_LABEL[option]}
                 </Text>
@@ -128,7 +128,7 @@ export default function MarketMyApplicationsScreen() {
           })}
         </View>
 
-        <View className="mt-4 gap-3">
+        <View className="mt-2">
           {filtered.length === 0 ? (
             applications.length === 0 ? (
               <EmptyState

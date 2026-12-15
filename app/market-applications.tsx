@@ -21,6 +21,7 @@ import {
   APPLICATION_STATUS_LABEL,
 } from '@/components/market/applicationStatus';
 import { PADDED_WIDTH } from '@/constants/layout';
+import { firstLetterUpper } from '@/lib/team-helpers';
 
 export default function MarketApplicationsScreen() {
   const { postId, postType } = useLocalSearchParams<{ postId: string; postType: MarketPostType }>();
@@ -134,10 +135,10 @@ export default function MarketApplicationsScreen() {
       <FlatList
         data={applications}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={{ ...PADDED_WIDTH, paddingHorizontal: 16, paddingBottom: 100 }}
+        contentContainerStyle={{ ...PADDED_WIDTH, paddingHorizontal: 16, paddingTop: 4, paddingBottom: 48 }}
         ListEmptyComponent={
           <View className="items-center py-16">
-            <AppIcon family="material-community" name="inbox-outline" size={40} color="#3F4943" />
+            <AppIcon family="material-community" name="inbox-outline" size={40} color="#869585" />
             <Text className="mt-3 text-center font-ui text-sm text-neutral-on-surface-variant">
               Todavía no recibiste postulaciones.
             </Text>
@@ -149,7 +150,7 @@ export default function MarketApplicationsScreen() {
           const isResponding = respondingId === item.id;
 
           return (
-            <View className="mb-3 rounded-lg bg-surface-container p-4">
+            <View className="border-b border-surface-variant py-4">
               <View className="flex-row items-center gap-3">
                 {imageUrl ? (
                   // Post de EQUIPO: se postulan jugadores (displayId = profile.id).
@@ -174,16 +175,16 @@ export default function MarketApplicationsScreen() {
                   </View>
                 )}
                 <View className="flex-1">
-                  <Text className="font-uiBold text-sm text-neutral-on-surface" numberOfLines={1}>
+                  <Text className="font-uiBold text-[15px] text-neutral-on-surface" numberOfLines={2}>
                     {item.displayName}
                   </Text>
                   {item.displaySubtitle ? (
                     <Text className="font-ui text-xs text-neutral-on-surface-variant" numberOfLines={1}>
-                      {item.displaySubtitle}
+                      {item.displaySubtitle === item.displaySubtitle.toUpperCase() ? firstLetterUpper(item.displaySubtitle.replaceAll('_', ' ')) : item.displaySubtitle}
                     </Text>
                   ) : null}
                 </View>
-                <View className={`rounded-full px-2.5 py-1 ${APPLICATION_STATUS_CLASS[item.status].bg}`}>
+                <View className={`rounded px-2 py-0.5 ${APPLICATION_STATUS_CLASS[item.status].bg}`}>
                   <Text className={`font-uiBold text-[11px] ${APPLICATION_STATUS_CLASS[item.status].text}`}>
                     {APPLICATION_STATUS_LABEL[item.status]}
                   </Text>
@@ -191,22 +192,22 @@ export default function MarketApplicationsScreen() {
               </View>
 
               {isPending && (
-                <View className="mt-3 flex-row gap-2">
+                <View className="mt-3 flex-row gap-2.5">
                   <TouchableOpacity
                     onPress={() => void handleRespond(item, 'RECHAZADA')}
                     disabled={isResponding}
                     activeOpacity={0.8}
-                    className="flex-1 items-center rounded-lg border border-danger-error/30 bg-danger-error/10 py-2.5"
+                    className="min-h-[44px] flex-1 items-center justify-center rounded-lg border border-surface-variant"
                   >
-                    <Text className="font-uiBold text-xs text-danger-error">Rechazar</Text>
+                    <Text className="font-uiBold text-sm text-danger-error">Rechazar</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => void handleRespond(item, 'ACEPTADA')}
                     disabled={isResponding}
                     activeOpacity={0.8}
-                    className="flex-1 items-center rounded-lg bg-brand-primary py-2.5"
+                    className="min-h-[44px] flex-1 items-center justify-center rounded-lg bg-brand-primary"
                   >
-                    <Text className="font-uiBold text-xs" style={{ color: '#003914' }}>Aceptar</Text>
+                    <Text className="font-uiBold text-sm" style={{ color: '#003914' }}>Aceptar</Text>
                   </TouchableOpacity>
                 </View>
               )}
