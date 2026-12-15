@@ -1,124 +1,144 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, FlatList, RefreshControl } from 'react-native';
 import { AppIcon } from '@/components/ui/AppIcon';
-import { MarketCardSkeleton } from '@/components/market/MarketCardSkeleton';
-import { RivalPostCard } from './RivalPostCard';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { useTabBarInset } from '@/hooks/useTabBarInset';
 import type { RivalPost } from '@/lib/rival-posts-api';
-import { formatExpiresIn } from '@/lib/rival-posts-utils';
+import { rankRivalPosts, type RivalSortMode } from '@/lib/rival-compat';
+import { shortFormat } from '@/lib/rival-posts-utils';
+import { RivalListHeader } from './RivalListHeader';
+import { RivalPostCard } from './RivalPostCard';
 
 interface Props {
+  /** Las ajenas, ya filtradas. */
   posts: RivalPost[];
+  /** La publicación vigente del equipo activo: contra ella se calcula el %. */
+  own: RivalPost | null;
+  myTeamIds: string[];
   isLoading: boolean;
   isRefreshing: boolean;
-  /** Capitán o subcapitán de algún equipo: puede publicar. */
-  canPublish: boolean;
+  hasFilters: boolean;
   onRefresh: () => void;
-  onPressPost: (post: RivalPost) => void;
+  onOpenFilters: () => void;
+  onClearFilters: () => void;
+  onViewTeam: (post: RivalPost) => void;
+  onChallenge: (post: RivalPost) => void;
   onPublish: () => void;
-  /** Debajo de publicar: sugeridos y búsqueda por nombre (rediseño, etapa 3). */
-  extraHeader?: React.ReactElement | null;
+  onEditOwn: () => void;
+  onSearchAll: () => void;
 }
 
-function OwnPostBanner({ post, onEdit }: { post: RivalPost; onEdit: () => void }) {
-  const alerted =
-    post.alertedCount > 0
-      ? ` · avisamos a ${post.alertedCount} ${post.alertedCount === 1 ? 'equipo' : 'equipos'} cerca`
-      : '';
+/** Buscar › Rival: una sola lista, ordenada por compatibilidad, distancia o nombre. */
+export function RivalPostsSection({
+  posts, own, myTeamIds, isLoading, isRefreshing, hasFilters,
+  onRefresh, onOpenFilters, onClearFilters, onViewTeam, onChallenge, onPublish, onEditOwn, onSearchAll,
+}: Props) {
+  const [mode, setMode] = useState<RivalSortMode>('COMPAT');
+  const [query, setQuery] = useState('');
+  const bottomInset = useTabBarInset();
+  const { items, hidden } = useMemo(() => rankRivalPosts(posts, own, mode, query), [posts, own, mode, query]);
+
+  if (isLoading) return <RivalListSkeleton />;
+
   return (
-    <View className="mb-3 flex-row items-center gap-3 rounded-2xl border border-dashed border-brand-primary/50 bg-brand-primary/10 p-3">
-      <View className="flex-1">
-        <Text className="font-uiBold text-xs text-brand-primary">TU PUBLICACIÓN ESTÁ VISIBLE</Text>
-        <Text className="mt-0.5 font-ui text-xs text-neutral-on-surface-variant">
-          {post.teamName} · {formatExpiresIn(post.expiresAt)}
-          {alerted}
-        </Text>
-      </View>
-      <TouchableOpacity
-        onPress={onEdit}
-        activeOpacity={0.8}
-        className="rounded-xl border border-brand-primary px-3 py-2"
-      >
-        <Text className="font-uiBold text-xs text-brand-primary">Editar</Text>
-      </TouchableOpacity>
-    </View>
+    <FlatList
+      data={items}
+      keyExtractor={(item) => item.post.teamId}
+      renderItem={({ item }) => (
+        <RivalPostCard
+          post={item.post}
+          compat={item.compat}
+          canChallenge={!myTeamIds.includes(item.post.teamId)}
+          onViewTeam={onViewTeam}
+          onChallenge={onChallenge}
+        />
+      )}
+      ListHeaderComponent={
+        <RivalListHeader
+          own={own}
+          mode={mode}
+          onModeChange={setMode}
+          query={query}
+          onQueryChange={setQuery}
+          hasFilters={hasFilters}
+          onOpenFilters={onOpenFilters}
+          onPublish={onPublish}
+          onEditOwn={onEditOwn}
+          onSearchAll={onSearchAll}
+        />
+      }
+      ListFooterComponent={
+        hidden > 0 && own ? (
+          <LinkText
+            label={`${hidden === 1 ? 'Hay 1 equipo más' : `Hay ${hidden} equipos más`} que no ${hidden === 1 ? 'juega' : 'juegan'} ${shortFormat(own.format)}. Ver todos ›`}
+            onPress={() => setMode('DISTANCE')}
+          />
+        ) : null
+      }
+      ListEmptyComponent={
+        <EmptyList
+          title={
+            hasFilters
+              ? 'Ningún equipo con esos filtros'
+              : mode === 'NAME'
+                ? 'Nadie con ese nombre busca rival'
+                : hidden > 0 && own
+                  ? `Nadie busca rival de ${shortFormat(own.format)} por ahora`
+                  : 'Nadie busca rival por ahora'
+          }
+          onClearFilters={hasFilters ? onClearFilters : undefined}
+          onSearchAll={mode === 'NAME' ? undefined : onSearchAll}
+        />
+      }
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+      refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} tintColor="#50D675" colors={['#50D675']} />}
+      contentContainerStyle={{ paddingBottom: bottomInset }}
+    />
   );
 }
 
-function PublishPrompt({ onPublish }: { onPublish: () => void }) {
+function LinkText({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <TouchableOpacity
-      onPress={onPublish}
-      activeOpacity={0.85}
-      className="mb-3 flex-row items-center gap-3 rounded-2xl bg-surface-container p-4"
-    >
-      <View className="h-11 w-11 items-center justify-center rounded-full bg-brand-primary/15">
-        <AppIcon family="material-community" name="bullhorn-outline" size={22} color="#50D675" />
-      </View>
-      <View className="flex-1">
-        <Text className="font-uiBold text-sm text-neutral-on-surface">Publicá que buscan rival</Text>
-        <Text className="mt-0.5 font-ui text-xs leading-4 text-neutral-on-surface-variant">
-          Publicalo y les avisamos a los equipos de tu zona.
-        </Text>
-      </View>
-      <AppIcon family="material-icons" name="chevron-right" size={22} color="#50D675" />
+    <TouchableOpacity onPress={onPress} activeOpacity={0.7} accessibilityRole="button" className="py-3">
+      <Text className="font-ui text-center text-[13px] text-brand-primary">{label}</Text>
     </TouchableOpacity>
   );
 }
 
-/** Mercado › Buscan rival. */
-export function RivalPostsSection({
-  posts,
-  isLoading,
-  isRefreshing,
-  canPublish,
-  onRefresh,
-  onPressPost,
-  onPublish,
-  extraHeader = null,
-}: Props) {
-  if (isLoading) {
-    return (
-      <View>
-        {Array.from({ length: 3 }).map((_, i) => (
-          <MarketCardSkeleton key={i} />
+function EmptyList({ title, onClearFilters, onSearchAll }: { title: string; onClearFilters?: () => void; onSearchAll?: () => void }) {
+  return (
+    <View className="items-center px-6 pb-4 pt-10">
+      <AppIcon name="sword-cross" size={44} color="#869585" />
+      <Text className="font-uiBold mb-2 mt-4 text-center text-base text-neutral-on-surface">{title}</Text>
+      {onClearFilters ? <LinkText label="Quitar los filtros" onPress={onClearFilters} /> : null}
+      {onSearchAll ? <LinkText label="Ver otros equipos para desafiar ›" onPress={onSearchAll} /> : null}
+    </View>
+  );
+}
+
+function RivalListSkeleton() {
+  return (
+    <View className="pt-3">
+      <Skeleton className="rounded-lg" style={{ height: 44 }} />
+      <View className="mt-16 flex-row gap-2">
+        {[1, 2, 3, 4].map((n) => (
+          <Skeleton key={n} className="flex-1 rounded-lg" style={{ height: 58 }} />
         ))}
       </View>
-    );
-  }
-
-  const own = posts.find((post) => post.isOwn) ?? null;
-  const others = posts.filter((post) => !post.isOwn);
-
-  const header = own ? (
-    <OwnPostBanner post={own} onEdit={() => onPressPost(own)} />
-  ) : canPublish ? (
-    <PublishPrompt onPublish={onPublish} />
-  ) : null;
-
-  return (
-    <FlatList
-      data={others}
-      keyExtractor={(item) => item.teamId}
-      renderItem={({ item, index }) => <RivalPostCard post={item} index={index} onPress={onPressPost} />}
-      ListHeaderComponent={<>{header}{extraHeader}</>}
-      showsVerticalScrollIndicator={false}
-      refreshControl={
-        <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} tintColor="#00E65B" colors={['#00E65B']} />
-      }
-      contentContainerStyle={{ paddingTop: 0, paddingBottom: 100, flexGrow: 1 }}
-      ListEmptyComponent={
-        <View className="flex-1 items-center justify-center px-8 py-16">
-          <AppIcon family="material-community" name="sword-cross" size={56} color="#869585" />
-          <Text className="font-displayBlack mt-5 text-center text-lg uppercase tracking-wide text-neutral-on-surface">
-            Nadie busca rival por ahora
-          </Text>
-          <Text className="font-ui mt-2 text-center text-sm leading-5 text-neutral-outline">
-            {canPublish
-              ? 'Publicá que tu equipo está para jugar y les avisamos a los equipos cerca.'
-              : 'Probá quitando filtros o volvé más tarde.'}
-          </Text>
+      {[1, 2].map((n) => (
+        <View key={n} className="border-b border-surface-variant py-5">
+          <View className="flex-row items-center gap-3">
+            <Skeleton className="rounded-full" style={{ height: 56, width: 56 }} />
+            <View className="flex-1 gap-2">
+              <Skeleton className="rounded" style={{ height: 16, width: '60%' }} />
+              <Skeleton className="rounded" style={{ height: 12, width: '40%' }} />
+            </View>
+          </View>
+          <Skeleton className="mt-4 rounded-lg" style={{ height: 70 }} />
+          <Skeleton className="mt-4 rounded-lg" style={{ height: 44 }} />
         </View>
-      }
-    />
+      ))}
+    </View>
   );
 }

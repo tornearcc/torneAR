@@ -10,6 +10,8 @@ import { AppIcon } from '@/components/ui/AppIcon';
 import { SafeAreaBottomSheet } from '@/components/ui/SafeAreaBottomSheet';
 import { HeroButton } from '@/components/ui/HeroButton';
 import { ZoneSelectSheet, ZoneSelectTrigger } from '@/components/ui/ZoneSelect';
+import { RivalFilterFields } from '@/components/rival/RivalFilterFields';
+import type { RivalFilters } from '@/lib/rival-compat';
 import { MarketSortBy, TabType } from './types';
 
 const DAYS_OF_WEEK = [
@@ -28,7 +30,9 @@ interface FilterModalProps {
   zone: string | null;
   selectedDays: string[];
   sortBy: MarketSortBy;
-  onApply: (zone: string | null, days: string[], sortBy: MarketSortBy) => void;
+  /** Solo se muestran en Rival, donde el orden se elige en la pantalla. */
+  rivalFilters: RivalFilters;
+  onApply: (zone: string | null, days: string[], sortBy: MarketSortBy, rivalFilters: RivalFilters) => void;
   onClose: () => void;
 }
 
@@ -38,12 +42,14 @@ export function FilterModal({
   zone,
   selectedDays,
   sortBy,
+  rivalFilters,
   onApply,
   onClose,
 }: FilterModalProps) {
   const [localZone, setLocalZone] = useState<string | null>(zone);
   const [localDays, setLocalDays] = useState<string[]>(selectedDays);
   const [localSortBy, setLocalSortBy] = useState<MarketSortBy>(sortBy);
+  const [localRival, setLocalRival] = useState<RivalFilters>(rivalFilters);
   const [zonePickerOpen, setZonePickerOpen] = useState(false);
 
   // El estado local se re-inicializa desde las props en el flanco de apertura,
@@ -62,6 +68,7 @@ export function FilterModal({
       setLocalZone(zone);
       setLocalDays(selectedDays);
       setLocalSortBy(sortBy);
+      setLocalRival(rivalFilters);
     }
   }
 
@@ -72,7 +79,7 @@ export function FilterModal({
   }
 
   function handleApply() {
-    onApply(localZone, localDays, localSortBy);
+    onApply(localZone, localDays, localSortBy, localRival);
     onClose();
   }
 
@@ -163,8 +170,10 @@ export function FilterModal({
           </View>
         )}
 
-        {/* Sort Section — los torneos se filtran solo por zona */}
-        {activeTab !== 'TOURNAMENTS' && (
+        {activeTab === 'RIVALS_LOOKING' && <RivalFilterFields value={localRival} onChange={setLocalRival} />}
+
+        {/* Sort Section — los torneos se filtran solo por zona y en Rival el orden se elige afuera */}
+        {activeTab !== 'TOURNAMENTS' && activeTab !== 'RIVALS_LOOKING' && (
         <View className="px-5 mb-6">
           <Text className="text-neutral-on-surface-variant text-sm font-medium mb-3 uppercase tracking-wider">
             Ordenar por
