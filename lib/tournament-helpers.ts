@@ -232,6 +232,7 @@ export const TOURNAMENT_ERROR_MESSAGES: Record<string, string> = {
   INVALID_SHIELD: 'Elegí un escudo de TorneAR o subí una foto.',
   INVALID_NAME: 'El nombre tiene que tener entre 2 y 40 letras.',
   INVALID_DOCUMENT: 'El DNI tiene que tener entre 6 y 9 números.',
+  DOCUMENTS_DISABLED: 'Este torneo no usa DNI.',
   INVALID_CLAIM_CODE: 'No encontramos un equipo con ese código. Revisalo con el organizador.',
   ALREADY_LINKED: 'Ese jugador ya está unido a una cuenta.',
   ALREADY_IN_TEAM: 'Ya figurás en el plantel de este equipo con otro nombre.',

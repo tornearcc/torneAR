@@ -1,5 +1,8 @@
 import type { FaqCategory } from './types';
 
+/** Categoría que se esconde mientras torneos no esté abierto para la persona. */
+export const TOURNAMENTS_FAQ_ID = 'torneos';
+
 /**
  * Contenido de "Reglas del Juego", derivado de `docs/TRANSPARENCY_GUIDE.md`.
  *
@@ -460,6 +463,63 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         question: '¿Lo que acordamos por chat vale?',
         answer:
           'Entre ustedes sí, pero el sistema no lo lee. Nada de lo que se escriba por chat modifica un partido, un resultado o un traspaso: todo eso pasa por su propio circuito con sus propias validaciones. Un "dale, ganamos 3-1" por chat no carga ningún resultado.\n\nTampoco sirve como evidencia automática en un reclamo de walkover: ahí lo que cuenta son los check-in registrados y la foto que se adjunta al reclamo.',
+      },
+    ],
+  },
+
+  // ───────────────────────────────────────────────────────────────────────────
+  {
+    // Solo se muestra a quien ve el módulo (`useTournamentsAccess`, en app/faq.tsx).
+    id: TOURNAMENTS_FAQ_ID,
+    title: 'Torneos',
+    subtitle: 'Cómo anotarte, quién carga los resultados y qué se ve',
+    icon: 'trophy-outline',
+    entries: [
+      {
+        question: '¿Cómo anoto a mi equipo en un torneo?',
+        answer:
+          'Abrí el torneo desde Mercado → Torneos, o desde el link que te pasó el organizador, tocá "Anotar mi equipo" y poné el código que te dio. El pedido le llega al organizador, que lo acepta o lo rechaza.\n\nTambién puede pasar al revés: si el organizador invita a tu equipo, te llega un aviso para responder.',
+      },
+      {
+        question: 'El organizador ya cargó a mi equipo. ¿Cómo lo hago mío?',
+        answer:
+          'Pedile al organizador el código del equipo y cargalo en "Reclamar mi equipo". Pasás a ser el capitán y el equipo sigue con los partidos y el puntaje que ya tenía.',
+      },
+      {
+        question: 'Estoy en el plantel pero sin mi cuenta. ¿Qué hago?',
+        answer:
+          'Entrá a tu equipo dentro del torneo y tocá "Soy yo" en tu nombre. Cuando te aprueben, tus goles pasan a tu perfil.',
+      },
+      {
+        question: '¿Quién carga los resultados?',
+        answer:
+          'Lo elige el organizador para cada división. Puede cargarlos su equipo de trabajo, y el resultado es oficial al guardarlo, o pueden cargarlos los dos capitanes: si coinciden queda oficial, y si no, decide el organizador.\n\nEn los partidos de torneo, los capitanes no pueden cancelar ni reclamar un walkover por su cuenta: eso lo resuelve el organizador.',
+      },
+      {
+        question: '¿Los partidos de torneo mueven el ranking?',
+        answer:
+          'Depende del torneo: el organizador elige en cada división si suma al ranking de TorneAR. Si se corrige un resultado que ya había movido el puntaje, ese cambio se deshace y se calcula de nuevo.',
+      },
+      {
+        question: '¿Cómo se arma la tabla y las suspensiones?',
+        answer:
+          'Las reglas las pone el organizador en cada división. Estos son los valores con los que arranca un torneo nuevo; el organizador puede cambiarlos.',
+        facts: [
+          { label: 'Ganado / empatado / perdido', value: '3 / 1 / 0 puntos' },
+          { label: 'Primer desempate', value: 'Diferencia de gol' },
+          { label: 'Suspensión por amarillas', value: 'Al juntar 5' },
+          { label: 'Roja directa', value: '1 fecha' },
+        ],
+      },
+      {
+        question: '¿Quién ve mi nombre?',
+        answer:
+          'Si te cargaron en un plantel y no tenés cuenta, el resto ve tu nombre y la inicial de tu apellido. El nombre completo lo ven el organizador, su equipo de trabajo y el capitán de tu equipo.\n\nSi no querés aparecer, pedile al organizador que te saque del plantel.',
+      },
+      {
+        question: '¿Cómo organizo mi propio torneo?',
+        answer:
+          'Por ahora habilitamos a los organizadores de a uno. Escribinos desde Perfil → Enviar comentarios y contanos qué torneo tenés.',
       },
     ],
   },

@@ -18,6 +18,7 @@ import {
 } from '@/lib/tournaments-api';
 import type { TournamentEntryDetail } from '@/lib/schemas/tournament';
 import { Badge } from '@/components/tournaments/Badge';
+import { ReportModal } from '@/components/reports/ReportModal';
 import { ShieldEditor } from '@/components/tournaments/ShieldEditor';
 import { PrimaryButton, SectionLabel, TextField } from '@/components/tournaments/form';
 
@@ -40,6 +41,7 @@ export default function TournamentTeamScreen() {
   const [shield, setShield] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<Pending>(null);
+  const [reportPlayerId, setReportPlayerId] = useState<string | null>(null);
 
   const showError = useCallback((m: string) => showAlert('No se pudo', m, undefined, 'error'), [showAlert]);
 
@@ -254,6 +256,16 @@ export default function TournamentTeamScreen() {
                         <Text className="font-uiBold text-[12px] text-info-secondary">Soy yo</Text>
                       </TouchableOpacity>
                     ) : null}
+                    {mine ? null : (
+                      <TouchableOpacity
+                        onPress={() => setReportPlayerId(p.player_id)}
+                        hitSlop={{ top: 10, bottom: 10, left: 6, right: 6 }}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Denunciar a ${p.display_name}`}
+                      >
+                        <AppIcon family="material-community" name="flag-outline" size={18} color="#869585" />
+                      </TouchableOpacity>
+                    )}
                   </View>
                 );
               })}
@@ -276,6 +288,12 @@ export default function TournamentTeamScreen() {
           showAlert('Pedido enviado', 'Te avisamos cuando lo aprueben.');
           await load();
         }}
+      />
+      <ReportModal
+        visible={reportPlayerId !== null}
+        onClose={() => setReportPlayerId(null)}
+        entityType="TOURNAMENT_PLAYER"
+        entityId={reportPlayerId ?? ''}
       />
       {AlertComponent}
     </KeyboardAvoidingView>

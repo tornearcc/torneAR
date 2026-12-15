@@ -30,6 +30,7 @@ Sirve para dos cosas:
 7. [El Mercado y los perfiles](#7-el-mercado-y-los-perfiles)
 8. [Roles: quién puede hacer qué](#8-roles-quién-puede-hacer-qué)
 9. [Los chats: quién habla y quién lee](#9-los-chats-quién-habla-y-quién-lee)
+9b. [Torneos: quién carga, quién ve y qué se denuncia](#9b-torneos-quién-carga-quién-ve-y-qué-se-denuncia)
 10. [Tabla resumen de todos los números](#10-tabla-resumen-de-todos-los-números)
 
 ---
@@ -834,6 +835,41 @@ creer que no te postulaste.
 - **No sirven como evidencia automática.** Para un reclamo de walkover lo que
   cuenta son los check-in registrados y la foto que se adjunta al reclamo, no la
   conversación.
+
+---
+
+## 9b. Torneos: quién carga, quién ve y qué se denuncia
+
+Resumen de las reglas del módulo de torneos. En la app están en Reglas del
+Juego → Torneos, que solo se muestra a quien ve el módulo.
+
+- **Anotarse:** con el código del organizador («Anotar mi equipo») o por
+  invitación. El organizador acepta o rechaza el pedido.
+- **Equipos y jugadores sin cuenta:** un equipo cargado por el organizador se
+  reclama con su código y quien lo reclama pasa a ser el capitán. Un jugador se
+  reclama con «Soy yo» y queda unido cuando lo aprueban.
+- **Resultados:** los carga el equipo de trabajo (es oficial al guardarlo) o
+  los dos capitanes (si coinciden queda oficial; si no, decide el organizador).
+  Los capitanes no pueden cancelar, pedir un walkover, hacer el check-in común
+  ni cerrar un partido de torneo: lo frena la base.
+- **Ranking:** cada división elige si suma. Corregir un resultado deshace el
+  cambio de puntaje y lo vuelve a calcular.
+- **Tabla y suspensiones, de fábrica:** 3/1/0 puntos, diferencia de gol como
+  primer desempate, suspensión al juntar 5 amarillas, 1 fecha por roja. El
+  organizador las cambia por división.
+- **Nombres:** de un jugador sin cuenta, el resto ve el nombre y la inicial del
+  apellido. El nombre entero lo ven el equipo de trabajo del torneo, el capitán
+  y el subcapitán de ese equipo, y quien tiene el código para reclamarlo. Se
+  recorta en la base (`short_player_name`), no en la app.
+- **DNI:** solo en los torneos con `documents_enabled` (hoy, La Mano de D10S;
+  se prende por SQL). Lo ven el organizador y su equipo de trabajo; nunca sale
+  en una lectura pública.
+- **Filtro de palabras:** nombre, descripción, premios, reglamento, contacto,
+  Instagram y sponsors del torneo; nombres de divisiones, fases, fechas y
+  jugadores; motivo de las sanciones.
+- **Denuncias:** se puede denunciar un torneo o un jugador del plantel. Van a la
+  misma cola de moderación (`TOURNAMENT` y `TOURNAMENT_PLAYER`); moderación ve
+  el nombre entero.
 
 ---
 

@@ -36,6 +36,7 @@ import { bracketShareContent, fixtureRoundShareContent, standingsShareContent } 
 import { StandingsTable } from '@/components/tournaments/StandingsTable';
 import { ScorersList } from '@/components/tournaments/ScorersList';
 import { TournamentInfo } from '@/components/tournaments/TournamentInfo';
+import { ReportModal } from '@/components/reports/ReportModal';
 import { CATEGORY_LABEL, TOURNAMENT_STATUS_LABEL, shortFormat, type BadgeTone } from '@/components/tournaments/types';
 
 type TabKey = 'fixture' | 'llave' | 'tabla' | 'goleadores' | 'equipos' | 'info';
@@ -66,6 +67,7 @@ export default function TournamentScreen() {
   const [detail, setDetail] = useState<TournamentDetail | null>(null);
   const [divisionId, setDivisionId] = useState<string | null>(null);
   const [data, setData] = useState<DivisionData | null>(null);
+  const [reporting, setReporting] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>(TABS.some((t) => t.key === tab) ? (tab as TabKey) : 'fixture');
   const [zone, setZone] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -208,6 +210,17 @@ export default function TournamentScreen() {
         title={t.name}
         subtitle={subtitle}
         rightSlot={
+          <View className="flex-row items-center gap-3">
+          {isStaff ? null : (
+            <TouchableOpacity
+              onPress={() => setReporting(true)}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              accessibilityRole="button"
+              accessibilityLabel="Denunciar torneo"
+            >
+              <AppIcon family="material-community" name="flag-outline" size={20} color="#869585" />
+            </TouchableOpacity>
+          )}
           <ShareTournamentButton
             label="Compartir placa"
             tournamentName={t.name}
@@ -223,6 +236,7 @@ export default function TournamentScreen() {
                     : fixtureRoundShareContent(data.rounds[roundIndex])
             }
           />
+          </View>
         }
       />
       <ScrollView
@@ -315,6 +329,7 @@ export default function TournamentScreen() {
           <TournamentInfo tournament={t} division={division} />
         )}
       </ScrollView>
+      <ReportModal visible={reporting} onClose={() => setReporting(false)} entityType="TOURNAMENT" entityId={t.id} />
       {AlertComponent}
     </View>
   );
