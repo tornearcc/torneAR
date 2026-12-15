@@ -11,6 +11,7 @@ import { useBottomInset } from '@/hooks/useBottomInset';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { resolveShieldUrl } from '@/lib/supabase-storage';
 import {
+  getProfileIdByUsername,
   getTournamentEntry,
   requestTournamentPlayerClaim,
   resolveTournamentPlayerClaim,
@@ -91,6 +92,12 @@ export default function TournamentTeamScreen() {
     await load();
   };
 
+  const openPlayer = async (username: string) => {
+    const profileId = await getProfileIdByUsername(username);
+    if (!profileId) return showError('No pudimos abrir el perfil del jugador. Probá de nuevo.');
+    router.push({ pathname: '/profile-stats', params: { profileId } });
+  };
+
   const shareCode = () => {
     if (!detail.claim_code) return;
     void Share.share({
@@ -117,30 +124,31 @@ export default function TournamentTeamScreen() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset, gap: 20 }}
       >
-        <View className="flex-row items-center gap-3 rounded-2xl bg-surface-container p-3">
+        {/* Con cuenta, todo el encabezado lleva al perfil del equipo (rediseño de Juani). */}
+        <TouchableOpacity
+          disabled={team.tournament_only}
+          onPress={() => router.push({ pathname: '/team-stats', params: { teamId: team.id } })}
+          activeOpacity={0.85}
+          accessibilityRole={team.tournament_only ? undefined : 'button'}
+          accessibilityLabel={team.tournament_only ? undefined : `Ver el perfil de ${team.name}`}
+          className="flex-row items-center gap-3 border-b border-surface-variant pb-4"
+        >
           <TeamShield shieldUrl={resolveShieldUrl(team.shield_url)} size={56} name={team.name} />
           <View className="flex-1 gap-1">
-            <Text className="font-uiBold text-[16px] text-neutral-on-surface" numberOfLines={2}>
+            <Text className="font-uiBold text-lg text-neutral-on-surface" numberOfLines={2}>
               {team.name}
             </Text>
             <Badge label={team.tournament_only ? 'Sin cuenta en TorneAR' : 'En TorneAR'} tone={team.tournament_only ? 'muted' : 'primary'} />
           </View>
           {!team.tournament_only ? (
-            <TouchableOpacity
-              onPress={() => router.push({ pathname: '/team-stats', params: { teamId: team.id } })}
-              accessibilityRole="button"
-              accessibilityLabel="Ver el equipo"
-              className="h-11 w-11 items-center justify-center rounded-xl bg-surface-high"
-            >
-              <AppIcon family="material-icons" name="chevron-right" size={22} color="#869585" />
-            </TouchableOpacity>
+            <AppIcon family="material-icons" name="chevron-right" size={22} color="#869585" />
           ) : null}
-        </View>
+        </TouchableOpacity>
 
         {isStaffView ? (
-          <View className="gap-3 rounded-2xl border border-brand-primary/30 bg-brand-primary/5 p-4">
+          <View className="gap-3 rounded-lg border border-brand-primary/30 bg-brand-primary/5 p-4">
             <SectionLabel>Código para reclamar el equipo</SectionLabel>
-            <Text selectable className="font-displayBlack text-[30px] tracking-[4px] text-brand-primary">
+            <Text selectable className="font-uiBold text-2xl tracking-[4px] text-brand-primary">
               {detail.claim_code}
             </Text>
             <Text className="font-ui text-[13px] text-neutral-on-surface-variant">
@@ -152,7 +160,7 @@ export default function TournamentTeamScreen() {
 
         {isStaffView && team.tournament_only ? (
           editing ? (
-            <View className="gap-3 rounded-2xl bg-surface-container p-4">
+            <View className="gap-3 rounded-lg bg-surface-container p-4">
               <SectionLabel>Nombre y escudo</SectionLabel>
               <TextField label="Nombre" value={name} onChangeText={setName} maxLength={40} />
               <ShieldEditor value={shield} onChange={setShield} name={name} showError={showError} />
@@ -169,7 +177,7 @@ export default function TournamentTeamScreen() {
             onPress={() => router.push('/tournament-claim')}
             activeOpacity={0.85}
             accessibilityRole="button"
-            className="flex-row items-center gap-3 rounded-2xl bg-surface-container p-4"
+            className="flex-row items-center gap-3 border-b border-surface-variant pb-4"
           >
             <AppIcon name="shield-key-outline" size={22} color="#8CCDFF" />
             <View className="flex-1">
@@ -186,7 +194,7 @@ export default function TournamentTeamScreen() {
           <View className="gap-2">
             <SectionLabel>{`Pedidos «Soy yo» (${detail.claims.length})`}</SectionLabel>
             {detail.claims.map((c) => (
-              <View key={c.claim_id} className="gap-3 rounded-2xl bg-surface-container p-3">
+              <View key={c.claim_id} className="gap-3 border-b border-surface-variant pb-4">
                 <Text className="font-ui text-[14px] text-neutral-on-surface">
                   <Text className="font-uiBold">{c.full_name || c.username || 'Alguien'}</Text>
                   {c.username ? ` (@${c.username})` : ''} dice que es <Text className="font-uiBold">{c.player_name}</Text>.
@@ -214,39 +222,53 @@ export default function TournamentTeamScreen() {
           {detail.players.length === 0 ? (
             <Text className="font-ui text-[13px] text-neutral-on-surface-variant">Todavía no cargaron el plantel.</Text>
           ) : (
-            <View className="overflow-hidden rounded-2xl bg-surface-container">
-              {detail.players.map((p, i) => {
+            <View>
+              {detail.players.map((p) => {
                 const mine = p.player_id === detail.my_player_id;
                 const asked = p.player_id === detail.my_pending_player_id;
+                const username = p.linked ? p.username : null;
                 return (
                   <View
                     key={p.player_id}
-                    className={`min-h-[56px] flex-row items-center gap-3 px-3 py-2 ${i > 0 ? 'border-t border-neutral-outline/10' : ''}`}
+                    className="min-h-[60px] flex-row items-center gap-3 border-b border-surface-variant"
                   >
-                    <Text className="w-7 text-center font-displayBlack text-[16px] text-neutral-on-surface-variant">
-                      {p.shirt_number ?? '–'}
-                    </Text>
-                    <View className="flex-1">
-                      <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>
-                        {p.display_name}
+                    {/* Sin cuenta no hay perfil: la fila no se toca ni lleva flecha. */}
+                    <TouchableOpacity
+                      disabled={!username}
+                      onPress={() => username && void openPlayer(username)}
+                      activeOpacity={0.8}
+                      accessibilityRole={username ? 'button' : undefined}
+                      accessibilityLabel={username ? `Ver el perfil de ${p.display_name}` : undefined}
+                      className="min-w-0 flex-1 flex-row items-center gap-3 py-2.5"
+                    >
+                      <Text className="w-7 text-center font-uiBold text-base text-neutral-on-surface-variant">
+                        {p.shirt_number ?? '–'}
                       </Text>
-                      <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={2}>
-                        {[
-                          p.goals > 0 ? `${p.goals} ${p.goals === 1 ? 'gol' : 'goles'}` : null,
-                          p.mvps > 0 ? `${p.mvps} ${p.mvps === 1 ? 'vez figura' : 'veces figura'}` : null,
-                          p.username ? `@${p.username}` : null,
-                        ]
-                          .filter(Boolean)
-                          .join(' · ') || 'Sin goles todavía'}
-                      </Text>
-                    </View>
+                      <View className="flex-1">
+                        <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>
+                          {p.display_name}
+                        </Text>
+                        <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={2}>
+                          {[
+                            p.goals > 0 ? `${p.goals} ${p.goals === 1 ? 'gol' : 'goles'}` : null,
+                            p.mvps > 0 ? `${p.mvps} ${p.mvps === 1 ? 'vez figura' : 'veces figura'}` : null,
+                            p.username ? `@${p.username}` : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ') || 'Sin goles todavía'}
+                        </Text>
+                      </View>
+                      {username ? <AppIcon family="material-icons" name="chevron-right" size={20} color="#869585" /> : null}
+                    </TouchableOpacity>
                     {mine ? (
-                      <Badge label="Sos vos" tone="primary" />
+                      <View>
+                        <Badge label="Sos vos" tone="primary" />
+                      </View>
                     ) : asked ? (
-                      <Badge label="Pedido enviado" tone="warning" />
-                    ) : p.linked ? (
-                      <AppIcon name="check-decagram" size={18} color="#50D675" />
-                    ) : canClaimPlayer ? (
+                      <View>
+                        <Badge label="Pedido enviado" tone="warning" />
+                      </View>
+                    ) : !p.linked && canClaimPlayer ? (
                       <TouchableOpacity
                         onPress={() => setPending({ kind: 'claim', playerId: p.player_id, name: p.display_name })}
                         accessibilityRole="button"

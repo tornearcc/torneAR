@@ -121,7 +121,7 @@ export default function TournamentJoinScreen() {
           <View className="gap-2">
             <SectionLabel>Te invitaron</SectionLabel>
             {invites.map((inv) => (
-              <View key={inv.entry_id} className="gap-3 rounded-2xl border border-brand-primary/30 bg-brand-primary/10 p-3">
+              <View key={inv.entry_id} className="gap-3 rounded-lg border border-brand-primary/30 bg-brand-primary/10 p-3">
                 <Text className="font-ui text-[14px] text-neutral-on-surface">
                   <Text className="font-uiBold">{inv.tournament_name}</Text> invitó a <Text className="font-uiBold">{inv.team_name}</Text> a{' '}
                   {inv.division_name}.
@@ -163,10 +163,10 @@ export default function TournamentJoinScreen() {
 
         {tournament ? (
           <>
-            <View className="flex-row items-center gap-3 rounded-2xl bg-surface-container p-3">
+            <View className="flex-row items-center gap-3 border-b border-surface-variant pb-4">
               <TeamShield shieldUrl={resolveShieldUrl(tournament.shield_url)} size={48} name={tournament.name} />
               <View className="flex-1">
-                <Text className="font-displayBlack text-[20px] uppercase text-neutral-on-surface" numberOfLines={2}>
+                <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface" numberOfLines={2}>
                   {tournament.name}
                 </Text>
                 <Text className="font-ui text-[12px] text-neutral-on-surface-variant" numberOfLines={2}>
@@ -188,7 +188,7 @@ export default function TournamentJoinScreen() {
                     }}
                     accessibilityRole="radio"
                     accessibilityState={{ selected: on }}
-                    className={`min-h-[52px] flex-row items-center gap-3 rounded-2xl border px-3 ${on ? 'border-brand-primary bg-brand-primary/10' : 'border-transparent bg-surface-container'}`}
+                    className={`min-h-[52px] flex-row items-center gap-3 rounded-lg border px-3 ${on ? 'border-brand-primary bg-brand-primary/10' : 'border-surface-variant'}`}
                   >
                     <AppIcon name={on ? 'radiobox-marked' : 'radiobox-blank'} size={20} color={on ? '#50D675' : '#869585'} />
                     <View className="flex-1">
@@ -222,7 +222,7 @@ export default function TournamentJoinScreen() {
                         onPress={() => setTeamId(t.id)}
                         accessibilityRole="radio"
                         accessibilityState={{ selected: on }}
-                        className={`min-h-[56px] flex-row items-center gap-3 rounded-2xl border px-3 ${on ? 'border-brand-primary bg-brand-primary/10' : 'border-transparent bg-surface-container'}`}
+                        className={`min-h-[56px] flex-row items-center gap-3 rounded-lg border px-3 ${on ? 'border-brand-primary bg-brand-primary/10' : 'border-surface-variant'}`}
                       >
                         <TeamShield shieldUrl={resolveShieldUrl(t.shield_url)} size={36} name={t.name} />
                         <Text className="flex-1 font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>

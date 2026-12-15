@@ -100,7 +100,7 @@ export default function TournamentClaimScreen() {
 
         {found ? (
           <View className="gap-4">
-            <View className="flex-row items-center gap-3 rounded-2xl bg-surface-container p-3">
+            <View className="flex-row items-center gap-3 border-b border-surface-variant pb-4">
               <TeamShield shieldUrl={resolveShieldUrl(found.team.shield_url)} size={52} name={found.team.name} />
               <View className="flex-1">
                 <Text className="font-uiBold text-[16px] text-neutral-on-surface" numberOfLines={2}>
@@ -114,9 +114,9 @@ export default function TournamentClaimScreen() {
 
             <View className="gap-2">
               <SectionLabel>¿Cuál sos vos?</SectionLabel>
-              <View className="overflow-hidden rounded-2xl bg-surface-container">
+              <View>
                 {[...found.players.map((p) => ({ id: p.player_id, label: p.display_name, number: p.shirt_number })),
-                  { id: NOT_LISTED, label: 'No estoy en la lista', number: null }].map((p, i) => {
+                  { id: NOT_LISTED, label: 'No estoy en la lista', number: null }].map((p) => {
                   const selected = me === p.id;
                   return (
                     <TouchableOpacity
@@ -124,9 +124,9 @@ export default function TournamentClaimScreen() {
                       onPress={() => setMe(p.id)}
                       accessibilityRole="radio"
                       accessibilityState={{ selected }}
-                      className={`min-h-[52px] flex-row items-center gap-3 px-3 ${i > 0 ? 'border-t border-neutral-outline/10' : ''} ${selected ? 'bg-brand-primary/10' : ''}`}
+                      className={`min-h-[52px] flex-row items-center gap-3 border-b border-surface-variant px-2 ${selected ? 'bg-brand-primary/10' : ''}`}
                     >
-                      <Text className="w-7 text-center font-displayBlack text-[15px] text-neutral-on-surface-variant">{p.number ?? ''}</Text>
+                      <Text className="w-7 text-center font-uiBold text-sm text-neutral-on-surface-variant">{p.number ?? ''}</Text>
                       <Text className="flex-1 font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>
                         {p.label}
                       </Text>

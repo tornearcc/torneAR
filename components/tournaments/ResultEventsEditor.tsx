@@ -34,7 +34,7 @@ export function ResultEventsEditor({ team, form, onChange, suspended }: Props) {
   }
 
   return (
-    <View className="gap-2">
+    <View>
       {team.players.map((p) => {
         const played = form.played.includes(p.player_id);
         const goals = form.goals[p.player_id] ?? 0;
@@ -51,7 +51,7 @@ export function ResultEventsEditor({ team, form, onChange, suspended }: Props) {
           />
         );
         return (
-          <View key={p.player_id} className={`rounded-2xl px-3 py-2 ${played ? 'bg-surface-container' : 'bg-surface-container/50'}`}>
+          <View key={p.player_id} className="border-b border-surface-variant py-3">
             <View className="flex-row items-center gap-2">
               <TouchableOpacity
                 onPress={() =>
@@ -69,7 +69,7 @@ export function ResultEventsEditor({ team, form, onChange, suspended }: Props) {
                 <AppIcon name={played ? 'checkbox-marked' : 'checkbox-blank-outline'} size={22} color={played ? '#50D675' : '#869585'} />
               </TouchableOpacity>
               <View className="flex-1">
-                <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>
+                <Text className={`font-uiBold text-[14px] ${played ? 'text-neutral-on-surface' : 'text-neutral-on-surface-variant'}`} numberOfLines={2}>
                   {p.shirt_number !== null ? `${p.shirt_number}. ` : ''}
                   {p.display_name}
                 </Text>
@@ -119,7 +119,7 @@ function EventChip({ label, active, tone, onPress }: { label: string; active: bo
       accessibilityRole="checkbox"
       accessibilityState={{ checked: active }}
       accessibilityLabel={label}
-      className="min-h-[36px] justify-center rounded-xl border px-3"
+      className="min-h-[36px] justify-center rounded-lg border px-3"
       style={{ borderColor: active ? tone : 'rgba(134,149,133,0.3)', backgroundColor: active ? `${tone}26` : 'transparent' }}
     >
       <Text className="font-uiBold text-[12px]" style={{ color: active ? tone : '#A0AEA3' }}>

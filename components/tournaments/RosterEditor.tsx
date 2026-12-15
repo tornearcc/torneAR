@@ -65,7 +65,7 @@ export function RosterEditor({ players, documents, usesDocuments, minRoster, onA
             onSubmitEditing={() => shirtRef.current?.focus()}
             maxLength={40}
             accessibilityLabel="Nombre del jugador"
-            className="min-h-[48px] rounded-xl border border-neutral-outline-variant/15 bg-surface-low px-4 font-ui text-[15px] text-neutral-on-surface"
+            className="min-h-[48px] rounded-lg border border-surface-variant bg-surface-low px-4 font-ui text-[15px] text-neutral-on-surface"
           />
           <View className="flex-row gap-2">
             <TextInput
@@ -79,7 +79,7 @@ export function RosterEditor({ players, documents, usesDocuments, minRoster, onA
               blurOnSubmit={false}
               onSubmitEditing={() => (usesDocuments ? documentRef.current?.focus() : void add())}
               accessibilityLabel="Número de camiseta"
-              className="min-h-[48px] w-[64px] rounded-xl border border-neutral-outline-variant/15 bg-surface-low text-center font-uiBold text-[15px] text-neutral-on-surface"
+              className="min-h-[48px] w-[64px] rounded-lg border border-surface-variant bg-surface-low text-center font-uiBold text-[15px] text-neutral-on-surface"
             />
             {usesDocuments ? (
               <TextInput
@@ -93,7 +93,7 @@ export function RosterEditor({ players, documents, usesDocuments, minRoster, onA
                 blurOnSubmit={false}
                 onSubmitEditing={() => void add()}
                 accessibilityLabel="DNI del jugador, opcional"
-                className="min-h-[48px] min-w-0 flex-1 rounded-xl border border-neutral-outline-variant/15 bg-surface-low px-4 font-ui text-[15px] text-neutral-on-surface"
+                className="min-h-[48px] min-w-0 flex-1 rounded-lg border border-surface-variant bg-surface-low px-4 font-ui text-[15px] text-neutral-on-surface"
               />
             ) : <View className="flex-1" />}
             <TouchableOpacity
@@ -101,7 +101,7 @@ export function RosterEditor({ players, documents, usesDocuments, minRoster, onA
               disabled={name.trim().length < 2}
               accessibilityRole="button"
               accessibilityLabel="Agregar jugador"
-              className={`h-[48px] w-[48px] items-center justify-center rounded-xl bg-brand-primary ${name.trim().length < 2 ? 'opacity-40' : ''}`}
+              className={`h-[48px] w-[48px] items-center justify-center rounded-lg bg-brand-primary ${name.trim().length < 2 ? 'opacity-40' : ''}`}
             >
               <AppIcon name="plus" size={22} color="#003914" />
             </TouchableOpacity>
@@ -127,10 +127,10 @@ export function RosterEditor({ players, documents, usesDocuments, minRoster, onA
         {sorted.length === 0 ? (
           <Text className="font-ui text-[13px] text-neutral-on-surface-variant">Todavía no hay jugadores. Cargalos arriba, uno atrás de otro.</Text>
         ) : (
-          <View className="overflow-hidden rounded-2xl bg-surface-container">
+          <View>
             {sorted.map((p, i) =>
               editing === p.player_id ? (
-                <View key={p.player_id} className={`gap-2 px-3 py-2 ${i > 0 ? 'border-t border-neutral-outline/10' : ''}`}>
+                <View key={p.player_id} className={`gap-2 py-2 ${i > 0 ? 'border-t border-surface-variant' : ''}`}>
                   <View className="flex-row items-center gap-2">
                     <TextInput
                       value={editShirt}
@@ -165,15 +165,15 @@ export function RosterEditor({ players, documents, usesDocuments, minRoster, onA
                       }}
                       accessibilityRole="button"
                       accessibilityLabel="Guardar"
-                      className="h-11 w-11 items-center justify-center rounded-xl bg-brand-primary"
+                      className="h-11 w-11 items-center justify-center rounded-lg bg-brand-primary"
                     >
                       <AppIcon name="check" size={20} color="#003914" />
                     </TouchableOpacity>
                   </View>
                 </View>
               ) : (
-                <View key={p.player_id} className={`min-h-[52px] flex-row items-center gap-3 px-3 py-1.5 ${i > 0 ? 'border-t border-neutral-outline/10' : ''}`}>
-                  <Text className="w-7 text-center font-displayBlack text-[18px] text-neutral-on-surface-variant">{p.shirt_number ?? '–'}</Text>
+                <View key={p.player_id} className={`min-h-[52px] flex-row items-center gap-3 py-1.5 ${i > 0 ? 'border-t border-surface-variant' : ''}`}>
+                  <Text className="w-7 text-center font-uiBold text-base text-neutral-on-surface-variant">{p.shirt_number ?? '–'}</Text>
                   <View className="flex-1">
                     <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={2}>{p.display_name}</Text>
                     <Text className="font-ui text-[11px] text-neutral-on-surface-variant">

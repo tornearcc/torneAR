@@ -207,7 +207,7 @@ export function ResultEntryScreen({ mode }: Props) {
       />
       <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 12, paddingBottom: 24, gap: 16 }} keyboardShouldPersistTaps="handled">
         {captain ? (
-          <View className="flex-row gap-2 rounded-2xl border border-info-secondary/30 bg-info-secondary/10 p-3">
+          <View className="flex-row gap-2 rounded-lg border border-info-secondary/30 bg-info-secondary/10 p-3">
             <AppIcon name="information-outline" size={18} color="#8CCDFF" />
             <Text className="flex-1 font-ui text-[12px] leading-4 text-neutral-on-surface">
               {control.my_proposal
@@ -216,7 +216,7 @@ export function ResultEntryScreen({ mode }: Props) {
             </Text>
           </View>
         ) : !closed && control.proposal_count > 0 ? (
-          <View className="gap-2 rounded-2xl border border-warning-tertiary/40 bg-warning-tertiary/10 p-3">
+          <View className="gap-2 rounded-lg border border-warning-tertiary/40 bg-warning-tertiary/10 p-3">
             <Text className="font-ui text-[13px] text-neutral-on-surface">
               {control.proposal_count === 1 ? 'Un capitán ya cargó este partido.' : 'Los dos capitanes cargaron este partido y no coinciden.'}
             </Text>
@@ -228,7 +228,7 @@ export function ResultEntryScreen({ mode }: Props) {
             />
           </View>
         ) : null}
-        <View className="flex-row items-start justify-between rounded-3xl bg-surface-container px-2 py-4">
+        <View className="flex-row items-start justify-between border-b border-surface-variant pb-5 pt-2">
           {[
             { team: teamA, value: shownA, set: setGoalsA, min: teamGoalSum(form.goals, idsA) },
             { team: teamB, value: shownB, set: setGoalsB, min: teamGoalSum(form.goals, idsB) },
@@ -244,7 +244,7 @@ export function ResultEntryScreen({ mode }: Props) {
         </View>
 
         {withPenalties ? (
-          <View className="gap-3 rounded-3xl border border-warning-tertiary/40 bg-surface-container px-2 py-4">
+          <View className="gap-3 rounded-lg border border-warning-tertiary/40 bg-surface-container px-2 py-4">
             <Text className="text-center font-uiBold text-[12px] uppercase tracking-wider text-warning-tertiary">Penales</Text>
             <View className="flex-row justify-between">
               {[
@@ -285,7 +285,7 @@ export function ResultEntryScreen({ mode }: Props) {
         ) : null}
       </ScrollView>
 
-      <View className="flex-row gap-2 border-t border-neutral-outline/20 bg-surface-base px-4 pt-3" style={{ paddingBottom: bottomInset }}>
+      <View className="flex-row gap-2 border-t border-surface-variant bg-surface-base px-4 pt-3" style={{ paddingBottom: bottomInset }}>
         <View className="flex-1">
           <PrimaryButton variant="outline" label="Marcar WO" onPress={() => setConfirm('wo')} disabled={saving} />
         </View>

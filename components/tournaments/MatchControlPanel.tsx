@@ -59,8 +59,8 @@ export function MatchControlPanel({ detail, closed, onChanged, showError }: Prop
   return (
     <View className="gap-3">
       {control.checkin_required ? (
-        <View className="gap-2 rounded-2xl bg-surface-container p-3">
-          <Text className="font-uiBold text-[12px] uppercase tracking-wider text-neutral-on-surface-variant">Check-in</Text>
+        <View className="gap-2 border-b border-surface-variant pb-4">
+          <Text className="font-uiBold text-sm text-neutral-on-surface">Check-in</Text>
           {detail.teams.map((t) => {
             const done = control.checkins.includes(t.side as 'A' | 'B');
             return (
@@ -92,7 +92,7 @@ export function MatchControlPanel({ detail, closed, onChanged, showError }: Prop
       {canLoad ? (
         <View className="gap-2">
           {control.my_proposal ? (
-            <View className="flex-row items-center gap-2 rounded-xl bg-info-secondary/10 px-3 py-2">
+            <View className="flex-row items-center gap-2 rounded-lg bg-info-secondary/10 px-3 py-2">
               <AppIcon name="clock-outline" size={16} color="#8CCDFF" />
               <Text className="flex-1 font-ui text-[12px] text-neutral-on-surface">
                 Ya cargaste el resultado. Falta que lo cargue el rival o que lo valide el organizador.

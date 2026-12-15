@@ -122,11 +122,11 @@ export default function TournamentMatchScreen() {
         }
       />
       <ScrollView className="px-4" contentContainerStyle={{ paddingTop: 16, paddingBottom: bottomInset, gap: 16 }}>
-        <View className="flex-row items-center rounded-2xl bg-surface-container px-3 py-4">
+        <View className="flex-row items-center border-b border-surface-variant pb-5 pt-2">
           <TeamSide team={teamA} />
           <View className="w-[88px] items-center">
             {isLive ? <Text className="font-uiBold text-[11px] uppercase tracking-wider text-danger-error">● En vivo</Text> : null}
-            <Text className={`font-displayBlack ${isLive ? 'text-[34px] text-danger-error' : closed ? 'text-[34px] text-neutral-on-surface' : 'text-[26px] text-brand-primary'}`}>{center}</Text>
+            <Text className={`font-uiBold ${isLive ? 'text-3xl text-danger-error' : status === 'CANCELADO' ? 'text-base text-danger-error' : closed ? 'text-3xl text-neutral-on-surface' : 'text-2xl text-brand-primary'}`} style={{ fontVariant: ['tabular-nums'] }}>{center}</Text>
             {status === 'FINALIZADO' && m.penalties_a != null && m.penalties_b != null ? (
               <Text className="font-uiBold text-[11px] text-warning-tertiary">{`Penales ${m.penalties_a} – ${m.penalties_b}`}</Text>
             ) : null}
@@ -140,7 +140,7 @@ export default function TournamentMatchScreen() {
         </View>
 
         {m.match_type === 'RANKING' ? (
-          <View className="flex-row items-center gap-2 rounded-xl bg-warning-tertiary/10 px-3 py-2">
+          <View className="flex-row items-center gap-2 rounded-lg bg-warning-tertiary/10 px-3 py-2">
             <AppIcon name="trophy-outline" size={16} color="#FABD32" />
             <Text className="flex-1 font-ui text-[12px] text-neutral-on-surface">Este partido suma al puntaje del ranking.</Text>
           </View>
@@ -161,10 +161,10 @@ export default function TournamentMatchScreen() {
               }));
               if (rows.every((r) => r.items.length === 0)) return null;
               return (
-                <View key={line.kind} className="rounded-2xl bg-surface-container p-3">
+                <View key={line.kind} className="border-b border-surface-variant pb-3">
                   <View className="mb-2 flex-row items-center gap-2">
                     <AppIcon name={line.icon} size={16} color={line.color} />
-                    <Text className="font-uiBold text-[12px] uppercase tracking-wider text-neutral-on-surface-variant">{line.label}</Text>
+                    <Text className="font-uiBold text-sm text-neutral-on-surface">{line.label}</Text>
                   </View>
                   <View className="flex-row gap-3">
                     {rows.map((r) => (
@@ -204,10 +204,10 @@ export default function TournamentMatchScreen() {
             }
             activeOpacity={0.85}
             accessibilityRole="button"
-            className="min-h-[52px] flex-row items-center justify-center gap-2 rounded-xl bg-brand-primary"
+            className="min-h-[48px] flex-row items-center justify-center gap-2 rounded-lg bg-brand-primary"
           >
             <AppIcon name={closed ? 'pencil' : 'scoreboard-outline'} size={18} color="#003914" />
-            <Text className="font-displayBlack text-[16px] uppercase text-[#003914]">{closed ? 'Corregir resultado' : 'Cargar resultado'}</Text>
+            <Text className="font-uiBold text-sm text-[#003914]">{closed ? 'Corregir resultado' : 'Cargar resultado'}</Text>
           </TouchableOpacity>
         ) : null}
 

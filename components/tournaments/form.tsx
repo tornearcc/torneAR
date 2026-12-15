@@ -10,7 +10,7 @@ import { AppIcon } from '@/components/ui/AppIcon';
 export function SectionLabel({ children, right }: { children: string; right?: ReactNode }) {
   return (
     <View className="mb-2 flex-row items-center justify-between gap-2">
-      <Text className="min-w-0 flex-1 font-uiBold text-[12px] uppercase tracking-wider text-neutral-on-surface-variant">{children}</Text>
+      <Text className="min-w-0 flex-1 font-uiBold text-sm text-neutral-on-surface">{children}</Text>
       {right}
     </View>
   );
@@ -27,7 +27,7 @@ export function TextField({
       <TextInput
         ref={inputRef}
         placeholderTextColor="#5E5A58"
-        className="min-h-[48px] rounded-xl border border-neutral-outline-variant/15 bg-surface-low px-4 py-3 font-ui text-[15px] text-neutral-on-surface"
+        className="min-h-[48px] rounded-lg border border-surface-variant bg-surface-low px-4 py-3 font-ui text-[15px] text-neutral-on-surface"
         {...props}
       />
     </View>
@@ -56,7 +56,7 @@ export function ChipGroup<T extends string>({
             onPress={() => onChange(o.value)}
             accessibilityRole="radio"
             accessibilityState={{ selected }}
-            className={`min-h-[40px] max-w-full justify-center rounded-xl border px-3.5 py-1.5 ${selected ? 'border-brand-primary bg-brand-primary/15' : 'border-neutral-outline/25 bg-surface-container'}`}
+            className={`min-h-[40px] max-w-full justify-center rounded-lg border px-3.5 py-1.5 ${selected ? 'border-brand-primary bg-brand-primary/15' : 'border-transparent bg-surface-high'}`}
           >
             <Text className={`font-uiBold text-[13px] ${selected ? 'text-brand-primary' : 'text-neutral-on-surface'}`}>{o.label}</Text>
           </TouchableOpacity>
@@ -86,7 +86,7 @@ export function RadioCard({
       accessibilityRole="radio"
       accessibilityState={{ selected, disabled }}
       activeOpacity={0.85}
-      className={`min-h-[56px] flex-row items-center gap-3 rounded-2xl border px-3 py-2.5 ${selected ? 'border-brand-primary bg-brand-primary/10' : 'border-transparent bg-surface-container'} ${disabled ? 'opacity-50' : ''}`}
+      className={`min-h-[56px] flex-row items-center gap-3 rounded-lg border px-3 py-2.5 ${selected ? 'border-brand-primary bg-brand-primary/10' : 'border-transparent bg-surface-container'} ${disabled ? 'opacity-50' : ''}`}
     >
       <View className={`h-5 w-5 items-center justify-center rounded-full border-2 ${selected ? 'border-brand-primary' : 'border-neutral-outline'}`}>
         {selected ? <View className="h-2.5 w-2.5 rounded-full bg-brand-primary" /> : null}
@@ -101,7 +101,7 @@ export function RadioCard({
 
 export function ToggleRow({ label, value, onChange, hint }: { label: string; value: boolean; onChange: (v: boolean) => void; hint?: string }) {
   return (
-    <View className="min-h-[52px] flex-row items-center gap-3 rounded-2xl bg-surface-container px-3 py-2">
+    <View className="min-h-[52px] flex-row items-center gap-3 border-b border-surface-variant py-2">
       <View className="flex-1">
         <Text className="font-ui text-[14px] text-neutral-on-surface">{label}</Text>
         {hint ? <Text className="font-ui text-[12px] text-neutral-on-surface-variant">{hint}</Text> : null}
@@ -184,9 +184,9 @@ export function CounterTile({ value, label, tone = 'primary', onPress }: { value
       activeOpacity={0.85}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={`${value} ${label}`}
-      className={`min-h-[64px] flex-1 items-center justify-center rounded-2xl border bg-surface-container px-1 ${border}`}
+      className={`min-h-[64px] flex-1 items-center justify-center rounded-lg border bg-surface-container px-1 ${border}`}
     >
-      <Text className={`font-displayBlack text-[24px] ${color}`}>{value}</Text>
+      <Text className={`font-uiBold text-xl ${color}`}>{value}</Text>
       <Text className="text-center font-ui text-[11px] leading-[13px] text-neutral-on-surface-variant" numberOfLines={2}>
         {label}
       </Text>
