@@ -35,15 +35,15 @@ function CounterBox({
     tone === 'ok' ? 'border-brand-primary/30' : tone === 'warn' ? 'border-warning-tertiary/30' : 'border-danger-error/40';
 
   return (
-    <View className={`flex-1 rounded-lg border bg-surface-high px-3 py-2 ${toneBorder}`}>
-      <Text className="font-ui text-[10px] uppercase tracking-widest text-neutral-on-surface-variant">
+    <View className={`flex-1 rounded-lg border bg-surface-low px-3 py-2 ${toneBorder}`}>
+      <Text className="font-ui text-[11px] text-neutral-on-surface-variant">
         {label}
       </Text>
-      <Text className={`font-displayBlack text-xl ${toneText}`}>
+      <Text className={`font-uiBold text-xl ${toneText}`}>
         {value}
         <Text className="font-uiBold text-sm text-neutral-on-surface-variant"> / {max}</Text>
       </Text>
-      <Text className={`font-ui text-[10px] ${toneText}`} numberOfLines={1}>
+      <Text className={`font-ui text-[11px] ${toneText}`} numberOfLines={2}>
         {helper}
       </Text>
     </View>
@@ -69,12 +69,12 @@ export function CheckinSquadCounters({ rules, starters, substitutes }: Props) {
     total > rules.maxSquadSize ? `Máximo ${rules.maxSquadSize} convocados` : `${substitutes} al banco`;
 
   return (
-    <View className="bg-surface-base pb-3">
-      <View className="rounded-xl bg-surface-container p-3">
-        <Text className="font-uiBold mb-2 text-sm uppercase tracking-widest text-neutral-on-surface">
+    <View className="bg-surface-base">
+      <View className="border-b border-surface-variant pb-3 pt-3">
+        <Text className="font-displayBlack mb-2 text-lg uppercase text-neutral-on-surface">
           {FORMAT_LABELS[rules.format] ?? rules.format} · Lista de buena fe
         </Text>
-        <View className="flex-row gap-2">
+        <View className="flex-row gap-2.5">
           <CounterBox
             label="Titulares"
             value={starters}

@@ -1,5 +1,6 @@
 import { View, Text, TouchableOpacity } from 'react-native';
 import type { ProposalEntry } from '@/components/matches/types';
+import { InfoRow } from '@/components/ui/InfoRow';
 
 interface Props {
   proposal: ProposalEntry;
@@ -25,23 +26,6 @@ interface Props {
 
 // Mismo criterio que el Tile de MatchDetailsSection: el valor de "Lugar" es
 // "{complejo} — {dirección}" y necesita poder encoger para que trunque.
-function DetailTile({ label, value }: { label: string; value: string }) {
-  return (
-    <View className="flex-1 rounded-lg bg-surface-high p-3" style={{ minWidth: 0 }}>
-      <Text className="font-ui mb-1 text-[10px] uppercase tracking-widest text-neutral-outline">
-        {label}
-      </Text>
-      <Text
-        className="font-uiBold text-sm text-neutral-on-surface"
-        numberOfLines={2}
-        ellipsizeMode="tail"
-      >
-        {value}
-      </Text>
-    </View>
-  );
-}
-
 function formatDate(iso: string): string {
   const d = new Date(iso);
   return d.toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -60,10 +44,10 @@ export function ProposalSection({ proposal, myTeamId, canManage, onAccept, onRej
   const isFromMe = proposal.fromTeamId === myTeamId;
 
   return (
-    <View className="mt-4 rounded-xl bg-surface-container p-4">
+    <View className="mt-3">
       {/* "por {nombre}" encoge y trunca: es el dato sacrificable de la fila.
           El título "Propuesta" no cede ancho (shrink-0). */}
-      <View className="mb-3 flex-row items-center gap-2">
+      <View className="mb-1 flex-row items-baseline gap-2">
         <Text className="font-uiBold shrink-0 text-base text-neutral-on-surface">Propuesta</Text>
         <View className="flex-1" style={{ minWidth: 0 }}>
           <Text
@@ -76,38 +60,19 @@ export function ProposalSection({ proposal, myTeamId, canManage, onAccept, onRej
         </View>
       </View>
 
-      {/* 2x2 detail grid */}
-      <View className="mb-3 gap-2">
-        <View className="flex-row gap-2">
-          <DetailTile label="Fecha" value={formatDate(proposal.scheduledAt)} />
-          <DetailTile label="Hora" value={formatTime(proposal.scheduledAt)} />
-        </View>
-        <View className="flex-row gap-2">
-          <DetailTile
-            label="Formato"
-            value={`${formatFormat(proposal.format)} · ${proposal.durationMinutes} min`}
-          />
-          <DetailTile
-            label="Lugar"
-            value={proposal.venueName ?? proposal.location ?? 'Sin definir'}
-          />
-        </View>
-        {(proposal.signalAmount !== null || proposal.totalCost !== null) && (
-          <View className="flex-row gap-2">
-            {proposal.signalAmount !== null && (
-              <DetailTile label="Seña" value={`$${proposal.signalAmount}`} />
-            )}
-            {proposal.totalCost !== null && (
-              <DetailTile label="Costo total" value={`$${proposal.totalCost}`} />
-            )}
-          </View>
-        )}
+            <View className="mb-3">
+        <InfoRow label="Fecha" value={formatDate(proposal.scheduledAt)} />
+        <InfoRow label="Hora" value={formatTime(proposal.scheduledAt)} />
+        <InfoRow label="Formato" value={`${formatFormat(proposal.format)} · ${proposal.durationMinutes} min`} />
+        <InfoRow label="Lugar" value={proposal.venueName ?? proposal.location ?? 'Sin definir'} />
+        {proposal.signalAmount !== null && <InfoRow label="Seña" value={`${proposal.signalAmount}`} />}
+        {proposal.totalCost !== null && <InfoRow label="Costo total" value={`${proposal.totalCost}`} />}
       </View>
 
       {!canManage ? (
         // Mismo criterio que CancellationRequestSection: en vez de esconder la
         // sección entera, se explica quién tiene que responder.
-        <View className="rounded-lg bg-surface-high px-4 py-3">
+        <View className="rounded-lg bg-surface-low px-4 py-3">
           <Text className="font-ui text-center text-sm text-neutral-on-surface-variant">
             {isFromMe
               ? 'Tu equipo envió esta propuesta. Esperando la respuesta del rival.'
@@ -116,7 +81,7 @@ export function ProposalSection({ proposal, myTeamId, canManage, onAccept, onRej
         </View>
       ) : isFromMe ? (
         <View className="gap-2">
-          <View className="rounded-lg bg-surface-high px-4 py-3">
+          <View className="rounded-lg bg-surface-low px-4 py-3">
             <Text className="font-ui text-center text-sm text-neutral-on-surface-variant">
               Propuesta enviada — esperando respuesta del rival
             </Text>
@@ -125,7 +90,7 @@ export function ProposalSection({ proposal, myTeamId, canManage, onAccept, onRej
             <TouchableOpacity
               onPress={onCancelProposal}
               activeOpacity={0.8}
-              className="rounded-lg border border-danger-error/30 py-2.5"
+              className="min-h-[44px] justify-center rounded-lg border border-danger-error/40 py-2"
             >
               <Text className="font-uiBold text-center text-sm text-danger-error">
                 Cancelar propuesta
@@ -142,19 +107,19 @@ export function ProposalSection({ proposal, myTeamId, canManage, onAccept, onRej
           <TouchableOpacity
             onPress={onReject}
             activeOpacity={0.8}
-            className="flex-1 rounded-lg border border-danger-error/40 py-3"
+            className="min-h-[44px] flex-1 justify-center rounded-lg border border-danger-error/40 px-1 py-2"
           >
-            <Text className="font-uiBold text-center text-sm text-danger-error">Rechazar</Text>
+            <Text className="font-uiBold text-center text-[13px] text-danger-error">Rechazar</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             activeOpacity={0.8}
             onPress={onCounterPropose}
             disabled={!onCounterPropose}
-            className="flex-1 rounded-lg border border-info-secondary/30 bg-info-secondary/10 py-3"
+            className="min-h-[44px] flex-1 justify-center rounded-lg border border-info-secondary/30 bg-info-secondary/10 px-1 py-2"
           >
-            <Text className="font-uiBold text-center text-sm text-info-secondary">
-              Contra-prop.
+            <Text className="font-uiBold text-center text-[13px] text-info-secondary">
+              Contraoferta
             </Text>
           </TouchableOpacity>
 
@@ -162,9 +127,9 @@ export function ProposalSection({ proposal, myTeamId, canManage, onAccept, onRej
             onPress={onAccept}
             disabled={!!blockedReason}
             activeOpacity={0.8}
-            className={`flex-1 rounded-lg py-3 ${blockedReason ? 'bg-brand-primary/30' : 'bg-brand-primary'}`}
+            className={`min-h-[44px] flex-1 justify-center rounded-lg px-1 py-2 ${blockedReason ? 'bg-brand-primary/30' : 'bg-brand-primary'}`}
           >
-            <Text className="font-uiBold text-center text-sm text-[#003914]">Aceptar</Text>
+            <Text className="font-uiBold text-center text-[13px] text-[#003914]">Aceptar</Text>
           </TouchableOpacity>
         </View>
         </View>

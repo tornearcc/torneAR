@@ -32,7 +32,7 @@ export function ProfileTournamentsSection({ profileId, className = 'mt-6' }: { p
 
   return (
     <View className={`${className} gap-2`}>
-      <Text className="font-uiBold text-[12px] uppercase tracking-wider text-neutral-on-surface-variant">Torneos</Text>
+      <Text className="font-displayBlack text-lg uppercase text-neutral-on-surface">Torneos</Text>
       {rows.map((r) => (
         <TouchableOpacity
           key={r.entry_id}

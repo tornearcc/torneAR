@@ -73,7 +73,7 @@ export function RankingFilterModal({ visible, onClose, filters, onApply }: Props
                     </View>
 
                     {/* Formato */}
-                    <Text className="text-neutral-on-surface-variant text-sm font-medium mb-3 uppercase tracking-wider">Formato</Text>
+                    <Text className="text-neutral-on-surface-variant text-sm font-medium mb-3">Formato</Text>
                     <View className="mb-5 flex-row flex-wrap gap-2">
                         {FORMATS.map(fmt => (
                             <TouchableOpacity key={fmt} onPress={() => updateFilter('format', fmt)} className={`rounded-full border px-3.5 py-2 ${localFilters.format === fmt ? 'border-transparent bg-brand-primary' : 'border-transparent bg-surface-high'}`}>
@@ -83,7 +83,7 @@ export function RankingFilterModal({ visible, onClose, filters, onApply }: Props
                     </View>
 
                     {/* Categoría */}
-                    <Text className="text-neutral-on-surface-variant text-sm font-medium mb-3 uppercase tracking-wider">Categoría</Text>
+                    <Text className="text-neutral-on-surface-variant text-sm font-medium mb-3">Categoría</Text>
                     <View className="mb-6 flex-row flex-wrap gap-2">
                         {CATEGORIES.map(cat => (
                             <TouchableOpacity key={cat} onPress={() => updateFilter('category', cat)} className={`rounded-full border px-3.5 py-2 ${localFilters.category === cat ? 'border-transparent bg-brand-primary' : 'border-transparent bg-surface-high'}`}>
@@ -112,7 +112,7 @@ export function RankingFilterModal({ visible, onClose, filters, onApply }: Props
                     </TouchableOpacity>
 
                     <TouchableOpacity activeOpacity={0.6} onPress={() => setLocalFilters({ zone: null, category: null, format: null, rivalesIdeales: false })} className="items-center py-2">
-                        <Text className="text-neutral-on-surface-variant text-sm font-medium uppercase tracking-wider">Limpiar todo</Text>
+                        <Text className="text-neutral-on-surface-variant text-sm font-medium">Limpiar todo</Text>
                     </TouchableOpacity>
                 </ScrollView>
             </View>

@@ -56,21 +56,21 @@ export function ProfileTeamsSection({
               activeOpacity={0.9}
               className="rounded-md border border-surface-variant bg-surface-high px-2.5 py-1"
             >
-              <Text className="font-uiBold text-[10px] text-neutral-on-surface-variant">Solicitudes</Text>
+              <Text className="font-uiBold text-[11px] text-neutral-on-surface-variant">Solicitudes</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={onJoinTeam}
               activeOpacity={0.9}
               className="rounded-md border border-info-secondary/35 bg-info-secondary/10 px-2.5 py-1"
             >
-              <Text className="font-uiBold text-[10px] text-info-secondary">Unirme</Text>
+              <Text className="font-uiBold text-[11px] text-info-secondary">Unirme</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={onCreateTeam}
               activeOpacity={0.9}
               className="rounded-md border border-brand-primary/45 bg-brand-primary/15 px-2.5 py-1"
             >
-              <Text className="font-uiBold text-[10px] text-brand-primary">Crear</Text>
+              <Text className="font-uiBold text-[11px] text-brand-primary">Crear</Text>
             </TouchableOpacity>
           </View>
         ) : null}
@@ -139,7 +139,7 @@ export function ProfileTeamsSection({
                         {team.name}
                       </Text>
                       <View className="mt-2 flex-row flex-wrap items-center gap-2">
-                        <Text className={`font-uiBold rounded px-2 py-0.5 text-[9px] uppercase ${roleClass(team.role)}`}>
+                        <Text className={`font-uiBold rounded px-2 py-0.5 text-[11px] ${roleClass(team.role)}`}>
                           {getTeamRoleLabel(team.role)}
                         </Text>
                         <Text className="font-ui text-xs text-neutral-on-surface-variant" style={{ fontVariant: ['tabular-nums'] }}>- Rating {team.prRating}</Text>
@@ -200,7 +200,7 @@ export function ProfileTeamsSection({
                         color={isCaptain ? '#6F6D6C' : '#FFB4AB'}
                       />
                       <Text
-                        className={`font-uiBold text-[10px] ${
+                        className={`font-uiBold text-[11px] ${
                           isCaptain ? 'text-neutral-on-surface-variant/60' : 'text-danger-error'
                         }`}
                       >
@@ -208,7 +208,7 @@ export function ProfileTeamsSection({
                       </Text>
                     </TouchableOpacity>
                     {isCaptain && (
-                      <Text className="font-ui mt-1.5 text-center text-[10px] text-neutral-on-surface-variant">
+                      <Text className="font-ui mt-1.5 text-center text-[11px] text-neutral-on-surface-variant">
                         Debes ceder la capitanía antes de salir.
                       </Text>
                     )}

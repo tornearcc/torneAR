@@ -63,7 +63,7 @@ export function TeamEloChart({ history, currentElo }: TeamEloChartProps) {
         <View className="rounded-lg bg-surface-low p-4">
           <View className="mb-3 flex-row items-center justify-between">
             <View>
-              <Text className="font-ui text-[11px] uppercase tracking-wide text-neutral-on-surface-variant">
+              <Text className="font-ui text-[11px] text-neutral-on-surface-variant">
                 Actual
               </Text>
               <Text
@@ -103,10 +103,10 @@ export function TeamEloChart({ history, currentElo }: TeamEloChartProps) {
           </Svg>
 
           <View className="mt-1 flex-row justify-between">
-            <Text className="font-ui text-[10px] text-neutral-on-surface-variant">
+            <Text className="font-ui text-[11px] text-neutral-on-surface-variant">
               {formatShortDate(history[0].createdAt)}
             </Text>
-            <Text className="font-ui text-[10px] text-neutral-on-surface-variant">
+            <Text className="font-ui text-[11px] text-neutral-on-surface-variant">
               {formatShortDate(history[history.length - 1].createdAt)}
             </Text>
           </View>

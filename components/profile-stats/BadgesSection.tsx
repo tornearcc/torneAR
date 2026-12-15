@@ -55,7 +55,7 @@ export function BadgesSection({ badges }: Props) {
                 />
               </View>
               <Text
-                className="font-uiBold max-w-[72px] text-center text-[10px] text-neutral-on-surface"
+                className="font-uiBold max-w-[72px] text-center text-[11px] text-neutral-on-surface"
                 numberOfLines={2}>
                 {badge.name}
               </Text>
@@ -76,7 +76,7 @@ export function BadgesSection({ badges }: Props) {
                 </View>
               </View>
               <Text
-                className="font-uiBold max-w-[72px] text-center text-[10px] text-neutral-on-surface-variant"
+                className="font-uiBold max-w-[72px] text-center text-[11px] text-neutral-on-surface-variant"
                 numberOfLines={2}>
                 {badge.name}
               </Text>
@@ -93,11 +93,11 @@ export function BadgesSection({ badges }: Props) {
                 {selected && (
                   <>
                     <View className="mb-3 flex-row items-center justify-between">
-                      <Text className="font-display text-lg text-neutral-on-surface">{selected.name}</Text>
+                      <Text className="font-uiBold text-lg text-neutral-on-surface">{selected.name}</Text>
                       <View
                         className={`rounded-full px-3 py-1 ${selected.isEarned ? 'bg-brand-primary/25' : 'bg-neutral-outline/20'}`}>
                         <Text
-                          className={`font-uiBold text-[10px] uppercase ${selected.isEarned ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
+                          className={`font-uiBold text-[11px] ${selected.isEarned ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
                           {selected.isEarned ? 'Ganada' : 'Bloqueada'}
                         </Text>
                       </View>

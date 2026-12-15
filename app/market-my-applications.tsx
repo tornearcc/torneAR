@@ -119,7 +119,7 @@ export default function MarketMyApplicationsScreen() {
                 className={`rounded-md border px-3 py-2 ${active ? 'border-brand-primary bg-brand-primary/15' : 'border-surface-variant bg-surface-low'}`}
               >
                 <Text
-                  className={`font-uiBold text-[10px] ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}
+                  className={`font-uiBold text-[11px] ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}
                 >
                   {FILTER_LABEL[option]}
                 </Text>

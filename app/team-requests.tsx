@@ -162,7 +162,7 @@ export default function TeamRequestsScreen() {
                 onPress={() => setFilter(option)}
                 className={`rounded-md border px-3 py-2 ${active ? 'border-brand-primary bg-brand-primary/15' : 'border-surface-variant bg-surface-low'}`}
               >
-                <Text className={`font-uiBold text-[10px] ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
+                <Text className={`font-uiBold text-[11px] ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
                   {optionLabels[option]}
                 </Text>
               </TouchableOpacity>

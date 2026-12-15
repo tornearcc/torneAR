@@ -73,7 +73,7 @@ export function MyApplicationCard({ entry, onAction, actionLabel }: Props) {
         </View>
 
         <View className={`rounded-full px-2.5 py-1 ${tone.bg}`}>
-          <Text className={`font-uiBold text-[10px] uppercase ${tone.text}`}>
+          <Text className={`font-uiBold text-[11px] ${tone.text}`}>
             {APPLICATION_STATUS_LABEL[entry.status]}
           </Text>
         </View>

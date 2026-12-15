@@ -27,7 +27,7 @@ export function ProfileBadgesSection({ badges }: ProfileBadgesSectionProps) {
         <Text className="font-uiBold text-sm text-neutral-on-surface-variant">
           Insignias Ganadas
         </Text>
-        <Text className="font-uiBold text-[10px] uppercase text-neutral-on-surface-variant" style={{ fontVariant: ['tabular-nums'] }}>
+        <Text className="font-uiBold text-[11px] text-neutral-on-surface-variant" style={{ fontVariant: ['tabular-nums'] }}>
           {earnedBadges.length} de {badges.length}
         </Text>
       </View>
@@ -70,7 +70,7 @@ export function ProfileBadgesSection({ badges }: ProfileBadgesSectionProps) {
                 />
               </View>
               <Text
-                className="font-uiBold max-w-[72px] text-center text-[10px] text-neutral-on-surface"
+                className="font-uiBold max-w-[72px] text-center text-[11px] text-neutral-on-surface"
                 numberOfLines={2}
               >
                 {badge.name}
@@ -93,7 +93,7 @@ export function ProfileBadgesSection({ badges }: ProfileBadgesSectionProps) {
                 </View>
               </View>
               <Text
-                className="font-uiBold max-w-[72px] text-center text-[10px] text-neutral-on-surface-variant"
+                className="font-uiBold max-w-[72px] text-center text-[11px] text-neutral-on-surface-variant"
                 numberOfLines={2}
               >
                 {badge.name}
@@ -116,9 +116,9 @@ export function ProfileBadgesSection({ badges }: ProfileBadgesSectionProps) {
                 {selectedBadge && (
                   <>
                     <View className="mb-3 flex-row items-center justify-between">
-                      <Text className="font-display text-lg text-neutral-on-surface">{selectedBadge.name}</Text>
+                      <Text className="font-uiBold text-lg text-neutral-on-surface">{selectedBadge.name}</Text>
                       <View className={`rounded-full px-3 py-1 ${selectedBadge.isEarned ? 'bg-brand-primary/25' : 'bg-neutral-outline-variant/20'}`}>
-                        <Text className={`font-uiBold text-[10px] uppercase ${selectedBadge.isEarned ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
+                        <Text className={`font-uiBold text-[11px] ${selectedBadge.isEarned ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>
                           {selectedBadge.isEarned ? 'Ganada' : 'Bloqueada'}
                         </Text>
                       </View>
@@ -130,7 +130,7 @@ export function ProfileBadgesSection({ badges }: ProfileBadgesSectionProps) {
 
                     {!selectedBadge.isEarned && (
                       <View className="mt-4 rounded-lg bg-surface-low px-3 py-2">
-                        <Text className="font-uiBold text-xs uppercase tracking-wide text-brand-primary">Como conseguirla</Text>
+                        <Text className="font-uiBold text-xs text-brand-primary">Como conseguirla</Text>
                         <Text className="font-ui mt-1 text-xs text-neutral-on-surface-variant">
                           Completa su objetivo en partidos oficiales para desbloquear esta insignia.
                         </Text>

@@ -123,7 +123,7 @@ export default function CensoScreen() {
               <View className="mt-5 mb-1 flex-row items-center">
                 <View className="h-px flex-1 bg-neutral-outline/10" />
 
-                <Text className="font-uiBold mx-3 text-[10px] uppercase tracking-[1.2px] text-neutral-on-surface-variant">
+                <Text className="font-uiBold mx-3 text-[11px] text-neutral-on-surface-variant">
                   Ranking
                 </Text>
 

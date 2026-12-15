@@ -74,7 +74,7 @@ export function TeamRequestsList({
                 <Text className="font-ui mt-1 text-xs text-neutral-on-surface-variant">{request.teams?.zone ?? 'Zona no definida'}</Text>
               </View>
 
-              <Text className={`font-uiBold rounded px-2 py-1 text-[10px] uppercase tracking-wide ${status.className}`}>
+              <Text className={`font-uiBold rounded px-2 py-1 text-[11px] ${status.className}`}>
                 {status.label}
               </Text>
             </View>
@@ -82,10 +82,10 @@ export function TeamRequestsList({
             <View className="mt-3 flex-row flex-wrap items-center gap-2">
               {request.teams ? (
                 <>
-                  <Text className="font-uiBold rounded bg-brand-primary/15 px-2 py-1 text-[10px] uppercase tracking-wide text-brand-primary">
+                  <Text className="font-uiBold rounded bg-brand-primary/15 px-2 py-1 text-[11px] text-brand-primary">
                     {getTeamCategoryLabel(request.teams.category)}
                   </Text>
-                  <Text className="font-uiBold rounded bg-info-secondary/15 px-2 py-1 text-[10px] uppercase tracking-wide text-info-secondary">
+                  <Text className="font-uiBold rounded bg-info-secondary/15 px-2 py-1 text-[11px] text-info-secondary">
                     {getTeamFormatLabel(request.teams.preferred_format)}
                   </Text>
                 </>

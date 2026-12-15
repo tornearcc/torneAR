@@ -41,20 +41,18 @@ function TeamCheckinBox({
   const done = checkinAt !== null;
   return (
     <View
-      className={`flex-1 rounded-lg p-3 ${
-        isMyTeam ? 'border border-brand-primary/30 bg-brand-primary/10' : 'bg-surface-high'
-      }`}
+      className={`min-w-0 flex-1 py-3 ${isMyTeam ? 'pr-2' : 'border-l border-surface-variant pl-2'}`}
     >
       <Text
-        className="font-uiBold mb-2 text-center text-xs text-neutral-on-surface"
-        numberOfLines={1}
+        className={`mb-1.5 text-center font-uiBold text-[13px] leading-[17px] ${isMyTeam ? 'text-brand-primary' : 'text-neutral-on-surface'}`}
+        numberOfLines={2}
       >
         {teamName}
       </Text>
       {done ? (
         <View className="items-center gap-1">
           <AppIcon family="material-community" name="check-circle" size={22} color="#50D675" />
-          <Text className="font-ui text-center text-[10px] text-brand-primary">
+          <Text className="font-ui text-center text-xs text-brand-primary">
             {new Date(checkinAt!).toLocaleTimeString('es-AR', {
               hour: '2-digit',
               minute: '2-digit',
@@ -64,12 +62,12 @@ function TeamCheckinBox({
       ) : (
         <View className="items-center">
           <AppIcon family="material-community" name="clock-outline" size={22} color="#869585" />
-          <Text className="font-ui mt-1 text-center text-[10px] text-neutral-outline">
+          <Text className="font-ui mt-1 text-center text-xs text-neutral-outline">
             Pendiente
           </Text>
         </View>
       )}
-      <Text className="font-ui mt-1 text-center text-[10px] text-neutral-on-surface-variant">
+      <Text className="font-ui mt-1 text-center text-xs text-neutral-on-surface-variant">
         {minPlayers ? `${arrivedCount}/${minPlayers} llegaron` : `${arrivedCount} llegaron`}
       </Text>
     </View>
@@ -108,9 +106,9 @@ export function CheckinSection({
   const canCheckin = !iCheckedIn && isWithin2Hours(scheduledAt);
 
   return (
-    <View className="mt-4 rounded-xl bg-surface-container p-4">
-      <Text className="font-uiBold mb-3 text-base text-neutral-on-surface">Check-in</Text>
-      <View className="mb-4 flex-row gap-2">
+    <View className="mt-3">
+      <Text className="font-uiBold mb-1 text-base text-neutral-on-surface">Check-in</Text>
+      <View className="mb-3 flex-row border-b border-surface-variant">
         <TeamCheckinBox
           teamName={myTeam.name}
           checkinAt={myCheckinAt}
@@ -128,7 +126,7 @@ export function CheckinSection({
       </View>
 
       {!iCheckedIn && !canCheckin && (
-        <View className="rounded-lg bg-surface-high px-4 py-3">
+        <View className="rounded-lg bg-surface-low px-4 py-3">
           <Text className="font-ui text-center text-sm text-neutral-on-surface-variant">
             El check-in se habilita 2 horas antes del partido
           </Text>
@@ -140,7 +138,7 @@ export function CheckinSection({
           <TouchableOpacity
             onPress={onOpenSquadList}
             activeOpacity={0.8}
-            className="rounded-lg bg-brand-primary py-3"
+            className="min-h-[44px] justify-center rounded-lg bg-brand-primary py-2"
           >
             <Text className="font-uiBold text-center text-sm text-[#003914]">
               Armar lista y hacer check-in
@@ -150,7 +148,7 @@ export function CheckinSection({
           <TouchableOpacity
             onPress={onCheckin}
             activeOpacity={0.8}
-            className="rounded-lg bg-brand-primary py-3"
+            className="min-h-[44px] justify-center rounded-lg bg-brand-primary py-2"
           >
             <Text className="font-uiBold text-center text-sm text-[#003914]">Marcar llegada</Text>
           </TouchableOpacity>

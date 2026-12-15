@@ -107,7 +107,7 @@ function RequestCard({
             @{request.profiles?.username ?? 'sin_usuario'}
           </Text>
         </View>
-        <Text className="font-uiBold rounded bg-brand-primary/15 px-2 py-1 text-[10px] uppercase tracking-wide text-brand-primary">
+        <Text className="font-uiBold rounded bg-brand-primary/15 px-2 py-1 text-[11px] text-brand-primary">
           {positionLabel(request.profiles?.preferred_position ?? 'CUALQUIERA')}
         </Text>
       </View>

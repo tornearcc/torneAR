@@ -30,11 +30,11 @@ export function AmbassadorEarningsHeader({
     <View className="rounded-xl border border-brand-primary/40 bg-surface-container p-4">
       <View className="flex-row gap-3">
         <View className="flex-1">
-          <Text className="font-ui text-[10px] uppercase tracking-widest text-neutral-outline">Ganado</Text>
+          <Text className="font-ui text-[11px] text-neutral-outline">Ganado</Text>
           <Text className="font-displayBlack text-3xl text-brand-primary">{formatArs(earnedTotal)}</Text>
         </View>
         <View className="flex-1">
-          <Text className="font-ui text-[10px] uppercase tracking-widest text-neutral-outline">Pagado</Text>
+          <Text className="font-ui text-[11px] text-neutral-outline">Pagado</Text>
           <Text className="font-displayBlack text-3xl text-neutral-on-surface">{formatArs(paidTotal)}</Text>
         </View>
       </View>

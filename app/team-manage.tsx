@@ -809,7 +809,7 @@ export default function TeamManageScreen() {
             son la excepcion, no lo que se viene a mirar todos los dias. */}
         <View className="mt-4 rounded-lg bg-surface-low p-4">
           <View className="mb-3 flex-row items-center justify-between">
-            <Text className="font-uiBold text-xs uppercase tracking-wider text-neutral-on-surface-variant">{`Plantel · ${members.length} de ${playersNeeded(team.preferred_format)}`}</Text>
+            <Text className="font-displayBlack text-lg uppercase text-neutral-on-surface">{`Plantel · ${members.length} de ${playersNeeded(team.preferred_format)}`}</Text>
             <TouchableOpacity onPress={handleShareInvite} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
               <Text className="font-uiBold text-sm text-brand-primary">Invitar</Text>
             </TouchableOpacity>
@@ -942,8 +942,8 @@ export default function TeamManageScreen() {
           >
             <TouchableWithoutFeedback>
               <View className="w-full max-w-sm rounded-xl border border-neutral-outline-variant/15 bg-surface-high p-5">
-                <Text className="font-display mb-4 text-lg text-neutral-on-surface">Editar equipo</Text>
-                <Text className="font-uiBold mb-2 text-[10px] text-neutral-on-surface-variant">Nombre</Text>
+                <Text className="mb-4 font-displayBlack text-xl uppercase text-neutral-on-surface">Editar equipo</Text>
+                <Text className="font-uiBold mb-2 text-[11px] text-neutral-on-surface-variant">Nombre</Text>
                 <TextInput
                   value={editName}
                   onChangeText={setEditName}
@@ -952,7 +952,7 @@ export default function TeamManageScreen() {
                   className="font-ui rounded-lg border border-surface-variant bg-surface-low px-3 py-3 text-neutral-on-surface"
                   maxLength={36}
                 />
-                <Text className="font-uiBold mb-2 mt-4 text-[10px] text-neutral-on-surface-variant">Zona</Text>
+                <Text className="font-uiBold mb-2 mt-4 text-[11px] text-neutral-on-surface-variant">Zona</Text>
                 <TouchableOpacity onPress={() => setShowZonePicker(true)} activeOpacity={0.9} className="rounded-lg border border-surface-variant bg-surface-low px-3 py-3">
                   <View className="flex-row items-center justify-between">
                     <Text className={editZone ? 'text-neutral-on-surface' : 'text-neutral-outline'}>{editZone || 'Selecciona una zona'}</Text>
@@ -968,7 +968,7 @@ export default function TeamManageScreen() {
                   Podés cambiar la zona una vez por temporada.
                 </Text>
 
-                <Text className="font-uiBold mb-2 mt-4 text-[10px] text-neutral-on-surface-variant">Categoría</Text>
+                <Text className="font-uiBold mb-2 mt-4 text-[11px] text-neutral-on-surface-variant">Categoría</Text>
                 <View className="mb-4 flex-row flex-wrap gap-2">
                   {TEAM_CATEGORY_OPTIONS.map((option) => {
                     const active = editCategory === option.value;
@@ -979,13 +979,13 @@ export default function TeamManageScreen() {
                         onPress={() => setEditCategory(option.value)}
                         className={`rounded-md border px-3 py-2 ${active ? 'border-brand-primary bg-brand-primary/15' : 'border-surface-variant bg-surface-low'}`}
                       >
-                        <Text className={`font-uiBold text-[10px] ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>{option.label}</Text>
+                        <Text className={`font-uiBold text-[11px] ${active ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>{option.label}</Text>
                       </TouchableOpacity>
                     );
                   })}
                 </View>
 
-                <Text className="font-uiBold mb-2 text-[10px] text-neutral-on-surface-variant">Formato</Text>
+                <Text className="font-uiBold mb-2 text-[11px] text-neutral-on-surface-variant">Formato</Text>
                 <View className="flex-row flex-wrap gap-2">
                   {TEAM_FORMAT_OPTIONS.map((option) => {
                     const active = editFormat === option.value;
@@ -996,7 +996,7 @@ export default function TeamManageScreen() {
                         onPress={() => setEditFormat(option.value)}
                         className={`rounded-md border px-3 py-2 ${active ? 'border-info-secondary bg-info-secondary/15' : 'border-surface-variant bg-surface-low'}`}
                       >
-                        <Text className={`font-uiBold text-[10px] ${active ? 'text-info-secondary' : 'text-neutral-on-surface-variant'}`}>{option.label}</Text>
+                        <Text className={`font-uiBold text-[11px] ${active ? 'text-info-secondary' : 'text-neutral-on-surface-variant'}`}>{option.label}</Text>
                       </TouchableOpacity>
                     );
                   })}
@@ -1026,7 +1026,7 @@ export default function TeamManageScreen() {
           <View className="flex-1 items-center justify-center bg-black/80 px-6">
             <TouchableWithoutFeedback>
               <View className="w-full max-w-sm rounded-xl border border-neutral-outline-variant/15 bg-surface-high p-4">
-                <Text className="font-display mb-3 text-lg text-neutral-on-surface">Selecciona una zona</Text>
+                <Text className="mb-3 font-displayBlack text-xl uppercase text-neutral-on-surface">Selecciona una zona</Text>
                 {loadingZones ? (
                   <View className="py-6"><ActivityIndicator size="small" color="#50D675" /></View>
                 ) : (
@@ -1061,7 +1061,7 @@ export default function TeamManageScreen() {
           <View className="flex-1 items-center justify-center bg-black/80 px-6">
             <TouchableWithoutFeedback>
               <View className="w-full max-w-sm rounded-xl border border-neutral-outline-variant/15 bg-surface-high p-5">
-                <Text className="font-display mb-4 text-lg text-neutral-on-surface">Seleccionar rol</Text>
+                <Text className="mb-4 font-displayBlack text-xl uppercase text-neutral-on-surface">Seleccionar rol</Text>
                 <Text className="font-ui mb-3 text-xs text-neutral-on-surface-variant">Miembro: {memberForRoleUpdate?.profiles?.full_name ?? memberForRoleUpdate?.profiles?.username ?? 'Jugador'}</Text>
                 <View className="gap-2">
                   {allowedRoleOptions.map((role) => {
@@ -1104,7 +1104,7 @@ export default function TeamManageScreen() {
           <View className="flex-1 items-center justify-center bg-black/80 px-6">
             <TouchableWithoutFeedback>
               <View className="w-full max-w-sm rounded-xl border border-neutral-outline-variant/15 bg-surface-high p-5">
-                <Text className="font-display mb-2 text-lg text-neutral-on-surface">Confirmar remocion</Text>
+                <Text className="mb-2 font-displayBlack text-xl uppercase text-neutral-on-surface">Confirmar remocion</Text>
                 <Text className="font-ui text-sm text-neutral-on-surface-variant">Vas a remover a {memberForRemove?.profiles?.full_name ?? memberForRemove?.profiles?.username ?? 'este miembro'} del equipo.</Text>
                 <View className="mt-5 flex-row gap-2">
                   <TouchableOpacity activeOpacity={0.9} onPress={() => setShowRemoveConfirmModal(false)} className="flex-1 items-center rounded-lg bg-surface-low py-3">
@@ -1125,7 +1125,7 @@ export default function TeamManageScreen() {
           <View className="flex-1 items-center justify-center bg-black/80 px-6">
             <TouchableWithoutFeedback>
               <View className="w-full max-w-sm rounded-xl border border-neutral-outline-variant/15 bg-surface-high p-5">
-                <Text className="font-display mb-2 text-lg text-neutral-on-surface">Transferir capitania</Text>
+                <Text className="mb-2 font-displayBlack text-xl uppercase text-neutral-on-surface">Transferir capitania</Text>
                 <Text className="font-ui text-sm text-neutral-on-surface-variant">Selecciona quien sera el nuevo capitan antes de abandonar el equipo.</Text>
                 <View className="mt-4 gap-2">
                   {transferableCaptainCandidates.map((member) => (
@@ -1135,7 +1135,7 @@ export default function TeamManageScreen() {
                           <Text className={`font-uiBold text-sm ${transferCaptainToProfileId === member.profile_id ? 'text-info-secondary' : 'text-neutral-on-surface'}`}>{member.profiles?.full_name ?? member.profiles?.username ?? 'Jugador'}</Text>
                           <Text className="font-ui mt-1 text-xs text-neutral-on-surface-variant">@{member.profiles?.username ?? 'sin_usuario'}</Text>
                         </View>
-                        <Text className="font-uiBold rounded bg-brand-primary/15 px-2 py-1 text-[10px] uppercase tracking-wide text-brand-primary">{getTeamRoleLabel(member.role)}</Text>
+                        <Text className="font-uiBold rounded bg-brand-primary/15 px-2 py-1 text-[11px] text-brand-primary">{getTeamRoleLabel(member.role)}</Text>
                       </View>
                     </TouchableOpacity>
                   ))}
@@ -1159,7 +1159,7 @@ export default function TeamManageScreen() {
           <View className="flex-1 items-center justify-center bg-black/80 px-6">
             <TouchableWithoutFeedback>
               <View className="w-full max-w-sm rounded-xl border border-neutral-outline-variant/15 bg-surface-high p-5">
-                <Text className="font-display mb-2 text-lg text-neutral-on-surface">Abandonar equipo</Text>
+                <Text className="mb-2 font-displayBlack text-xl uppercase text-neutral-on-surface">Abandonar equipo</Text>
                 <Text className="font-ui text-sm text-neutral-on-surface-variant">Vas a salir de este equipo y perderas acceso a su gestion.</Text>
                 <View className="mt-5 flex-row gap-2">
                   <TouchableOpacity activeOpacity={0.9} onPress={() => setShowLeaveConfirmModal(false)} className="flex-1 items-center rounded-lg bg-surface-low py-3">
@@ -1180,7 +1180,7 @@ export default function TeamManageScreen() {
           <View className="flex-1 items-center justify-center bg-black/80 px-6">
             <TouchableWithoutFeedback>
               <View className="w-full max-w-sm rounded-xl border border-neutral-outline-variant/15 bg-surface-high p-5">
-                <Text className="font-display mb-2 text-lg text-neutral-on-surface">Eliminar equipo</Text>
+                <Text className="mb-2 font-displayBlack text-xl uppercase text-neutral-on-surface">Eliminar equipo</Text>
                 <Text className="font-ui text-sm text-neutral-on-surface-variant">
                   Sos el único miembro. Si eliminás el equipo, se perderán todos sus datos permanentemente.
                 </Text>
@@ -1211,7 +1211,7 @@ export default function TeamManageScreen() {
           <View className="flex-1 items-center justify-center bg-black/70 px-6">
             <TouchableWithoutFeedback>
               <View className="w-full max-w-sm rounded-xl border border-neutral-outline-variant/15 bg-surface-high p-5">
-                <Text className="font-display mb-2 text-lg text-neutral-on-surface">Dar de baja el equipo</Text>
+                <Text className="mb-2 font-displayBlack text-xl uppercase text-neutral-on-surface">Dar de baja el equipo</Text>
                 <Text className="font-ui text-sm text-neutral-on-surface-variant">
                   El equipo deja de aparecer en el ranking, en el mercado y como rival desafiable.
                   No se borra nada: su historial, sus partidos y su Rating quedan intactos, y podés

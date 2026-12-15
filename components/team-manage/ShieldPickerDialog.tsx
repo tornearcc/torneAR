@@ -31,7 +31,7 @@ export function ShieldPickerDialog({
         <View className="flex-1 items-center justify-center bg-black/80 px-6">
           <TouchableWithoutFeedback>
             <View className="w-full max-w-sm rounded-xl border border-neutral-outline-variant/15 bg-surface-high p-4">
-              <Text className="font-display text-lg text-neutral-on-surface">Escudo del equipo</Text>
+              <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">Escudo del equipo</Text>
               <Text className="font-ui mb-3 mt-1 text-xs text-neutral-on-surface-variant">
                 Elegí uno de estos o subí el de tu equipo.
               </Text>

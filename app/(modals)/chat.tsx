@@ -252,7 +252,7 @@ export default function MatchChatScreen() {
       <View className={`mb-3 px-4 flex-row ${isMine ? 'justify-end' : 'justify-start'}`}>
         <View className="max-w-[80%]">
           {!isMine && senderLabel && (
-            <Text className="font-ui text-[10px] text-neutral-on-surface-variant mb-1 ml-1">
+            <Text className="font-ui text-[11px] text-neutral-on-surface-variant mb-1 ml-1">
               {senderLabel}
             </Text>
           )}
@@ -271,7 +271,7 @@ export default function MatchChatScreen() {
               {item.content}
             </Text>
             <Text
-              className={`font-ui text-[10px] text-right mt-1 opacity-60 ${
+              className={`font-ui text-[11px] text-right mt-1 opacity-60 ${
                 isMine ? 'text-[#003914]' : 'text-neutral-on-surface-variant'
               }`}
             >
@@ -288,7 +288,7 @@ export default function MatchChatScreen() {
               className="mt-1 flex-row items-center justify-end gap-1"
             >
               <AppIcon family="material-community" name="alert-circle-outline" size={12} color="#FFB4AB" />
-              <Text className="font-ui text-[10px] text-danger-error">
+              <Text className="font-ui text-[11px] text-danger-error">
                 No enviado · Tocá para reintentar
               </Text>
             </TouchableOpacity>

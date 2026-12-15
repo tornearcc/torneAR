@@ -155,11 +155,11 @@ export function MarketTeamCard({
         {/* Badges */}
         {isUrgent && (
           <View className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded" style={{ backgroundColor: '#C62828' }}>
-            <Text className="text-white font-uiBold text-[9px] uppercase">Urgente</Text>
+            <Text className="text-white font-uiBold text-[11px]">Urgente</Text>
           </View>
         )}
         <View className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-brand-primary">
-          <Text className="font-uiBold text-[9px] uppercase" style={{ color: '#003914' }}>
+          <Text className="font-uiBold text-[11px]" style={{ color: '#003914' }}>
             {positionWanted}
           </Text>
         </View>
@@ -235,7 +235,7 @@ export function MarketTeamCard({
                 del aviso tienen complejos con coordenadas: sin dato preferimos
                 no dibujar nada antes que un número inventado. */}
             {distanceLabel ? (
-              <Text className="font-uiBold shrink-0 rounded bg-brand-primary/15 px-1.5 py-0.5 text-[10px] text-brand-primary">
+              <Text className="font-uiBold shrink-0 rounded bg-brand-primary/15 px-1.5 py-0.5 text-[11px] text-brand-primary">
                 {distanceLabel}
               </Text>
             ) : null}
@@ -270,7 +270,7 @@ export function MarketTeamCard({
             className="flex-1 py-3 items-center"
             style={{ backgroundColor: 'rgba(140,205,255,0.12)', borderTopWidth: 1, borderTopColor: 'rgba(140,205,255,0.3)' }}
           >
-            <Text className="text-info-secondary font-uiBold text-[11px] tracking-widest uppercase">
+            <Text className="text-info-secondary font-uiBold text-[11px]">
               Postulaciones{applicationCount ? ` (${applicationCount})` : ''}
             </Text>
           </TouchableOpacity>
@@ -281,7 +281,7 @@ export function MarketTeamCard({
             className="flex-1 py-3 items-center"
             style={{ backgroundColor: 'rgba(255,84,73,0.18)', borderTopWidth: 1, borderTopColor: 'rgba(255,84,73,0.35)' }}
           >
-            <Text className="text-[#FF8A80] font-uiBold text-[11px] tracking-widest uppercase">Cancelar</Text>
+            <Text className="text-[#FF8A80] font-uiBold text-[11px]">Cancelar</Text>
           </TouchableOpacity>
         </View>
       ) : memberStatus ? (
@@ -289,7 +289,7 @@ export function MarketTeamCard({
           className="py-3 items-center"
           style={{ backgroundColor: 'rgba(255,255,255,0.04)', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)' }}
         >
-          <Text className="text-neutral-on-surface-variant font-uiBold text-[11px] tracking-widest uppercase">
+          <Text className="text-neutral-on-surface-variant font-uiBold text-[11px]">
             {memberStatus === 'own_team' ? 'Ya sos parte de este equipo' : 'Ya está en tu equipo'}
           </Text>
         </View>
@@ -300,7 +300,7 @@ export function MarketTeamCard({
             activeOpacity={0.8}
             className="flex-1 py-3 items-center bg-brand-primary"
           >
-            <Text className="font-uiBold text-[11px] uppercase" style={{ color: '#003914' }}>
+            <Text className="font-uiBold text-[11px]" style={{ color: '#003914' }}>
               Postularme
             </Text>
           </TouchableOpacity>
@@ -378,7 +378,7 @@ export function MarketPlayerCard({
           style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 68 }}
         />
         <View className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-brand-primary">
-          <Text className="font-uiBold text-[9px] uppercase" style={{ color: '#003914' }}>
+          <Text className="font-uiBold text-[11px]" style={{ color: '#003914' }}>
             {position}
           </Text>
         </View>
@@ -420,7 +420,7 @@ export function MarketPlayerCard({
             {/* El nombre de arriba ya truncaba, esta línea no: un @username
                 largo junto a la posición desbordaba la cabecera de la tarjeta. */}
             <Text
-              className="text-neutral-on-surface-variant font-ui text-[10px]"
+              className="text-neutral-on-surface-variant font-ui text-[11px]"
               numberOfLines={1}
               ellipsizeMode="tail"
             >
@@ -448,7 +448,7 @@ export function MarketPlayerCard({
             className="flex-1 py-3 items-center"
             style={{ backgroundColor: 'rgba(140,205,255,0.12)', borderTopWidth: 1, borderTopColor: 'rgba(140,205,255,0.3)' }}
           >
-            <Text className="text-info-secondary font-uiBold text-[11px] tracking-widest uppercase">
+            <Text className="text-info-secondary font-uiBold text-[11px]">
               Postulaciones{applicationCount ? ` (${applicationCount})` : ''}
             </Text>
           </TouchableOpacity>
@@ -459,7 +459,7 @@ export function MarketPlayerCard({
             className="flex-1 py-3 items-center"
             style={{ backgroundColor: 'rgba(255,84,73,0.18)', borderTopWidth: 1, borderTopColor: 'rgba(255,84,73,0.35)' }}
           >
-            <Text className="text-[#FF8A80] font-uiBold text-[11px] tracking-widest uppercase">Cancelar</Text>
+            <Text className="text-[#FF8A80] font-uiBold text-[11px]">Cancelar</Text>
           </TouchableOpacity>
         </View>
       ) : memberStatus ? (
@@ -467,7 +467,7 @@ export function MarketPlayerCard({
           className="py-3 items-center mt-3"
           style={{ backgroundColor: 'rgba(255,255,255,0.04)', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)' }}
         >
-          <Text className="text-neutral-on-surface-variant font-uiBold text-[11px] tracking-widest uppercase">
+          <Text className="text-neutral-on-surface-variant font-uiBold text-[11px]">
             {memberStatus === 'own_team' ? 'Ya sos parte de este equipo' : 'Ya está en tu equipo'}
           </Text>
         </View>
@@ -478,7 +478,7 @@ export function MarketPlayerCard({
             activeOpacity={0.8}
             className="flex-1 py-3 items-center bg-brand-primary"
           >
-            <Text className="font-uiBold text-[11px] uppercase" style={{ color: '#003914' }}>
+            <Text className="font-uiBold text-[11px]" style={{ color: '#003914' }}>
               Contactarme
             </Text>
           </TouchableOpacity>

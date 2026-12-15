@@ -20,7 +20,7 @@ const CAT_SHORT: Record<string, string> = {
 
 export function RivalTeamCard({ entry, onPress, canChallenge, seekingRival = false }: Props) {
     return (
-        <TouchableOpacity activeOpacity={0.85} onPress={() => onPress(entry.teamId)} className="mb-2.5 rounded-xl bg-surface-container p-3.5">
+        <TouchableOpacity activeOpacity={0.85} onPress={() => onPress(entry.teamId)} className="border-b border-surface-variant py-4">
             <View className="mb-3 flex-row items-center gap-3">
                 {/* `name` activa el fallback a iniciales de TeamShield: en una
                     busqueda, el escudo generico se repetia identico en cada
@@ -35,29 +35,29 @@ export function RivalTeamCard({ entry, onPress, canChallenge, seekingRival = fal
                 />
 
                 <View className="flex-1">
-                    <Text className="font-uiBold text-[14px] text-neutral-on-surface" numberOfLines={1}>{entry.teamName}</Text>
-                    <Text className="mt-0.5 font-ui text-[11px] text-neutral-on-surface-variant">
+                    <Text className="font-uiBold text-[15px] text-neutral-on-surface" numberOfLines={2}>{entry.teamName}</Text>
+                    <Text className="mt-0.5 font-ui text-xs text-neutral-on-surface-variant">
                         {entry.zone} · {FORMAT_SHORT[entry.preferredFormat] || entry.preferredFormat} · {CAT_SHORT[entry.category] || entry.category}
                     </Text>
                     {seekingRival ? (
-                        <Text className="mt-0.5 font-uiBold text-[11px] text-brand-primary">● Busca rival</Text>
+                        <Text className="mt-0.5 font-uiBold text-xs text-brand-primary">● Busca rival</Text>
                     ) : null}
                 </View>
 
                 <View className="items-end">
-                    <Text className="font-displayBlack text-[26px] leading-none text-neutral-on-surface">{entry.eloRating}</Text>
-                    <Text className="font-ui text-[9px] text-neutral-on-surface-variant">rating</Text>
+                    <Text className="font-uiBold text-lg text-neutral-on-surface">{entry.eloRating}</Text>
+                    <Text className="font-ui text-xs text-neutral-on-surface-variant">Rating</Text>
                 </View>
             </View>
 
             <View className="mb-3 flex-row items-center gap-4">
-                <View className="flex-row items-baseline gap-1"><Text className="font-uiBold text-[13px] text-neutral-on-surface">{entry.seasonWins}</Text><Text className="font-ui text-[10px] text-neutral-on-surface-variant">V</Text></View>
-                <View className="flex-row items-baseline gap-1"><Text className="font-uiBold text-[13px] text-neutral-on-surface">{entry.seasonLosses}</Text><Text className="font-ui text-[10px] text-neutral-on-surface-variant">D</Text></View>
-                <View className="flex-row items-baseline gap-1"><Text className="font-uiBold text-[13px] text-neutral-on-surface">{entry.seasonDraws}</Text><Text className="font-ui text-[10px] text-neutral-on-surface-variant">E</Text></View>
+                <View className="flex-row items-baseline gap-1"><Text className="font-uiBold text-[13px] text-neutral-on-surface">{entry.seasonWins}</Text><Text className="font-ui text-xs text-neutral-on-surface-variant">V</Text></View>
+                <View className="flex-row items-baseline gap-1"><Text className="font-uiBold text-[13px] text-neutral-on-surface">{entry.seasonLosses}</Text><Text className="font-ui text-xs text-neutral-on-surface-variant">D</Text></View>
+                <View className="flex-row items-baseline gap-1"><Text className="font-uiBold text-[13px] text-neutral-on-surface">{entry.seasonDraws}</Text><Text className="font-ui text-xs text-neutral-on-surface-variant">E</Text></View>
 
-                <View className="ml-auto flex-row items-center gap-1 rounded-full bg-brand-primary/10 px-2 py-1">
+                <View className="ml-auto flex-row items-center gap-1.5">
                     <View className="h-1.5 w-1.5 rounded-full bg-brand-primary" />
-                    <Text className="font-uiBold text-[10px] text-brand-primary">Fair Play {entry.fairPlayScore.toFixed(0)}</Text>
+                    <Text className="font-uiBold text-xs text-brand-primary">Fair Play {entry.fairPlayScore.toFixed(0)}</Text>
                 </View>
             </View>
 
@@ -65,9 +65,9 @@ export function RivalTeamCard({ entry, onPress, canChallenge, seekingRival = fal
                 <TouchableOpacity
                     activeOpacity={0.8}
                     onPress={() => onPress(entry.teamId)}
-                    className="items-center rounded-lg bg-brand-primary py-2.5"
+                    className="min-h-[44px] items-center justify-center rounded-lg bg-brand-primary"
                 >
-                    <Text className="font-uiBold text-[13px] text-surface-base">⚔️ Desafiar</Text>
+                    <Text className="font-uiBold text-sm text-surface-lowest">Desafiar rival</Text>
                 </TouchableOpacity>
             )}
         </TouchableOpacity>

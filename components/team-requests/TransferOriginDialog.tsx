@@ -71,7 +71,7 @@ function OriginRow({ title, subtitle, selected, warning, disabled, onPress }: Or
       {warning ? (
         <View className="mt-2 flex-row items-start gap-1.5 rounded-lg bg-warning-tertiary/10 px-2.5 py-2">
           <AppIcon family="material-community" name="alert-circle-outline" size={13} color="#FABD32" />
-          <Text className="font-ui flex-1 text-[10px] text-warning-tertiary">{warning}</Text>
+          <Text className="font-ui flex-1 text-[11px] text-warning-tertiary">{warning}</Text>
         </View>
       ) : null}
     </TouchableOpacity>
@@ -112,7 +112,7 @@ export function TransferOriginDialog({
         <View className="flex-1 items-center justify-center bg-black/80 px-6">
           <TouchableWithoutFeedback>
             <View className="w-full max-w-sm rounded-xl border border-neutral-outline-variant/15 bg-surface-container p-5">
-              <Text className="font-display text-lg text-neutral-on-surface">
+              <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">
                 Confirmar traspaso
               </Text>
               <Text

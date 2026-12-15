@@ -57,8 +57,8 @@ export function WoResponseModal({ visible, onClose, claimingTeamName, onSubmit }
 
   return (
     <SafeAreaBottomSheet visible={visible} onClose={onClose} overlay={AlertComponent}>
-      <View className="flex-row items-center justify-between px-5 py-4">
-        <Text className="font-uiBold text-lg text-neutral-on-surface">Dar nuestra versión</Text>
+      <View className="flex-row items-center justify-between px-5 pb-3 pt-4">
+        <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">Dar nuestra versión</Text>
         <TouchableOpacity onPress={onClose} activeOpacity={0.7}>
           <AppIcon family="material-community" name="close" size={22} color="#869585" />
         </TouchableOpacity>
@@ -72,9 +72,9 @@ export function WoResponseModal({ visible, onClose, claimingTeamName, onSubmit }
           </Text>
         </View>
 
-        <Text className="font-ui mb-2 text-xs uppercase tracking-widest text-neutral-outline">Qué pasó *</Text>
+        <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">Qué pasó *</Text>
         <TextInput
-          className="min-h-[110px] rounded-lg bg-surface-high px-4 py-3 font-ui text-sm text-neutral-on-surface"
+          className="min-h-[110px] rounded-lg border border-surface-variant bg-surface-base px-4 py-3 font-ui text-[15px] text-neutral-on-surface"
           placeholder="Ej.: llegamos 20:50 y la cancha estaba ocupada por otro partido"
           placeholderTextColor="#869585"
           value={text}
@@ -83,11 +83,11 @@ export function WoResponseModal({ visible, onClose, claimingTeamName, onSubmit }
           maxLength={MAX_LENGTH}
           textAlignVertical="top"
         />
-        <Text className="font-ui mb-4 mt-1 text-right text-[10px] text-neutral-outline">
+        <Text className="font-ui mb-4 mt-1 text-right text-[11px] text-neutral-outline">
           {text.length}/{MAX_LENGTH}
         </Text>
 
-        <Text className="font-ui mb-2 text-xs uppercase tracking-widest text-neutral-outline">
+        <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">
           Foto (opcional)
         </Text>
         {photoUri ? (
@@ -99,7 +99,7 @@ export function WoResponseModal({ visible, onClose, claimingTeamName, onSubmit }
           <TouchableOpacity
             onPress={() => void pickImage()}
             activeOpacity={0.8}
-            className="flex-1 flex-row items-center justify-center gap-2 rounded-lg bg-surface-high py-2.5"
+            className="min-h-[44px] flex-1 flex-row items-center justify-center gap-2 rounded-lg border border-surface-variant"
           >
             <AppIcon family="material-community" name="image-outline" size={18} color="#A0AEA3" />
             <Text className="font-uiBold text-sm text-neutral-on-surface">Galería</Text>
@@ -107,7 +107,7 @@ export function WoResponseModal({ visible, onClose, claimingTeamName, onSubmit }
           <TouchableOpacity
             onPress={() => void takePhoto()}
             activeOpacity={0.8}
-            className="flex-1 flex-row items-center justify-center gap-2 rounded-lg bg-surface-high py-2.5"
+            className="min-h-[44px] flex-1 flex-row items-center justify-center gap-2 rounded-lg border border-surface-variant"
           >
             <AppIcon family="material-community" name="camera-outline" size={18} color="#A0AEA3" />
             <Text className="font-uiBold text-sm text-neutral-on-surface">Cámara</Text>

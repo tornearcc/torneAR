@@ -10,7 +10,7 @@ export function MatchesSkeleton() {
   return (
     <View className="flex-1 px-4" style={{ paddingTop: 18 }}>
       {/* Banner de equipo activo */}
-      <Skeleton className="mb-4 rounded-xl" style={{ height: 62 }} />
+      <Skeleton className="mb-5 mt-11 rounded-lg" style={{ height: 40 }} />
 
       {/* MatchSectionHeader "Próximos" */}
       <Skeleton className="mb-3 rounded" style={{ height: 14, width: '40%' }} />

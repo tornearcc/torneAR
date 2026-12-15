@@ -45,15 +45,15 @@ export function TeamH2HSection({ h2h, myTeamId, opponentName }: Props) {
             <View className="mb-3 flex-row gap-1.5">
                 <View className="flex-1 items-center rounded-lg bg-surface-container py-2.5">
                     <Text className="font-displayBlack text-[22px] leading-none text-brand-primary">{myWins}</Text>
-                    <Text className="mt-0.5 font-ui text-[10px] text-neutral-on-surface-variant">Mis victorias</Text>
+                    <Text className="mt-0.5 font-ui text-[11px] text-neutral-on-surface-variant">Mis victorias</Text>
                 </View>
                 <View className="flex-1 items-center rounded-lg bg-surface-container py-2.5">
                     <Text className="font-displayBlack text-[22px] leading-none text-neutral-on-surface-variant">{draws}</Text>
-                    <Text className="mt-0.5 font-ui text-[10px] text-neutral-on-surface-variant">Empates</Text>
+                    <Text className="mt-0.5 font-ui text-[11px] text-neutral-on-surface-variant">Empates</Text>
                 </View>
                 <View className="flex-1 items-center rounded-lg bg-surface-container py-2.5">
                     <Text className="font-displayBlack text-[22px] leading-none text-danger-error">{myLosses}</Text>
-                    <Text className="mt-0.5 font-ui text-[10px] text-neutral-on-surface-variant">Sus victorias</Text>
+                    <Text className="mt-0.5 font-ui text-[11px] text-neutral-on-surface-variant">Sus victorias</Text>
                 </View>
             </View>
 
@@ -70,15 +70,15 @@ export function TeamH2HSection({ h2h, myTeamId, opponentName }: Props) {
 
                 return (
                     <View key={match.matchId} className="mb-1.5 flex-row items-center rounded-lg bg-surface-container px-3 py-2">
-                        <Text className="w-14 font-ui text-[10px] text-neutral-on-surface-variant">{dateStr}</Text>
+                        <Text className="w-14 font-ui text-[11px] text-neutral-on-surface-variant">{dateStr}</Text>
                         <Text className={`flex-1 text-center font-uiBold text-[17px] ${scoreColor}`}>
                             {myGoals} – {oppGoals}
                         </Text>
                         <View className="w-10 items-end">
                             {match.matchType === 'RANKING' ? (
-                                <Text className="font-ui text-[10px] text-warning-tertiary">🏆</Text>
+                                <Text className="font-ui text-[11px] text-warning-tertiary">🏆</Text>
                             ) : (
-                                <Text className="font-ui text-[10px] text-neutral-outline">AMI</Text>
+                                <Text className="font-ui text-[11px] text-neutral-outline">AMI</Text>
                             )}
                         </View>
                     </View>

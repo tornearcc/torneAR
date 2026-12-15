@@ -300,7 +300,7 @@ export default function MarketChatScreen() {
           accessibilityHint={!isMine ? 'Mantené presionado para denunciar este mensaje' : undefined}
         >
           {!isMine && senderLabel ? (
-            <Text className="text-neutral-on-surface-variant font-ui text-[10px] mb-1 ml-1">
+            <Text className="text-neutral-on-surface-variant font-ui text-[11px] mb-1 ml-1">
               {senderLabel}
             </Text>
           ) : null}
@@ -376,7 +376,7 @@ export default function MarketChatScreen() {
               </Text>
             )}
             <Text
-              className={`${isMine ? 'text-[#003914]' : 'text-neutral-on-surface-variant'} font-ui text-[10px] text-right mt-1 opacity-60`}
+              className={`${isMine ? 'text-[#003914]' : 'text-neutral-on-surface-variant'} font-ui text-[11px] text-right mt-1 opacity-60`}
             >
               {time}
             </Text>
@@ -393,7 +393,7 @@ export default function MarketChatScreen() {
               className="mt-1 flex-row items-center justify-end gap-1"
             >
               <AppIcon family="material-community" name="alert-circle-outline" size={12} color="#FFB4AB" />
-              <Text className="font-ui text-[10px] text-danger-error">
+              <Text className="font-ui text-[11px] text-danger-error">
                 No enviado · Tocá para reintentar
               </Text>
             </TouchableOpacity>

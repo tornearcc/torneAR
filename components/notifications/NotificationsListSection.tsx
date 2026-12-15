@@ -74,7 +74,7 @@ export function NotificationsListSection({
                 {opening ? (
                   <View className="mt-2 flex-row items-center gap-2">
                     <ActivityIndicator size="small" color="#A0AEA3" />
-                    <Text className="font-uiBold text-[10px] text-neutral-on-surface-variant">
+                    <Text className="font-uiBold text-[11px] text-neutral-on-surface-variant">
                       Abriendo...
                     </Text>
                   </View>

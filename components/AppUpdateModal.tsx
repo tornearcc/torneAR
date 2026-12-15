@@ -66,7 +66,7 @@ export function AppUpdateModal({ visible, currentVersion, latestVersion, updateU
 
           <View className="mt-5 flex-row items-center justify-center gap-3 rounded-lg bg-surface-high px-4 py-3">
             <View className="items-center">
-              <Text className="font-ui text-[10px] uppercase tracking-widest text-neutral-outline">
+              <Text className="font-ui text-[11px] text-neutral-outline">
                 Tenés
               </Text>
               <Text className="font-uiBold mt-0.5 text-sm text-neutral-on-surface-variant">
@@ -75,7 +75,7 @@ export function AppUpdateModal({ visible, currentVersion, latestVersion, updateU
             </View>
             <AppIcon family="material-community" name="arrow-right" size={16} color="#869585" />
             <View className="items-center">
-              <Text className="font-ui text-[10px] uppercase tracking-widest text-neutral-outline">
+              <Text className="font-ui text-[11px] text-neutral-outline">
                 Última
               </Text>
               <Text className="font-uiBold mt-0.5 text-sm text-brand-primary">{latestVersion}</Text>

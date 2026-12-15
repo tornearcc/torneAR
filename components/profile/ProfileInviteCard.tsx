@@ -153,7 +153,7 @@ export function ProfileInviteCard({
         className="mt-4 flex-row items-center justify-between rounded-lg border border-brand-primary/25 bg-brand-primary/8 px-4 py-3"
       >
         <View className="flex-1 pr-3">
-          <Text className="font-ui text-[10px] uppercase tracking-widest text-brand-primary opacity-70">
+          <Text className="font-ui text-[11px] text-brand-primary opacity-70">
             Tu código
           </Text>
           <Text
@@ -203,7 +203,7 @@ export function ProfileInviteCard({
         </TouchableOpacity>
       )}
 
-      <Text className="font-ui mt-2 text-center text-[10px] leading-4 text-neutral-outline">
+      <Text className="font-ui mt-2 text-center text-[11px] leading-4 text-neutral-outline">
         Quien use tu código queda vinculado a vos al crear la cuenta.
       </Text>
     </View>

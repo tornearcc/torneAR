@@ -45,10 +45,10 @@ export function TeamHeader({ header }: TeamHeaderProps) {
       </View>
 
       <View className="mt-3 flex-row flex-wrap items-center justify-center gap-2">
-        <Text className="font-uiBold rounded bg-brand-primary/15 px-2 py-1 text-[10px] uppercase tracking-wide text-brand-primary">
+        <Text className="font-uiBold rounded bg-brand-primary/15 px-2 py-1 text-[11px] text-brand-primary">
           {getTeamCategoryLabel(header.category)}
         </Text>
-        <Text className="font-uiBold rounded bg-info-secondary/15 px-2 py-1 text-[10px] uppercase tracking-wide text-info-secondary">
+        <Text className="font-uiBold rounded bg-info-secondary/15 px-2 py-1 text-[11px] text-info-secondary">
           {getTeamFormatLabel(header.format)}
         </Text>
         {/* Promedio de edad del plantel. Se omite entero si nadie cargo su
@@ -56,7 +56,7 @@ export function TeamHeader({ header }: TeamHeaderProps) {
         {header.squadAge && (
           <View className="flex-row items-center gap-1 rounded bg-warning-tertiary/15 px-2 py-1">
             <AppIcon family="material-community" name="cake-variant-outline" size={11} color="#FABD32" />
-            <Text className="font-uiBold text-[10px] uppercase tracking-wide text-warning-tertiary">
+            <Text className="font-uiBold text-[11px] text-warning-tertiary">
               {header.squadAge.average} años prom.
             </Text>
           </View>
@@ -71,7 +71,7 @@ export function TeamHeader({ header }: TeamHeaderProps) {
           >
             {header.prRating}
           </Text>
-          <Text className="font-uiBold mt-0.5 text-[10px] uppercase tracking-wide text-neutral-on-surface-variant">
+          <Text className="font-uiBold mt-0.5 text-[11px] text-neutral-on-surface-variant">
             Ranking
           </Text>
         </View>
@@ -82,7 +82,7 @@ export function TeamHeader({ header }: TeamHeaderProps) {
           >
             {header.fairPlayScore.toFixed(1)}
           </Text>
-          <Text className="font-uiBold mt-0.5 text-[10px] uppercase tracking-wide text-neutral-on-surface-variant">
+          <Text className="font-uiBold mt-0.5 text-[11px] text-neutral-on-surface-variant">
             Fair Play
           </Text>
         </View>

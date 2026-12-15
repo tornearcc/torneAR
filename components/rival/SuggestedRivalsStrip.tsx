@@ -24,16 +24,16 @@ export function SuggestedRivalsStrip({ rivals, loading, teamName, onPress }: Pro
 
   return (
     <View className="mb-4">
-      <View className="mb-2 flex-row items-baseline justify-between">
-        <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">Sugeridos para vos</Text>
+      <View className="mb-2 flex-row items-baseline justify-between gap-3">
+        <Text className="font-displayBlack text-lg uppercase text-neutral-on-surface">Sugeridos para vos</Text>
         {teamName ? (
-          <Text className="font-ui text-[11px] text-neutral-outline" numberOfLines={1}>
+          <Text className="min-w-0 shrink font-ui text-xs text-neutral-on-surface-variant" numberOfLines={1}>
             para {teamName}
           </Text>
         ) : null}
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-4" contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}>
         {loading
           ? Array.from({ length: 3 }).map((_, i) => (
               <View key={i} className="h-[150px] w-[150px] rounded-xl bg-surface-container" />
@@ -45,22 +45,22 @@ export function SuggestedRivalsStrip({ rivals, loading, teamName, onPress }: Pro
                 onPress={() => onPress(rival.teamId)}
                 accessibilityRole="button"
                 accessibilityLabel={`Ver equipo ${rival.teamName}`}
-                className={`w-[150px] gap-2 rounded-xl bg-surface-container p-3 ${
-                  rival.hasRivalPost ? 'border border-brand-primary/45' : ''
+                className={`w-[150px] gap-2 rounded-xl border bg-surface-container p-3 ${
+                  rival.hasRivalPost ? 'border-brand-primary/45' : 'border-transparent'
                 }`}
               >
                 <TeamShield shieldUrl={rival.shieldUrl} size={40} name={rival.teamName} />
-                <Text className="font-uiBold text-sm leading-4 text-neutral-on-surface" numberOfLines={2}>
+                <Text className="font-uiBold text-sm leading-4 text-neutral-on-surface" numberOfLines={3}>
                   {rival.teamName}
                 </Text>
                 {rival.hasRivalPost ? (
                   <View className="self-start rounded-md bg-brand-primary px-1.5 py-0.5">
-                    <Text className="font-uiBold text-[10px] text-[#003914]">BUSCA RIVAL</Text>
+                    <Text className="font-uiBold text-[11px] text-[#003914]">Busca rival</Text>
                   </View>
                 ) : null}
                 <View>
                   {rivalDetailLines(rival).map((line) => (
-                    <Text key={line} className="font-ui text-[11px] leading-4 text-neutral-on-surface-variant">
+                    <Text key={line} className="font-ui text-xs leading-[17px] text-neutral-on-surface-variant">
                       {line}
                     </Text>
                   ))}

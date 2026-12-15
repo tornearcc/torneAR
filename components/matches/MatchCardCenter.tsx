@@ -20,12 +20,12 @@ export function MatchCardCenter({ entry }: Props) {
     const scoreB = resultTeamB !== null ? resultTeamB : '?';
     return (
       <View className="items-center gap-1">
-        <Text className="font-displayBlack text-[22px] leading-none text-danger-error">
+        <Text className="font-uiBold text-xl leading-6 text-danger-error">
           {scoreA} – {scoreB}
         </Text>
         <View className="flex-row items-center gap-1.5">
           <View className="h-1.5 w-1.5 rounded-full bg-danger-error" />
-          <Text className="font-uiBold text-[9px] uppercase tracking-wide text-danger-error">
+          <Text className="font-uiBold text-[11px] text-danger-error">
             En vivo
           </Text>
         </View>
@@ -35,7 +35,7 @@ export function MatchCardCenter({ entry }: Props) {
 
   if (status === 'FINALIZADO' || status === 'EN_DISPUTA') {
     return (
-      <Text className="font-displayBlack text-[22px] leading-none text-neutral-on-surface">
+      <Text className="font-uiBold text-xl leading-6 text-neutral-on-surface">
         {resultTeamA ?? '–'} – {resultTeamB ?? '–'}
       </Text>
     );
@@ -43,7 +43,7 @@ export function MatchCardCenter({ entry }: Props) {
 
   if (status === 'WO_A' || status === 'WO_B') {
     return (
-      <Text className="font-uiBold text-[16px] leading-none text-neutral-on-surface-variant">
+      <Text className="font-uiBold text-base text-neutral-on-surface-variant">
         W.O.
       </Text>
     );
@@ -51,7 +51,7 @@ export function MatchCardCenter({ entry }: Props) {
 
   if (status === 'CANCELADO') {
     return (
-      <Text className="font-displayBlack text-[20px] leading-none text-neutral-outline/50">
+      <Text className="font-uiBold text-xl leading-6 text-neutral-outline/50">
         – –
       </Text>
     );
@@ -60,14 +60,14 @@ export function MatchCardCenter({ entry }: Props) {
   // PENDIENTE or CONFIRMADO
   if (scheduledAt) {
     return (
-      <Text className="font-displayBlack text-[22px] leading-none text-neutral-on-surface">
+      <Text className="font-uiBold text-xl leading-6 text-neutral-on-surface">
         {formatTime(scheduledAt)}
       </Text>
     );
   }
 
   return (
-    <Text className="font-displayBlack text-[20px] leading-none text-neutral-outline/50">
+    <Text className="font-uiBold text-xl leading-6 text-neutral-outline/50">
       – –
     </Text>
   );

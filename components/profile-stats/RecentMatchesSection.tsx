@@ -68,7 +68,7 @@ function RankDelta({ delta }: { delta: number }) {
 
   return (
     <Text
-      className={`font-uiBold text-[10px] uppercase tracking-wide ${tone}`}
+      className={`font-uiBold text-[11px] ${tone}`}
       style={{ fontVariant: ['tabular-nums'] }}
     >
       {delta > 0 ? `+${delta}` : delta} Rating
@@ -122,7 +122,7 @@ export function RecentMatchesSection({ matches, isOwnProfile }: RecentMatchesSec
                 </View>
 
                 <View className="mt-1 flex-row flex-wrap items-center gap-1.5">
-                  <Text className="font-uiBold rounded bg-surface-high px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-neutral-on-surface-variant">
+                  <Text className="font-uiBold rounded bg-surface-high px-1.5 py-0.5 text-[11px] text-neutral-on-surface-variant">
                     {match.matchType === 'RANKING' ? 'Ranking' : 'Amistoso'}
                   </Text>
                   {!!match.scheduledAt && (
@@ -137,7 +137,7 @@ export function RecentMatchesSection({ matches, isOwnProfile }: RecentMatchesSec
                 {(match.playerGoals > 0 || match.isMvp) && (
                   <View className="mt-1 flex-row flex-wrap items-center gap-1.5">
                     {match.playerGoals > 0 && (
-                      <Text className="font-uiBold rounded bg-brand-primary/15 px-1.5 py-0.5 text-[9px] text-brand-primary">
+                      <Text className="font-uiBold rounded bg-brand-primary/15 px-1.5 py-0.5 text-[11px] text-brand-primary">
                         ⚽ {isOwnProfile ? 'Anotaste' : 'Anotó'} {match.playerGoals}
                       </Text>
                     )}
@@ -145,7 +145,7 @@ export function RecentMatchesSection({ matches, isOwnProfile }: RecentMatchesSec
                         una advertencia. Comparten valor, pero el token dice de
                         qué se trata. */}
                     {match.isMvp && (
-                      <Text className="font-uiBold rounded bg-brand-gold/15 px-1.5 py-0.5 text-[9px] text-brand-gold">
+                      <Text className="font-uiBold rounded bg-brand-gold/15 px-1.5 py-0.5 text-[11px] text-brand-gold">
                         ⭐ MVP
                       </Text>
                     )}
@@ -162,7 +162,7 @@ export function RecentMatchesSection({ matches, isOwnProfile }: RecentMatchesSec
                     {match.goalsFor}-{match.goalsAgainst}
                   </Text>
                 ) : (
-                  <Text className="font-ui text-xs uppercase text-neutral-on-surface-variant">
+                  <Text className="font-ui text-xs text-neutral-on-surface-variant">
                     {statusLabel(match.status)}
                   </Text>
                 )}

@@ -26,7 +26,7 @@ export default function PrivacyScreen() {
           Política de Privacidad
         </Text>
 
-        <Text className="font-ui mb-5 text-xs uppercase tracking-wider text-neutral-outline">
+        <Text className="font-ui mb-5 text-xs text-neutral-outline">
           Última actualización: {PRIVACY_LAST_UPDATED}
         </Text>
 
@@ -41,7 +41,7 @@ export default function PrivacyScreen() {
             tal cual. Mismo criterio que la pantalla de Términos. */}
         {PRIVACY_SECTIONS.map((section) => (
           <View key={section.title} className="mb-6">
-            <Text className="font-display mb-2 text-lg uppercase tracking-wider text-brand-primary">
+            <Text className="mb-1.5 font-uiBold text-base text-neutral-on-surface">
               {section.title}
             </Text>
             {section.paragraphs.map((paragraph) => (

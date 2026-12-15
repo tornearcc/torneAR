@@ -89,7 +89,7 @@ export function TeamRecentMatches({ matches }: TeamRecentMatchesProps) {
                   </Text>
                 </View>
                 <View className="mt-1 flex-row items-center gap-2">
-                  <Text className="font-uiBold rounded bg-surface-high px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-neutral-on-surface-variant">
+                  <Text className="font-uiBold rounded bg-surface-high px-1.5 py-0.5 text-[11px] text-neutral-on-surface-variant">
                     {match.matchType === 'RANKING' ? 'Ranking' : 'Amistoso'}
                   </Text>
                   {!!match.scheduledAt && (
@@ -106,7 +106,7 @@ export function TeamRecentMatches({ matches }: TeamRecentMatchesProps) {
                 {!!match.mvpName && (
                   <View className="mt-1 flex-row items-center">
                     <Text
-                      className="font-uiBold rounded bg-brand-gold/15 px-1.5 py-0.5 text-[9px] text-brand-gold"
+                      className="font-uiBold rounded bg-brand-gold/15 px-1.5 py-0.5 text-[11px] text-brand-gold"
                       numberOfLines={1}
                     >
                       ⭐ MVP · {match.mvpName}
@@ -124,13 +124,13 @@ export function TeamRecentMatches({ matches }: TeamRecentMatchesProps) {
                     {match.goalsFor}-{match.goalsAgainst}
                   </Text>
                 ) : (
-                  <Text className="font-ui text-xs uppercase text-neutral-on-surface-variant">
+                  <Text className="font-ui text-xs text-neutral-on-surface-variant">
                     {statusLabel(match.status)}
                   </Text>
                 )}
                 {match.prDelta !== null && match.matchType === 'RANKING' && (
                   <Text
-                    className={`font-uiBold text-[10px] ${match.prDelta >= 0 ? 'text-brand-primary' : 'text-danger-error'}`}
+                    className={`font-uiBold text-[11px] ${match.prDelta >= 0 ? 'text-brand-primary' : 'text-danger-error'}`}
                     style={{ fontVariant: ['tabular-nums'] }}
                   >
                     {match.prDelta >= 0 ? '+' : ''}{match.prDelta} Rating

@@ -69,13 +69,13 @@ export function TeamMembersSection({ members }: TeamMembersSectionProps) {
                       {member.fullName}
                     </Text>
                     <Text
-                      className={`font-uiBold rounded px-1.5 py-0.5 text-[8px] uppercase ${roleClass(member.role)}`}
+                      className={`font-uiBold rounded px-1.5 py-0.5 text-[11px] ${roleClass(member.role)}`}
                     >
                       {getTeamRoleLabel(member.role)}
                     </Text>
                   </View>
                   <View className="mt-1 flex-row items-center gap-2">
-                    <Text className="font-uiBold rounded bg-surface-high px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-neutral-on-surface-variant">
+                    <Text className="font-uiBold rounded bg-surface-high px-1.5 py-0.5 text-[11px] text-neutral-on-surface-variant">
                       {positionLabel(member.position)}
                     </Text>
                     {!!age && (
@@ -102,7 +102,7 @@ export function TeamMembersSection({ members }: TeamMembersSectionProps) {
                       >
                         {member.matchesPlayed}
                       </Text>
-                      <Text className="font-ui text-[9px] uppercase text-neutral-on-surface-variant">
+                      <Text className="font-ui text-[11px] text-neutral-on-surface-variant">
                         PJ
                       </Text>
                     </View>
@@ -113,12 +113,12 @@ export function TeamMembersSection({ members }: TeamMembersSectionProps) {
                       >
                         {member.goals}
                       </Text>
-                      <Text className="font-ui text-[9px] uppercase text-neutral-on-surface-variant">
+                      <Text className="font-ui text-[11px] text-neutral-on-surface-variant">
                         Goles
                       </Text>
                     </View>
                   </View>
-                  <Text className="font-ui text-[10px] text-neutral-on-surface-variant">
+                  <Text className="font-ui text-[11px] text-neutral-on-surface-variant">
                     {member.presencePercent} presencia
                   </Text>
                 </View>

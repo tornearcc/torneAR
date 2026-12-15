@@ -184,7 +184,7 @@ export default function MarketApplicationsScreen() {
                   ) : null}
                 </View>
                 <View className={`rounded-full px-2.5 py-1 ${APPLICATION_STATUS_CLASS[item.status].bg}`}>
-                  <Text className={`font-uiBold text-[10px] uppercase ${APPLICATION_STATUS_CLASS[item.status].text}`}>
+                  <Text className={`font-uiBold text-[11px] ${APPLICATION_STATUS_CLASS[item.status].text}`}>
                     {APPLICATION_STATUS_LABEL[item.status]}
                   </Text>
                 </View>

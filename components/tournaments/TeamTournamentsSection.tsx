@@ -33,7 +33,7 @@ export function TeamTournamentsSection({ teamId }: { teamId: string }) {
 
   return (
     <View className="mt-6 gap-2">
-      <Text className="font-uiBold text-[12px] uppercase tracking-wider text-neutral-on-surface-variant">Torneos</Text>
+      <Text className="font-displayBlack text-lg uppercase text-neutral-on-surface">Torneos</Text>
       {honors.length > 0 ? (
         <View className="flex-row flex-wrap gap-2">
           {honors.map((h) => {

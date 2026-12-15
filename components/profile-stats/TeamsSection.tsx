@@ -52,7 +52,7 @@ export function TeamsSection({ teams }: TeamsSectionProps) {
                   <Text className="font-display text-xl text-neutral-on-surface">{team.name}</Text>
                   <View className="mt-1.5 flex-row items-center gap-2">
                     <Text
-                      className={`font-uiBold rounded px-2 py-0.5 text-[9px] uppercase ${roleClass(team.role)}`}
+                      className={`font-uiBold rounded px-2 py-0.5 text-[11px] ${roleClass(team.role)}`}
                     >
                       {getTeamRoleLabel(team.role)}
                     </Text>

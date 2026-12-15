@@ -27,20 +27,17 @@ export function MatchSectionHeader({ title, count, onToggle, expanded = true }: 
           color="#A0AEA3"
         />
       )}
-      <Text className="font-uiBold text-xs uppercase tracking-wider text-neutral-on-surface-variant">
+      <Text className="font-displayBlack text-lg uppercase text-neutral-on-surface">
         {title}
       </Text>
       {count !== undefined && count > 0 && (
-        <View className="rounded-full bg-surface-high px-2 py-0.5">
-          <Text className="font-uiBold text-[10px] text-neutral-on-surface-variant">{count}</Text>
-        </View>
+        <Text className="font-uiBold text-[13px] text-neutral-on-surface-variant">{count}</Text>
       )}
-      <View className="flex-1 border-t border-surface-variant" />
     </>
   );
 
   if (!onToggle) {
-    return <View className="mb-3 flex-row items-center gap-3">{content}</View>;
+    return <View className="mt-5 flex-row items-baseline gap-2">{content}</View>;
   }
 
   return (
@@ -52,7 +49,7 @@ export function MatchSectionHeader({ title, count, onToggle, expanded = true }: 
       accessibilityLabel={`${title}, ${expanded ? 'contraer' : 'expandir'}`}
       // `py-1` + `-my-1`: agranda el area tactil sin mover el separador de
       // sitio, que quedaria desalineado respecto de las secciones estaticas.
-      className="mb-3 -my-1 flex-row items-center gap-2 py-1"
+      className="mt-3 min-h-[44px] flex-row items-center gap-1.5"
     >
       {content}
     </TouchableOpacity>

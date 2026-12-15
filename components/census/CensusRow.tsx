@@ -65,7 +65,7 @@ export function CensusRow({ entry, leaderPercentage, isMine }: Props) {
         <Text className="font-displayBlack text-lg text-neutral-on-surface">
           {entry.percentage.toFixed(1)}%
         </Text>
-        <Text className="font-ui text-[10px] uppercase tracking-wider text-neutral-outline">
+        <Text className="font-ui text-[11px] text-neutral-outline">
           {entry.fans} {entry.fans === 1 ? 'hincha' : 'hinchas'}
         </Text>
       </View>

@@ -68,11 +68,11 @@ export function AmbassadorSignupForm({ fullName, email, submitting, onSubmit }: 
       </View>
 
       <View className="mt-4 rounded-xl bg-surface-container p-4">
-        <Text className="font-ui text-[10px] uppercase tracking-widest text-neutral-outline">Tu cuenta</Text>
+        <Text className="font-ui text-[11px] text-neutral-outline">Tu cuenta</Text>
         <Text className="font-uiBold mt-1 text-sm text-neutral-on-surface">{fullName ?? '-'}</Text>
         <Text className="font-ui text-xs text-neutral-on-surface-variant">{email ?? '-'}</Text>
 
-        <Text className="font-ui mt-4 text-[10px] uppercase tracking-widest text-neutral-outline">
+        <Text className="font-ui mt-4 text-[11px] text-neutral-outline">
           Tu Instagram (obligatorio)
         </Text>
         <View className="mt-1 flex-row items-center rounded-lg border border-neutral-outline-variant bg-surface-low px-3">

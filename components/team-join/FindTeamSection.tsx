@@ -33,7 +33,7 @@ export function FindTeamSection({ zone, posts, onOpenPost, onPublish, teamsMissi
 
       {posts.length > 0 && (
         <View className="mb-5">
-          <Text className="font-uiBold mb-2.5 text-sm uppercase tracking-wider text-neutral-on-surface">
+          <Text className="font-displayBlack mb-2.5 text-lg uppercase text-neutral-on-surface">
             {zone ? `Les falta uno en ${zone}` : 'Les falta uno'}
           </Text>
           {posts.map((post) => (
@@ -56,7 +56,7 @@ export function FindTeamSection({ zone, posts, onOpenPost, onPublish, teamsMissi
 
       {teamsMissing.length > 0 && onPickTeam && (
         <View className="mb-5">
-          <Text className="font-uiBold mb-2.5 text-sm uppercase tracking-wider text-neutral-on-surface">
+          <Text className="font-displayBlack mb-2.5 text-lg uppercase text-neutral-on-surface">
             {zone ? `Equipos de ${zone} que necesitan jugadores` : 'Equipos que necesitan jugadores'}
           </Text>
           {teamsMissing.map((t) => (

@@ -21,19 +21,19 @@ interface Props {
  */
 export function ReceivedChallengesSection({ challenges, canRespond, busyId, onAccept, onDecline, onSeeAll }: Props) {
   return (
-    <View className="mb-5">
-      <View className="mb-2.5 flex-row items-baseline justify-between">
-        <Text className="font-uiBold text-xs uppercase tracking-wider text-warning-tertiary">
+    <View className="mb-4">
+      <View className="flex-row items-baseline justify-between">
+        <Text className="font-displayBlack text-lg uppercase text-neutral-on-surface">
           {challenges.length > 0 ? `Te desafiaron · ${challenges.length}` : 'Desafíos'}
         </Text>
         <TouchableOpacity onPress={onSeeAll} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <Text className="font-uiBold text-xs text-brand-primary">Enviados e historial</Text>
+          <Text className="font-uiBold text-[13px] text-brand-primary">Enviados e historial</Text>
         </TouchableOpacity>
       </View>
       {challenges.map((c) => {
         const busy = busyId === c.challengeId;
         return (
-          <View key={c.challengeId} className="mb-2.5 rounded-xl border border-warning-tertiary/45 bg-warning-tertiary/10 p-3.5">
+          <View key={c.challengeId} className="border-b border-surface-variant py-4">
             <View className="flex-row items-center gap-3">
               <TeamShield shieldUrl={c.opponentShieldUrl} size={44} name={c.opponentTeamName} />
               <View className="flex-1">
@@ -48,7 +48,7 @@ export function ReceivedChallengesSection({ challenges, canRespond, busyId, onAc
                 <TouchableOpacity disabled={busy} onPress={() => onAccept(c)} activeOpacity={0.85} className="h-11 flex-1 items-center justify-center rounded-lg bg-brand-primary">
                   {busy ? <ActivityIndicator size="small" color="#0E0E0E" /> : <Text className="font-uiBold text-sm text-surface-lowest">Aceptar</Text>}
                 </TouchableOpacity>
-                <TouchableOpacity disabled={busy} onPress={() => onDecline(c)} activeOpacity={0.85} className="h-11 flex-1 items-center justify-center rounded-lg bg-surface-high">
+                <TouchableOpacity disabled={busy} onPress={() => onDecline(c)} activeOpacity={0.85} className="h-11 flex-1 items-center justify-center rounded-lg border border-surface-variant bg-surface-low">
                   <Text className="font-uiBold text-sm text-neutral-on-surface">Ahora no</Text>
                 </TouchableOpacity>
               </View>

@@ -68,7 +68,7 @@ function OptionPickerContent({
         <View className="flex-1 items-center justify-center bg-black/80 px-6">
           <TouchableWithoutFeedback>
             <View className="w-full max-w-sm rounded-xl border border-neutral-outline-variant/15 bg-surface-high p-4">
-              <Text className="font-display mb-3 text-lg text-neutral-on-surface">{title}</Text>
+              <Text className="mb-3 font-displayBlack text-xl uppercase text-neutral-on-surface">{title}</Text>
 
               {searchable ? (
                 <TextInput

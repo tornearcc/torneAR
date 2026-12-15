@@ -145,7 +145,7 @@ export function ReportModal({ visible, onClose, entityType, entityId }: Props) {
   return (
     <SafeAreaBottomSheet visible={visible} onClose={onClose} maxHeight="70%" overlay={AlertComponent}>
       <View className="flex-row items-center justify-between px-5 py-4">
-        <Text className="font-uiBold text-lg text-neutral-on-surface">Denunciar</Text>
+        <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">Denunciar</Text>
         <TouchableOpacity onPress={onClose} activeOpacity={0.7} disabled={!!submittingReason}>
           <AppIcon family="material-community" name="close" size={22} color="#869585" />
         </TouchableOpacity>
@@ -156,14 +156,14 @@ export function ReportModal({ visible, onClose, entityType, entityId }: Props) {
           {PROMPTS[entityType]}
         </Text>
 
-        <View className="gap-2">
+        <View className="border-t border-surface-variant">
           {REASONS[entityType].map((reason) => (
             <TouchableOpacity
               key={reason}
               onPress={() => void handleSelectReason(reason)}
               disabled={!!submittingReason}
               activeOpacity={0.8}
-              className={`flex-row items-center justify-between rounded-lg bg-surface-high p-4 ${
+              className={`flex-row items-center justify-between min-h-[52px] gap-3 border-b border-surface-variant py-3 ${
                 submittingReason && submittingReason !== reason ? 'opacity-40' : ''
               }`}
             >

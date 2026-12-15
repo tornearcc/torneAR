@@ -237,7 +237,7 @@ export default function MatchCheckinScreen() {
         ))}
 
         {roster.length === 0 && (
-          <View className="rounded-xl bg-surface-container p-4">
+          <View className="py-6">
             <Text className="font-ui text-center text-sm text-neutral-on-surface-variant">
               Tu equipo todavía no tiene jugadores. Sumalos desde la gestión del equipo o
               compartí el código del partido para invitar.
@@ -252,9 +252,10 @@ export default function MatchCheckinScreen() {
           quedaba parcialmente pisado. El `gap` suma aire por sobre el inset
           para que el botón no comparta franja con el gesto de "volver". */}
       <View
-        className="absolute inset-x-0 bottom-0 bg-surface-base px-4 pt-3 shadow-ambient-lg"
+        className="absolute inset-x-0 bottom-0 bg-surface-base border-t border-surface-variant px-4 pt-3"
         style={{ paddingBottom: bottomInset }}
       >
+        <View style={TABLE_WIDTH}>
         {blockReason && (
           <View className="mb-2 flex-row items-center gap-2 rounded-lg bg-warning-tertiary/10 px-3 py-2">
             <AppIcon family="material-community" name="alert-circle-outline" size={14} color="#FABD32" />
@@ -281,6 +282,7 @@ export default function MatchCheckinScreen() {
                 : `Confirmar lista (${starters} + ${substitutes})`}
           </Text>
         </TouchableOpacity>
+        </View>
       </View>
 
       {AlertComponent}

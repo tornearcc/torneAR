@@ -70,7 +70,7 @@ export function FeedbackModal({ visible, onClose, profileId }: Props) {
       overlay={AlertComponent}
     >
       <View className="flex-row items-center justify-between px-5 py-4">
-        <Text className="font-uiBold text-lg text-neutral-on-surface">
+        <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">
           Sugerencias o reportar un error
         </Text>
         <TouchableOpacity onPress={handleClose} activeOpacity={0.7} disabled={submitting}>

@@ -26,7 +26,7 @@ export default function TermsScreen() {
           Términos y Condiciones de Uso
         </Text>
 
-        <Text className="font-ui mb-5 text-xs uppercase tracking-wider text-neutral-outline">
+        <Text className="font-ui mb-5 text-xs text-neutral-outline">
           Última actualización: {TERMS_LAST_UPDATED}
         </Text>
 
@@ -42,7 +42,7 @@ export default function TermsScreen() {
             una cláusula corriera la numeración en silencio. */}
         {TERMS_SECTIONS.map((section) => (
           <View key={section.title} className="mb-6">
-            <Text className="font-display mb-2 text-lg uppercase tracking-wider text-brand-primary">
+            <Text className="mb-1.5 font-uiBold text-base text-neutral-on-surface">
               {section.title}
             </Text>
             {section.paragraphs.map((paragraph) => (

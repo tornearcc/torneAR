@@ -49,7 +49,7 @@ export function StatCard({
       >
         {value}
       </Text>
-      <Text className="font-uiBold mt-1 text-center text-[10px] uppercase tracking-widest text-neutral-on-surface-variant">
+      <Text className="font-uiBold mt-1 text-center text-[11px] text-neutral-on-surface-variant">
         {label}
       </Text>
     </View>

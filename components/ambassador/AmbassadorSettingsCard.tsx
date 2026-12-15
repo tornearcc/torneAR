@@ -52,7 +52,7 @@ export function AmbassadorSettingsCard({
         />
       </View>
 
-      <Text className="font-ui mt-4 text-[10px] uppercase tracking-widest text-neutral-outline">Tu Instagram</Text>
+      <Text className="font-ui mt-4 text-[11px] text-neutral-outline">Tu Instagram</Text>
       <View className="mt-1 flex-row items-center rounded-lg border border-neutral-outline-variant bg-surface-low px-3">
         <Text className="font-uiBold text-sm text-neutral-outline">@</Text>
         <TextInput
@@ -89,7 +89,7 @@ export function AmbassadorSettingsCard({
 
       {showAliasField && (
         <>
-          <Text className="font-ui mt-5 text-[10px] uppercase tracking-widest text-neutral-outline">
+          <Text className="font-ui mt-5 text-[11px] text-neutral-outline">
             Alias o CBU para cobrar
           </Text>
           <TextInput

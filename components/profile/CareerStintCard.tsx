@@ -36,7 +36,7 @@ function StatChip({ label, value }: { label: string; value: string }) {
       <Text className="font-uiBold text-xs text-neutral-on-surface" style={{ fontVariant: ['tabular-nums'] }}>
         {value}
       </Text>
-      <Text className="font-uiBold text-[9px] text-neutral-on-surface-variant">{label}</Text>
+      <Text className="font-uiBold text-[11px] text-neutral-on-surface-variant">{label}</Text>
     </View>
   );
 }
@@ -90,12 +90,12 @@ export function CareerStintCard({ stint }: CareerStintCardProps) {
 
         <View className="flex-1">
           <View className="flex-row items-center gap-2">
-            <Text className="font-display text-lg text-neutral-on-surface" numberOfLines={1}>
+            <Text className="font-uiBold text-lg text-neutral-on-surface" numberOfLines={1}>
               {stint.team_name}
             </Text>
             {stint.is_current && (
               <View className="rounded bg-brand-primary/15 px-1.5 py-0.5">
-                <Text className="font-uiBold text-[9px] uppercase tracking-wide text-brand-primary">Actual</Text>
+                <Text className="font-uiBold text-[11px] text-brand-primary">Actual</Text>
               </View>
             )}
           </View>

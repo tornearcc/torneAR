@@ -34,7 +34,7 @@ export function CancellationRequestSection({
   const reasonLabel = REASON_LABELS[request.reason] ?? request.reason;
 
   return (
-    <View className="mt-4 rounded-xl bg-warning-tertiary/10 p-4">
+    <View className="mt-5 rounded-xl bg-warning-tertiary/10 p-4">
       <View className="mb-2 flex-row items-center gap-2">
         <AppIcon family="material-community" name="alert-circle-outline" size={18} color="#FABD32" />
         <Text className="font-uiBold text-sm text-warning-tertiary">
@@ -54,30 +54,30 @@ export function CancellationRequestSection({
       )}
 
       {isRequester ? (
-        <View className="mt-3 rounded-lg bg-surface-container px-4 py-3">
+        <View className="mt-3 border-t border-surface-variant pt-3">
           <Text className="font-ui text-xs text-neutral-on-surface-variant">
             Esperando la respuesta de {opponentName}. El partido sigue en pie hasta que responda.
           </Text>
         </View>
       ) : canRespond ? (
-        <View className="mt-3 flex-row gap-2">
+        <View className="mt-3 flex-row gap-2.5">
           <TouchableOpacity
             onPress={onReject}
             activeOpacity={0.8}
-            className="flex-1 items-center rounded-lg border border-danger-error/30 bg-danger-error/10 py-3"
+            className="min-h-[44px] flex-1 items-center justify-center rounded-lg border border-danger-error/40 px-2 py-2"
           >
             <Text className="font-uiBold text-sm text-danger-error">Rechazar</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={onAccept}
             activeOpacity={0.8}
-            className="flex-1 items-center rounded-lg bg-brand-primary py-3"
+            className="min-h-[44px] flex-1 items-center justify-center rounded-lg bg-brand-primary px-2 py-2"
           >
-            <Text className="font-uiBold text-sm text-[#003914]">Aceptar cancelación</Text>
+            <Text className="text-center font-uiBold text-sm text-[#003914]">Aceptar cancelación</Text>
           </TouchableOpacity>
         </View>
       ) : (
-        <View className="mt-3 rounded-lg bg-surface-container px-4 py-3">
+        <View className="mt-3 border-t border-surface-variant pt-3">
           <Text className="font-ui text-xs text-neutral-on-surface-variant">
             {opponentName} pidió cancelar el partido. Esperando que tu capitán o subcapitán responda.
           </Text>

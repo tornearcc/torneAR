@@ -15,7 +15,7 @@ interface Props {
 function Tag({ label, strong = false }: { label: string; strong?: boolean }) {
   return (
     <View className={`rounded-md px-1.5 py-0.5 ${strong ? 'bg-brand-primary' : 'bg-surface-high'}`}>
-      <Text className={`text-[10px] ${strong ? 'font-uiBold text-[#003914]' : 'font-ui text-neutral-on-surface-variant'}`}>
+      <Text className={`text-[11px] ${strong ? 'font-uiBold text-[#003914]' : 'font-ui text-neutral-on-surface-variant'}`}>
         {label}
       </Text>
     </View>
@@ -30,20 +30,20 @@ export function SuggestedRivalsCard({ rivals, loading, onPressRival, onSeeMore }
   if (!loading && rivals.length === 0) return null;
 
   return (
-    <View className="mb-5 rounded-xl bg-surface-container p-4">
-      <View className="flex-row items-baseline justify-between">
-        <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">Sugeridos para tu equipo</Text>
+    <View className="mb-4">
+      <View className="flex-row items-baseline justify-between gap-3">
+        <Text className="font-displayBlack min-w-0 flex-1 text-lg uppercase text-neutral-on-surface">Sugeridos para tu equipo</Text>
         <TouchableOpacity onPress={onSeeMore} activeOpacity={0.7} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <Text className="font-uiBold text-xs text-brand-primary">Ver más</Text>
+          <Text className="font-uiBold text-[13px] text-brand-primary">Ver más</Text>
         </TouchableOpacity>
       </View>
-      <Text className="mb-3 font-ui text-xs text-neutral-on-surface-variant">
+      <Text className="mb-1 font-ui text-[13px] text-neutral-on-surface-variant">
         Cerca, de tu nivel y con ganas de jugar.
       </Text>
 
-      <View className="gap-2">
+      <View>
         {loading
-          ? Array.from({ length: 3 }).map((_, i) => <View key={i} className="h-[62px] rounded-lg bg-surface-low" />)
+          ? Array.from({ length: 3 }).map((_, i) => <View key={i} className="mb-2 h-[54px] rounded-lg bg-surface-low" />)
           : rivals.slice(0, 3).map((rival) => {
               const distance = formatDistanceKm(rival.distanceKm);
               const reason = rival.reasons.find((r) => !r.startsWith('Busca rival'));
@@ -54,7 +54,7 @@ export function SuggestedRivalsCard({ rivals, loading, onPressRival, onSeeMore }
                   onPress={() => onPressRival(rival.teamId)}
                   accessibilityRole="button"
                   accessibilityLabel={`Ver equipo ${rival.teamName}`}
-                  className="flex-row items-center gap-3 rounded-lg bg-surface-low p-2.5"
+                  className="min-h-[62px] flex-row items-center gap-3 border-b border-surface-variant py-2.5"
                 >
                   <TeamShield shieldUrl={rival.shieldUrl} size={42} name={rival.teamName} />
                   <View className="flex-1">
@@ -63,7 +63,7 @@ export function SuggestedRivalsCard({ rivals, loading, onPressRival, onSeeMore }
                     </Text>
                     <View className="mt-1 flex-row flex-wrap gap-1.5">
                       {rival.hasRivalPost && rival.rivalPostWhen ? (
-                        <Tag label={`BUSCA RIVAL · ${rival.rivalPostWhen.split(' · ')[0].toUpperCase()}`} strong />
+                        <Tag label={`Busca rival · ${rival.rivalPostWhen.split(' · ')[0]}`} strong />
                       ) : reason ? (
                         <Tag label={reason} />
                       ) : null}

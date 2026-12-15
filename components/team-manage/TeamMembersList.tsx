@@ -101,7 +101,7 @@ export function TeamMembersList({
               </View>
 
               <Text
-                className="font-uiBold shrink-0 rounded px-2 py-1 text-[10px] uppercase tracking-wide"
+                className="font-uiBold shrink-0 rounded px-2 py-1 text-[11px]"
                 style={{ backgroundColor: roleVisual.badgeBackground, color: roleVisual.badgeText }}
                 numberOfLines={1}
               >
@@ -122,7 +122,7 @@ export function TeamMembersList({
                   ) : (
                     <>
                       <AppIcon family="material-community" name="account-switch-outline" size={16} color={canManageThisMember ? '#A0AEA3' : '#6F6D6C'} />
-                      <Text className={`font-uiBold ml-1.5 text-[10px] ${canManageThisMember ? 'text-neutral-on-surface-variant' : 'text-neutral-on-surface-variant/60'}`}>
+                      <Text className={`font-uiBold ml-1.5 text-[11px] ${canManageThisMember ? 'text-neutral-on-surface-variant' : 'text-neutral-on-surface-variant/60'}`}>
                         {canManageThisMember ? 'Cambiar rol' : 'Sin permisos'}
                       </Text>
                     </>
@@ -136,7 +136,7 @@ export function TeamMembersList({
                   className={`flex-1 flex-row items-center justify-center rounded-md py-2 ${canManageThisMember ? 'border border-danger-error/35 bg-danger-error/10' : 'border border-neutral-outline-variant/40 bg-surface-high/40'}`}
                 >
                   <AppIcon family="material-community" name="account-remove-outline" size={16} color={canManageThisMember ? '#FFB4AB' : '#6F6D6C'} />
-                  <Text className={`font-uiBold ml-1.5 text-[10px] ${canManageThisMember ? 'text-danger-error' : 'text-neutral-on-surface-variant/60'}`}>
+                  <Text className={`font-uiBold ml-1.5 text-[11px] ${canManageThisMember ? 'text-danger-error' : 'text-neutral-on-surface-variant/60'}`}>
                     {canManageThisMember ? 'Remover' : 'Sin permisos'}
                   </Text>
                 </TouchableOpacity>

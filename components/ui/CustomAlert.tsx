@@ -64,7 +64,7 @@ export default function CustomAlert({ visible, title, message, onClose, type = '
 
         <TouchableWithoutFeedback>
           <View className="w-full max-w-sm rounded-xl border border-neutral-outline-variant/15 bg-surface-high p-6 shadow-2xl">
-            <Text className="font-display mb-2 text-xl text-neutral-on-surface">{title}</Text>
+            <Text className="mb-2 font-displayBlack text-xl uppercase text-neutral-on-surface">{title}</Text>
             <Text className="font-ui mb-6 text-base leading-6 text-neutral-on-surface-variant">{message}</Text>
 
             {action ? (

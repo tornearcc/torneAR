@@ -129,14 +129,14 @@ export function WoModal({ visible, onClose, onSubmit, myParticipants }: Props) {
   return (
     <SafeAreaBottomSheet visible={visible} onClose={close} overlay={AlertComponent}>
       {/* Header */}
-      <View className="flex-row items-center justify-between px-5 py-4">
+      <View className="flex-row items-center justify-between px-5 pb-3 pt-4">
         <View className="flex-row items-center gap-2">
           {step === 2 && (
             <TouchableOpacity onPress={() => setStep(1)} activeOpacity={0.7}>
               <AppIcon family="material-community" name="chevron-left" size={24} color="#869585" />
             </TouchableOpacity>
           )}
-          <Text className="font-uiBold text-lg text-neutral-on-surface">
+          <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">
             {step === 1 ? 'Reclamar WO' : 'Goleadores del 3-0'}
           </Text>
         </View>
@@ -168,7 +168,7 @@ export function WoModal({ visible, onClose, onSubmit, myParticipants }: Props) {
             {/* E5 — la escala tiene que ser visible ANTES de elegir: el
                 motivo determina cuánto Fair Play pierde el rival, y quien
                 reclama es el único que puede reflejar si le avisaron. */}
-            <View className="mb-4 flex-row items-start gap-2 rounded-lg bg-surface-high/60 px-4 py-3">
+            <View className="mb-4 flex-row items-start gap-2 rounded-lg border border-surface-variant px-4 py-3">
               <AppIcon family="material-community" name="scale-balance" size={16} color="#A0AEA3" />
               <Text className="font-ui flex-1 text-xs leading-5 text-neutral-on-surface-variant">
                 El motivo define la multa: si el rival avisó que no juntaba jugadores
@@ -178,7 +178,7 @@ export function WoModal({ visible, onClose, onSubmit, myParticipants }: Props) {
             </View>
 
             {/* Reason selector */}
-            <Text className="font-ui mb-3 text-xs uppercase tracking-widest text-neutral-outline">
+            <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">
               Motivo
             </Text>
             <View className="mb-4 gap-2">
@@ -187,10 +187,10 @@ export function WoModal({ visible, onClose, onSubmit, myParticipants }: Props) {
                   key={r.value}
                   onPress={() => setReason(r.value)}
                   activeOpacity={0.8}
-                  className={`flex-row items-center gap-3 rounded-lg p-3 ${
+                  className={`min-h-[56px] flex-row items-center gap-3 rounded-lg border px-3 py-2.5 ${
                     reason === r.value
-                      ? 'border border-brand-primary/40 bg-brand-primary/10'
-                      : 'bg-surface-high'
+                      ? 'border-brand-primary bg-brand-primary/10'
+                      : 'border-surface-variant'
                   }`}
                 >
                   <View
@@ -213,12 +213,12 @@ export function WoModal({ visible, onClose, onSubmit, myParticipants }: Props) {
             </View>
 
             {/* Photo upload area */}
-            <Text className="font-ui mb-2 text-xs uppercase tracking-widest text-neutral-outline">
+            <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">
               Evidencia fotográfica *
             </Text>
             <View
               className={`overflow-hidden rounded-lg border-2 border-dashed ${
-                photoUri ? 'border-brand-primary' : 'border-neutral-outline/40 bg-surface-high'
+                photoUri ? 'border-brand-primary' : 'border-neutral-outline/40'
               }`}
             >
               {photoUri ? (
@@ -240,7 +240,7 @@ export function WoModal({ visible, onClose, onSubmit, myParticipants }: Props) {
               <TouchableOpacity
                 onPress={() => void pickImage()}
                 activeOpacity={0.8}
-                className="flex-1 flex-row items-center justify-center gap-2 rounded-lg bg-surface-high py-2.5"
+                className="min-h-[44px] flex-1 flex-row items-center justify-center gap-2 rounded-lg border border-surface-variant"
               >
                 <AppIcon family="material-community" name="image-outline" size={18} color="#A0AEA3" />
                 <Text className="font-uiBold text-sm text-neutral-on-surface">Galería</Text>
@@ -248,7 +248,7 @@ export function WoModal({ visible, onClose, onSubmit, myParticipants }: Props) {
               <TouchableOpacity
                 onPress={() => void takePhoto()}
                 activeOpacity={0.8}
-                className="flex-1 flex-row items-center justify-center gap-2 rounded-lg bg-surface-high py-2.5"
+                className="min-h-[44px] flex-1 flex-row items-center justify-center gap-2 rounded-lg border border-surface-variant"
               >
                 <AppIcon family="material-community" name="camera-outline" size={18} color="#A0AEA3" />
                 <Text className="font-uiBold text-sm text-neutral-on-surface">Cámara</Text>
@@ -260,7 +260,7 @@ export function WoModal({ visible, onClose, onSubmit, myParticipants }: Props) {
               <TouchableOpacity
                 onPress={goToStep2}
                 activeOpacity={0.8}
-                className="rounded-lg bg-warning-tertiary/80 py-3.5"
+                className="rounded-lg bg-warning-tertiary py-3.5"
               >
                 <Text className="font-uiBold text-center text-sm text-surface-base">Continuar</Text>
               </TouchableOpacity>
@@ -269,7 +269,7 @@ export function WoModal({ visible, onClose, onSubmit, myParticipants }: Props) {
                 onPress={() => void submitClaim(false)}
                 disabled={loading}
                 activeOpacity={0.8}
-                className="rounded-lg bg-warning-tertiary/80 py-3.5"
+                className="rounded-lg bg-warning-tertiary py-3.5"
               >
                 <Text className="font-uiBold text-center text-sm text-surface-base">
                   {loading ? 'Enviando...' : 'Enviar reclamo WO'}
@@ -295,12 +295,12 @@ export function WoModal({ visible, onClose, onSubmit, myParticipants }: Props) {
               mvpLabel="MVP (opcional)"
             />
 
-            <View className="flex-row gap-2">
+            <View className="flex-row gap-2.5">
               <TouchableOpacity
                 onPress={() => void submitClaim(false)}
                 disabled={loading}
                 activeOpacity={0.8}
-                className="flex-1 rounded-lg bg-surface-high py-3.5"
+                className="flex-1 rounded-lg border border-surface-variant py-3.5"
               >
                 <Text className="font-uiBold text-center text-sm text-neutral-on-surface">
                   Omitir y enviar
@@ -310,7 +310,7 @@ export function WoModal({ visible, onClose, onSubmit, myParticipants }: Props) {
                 onPress={() => void submitClaim(true)}
                 disabled={loading}
                 activeOpacity={0.8}
-                className="flex-1 rounded-lg bg-warning-tertiary/80 py-3.5"
+                className="flex-1 rounded-lg bg-warning-tertiary py-3.5"
               >
                 <Text className="font-uiBold text-center text-sm text-surface-base">
                   {loading ? 'Enviando...' : 'Enviar reclamo'}

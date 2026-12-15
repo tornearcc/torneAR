@@ -314,7 +314,7 @@ export default function NotificationsScreen() {
             {markingAllRead ? (
               <ActivityIndicator size="small" color="#A0AEA3" />
             ) : (
-              <Text className={`font-uiBold text-[10px] ${unreadCount > 0 ? 'text-neutral-on-surface-variant' : 'text-neutral-on-surface-variant/50'}`}>
+              <Text className={`font-uiBold text-[11px] ${unreadCount > 0 ? 'text-neutral-on-surface-variant' : 'text-neutral-on-surface-variant/50'}`}>
                 Marcar leidas
               </Text>
             )}
@@ -329,7 +329,7 @@ export default function NotificationsScreen() {
             es el correcto. */}
         {unreadCount > 0 ? (
           <View className="self-start rounded-full border border-brand-primary/40 bg-brand-primary/15 px-3 py-1">
-            <Text className="font-uiBold text-xs uppercase tracking-wide text-brand-primary">
+            <Text className="font-uiBold text-xs text-brand-primary">
               {unreadCount} sin leer
             </Text>
           </View>

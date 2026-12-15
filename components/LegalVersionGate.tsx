@@ -73,7 +73,7 @@ export function LegalVersionGate({ visible }: Props) {
             activeOpacity={0.7}
             className="mt-5 items-center"
           >
-            <Text className="font-uiBold text-xs uppercase tracking-wide text-brand-primary underline">
+            <Text className="font-uiBold text-xs text-brand-primary underline">
               Leer los Términos actualizados
             </Text>
           </TouchableOpacity>

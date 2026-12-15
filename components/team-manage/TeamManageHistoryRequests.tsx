@@ -88,7 +88,7 @@ function HistoryCard({
         <Text className="font-ui text-[11px] text-neutral-on-surface-variant">
           {new Date(request.created_at).toLocaleDateString('es-AR')}
         </Text>
-        <Text className={`font-uiBold rounded px-2 py-1 text-[10px] uppercase tracking-wide ${chip.className}`}>
+        <Text className={`font-uiBold rounded px-2 py-1 text-[11px] ${chip.className}`}>
           {chip.label}
         </Text>
       </View>

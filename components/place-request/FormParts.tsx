@@ -3,7 +3,7 @@ import { Text, TouchableOpacity } from 'react-native';
 
 export function SectionLabel({ children }: { children: string }) {
   return (
-    <Text className="mb-2 font-uiBold text-sm uppercase tracking-wider text-neutral-on-surface">
+    <Text className="mb-2 font-uiBold text-sm text-neutral-on-surface">
       {children}
     </Text>
   );
