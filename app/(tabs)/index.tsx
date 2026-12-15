@@ -8,6 +8,7 @@ import { GlobalHeader } from '@/components/GlobalHeader';
 import { HomeSkeleton } from '@/components/home/HomeSkeleton';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { useAppFonts } from '@/hooks/useAppFonts';
+import { usePushPrompt } from '@/hooks/usePushPrompt';
 import { useEngagedReviewPrompt } from '@/hooks/useEngagedReviewPrompt';
 import { getGenericSupabaseErrorMessage } from '@/lib/auth-error-messages';
 import { fetchHomeViewData } from '@/lib/home-data';
@@ -18,6 +19,7 @@ import { HomeOnboardingState } from '@/components/home/HomeOnboardingState';
 import { CensusClubCard } from '@/components/home/CensusClubCard';
 import { JourneyBar } from '@/components/home/JourneyBar';
 import { NextStepCard, type NextStepTarget } from '@/components/home/NextStepCard';
+import { PushPromptCard } from '@/components/home/PushPromptCard';
 import { OtherPendingList } from '@/components/home/OtherPendingList';
 import { MyTeamsSection } from '@/components/home/MyTeamsSection';
 import { shareTeamInvite } from '@/lib/share-team-invite';
@@ -45,6 +47,7 @@ export default function HomeScreen() {
   const { profile } = useAuth();
   // D-63: pedido de valoración al volver a Inicio, desde el 5.º día de uso.
   useEngagedReviewPrompt();
+  const pushPrompt = usePushPrompt(profile?.id ?? null, profile?.expo_push_token ?? null);
   const activeTeamId = useTeamStore((state) => state.activeTeamId);
   const fontsReady = useAppFonts();
   const [loading, setLoading] = useState(true);
@@ -220,6 +223,15 @@ export default function HomeScreen() {
   const matchDateLabel = nextMatch ? (nextMatch.scheduledAt ? formatMatchDate(nextMatch.scheduledAt) : 'Sin fecha todavía') : undefined;
   const showRivals = next?.kind === 'FIND_RIVAL' || next?.kind === 'NEXT_MATCH' || next?.kind === 'ASK_CAPTAIN';
 
+  const pushCard = pushPrompt.visible ? (
+    <PushPromptCard
+      managesTeam={!!viewData?.myTeams.some((t) => t.role === 'CAPITAN' || t.role === 'SUBCAPITAN')}
+      needsSettings={pushPrompt.needsSettings}
+      onActivate={() => void pushPrompt.activate()}
+      onDismiss={pushPrompt.dismiss}
+    />
+  ) : null;
+
   return (
     <View className="flex-1 bg-surface-base">
       <GlobalHeader />
@@ -237,11 +249,13 @@ export default function HomeScreen() {
           onConfirmTransfer={() => router.push('/team-requests')}
           marketApplication={viewData?.pendingActions.find((a) => a.type === 'MARKET_APPLICATION') ?? null}
           onOpenApplication={handlePendingAction}
+          pushPrompt={pushCard}
         />
       ) : (
         <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 18, paddingBottom: 114 }} showsVerticalScrollIndicator={false}>
           {journey && <JourneyBar step={journey.step} teamProgress={journey.teamProgress} />}
           {next && <NextStepCard next={next} onAction={handleNextStep} matchDateLabel={matchDateLabel} />}
+          {pushCard}
           <OtherPendingList actions={others} onPress={handlePendingAction} />
 
           <MyTeamsSection teams={viewData.myTeams} onPressTeam={(teamId) => router.push({ pathname: '/team-manage', params: { teamId } })} />

@@ -1,3 +1,4 @@
+import React from 'react';
 import { ScrollView, View, Text, TouchableOpacity } from 'react-native';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { CensusClubCard } from '@/components/home/CensusClubCard';
@@ -23,6 +24,8 @@ interface Props {
   /** Equipos que se postularon a mi «busco equipo» y esperan respuesta (26/11). */
   marketApplication?: PendingAction | null;
   onOpenApplication?: (action: PendingAction) => void;
+  /** Aviso para activar las notificaciones, si corresponde (lo arma la pantalla). */
+  pushPrompt?: React.ReactNode;
 }
 
 /**
@@ -40,6 +43,7 @@ export function HomeOnboardingState({
   onConfirmTransfer,
   marketApplication,
   onOpenApplication,
+  pushPrompt,
 }: Props) {
   const hasPendingTransfer = pendingTransfers > 0 && !!onConfirmTransfer;
   const application = marketApplication && onOpenApplication ? marketApplication : null;
@@ -97,6 +101,8 @@ export function HomeOnboardingState({
         next={{ kind: 'JOIN_TEAM' }}
         onAction={(target) => (target === 'team_create' ? onCreateTeam() : onJoinTeam())}
       />
+
+      {pushPrompt}
 
       <LinkRow icon="account-search" color="#50D675" title="Equipos a los que les falta uno" detail="Postulate y jugá en tu zona" onPress={onGoToMarket} />
       <LinkRow icon="trophy" color="#FABD32" title="Mirá el ranking de tu zona" onPress={onGoToRanking} />
