@@ -493,7 +493,7 @@ export default function MarketScreen() {
   if (!profile && !loading) {
     return (
       <View className="flex-1 items-center justify-center bg-surface-base px-6">
-        <Text className="font-display text-xl text-neutral-on-surface">Mercado no disponible</Text>
+        <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">Mercado no disponible</Text>
       </View>
     );
   }

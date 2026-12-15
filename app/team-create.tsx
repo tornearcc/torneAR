@@ -88,7 +88,7 @@ export default function TeamCreateScreen() {
       return;
     }
     if (!sanitizedZone) {
-      showAlert('Zona requerida', 'Ingresa una zona para el equipo.');
+      showAlert('Zona requerida', 'Ingresá una zona para el equipo.');
       return;
     }
 

@@ -34,8 +34,8 @@ export function MatchDetailsSection({ match }: Props) {
         label="Formato"
         value={match.format ? `${formatFormat(match.format)} · ${match.durationMinutes ?? '?'} min` : '—'}
       />
-      {match.signalAmount !== null && <InfoRow label="Seña" value={`${match.signalAmount}`} />}
-      {match.totalCost !== null && <InfoRow label="Costo total" value={`${match.totalCost}`} />}
+      {match.signalAmount !== null && <InfoRow label="Seña" value={`$${match.signalAmount}`} />}
+      {match.totalCost !== null && <InfoRow label="Costo total" value={`$${match.totalCost}`} />}
     </View>
   );
 }

@@ -273,7 +273,7 @@ export function ProfileFormFields({
             minimumFontScale={0.75}
             ellipsizeMode="tail"
           >
-            {selectedFavoriteTeam || 'Selecciona tu equipo'}
+            {selectedFavoriteTeam || 'Seleccioná tu equipo'}
           </Text>
           <AppIcon family="material-icons" name="keyboard-arrow-down" size={22} color="#A0AEA3" />
         </TouchableOpacity>

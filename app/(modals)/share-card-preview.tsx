@@ -188,7 +188,7 @@ export default function ShareCardPreviewScreen() {
     return (
       <View className="flex-1 items-center justify-center bg-surface-base px-6">
         <AppIcon family="material-community" name="lock-outline" size={44} color="#869585" />
-        <Text className="font-display mt-3 text-xl text-neutral-on-surface">Acceso denegado</Text>
+        <Text className="font-displayBlack mt-3 text-xl uppercase text-neutral-on-surface">Acceso denegado</Text>
         <Text className="font-ui mt-2 text-center text-neutral-on-surface-variant">
           Esta pantalla es una herramienta de desarrollo, solo para administradores.
         </Text>

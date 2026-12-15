@@ -70,7 +70,7 @@ export default function ForgotPasswordScreen() {
       <View className="flex-1 px-4 pt-3" style={FORM_WIDTH}>
         <Text className="font-displayBlack text-[28px] leading-[32px] uppercase text-neutral-on-surface mb-2">Recuperar Acceso</Text>
         <Text className="font-ui mb-6 text-[15px] leading-[22px] text-neutral-on-surface-variant">
-          Ingresa el correo electrónico asociado a tu cuenta y te enviaremos las instrucciones para restablecer la contraseña.
+          Ingresá el correo electrónico asociado a tu cuenta y te enviaremos las instrucciones para restablecer la contraseña.
         </Text>
 
         <View className="mb-6 gap-2">

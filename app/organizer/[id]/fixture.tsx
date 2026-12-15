@@ -453,7 +453,7 @@ function StepButton({ icon, label, disabled, onPress }: { icon: string; label: s
       accessibilityLabel={label}
       className={`h-10 w-10 items-center justify-center rounded-lg ${disabled ? 'bg-surface-high/40' : 'bg-brand-primary/20'}`}
     >
-      <AppIcon name={icon} size={18} color={disabled ? '#5E5A58' : '#50D675'} />
+      <AppIcon name={icon} size={18} color={disabled ? '#869585' : '#50D675'} />
     </TouchableOpacity>
   );
 }

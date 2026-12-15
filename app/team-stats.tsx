@@ -165,7 +165,7 @@ export default function TeamStatsScreen() {
   if (!viewData) {
     return (
       <View className="flex-1 items-center justify-center bg-surface-base px-6">
-        <Text className="font-display text-xl text-neutral-on-surface">Equipo no disponible</Text>
+        <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">Equipo no disponible</Text>
         <TouchableOpacity
           onPress={() => router.back()}
           activeOpacity={0.8}

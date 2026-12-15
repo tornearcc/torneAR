@@ -334,7 +334,7 @@ export default function TeamManageScreen() {
       return;
     }
     if (!sanitizedZone) {
-      showAlert('Zona requerida', 'Selecciona una zona para el equipo.');
+      showAlert('Zona requerida', 'Seleccioná una zona para el equipo.');
       return;
     }
 
@@ -546,7 +546,7 @@ export default function TeamManageScreen() {
   const handleConfirmLeaveTeam = useCallback(async () => {
     if (!teamId || !profile) return;
     if (myRole === 'CAPITAN') {
-      showAlert('Accion no disponible', 'El capitan no puede abandonar el equipo sin transferir la capitania.');
+      showAlert('Acción no disponible', 'El capitán no puede abandonar el equipo sin transferir la capitanía.');
       return;
     }
     try {
@@ -666,7 +666,7 @@ export default function TeamManageScreen() {
     if (!teamId || !profile || !transferCaptainToProfileId) return;
     const newCaptain = transferableCaptainCandidates.find((m) => m.profile_id === transferCaptainToProfileId);
     if (!newCaptain) {
-      showAlert('Seleccion requerida', 'Selecciona un miembro para transferir la capitania.');
+      showAlert('Selección requerida', 'Seleccioná un miembro para transferir la capitanía.');
       return;
     }
 
@@ -684,7 +684,7 @@ export default function TeamManageScreen() {
         profileId: profile.id,
         newCaptainProfileId: transferCaptainToProfileId,
       });
-      showAlert('Capitania transferida', 'Transferiste la capitania y saliste del equipo correctamente.', () => {
+      showAlert('Capitanía transferida', 'Transferiste la capitanía y saliste del equipo correctamente.', () => {
         router.replace('/(tabs)/profile');
       });
     } catch (error) {
@@ -695,7 +695,7 @@ export default function TeamManageScreen() {
         newCaptainProfileId: transferCaptainToProfileId,
         error,
       });
-      showAlert('Error al transferir', getTeamActionErrorMessage(error, 'No se pudo transferir la capitania y abandonar el equipo.'));
+      showAlert('Error al transferir', getTeamActionErrorMessage(error, 'No se pudo transferir la capitanía y abandonar el equipo.'));
     } finally {
       setProcessingMemberId(null);
     }
@@ -745,7 +745,7 @@ export default function TeamManageScreen() {
       <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-base">
         <SecondaryHeader title="Gestión de equipo" />
         <View className="flex-1 items-center justify-center px-6">
-          <Text className="font-display text-xl text-neutral-on-surface">Equipo no disponible</Text>
+          <Text className="font-displayBlack text-xl uppercase text-neutral-on-surface">Equipo no disponible</Text>
           <Text className="font-ui mt-2 text-center text-neutral-on-surface-variant">No encontramos informacion para este equipo.</Text>
         </View>
         {AlertComponent}
@@ -955,7 +955,7 @@ export default function TeamManageScreen() {
                 <Text className="font-uiBold mb-2 mt-4 text-sm text-neutral-on-surface">Zona</Text>
                 <TouchableOpacity onPress={() => setShowZonePicker(true)} activeOpacity={0.9} className="min-h-[48px] justify-center rounded-lg border border-surface-variant bg-surface-base px-4">
                   <View className="flex-row items-center justify-between">
-                    <Text className={`font-ui flex-1 text-[15px] ${editZone ? 'text-neutral-on-surface' : 'text-neutral-outline'}`}>{editZone || 'Selecciona una zona'}</Text>
+                    <Text className={`font-ui flex-1 text-[15px] ${editZone ? 'text-neutral-on-surface' : 'text-neutral-outline'}`}>{editZone || 'Seleccioná una zona'}</Text>
                     {loadingZones ? (
                       <ActivityIndicator size="small" color="#50D675" />
                     ) : (
@@ -1026,7 +1026,7 @@ export default function TeamManageScreen() {
           <View className="flex-1 items-center justify-center bg-black/80 px-6">
             <TouchableWithoutFeedback>
               <View className="w-full max-w-sm rounded-xl border border-surface-variant bg-surface-container p-5">
-                <Text className="mb-3 font-displayBlack text-xl uppercase text-neutral-on-surface">Selecciona una zona</Text>
+                <Text className="mb-3 font-displayBlack text-xl uppercase text-neutral-on-surface">Seleccioná una zona</Text>
                 {loadingZones ? (
                   <View className="py-6"><ActivityIndicator size="small" color="#50D675" /></View>
                 ) : (

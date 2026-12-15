@@ -65,8 +65,8 @@ export function ProposalSection({ proposal, myTeamId, canManage, onAccept, onRej
         <InfoRow label="Hora" value={formatTime(proposal.scheduledAt)} />
         <InfoRow label="Formato" value={`${formatFormat(proposal.format)} · ${proposal.durationMinutes} min`} />
         <InfoRow label="Lugar" value={proposal.venueName ?? proposal.location ?? 'Sin definir'} />
-        {proposal.signalAmount !== null && <InfoRow label="Seña" value={`${proposal.signalAmount}`} />}
-        {proposal.totalCost !== null && <InfoRow label="Costo total" value={`${proposal.totalCost}`} />}
+        {proposal.signalAmount !== null && <InfoRow label="Seña" value={`$${proposal.signalAmount}`} />}
+        {proposal.totalCost !== null && <InfoRow label="Costo total" value={`$${proposal.totalCost}`} />}
       </View>
 
       {!canManage ? (
