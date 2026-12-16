@@ -3878,6 +3878,35 @@ export type Database = {
           },
         ]
       }
+      tournament_notices: {
+        Row: {
+          created_at: string
+          kind: string
+          ref: string
+          tournament_id: string
+        }
+        Insert: {
+          created_at?: string
+          kind: string
+          ref?: string
+          tournament_id: string
+        }
+        Update: {
+          created_at?: string
+          kind?: string
+          ref?: string
+          tournament_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tournament_notices_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tournament_organizers: {
         Row: {
           enabled_at: string
@@ -5535,6 +5564,10 @@ export type Database = {
         Args: { p_app_version: string; p_platform: string; p_trigger: string }
         Returns: boolean
       }
+      claim_tournament_notice: {
+        Args: { p_kind: string; p_ref?: string; p_tournament_id: string }
+        Returns: boolean
+      }
       claim_tournament_team: {
         Args: { p_code: string; p_player_id?: string }
         Returns: string
@@ -6111,6 +6144,20 @@ export type Database = {
         }[]
       }
       get_entry_roster: { Args: { p_entry_id: string }; Returns: Json }
+      get_entry_sanctions: {
+        Args: { p_entry_id: string }
+        Returns: {
+          id: string
+          kind: string
+          matches: number
+          player_id: string
+          player_name: string
+          points: number
+          reason: string
+          remaining: number
+          served: number
+        }[]
+      }
       get_favorite_team_census: {
         Args: never
         Returns: {
@@ -6680,6 +6727,7 @@ export type Database = {
       }
       normalize_for_filter: { Args: { p_text: string }; Returns: string }
       notify_admins_venue_requests: { Args: never; Returns: number }
+      notify_bracket_teams: { Args: { p_stage_id: string }; Returns: undefined }
       notify_tournament_profiles: {
         Args: {
           p_body: string
@@ -7017,6 +7065,14 @@ export type Database = {
         Returns: undefined
       }
       team_captain_ids: { Args: { p_team_id: string }; Returns: string[] }
+      tournament_audience: {
+        Args: {
+          p_division_id?: string
+          p_team_ids?: string[]
+          p_tournament_id: string
+        }
+        Returns: string[]
+      }
       tournament_checkin: {
         Args: {
           p_lat: number

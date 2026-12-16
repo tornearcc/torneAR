@@ -496,6 +496,11 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
           'Entrá a tu equipo dentro del torneo y tocá "Soy yo" en tu nombre. Cuando te aprueben, tus goles pasan a tu perfil.',
       },
       {
+        question: '¿Qué avisos me llegan de un torneo?',
+        answer:
+          'Si estás en el plantel o sos el capitán: cuando arranca, cuando un partido se resuelve por WO, cuando tu equipo pasa a la llave y cuando el torneo termina o se cancela.\n\nSi te suspenden, te llega a vos y a tu capitán. El motivo está en tu equipo dentro del torneo, en "Sanciones". Al capitán también le avisamos cuando se abre o se cierra el plantel.\n\nLos cambios de horario, los resultados y el recordatorio de 24 horas le llegan a todo el equipo.',
+      },
+      {
         question: '¿Quién carga los resultados?',
         answer:
           'Lo elige el organizador para cada división. Puede cargarlos su equipo de trabajo, y el resultado es oficial al guardarlo, o pueden cargarlos los dos capitanes: si coinciden queda oficial, y si no, decide el organizador.\n\nEn los partidos de torneo, los capitanes no pueden cancelar ni reclamar un walkover por su cuenta: eso lo resuelve el organizador.',

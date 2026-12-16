@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 
 // Los vi.mock de abajo se elevan por encima de este import.
 import RankingFullScreen from '@/app/ranking-full';
@@ -103,8 +103,22 @@ function player(id: string, rank: number, isMyPlayer = false) {
   };
 }
 
+/**
+ * Toca «Mi posición» cuando ya responde. react-native-web habilita el botón en
+ * un efecto posterior al render: en una máquina lenta la fila ya se ve y el
+ * toque todavía se pierde. El `act` vacío deja correr ese efecto antes.
+ */
+async function pressMyPosition() {
+  await act(async () => {});
+  fireEvent.click(screen.getByText('Mi posición'));
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
+  // clearAllMocks no borra los `mockResolvedValueOnce` sin usar: si un test
+  // falla, su respuesta sobrante rompería al siguiente.
+  mocks.fetchPlayerLeaderboardPage.mockReset();
+  mocks.fetchRankingWithFilters.mockReset();
   mocks.params = {};
   mocks.fetchActiveSeason.mockResolvedValue({ id: 'season-1', name: 'Temporada 1' });
 });
@@ -217,7 +231,7 @@ describe('RankingFullScreen · jugadores', () => {
     render(<RankingFullScreen />);
     await screen.findByText('jugador 2 Jugador b');
 
-    fireEvent.click(screen.getByText('Mi posición'));
+    await pressMyPosition();
 
     expect(await screen.findByText('jugador 4 Jugador yo')).toBeTruthy();
     expect(mocks.fetchPlayerLeaderboardPage).toHaveBeenLastCalledWith(expect.objectContaining({ offset: 2 }));
@@ -231,7 +245,7 @@ describe('RankingFullScreen · jugadores', () => {
     render(<RankingFullScreen />);
     await screen.findByText('jugador 1 Jugador a');
 
-    fireEvent.click(screen.getByText('Mi posición'));
+    await pressMyPosition();
 
     await waitFor(() =>
       expect(mocks.showAlert).toHaveBeenCalledWith('No aparecés en esta tabla', expect.any(String)),

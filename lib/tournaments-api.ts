@@ -54,6 +54,7 @@ export type ProfileTournamentRow = Fns['get_profile_tournaments']['Returns'][num
 export type TournamentStaffRow = Fns['get_tournament_staff']['Returns'][number];
 export type PendingValidationRow = Fns['get_division_pending_validations']['Returns'][number];
 export type DivisionSanctionRow = Fns['get_division_sanctions']['Returns'][number];
+export type EntrySanctionRow = Fns['get_entry_sanctions']['Returns'][number];
 export type SuspendedPlayerRow = Fns['get_match_suspended_players']['Returns'][number];
 export type MatchCheckinRow = Fns['get_match_checkins']['Returns'][number];
 export type WithdrawMode = 'ANULAR' | 'PERDER' | 'REEMPLAZAR';
@@ -378,6 +379,10 @@ export const removeTournamentStaff = (tournamentId: string, profileId: string) =
 // ── Sanciones ───────────────────────────────────────────────────────────
 export const getDivisionSanctions = (divisionId: string) =>
   run<DivisionSanctionRow[]>('get_division_sanctions', supabase.rpc('get_division_sanctions', { p_division_id: divisionId }));
+
+/** Sanciones de un equipo: vacío para quien no es del equipo ni del staff. */
+export const getEntrySanctions = (entryId: string) =>
+  run<EntrySanctionRow[]>('get_entry_sanctions', supabase.rpc('get_entry_sanctions', { p_entry_id: entryId }));
 
 export const getMatchSuspendedPlayers = (matchId: string) =>
   run<SuspendedPlayerRow[]>('get_match_suspended_players', supabase.rpc('get_match_suspended_players', { p_match_id: matchId }));
