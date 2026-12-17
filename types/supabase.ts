@@ -5960,6 +5960,17 @@ export type Database = {
           username: string
         }[]
       }
+      dashboard_tournament_organizers: {
+        Args: never
+        Returns: {
+          enabled_at: string
+          full_name: string
+          profile_id: string
+          revoked_at: string
+          tournaments: Json
+          username: string
+        }[]
+      }
       dashboard_users_list: {
         Args: {
           p_limit?: number
