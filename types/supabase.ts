@@ -6107,6 +6107,20 @@ export type Database = {
           team_name: string
         }[]
       }
+      get_division_stats: {
+        Args: { p_division_id: string; p_limit?: number }
+        Returns: {
+          kind: string
+          played: number
+          player_id: string
+          player_name: string
+          position: number
+          shield_url: string
+          team_id: string
+          team_name: string
+          total: number
+        }[]
+      }
       get_division_standings: {
         Args: { p_division_id: string }
         Returns: {

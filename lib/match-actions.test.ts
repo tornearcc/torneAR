@@ -293,6 +293,30 @@ describe('requestCancellation / joinMatchAsGuest / submitDisputeVote', () => {
     });
   });
 
+  it('los avisos de cancelación llevan el partido para poder abrirlo', async () => {
+    const members = createQueryBuilder({ data: [{ profile_id: 'cap-1' }], error: null });
+    const notifications = createQueryBuilder({ data: null, error: null });
+    supabaseMock.from.mockImplementation((table: string) => (table === 'team_members' ? members : notifications));
+    const data = { match_id: 'm1', url: 'tornear://match-detail?matchId=m1' };
+
+    supabaseRpcMock.mockResolvedValueOnce({ data: null, error: null });
+    await requestCancellation('m1', 'teamA', { reason: 'MUTUO_ACUERDO', notes: null }, 'teamB');
+    await vi.waitFor(() =>
+      expect(notifications.insert).toHaveBeenLastCalledWith([
+        expect.objectContaining({ type: 'CANCELACION_SOLICITADA', data }),
+      ]),
+    );
+
+    supabaseRpcMock.mockResolvedValueOnce({ data: 'ACEPTADA', error: null });
+    await respondToCancellationRequest('req-1', true, 'teamA', 'm1');
+    await vi.waitFor(() =>
+      expect(notifications.insert).toHaveBeenLastCalledWith([
+        expect.objectContaining({ type: 'PARTIDO_CANCELADO', data }),
+      ]),
+    );
+    supabaseMock.from.mockReset();
+  });
+
   it('requestCancellation propaga el error del RPC (ej. ya hay una solicitud pendiente)', async () => {
     supabaseRpcMock.mockResolvedValueOnce({
       data: null,
@@ -305,7 +329,7 @@ describe('requestCancellation / joinMatchAsGuest / submitDisputeVote', () => {
 
   it('respondToCancellationRequest llama a respond_to_cancellation_request y devuelve el nuevo status', async () => {
     supabaseRpcMock.mockResolvedValueOnce({ data: 'ACEPTADA', error: null });
-    const result = await respondToCancellationRequest('req-1', true, 'teamA');
+    const result = await respondToCancellationRequest('req-1', true, 'teamA', 'm1');
     expect(supabaseRpcMock).toHaveBeenCalledWith('respond_to_cancellation_request', {
       p_request_id: 'req-1',
       p_accept: true,
@@ -318,7 +342,7 @@ describe('requestCancellation / joinMatchAsGuest / submitDisputeVote', () => {
       data: null,
       error: new Error('La solicitud ya fue respondida'),
     });
-    await expect(respondToCancellationRequest('req-1', false, 'teamA')).rejects.toThrow(
+    await expect(respondToCancellationRequest('req-1', false, 'teamA', 'm1')).rejects.toThrow(
       'La solicitud ya fue respondida',
     );
   });
