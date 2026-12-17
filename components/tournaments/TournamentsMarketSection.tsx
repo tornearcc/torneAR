@@ -1,22 +1,30 @@
 import { useCallback, useState } from 'react';
-import { FlatList, RefreshControl, View } from 'react-native';
+import { RefreshControl, SectionList, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useTabBarInset } from '@/hooks/useTabBarInset';
-import { listTournaments, type TournamentListRow } from '@/lib/tournaments-api';
+import { getMyTournamentLinks, listTournaments, type TournamentLink, type TournamentListRow } from '@/lib/tournaments-api';
+import { splitMyTournaments } from '@/lib/tournament-helpers';
+import { SectionLabel } from './form';
 import { TournamentCard } from './TournamentCard';
 import { TABLE_WIDTH } from '@/constants/layout';
 
-/** Mercado › Torneos (lámina 1): los torneos visibles, filtrados por la zona del filtro del Mercado. */
+/**
+ * Buscar › Torneos: arriba «Tus torneos» (los que organizo, juego o sigo) y
+ * después el resto. Sin ninguno propio queda una sola lista, sin títulos.
+ */
 export function TournamentsMarketSection({ zone }: { zone: string | null }) {
   const bottomInset = useTabBarInset({ gap: 24 });
   const [rows, setRows] = useState<TournamentListRow[] | null>(null);
+  const [links, setLinks] = useState<Record<string, TournamentLink>>({});
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
-    const r = await listTournaments(zone ?? undefined);
+    const [r, mine] = await Promise.all([listTournaments(zone ?? undefined), getMyTournamentLinks()]);
+    // Si esto falla, la lista se ve igual, sin separar.
+    if (mine.data) setLinks(Object.fromEntries(mine.data.map((l) => [l.tournament_id, l.link])));
     setRows(r.data ?? []);
     setError(r.error);
   }, [zone]);
@@ -38,8 +46,9 @@ export function TournamentsMarketSection({ zone }: { zone: string | null }) {
   }
 
   return (
-    <FlatList
-      data={rows}
+    <SectionList
+      sections={splitMyTournaments(rows, links)}
+      stickySectionHeadersEnabled={false}
       keyExtractor={(t) => t.id}
       contentContainerStyle={{ ...TABLE_WIDTH, paddingBottom: bottomInset }}
       refreshControl={
@@ -65,6 +74,13 @@ export function TournamentsMarketSection({ zone }: { zone: string | null }) {
           }
         />
       }
+      renderSectionHeader={({ section }) =>
+        section.title ? (
+          <View className="pt-4">
+            <SectionLabel>{section.title}</SectionLabel>
+          </View>
+        ) : null
+      }
       renderItem={({ item }) => (
         <TournamentCard
           name={item.name}
@@ -73,6 +89,7 @@ export function TournamentsMarketSection({ zone }: { zone: string | null }) {
           shieldUrl={item.shield_url}
           teamCount={item.team_count}
           divisionNames={item.division_names ?? []}
+          link={links[item.id] ?? null}
           onPress={() => router.push(`/tournament/${item.id}`)}
         />
       )}

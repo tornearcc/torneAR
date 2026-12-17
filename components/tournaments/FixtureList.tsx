@@ -16,6 +16,8 @@ import { ScrollTabs } from './ScrollTabs';
 interface Props {
   rounds: FixtureRound[];
   initialRoundIndex: number;
+  /** Fecha elegida al entrar (la que trae un aviso). Si no existe, manda initialRoundIndex. */
+  initialRoundId?: string | null;
   onPressMatch: (matchId: string) => void;
   /** Equipos del usuario: su fila se resalta. */
   highlightTeamIds?: string[];
@@ -36,9 +38,9 @@ function roundShortLabel(round: FixtureRound): string {
 }
 
 /** Fixture por fecha: selector de fechas deslizable y los partidos agrupados por día. */
-export function FixtureList({ rounds, initialRoundIndex, onPressMatch, highlightTeamIds = [], live = {}, roundAction }: Props) {
+export function FixtureList({ rounds, initialRoundIndex, initialRoundId = null, onPressMatch, highlightTeamIds = [], live = {}, roundAction }: Props) {
   // La fecha elegida a mano; sin elección, la que corresponde (initialRoundIndex).
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(initialRoundId);
   const round =
     rounds.find((r) => r.roundId === picked) ?? rounds[initialRoundIndex] ?? rounds[0];
 

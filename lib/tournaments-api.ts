@@ -46,6 +46,13 @@ export type DivisionStatRow = Fns['get_division_stats']['Returns'][number];
 export type DivisionEntryRow = Fns['get_division_entries']['Returns'][number];
 export type EntryPlayerRow = Fns['get_entry_players']['Returns'][number];
 export type TournamentListRow = Fns['list_tournaments']['Returns'][number];
+/** STAFF: lo organizo. JUEGA: estoy en un plantel o soy capitán. SIGUE: lo sigo. */
+export type TournamentLink = 'STAFF' | 'JUEGA' | 'SIGUE';
+export interface TournamentFollow {
+  link: TournamentLink | null;
+  /** Solo para el staff. */
+  followers: number | null;
+}
 export type MyTournamentRow = Fns['get_my_tournaments']['Returns'][number];
 export type TournamentInviteRow = Fns['get_my_tournament_invites']['Returns'][number];
 export type TeamTournamentRow = Fns['get_team_tournaments']['Returns'][number];
@@ -507,6 +514,16 @@ export const getEntryPlayers = (entryId: string) =>
 
 export const listTournaments = (zone?: string) =>
   run<TournamentListRow[]>('list_tournaments', supabase.rpc('list_tournaments', { p_zone: zone }));
+
+// ── Seguir un torneo ────────────────────────────────────────────────────────
+export const getMyTournamentLinks = () =>
+  run<{ tournament_id: string; link: TournamentLink }[]>('get_my_tournament_links', supabase.rpc('get_my_tournament_links'));
+
+export const getTournamentFollow = (tournamentId: string) =>
+  run<TournamentFollow>('get_tournament_follow', supabase.rpc('get_tournament_follow', { p_tournament_id: tournamentId }).single());
+
+export const setTournamentFollow = (tournamentId: string, follow: boolean) =>
+  run<null>('set_tournament_follow', supabase.rpc('set_tournament_follow', { p_tournament_id: tournamentId, p_follow: follow }));
 
 export const getMyTournaments = () => run<MyTournamentRow[]>('get_my_tournaments', supabase.rpc('get_my_tournaments'));
 
