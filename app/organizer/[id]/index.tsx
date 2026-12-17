@@ -13,6 +13,7 @@ import {
   getDivisionPendingValidations,
   getDivisionSanctions,
   getTournament,
+  getTournamentFollow,
   type DivisionEntryRow,
 } from '@/lib/tournaments-api';
 import {
@@ -50,6 +51,7 @@ export default function OrganizerPanelScreen() {
   const [fixture, setFixture] = useState<DivisionFixtureRow[]>([]);
   const [entries, setEntries] = useState<DivisionEntryRow[]>([]);
   const [pendingIds, setPendingIds] = useState<string[]>([]);
+  const [followers, setFollowers] = useState(0);
   const [suspendedCount, setSuspendedCount] = useState(0);
   const [activeTab, setActiveTab] = useState<TabKey>((tab as TabKey) ?? 'resumen');
   const [loading, setLoading] = useState(true);
@@ -62,7 +64,8 @@ export default function OrganizerPanelScreen() {
   const load = useCallback(
     async (pickedDivision: string | null) => {
       if (!id) return;
-      const t = await getTournament(id);
+      const [t, follow] = await Promise.all([getTournament(id), getTournamentFollow(id)]);
+      setFollowers(follow.data?.followers ?? 0);
       if (t.error !== null || !t.data.my_role) {
         setFailed(t.error ?? 'No tenés permiso para administrar este torneo.');
         setLoading(false);
@@ -170,6 +173,7 @@ export default function OrganizerPanelScreen() {
             toValidate={toValidate}
             onOpenValidate={openValidate}
             suspendedCount={suspendedCount}
+            followers={followers}
             onOpenSanctions={openSanctions}
           />
         ) : activeTab === 'fixture' && division ? (

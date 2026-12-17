@@ -8,7 +8,7 @@ export function ShareLinkButton({ id, name }: { id: string; name: string }) {
     <PrimaryButton
       variant="outline"
       icon="link-variant"
-      label="Compartir el link"
+      label="Compartir link"
       // En web, cancelar el menú de compartir rechaza la promesa.
       onPress={() => void Share.share({ message: buildTournamentShareMessage({ id, name }) }).catch(() => undefined)}
     />

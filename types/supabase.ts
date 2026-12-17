@@ -3731,6 +3731,53 @@ export type Database = {
           },
         ]
       }
+      tournament_follows: {
+        Row: {
+          created_at: string
+          profile_id: string
+          tournament_id: string
+        }
+        Insert: {
+          created_at?: string
+          profile_id: string
+          tournament_id: string
+        }
+        Update: {
+          created_at?: string
+          profile_id?: string
+          tournament_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tournament_follows_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_follows_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_follows_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "v_player_stats"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "tournament_follows_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tournament_match_events: {
         Row: {
           created_at: string
@@ -6107,20 +6154,6 @@ export type Database = {
           team_name: string
         }[]
       }
-      get_division_stats: {
-        Args: { p_division_id: string; p_limit?: number }
-        Returns: {
-          kind: string
-          played: number
-          player_id: string
-          player_name: string
-          position: number
-          shield_url: string
-          team_id: string
-          team_name: string
-          total: number
-        }[]
-      }
       get_division_standings: {
         Args: { p_division_id: string }
         Returns: {
@@ -6138,6 +6171,20 @@ export type Database = {
           team_id: string
           team_name: string
           won: number
+        }[]
+      }
+      get_division_stats: {
+        Args: { p_division_id: string; p_limit?: number }
+        Returns: {
+          kind: string
+          played: number
+          player_id: string
+          player_name: string
+          position: number
+          shield_url: string
+          team_id: string
+          team_name: string
+          total: number
         }[]
       }
       get_entry_documents: {
@@ -6311,6 +6358,13 @@ export type Database = {
           team_name: string
           tournament_id: string
           tournament_name: string
+        }[]
+      }
+      get_my_tournament_links: {
+        Args: never
+        Returns: {
+          link: string
+          tournament_id: string
         }[]
       }
       get_my_tournaments: {
@@ -6592,6 +6646,13 @@ export type Database = {
       }
       get_tournament: { Args: { p_tournament_id: string }; Returns: Json }
       get_tournament_entry: { Args: { p_entry_id: string }; Returns: Json }
+      get_tournament_follow: {
+        Args: { p_tournament_id: string }
+        Returns: {
+          followers: number
+          link: string
+        }[]
+      }
       get_tournament_live: {
         Args: { p_tournament_id: string }
         Returns: {
@@ -6742,6 +6803,7 @@ export type Database = {
       normalize_for_filter: { Args: { p_text: string }; Returns: string }
       notify_admins_venue_requests: { Args: never; Returns: number }
       notify_bracket_teams: { Args: { p_stage_id: string }; Returns: undefined }
+      notify_tournament_followers_results: { Args: never; Returns: number }
       notify_tournament_profiles: {
         Args: {
           p_body: string
@@ -6975,6 +7037,10 @@ export type Database = {
         Args: { p_team_id: string; p_username: string }
         Returns: string
       }
+      set_tournament_follow: {
+        Args: { p_follow: boolean; p_tournament_id: string }
+        Returns: undefined
+      }
       set_tournament_live_score: {
         Args: { p_goals_a: number; p_goals_b: number; p_match_id: string }
         Returns: undefined
@@ -7097,6 +7163,10 @@ export type Database = {
         Returns: undefined
       }
       tournament_claim_code: { Args: never; Returns: string }
+      tournament_follower_ids: {
+        Args: { p_tournament_id: string }
+        Returns: string[]
+      }
       tournament_join_code: { Args: never; Returns: string }
       tournament_local_time: {
         Args: { p_date: string; p_time: string }

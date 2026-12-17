@@ -286,6 +286,7 @@ export const TOURNAMENT_ERROR_MESSAGES: Record<string, string> = {
   MATCH_NOT_FOUND: 'No encontramos ese partido.',
   MATCH_NOT_STARTED: 'El resultado se carga cuando empieza el partido.',
   NOT_ALLOWED: 'Este torneo no está disponible.',
+  FOLLOW_NOT_AVAILABLE: 'Este torneo ya terminó: no se puede seguir.',
   NOT_CAPTAIN: 'Solo el capitán puede hacer esto.',
   NOT_ENOUGH_TEAMS: 'Hacen falta al menos 2 equipos por zona para armar el fixture.',
   NOT_FINISHED: 'Ese partido todavía no tiene resultado.',
@@ -429,4 +430,12 @@ export function fixturePreview(
 export function combineDateAndTime(date: Date, time: Date): string {
   const d = new Date(date.getFullYear(), date.getMonth(), date.getDate(), time.getHours(), time.getMinutes());
   return d.toISOString();
+}
+
+/** Buscar › Torneos: los míos arriba y el resto abajo, sin cambiar el orden. Sin ninguno mío, una lista sin títulos. */
+export function splitMyTournaments<T extends { id: string }>(rows: T[], links: Record<string, unknown>): { title: string; data: T[] }[] {
+  const mine = rows.filter((r) => links[r.id]);
+  const rest = rows.filter((r) => !links[r.id]);
+  if (mine.length === 0) return rest.length > 0 ? [{ title: '', data: rest }] : [];
+  return [{ title: 'Tus torneos', data: mine }, ...(rest.length > 0 ? [{ title: 'Más torneos', data: rest }] : [])];
 }
