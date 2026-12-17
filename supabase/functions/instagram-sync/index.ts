@@ -153,7 +153,9 @@ async function fetchMediaInsights(accessToken: string, now: Date) {
         type: m.media_product_type ?? null,
         posted_at: m.timestamp ?? null,
         permalink: m.permalink ?? null,
-        caption: (m.caption ?? '').slice(0, 280),
+        // Por carácter y no con `slice` directo: cortar un emoji al medio deja un
+        // JSON inválido y Postgres rechaza la carga entera (P3-55).
+        caption: Array.from(m.caption ?? '').slice(0, 280).join(''),
         ...(r.ok && !ins.error ? toValues(ins) : { error: ins.error?.message ?? `HTTP ${r.status}` }),
       };
     }),

@@ -19,6 +19,11 @@ type NotificationType = Database['public']['Enums']['notification_type'];
 // El destino final sigue siendo mover estos avisos a triggers server-side
 // (patrón de 20260711034845_g1_b2_match_status_notifications.sql); hasta
 // entonces, al menos queda registro de cada fallo.
+/** `match_id` abre el partido desde la lista de avisos; `url`, desde la notificación del teléfono. */
+function matchNotificationData(matchId: string): Record<string, string> {
+  return { match_id: matchId, url: `tornear://match-detail?matchId=${matchId}` };
+}
+
 async function notifyTeamLeaders(
   teamId: string,
   type: NotificationType,
@@ -367,7 +372,7 @@ export async function requestCancellation(
     'CANCELACION_SOLICITADA',
     '⚠️ Solicitud de cancelación',
     'El equipo rival solicitó cancelar el partido. Revisá los detalles y respondé.',
-    { matchId },
+    matchNotificationData(matchId),
   );
 }
 
@@ -378,6 +383,7 @@ export async function respondToCancellationRequest(
   requestId: string,
   accept: boolean,
   requestedByTeamId: string,
+  matchId: string,
 ): Promise<string> {
   const { data, error } = await supabase.rpc('respond_to_cancellation_request', {
     p_request_id: requestId,
@@ -392,7 +398,7 @@ export async function respondToCancellationRequest(
     accept
       ? 'El equipo rival aceptó cancelar el partido.'
       : 'El equipo rival rechazó tu solicitud de cancelación. El partido sigue en pie.',
-    { requestId },
+    matchNotificationData(matchId),
   );
 
   return data as string;

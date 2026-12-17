@@ -139,6 +139,7 @@ export default function NotificationsScreen() {
       const maybeData = (item.data ?? {}) as {
         team_id?: unknown;
         match_id?: unknown;
+        matchId?: unknown;
         kind?: unknown;
         url?: unknown;
         conversation_id?: unknown;
@@ -146,7 +147,9 @@ export default function NotificationsScreen() {
         joined?: unknown;
       };
       const teamId = typeof maybeData.team_id === 'string' ? maybeData.team_id : null;
-      const matchId = typeof maybeData.match_id === 'string' ? maybeData.match_id : null;
+      // `matchId`: así lo mandaban las solicitudes de cancelación hasta P3-55.
+      const rawMatchId = maybeData.match_id ?? maybeData.matchId;
+      const matchId = typeof rawMatchId === 'string' ? rawMatchId : null;
       const conversationId =
         typeof maybeData.conversation_id === 'string' && maybeData.conversation_id
           ? maybeData.conversation_id
