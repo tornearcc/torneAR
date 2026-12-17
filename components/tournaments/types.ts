@@ -1,8 +1,9 @@
-import type { DivisionStandingRow, DivisionScorerRow } from '@/lib/tournaments-api';
+import type { DivisionStandingRow, DivisionScorerRow, DivisionStatRow } from '@/lib/tournaments-api';
 import type { TournamentStatus } from '@/lib/schemas/tournament';
 
 export type StandingRow = DivisionStandingRow;
 export type ScorerRow = DivisionScorerRow;
+export type StatRow = DivisionStatRow;
 
 /** Texto y color de cada estado del torneo (badge de la ficha y de la tarjeta). */
 export const TOURNAMENT_STATUS_LABEL: Record<TournamentStatus, { label: string; tone: BadgeTone }> = {

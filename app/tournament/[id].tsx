@@ -15,12 +15,14 @@ import {
   getDivisionFixture,
   getDivisionScorers,
   getDivisionStandings,
+  getDivisionStats,
   getTournament,
   getTournamentLive,
   type TournamentLiveRow,
   type DivisionEntryRow,
   type DivisionScorerRow,
   type DivisionStandingRow,
+  type DivisionStatRow,
 } from '@/lib/tournaments-api';
 import { currentRoundIndex, groupFixtureByRound, type FixtureRound } from '@/lib/tournament-helpers';
 import type { DivisionBracket, TournamentDetail } from '@/lib/schemas/tournament';
@@ -34,19 +36,19 @@ import { ShareTournamentButton } from '@/components/tournaments/ShareTournamentB
 import { ShareLinkButton } from '@/components/tournaments/ShareLinkButton';
 import { bracketShareContent, fixtureRoundShareContent, standingsShareContent } from '@/lib/tournament-share';
 import { StandingsTable } from '@/components/tournaments/StandingsTable';
-import { ScorersList } from '@/components/tournaments/ScorersList';
+import { DivisionStats } from '@/components/tournaments/DivisionStats';
 import { TournamentInfo } from '@/components/tournaments/TournamentInfo';
 import { ReportModal } from '@/components/reports/ReportModal';
 import { CATEGORY_LABEL, TOURNAMENT_STATUS_LABEL, shortFormat, type BadgeTone } from '@/components/tournaments/types';
 import { PADDED_WIDTH } from '@/constants/layout';
 
-type TabKey = 'fixture' | 'llave' | 'tabla' | 'goleadores' | 'equipos' | 'info';
+type TabKey = 'fixture' | 'llave' | 'tabla' | 'estadisticas' | 'equipos' | 'info';
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: 'fixture', label: 'Fixture' },
   { key: 'llave', label: 'Llave' },
   { key: 'tabla', label: 'Tabla' },
-  { key: 'goleadores', label: 'Goleadores' },
+  { key: 'estadisticas', label: 'Estadísticas' },
   { key: 'equipos', label: 'Equipos' },
   { key: 'info', label: 'Info' },
 ];
@@ -55,11 +57,12 @@ interface DivisionData {
   rounds: FixtureRound[];
   standings: DivisionStandingRow[];
   scorers: DivisionScorerRow[];
+  stats: DivisionStatRow[];
   entries: DivisionEntryRow[];
   bracket: DivisionBracket | null;
 }
 
-/** Ficha pública del torneo (láminas 1 y 2): fixture, tabla, goleadores, equipos e info. */
+/** Ficha pública del torneo (láminas 1 y 2): fixture, tabla, estadísticas, equipos e info. */
 export default function TournamentScreen() {
   const { id, tab } = useLocalSearchParams<{ id: string; tab?: string }>();
   const { showAlert, AlertComponent } = useCustomAlert();
@@ -90,24 +93,26 @@ export default function TournamentScreen() {
       const div = t.data.divisions.find((d) => d.id === pickedDivision) ?? t.data.divisions[0] ?? null;
       setDivisionId(div?.id ?? null);
       if (!div) {
-        setData({ rounds: [], standings: [], scorers: [], entries: [], bracket: null });
+        setData({ rounds: [], standings: [], scorers: [], stats: [], entries: [], bracket: null });
         setLoading(false);
         return;
       }
       const hasBracket = div.stages.some((s) => s.kind === 'LLAVE');
-      const [fixture, standings, scorers, entries, bracket] = await Promise.all([
+      const [fixture, standings, scorers, stats, entries, bracket] = await Promise.all([
         getDivisionFixture(div.id),
         getDivisionStandings(div.id),
         getDivisionScorers(div.id, 20),
+        getDivisionStats(div.id),
         getDivisionEntries(div.id),
         hasBracket ? getDivisionBracket(div.id) : Promise.resolve({ data: null, error: null } as const),
       ]);
-      const firstError = [fixture, standings, scorers, entries, bracket].find((r) => r.error !== null);
+      const firstError = [fixture, standings, scorers, stats, entries, bracket].find((r) => r.error !== null);
       if (firstError?.error) showAlert('No se pudo cargar todo', firstError.error, undefined, 'error');
       setData({
         rounds: groupFixtureByRound(fixture.data ?? []),
         standings: standings.data ?? [],
         scorers: scorers.data ?? [],
+        stats: stats.data ?? [],
         entries: entries.data ?? [],
         bracket: bracket.data ?? null,
       });
@@ -321,8 +326,8 @@ export default function TournamentScreen() {
               />
             </View>
           )
-        ) : shownTab === 'goleadores' ? (
-          <ScorersList rows={data.scorers} />
+        ) : shownTab === 'estadisticas' ? (
+          <DivisionStats stats={data.stats} scorers={data.scorers} />
         ) : shownTab === 'equipos' ? (
           <EntriesList entries={data.entries} />
         ) : (
