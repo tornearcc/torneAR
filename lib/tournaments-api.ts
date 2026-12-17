@@ -42,6 +42,7 @@ export type TournamentResult<T> = { data: T; error: null } | { data: null; error
 
 export type DivisionStandingRow = Fns['get_division_standings']['Returns'][number];
 export type DivisionScorerRow = Fns['get_division_scorers']['Returns'][number];
+export type DivisionStatRow = Fns['get_division_stats']['Returns'][number];
 export type DivisionEntryRow = Fns['get_division_entries']['Returns'][number];
 export type EntryPlayerRow = Fns['get_entry_players']['Returns'][number];
 export type TournamentListRow = Fns['list_tournaments']['Returns'][number];
@@ -493,6 +494,10 @@ export const getDivisionStandings = (divisionId: string) =>
 
 export const getDivisionScorers = (divisionId: string, limit?: number) =>
   run<DivisionScorerRow[]>('get_division_scorers', supabase.rpc('get_division_scorers', { p_division_id: divisionId, p_limit: limit }));
+
+/** Valla menos vencida, figuras y fair play (`kind`). Los goleadores van aparte. */
+export const getDivisionStats = (divisionId: string) =>
+  run<DivisionStatRow[]>('get_division_stats', supabase.rpc('get_division_stats', { p_division_id: divisionId }));
 
 export const getDivisionEntries = (divisionId: string) =>
   run<DivisionEntryRow[]>('get_division_entries', supabase.rpc('get_division_entries', { p_division_id: divisionId }));

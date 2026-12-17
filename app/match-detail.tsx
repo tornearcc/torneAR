@@ -527,6 +527,7 @@ export default function MatchDetailScreen() {
         match.cancellationRequest.id,
         accept,
         match.cancellationRequest.requestedByTeamId,
+        match.id,
       );
       Logger.info('Solicitud de cancelación respondida', {
         scope: 'match-detail',
