@@ -15,6 +15,8 @@ interface Props {
   onOpenValidate: (matchId: string) => void;
   /** Jugadores con una suspensión sin cumplir. */
   suspendedCount: number;
+  /** Cuántas personas siguen el torneo. */
+  followers: number;
   onOpenSanctions: () => void;
 }
 
@@ -56,7 +58,7 @@ function MiniMatch({ m, onPress }: { m: DivisionFixtureRow; onPress: () => void 
 }
 
 /** Panel › Resumen (lámina 6): lo urgente primero. */
-export function SummaryTab({ summary, minRoster, onOpenResults, onOpenTeams, onOpenMatch, toValidate, onOpenValidate, suspendedCount, onOpenSanctions }: Props) {
+export function SummaryTab({ summary, minRoster, onOpenResults, onOpenTeams, onOpenMatch, toValidate, onOpenValidate, suspendedCount, followers, onOpenSanctions }: Props) {
   const { requests, shortRosters, upcoming } = summary;
   const toLoad = summary.toLoad.filter((m) => !toValidate.some((v) => v.match_id === m.match_id));
   const nothing = toLoad.length === 0 && requests.length === 0 && shortRosters.length === 0 && toValidate.length === 0;
@@ -67,6 +69,15 @@ export function SummaryTab({ summary, minRoster, onOpenResults, onOpenTeams, onO
         <CounterTile value={requests.length} label="Pedidos" onPress={onOpenTeams} />
         <CounterTile value={shortRosters.length} label="Planteles cortos" tone="danger" onPress={onOpenTeams} />
       </View>
+
+      {followers > 0 ? (
+        <View className="flex-row items-center gap-2">
+          <AppIcon name="bell-ring-outline" size={16} color="#869585" />
+          <Text className="flex-1 font-ui text-[13px] text-neutral-on-surface-variant">
+            {followers === 1 ? '1 persona sigue tu torneo' : `${followers.toLocaleString('es-AR')} personas siguen tu torneo`}
+          </Text>
+        </View>
+      ) : null}
 
       <View>
         <SectionLabel>Para resolver</SectionLabel>

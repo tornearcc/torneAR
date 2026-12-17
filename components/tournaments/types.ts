@@ -24,6 +24,13 @@ export const BADGE_TONE_CLASS: Record<BadgeTone, { box: string; text: string }> 
   muted: { box: 'bg-surface-high border-neutral-outline/30', text: 'text-neutral-on-surface-variant' },
 };
 
+/** Qué tengo que ver con el torneo, en «Tus torneos» y en la ficha. */
+export const TOURNAMENT_LINK_LABEL: Record<'STAFF' | 'JUEGA' | 'SIGUE', { label: string; tone: BadgeTone }> = {
+  STAFF: { label: 'Organizás', tone: 'muted' },
+  JUEGA: { label: 'Jugás acá', tone: 'muted' },
+  SIGUE: { label: 'Siguiendo', tone: 'muted' },
+};
+
 /** «FUTBOL_7» → «F7». */
 export function shortFormat(format: string | null | undefined): string {
   if (!format) return '';

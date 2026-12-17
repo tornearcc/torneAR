@@ -5,6 +5,7 @@ import {
   groupFixtureByRound,
   currentRoundIndex,
   formatScore,
+  splitMyTournaments,
   eventsPayload,
   getTournamentErrorMessage,
   formatMatchDay,
@@ -402,5 +403,22 @@ describe('parseDocument', () => {
   });
   it('traduce el error de la base', () => {
     expect(getTournamentErrorMessage({ message: 'INVALID_DOCUMENT' })).toMatch(/DNI/);
+  });
+});
+
+describe('splitMyTournaments', () => {
+  const rows = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+  it('pone los míos arriba sin cambiar el orden', () => {
+    expect(splitMyTournaments(rows, { c: 'SIGUE', a: 'JUEGA' })).toEqual([
+      { title: 'Tus torneos', data: [{ id: 'a' }, { id: 'c' }] },
+      { title: 'Más torneos', data: [{ id: 'b' }] },
+    ]);
+  });
+  it('sin ninguno mío no muestra títulos', () => {
+    expect(splitMyTournaments(rows, {})).toEqual([{ title: '', data: rows }]);
+    expect(splitMyTournaments([], {})).toEqual([]);
+  });
+  it('si son todos míos no deja un bloque vacío', () => {
+    expect(splitMyTournaments([{ id: 'a' }], { a: 'SIGUE' })).toEqual([{ title: 'Tus torneos', data: [{ id: 'a' }] }]);
   });
 });

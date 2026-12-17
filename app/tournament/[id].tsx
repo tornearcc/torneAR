@@ -7,6 +7,7 @@ import { AppIcon } from '@/components/ui/AppIcon';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { TeamShield } from '@/components/ui/TeamShield';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
+import { useFollowPushOffer } from '@/hooks/useFollowPushOffer';
 import { useBottomInset } from '@/hooks/useBottomInset';
 import { resolveShieldUrl } from '@/lib/supabase-storage';
 import {
@@ -17,7 +18,9 @@ import {
   getDivisionStandings,
   getDivisionStats,
   getTournament,
+  getTournamentFollow,
   getTournamentLive,
+  type TournamentLink,
   type TournamentLiveRow,
   type DivisionEntryRow,
   type DivisionScorerRow,
@@ -34,12 +37,13 @@ import { LiveStrip } from '@/components/tournaments/LiveStrip';
 import { BracketView } from '@/components/tournaments/BracketView';
 import { ShareTournamentButton } from '@/components/tournaments/ShareTournamentButton';
 import { ShareLinkButton } from '@/components/tournaments/ShareLinkButton';
+import { FollowButton } from '@/components/tournaments/FollowButton';
 import { bracketShareContent, fixtureRoundShareContent, standingsShareContent } from '@/lib/tournament-share';
 import { StandingsTable } from '@/components/tournaments/StandingsTable';
 import { DivisionStats } from '@/components/tournaments/DivisionStats';
 import { TournamentInfo } from '@/components/tournaments/TournamentInfo';
 import { ReportModal } from '@/components/reports/ReportModal';
-import { CATEGORY_LABEL, TOURNAMENT_STATUS_LABEL, shortFormat, type BadgeTone } from '@/components/tournaments/types';
+import { CATEGORY_LABEL, TOURNAMENT_LINK_LABEL, TOURNAMENT_STATUS_LABEL, shortFormat, type BadgeTone } from '@/components/tournaments/types';
 import { PADDED_WIDTH } from '@/constants/layout';
 
 type TabKey = 'fixture' | 'llave' | 'tabla' | 'estadisticas' | 'equipos' | 'info';
@@ -64,12 +68,14 @@ interface DivisionData {
 
 /** Ficha pública del torneo (láminas 1 y 2): fixture, tabla, estadísticas, equipos e info. */
 export default function TournamentScreen() {
-  const { id, tab } = useLocalSearchParams<{ id: string; tab?: string }>();
+  const { id, tab, division: divisionParam, round: roundParam } = useLocalSearchParams<{ id: string; tab?: string; division?: string; round?: string }>();
   const { showAlert, AlertComponent } = useCustomAlert();
   const bottomInset = useBottomInset({ gap: 24 });
 
   const [detail, setDetail] = useState<TournamentDetail | null>(null);
-  const [divisionId, setDivisionId] = useState<string | null>(null);
+  const [divisionId, setDivisionId] = useState<string | null>(divisionParam ?? null);
+  // undefined: no se pudo saber; no se ofrece seguir.
+  const [link, setLink] = useState<TournamentLink | null | undefined>(undefined);
   const [data, setData] = useState<DivisionData | null>(null);
   const [reporting, setReporting] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>(TABS.some((t) => t.key === tab) ? (tab as TabKey) : 'fixture');
@@ -79,10 +85,13 @@ export default function TournamentScreen() {
   const [failed, setFailed] = useState<string | null>(null);
   const [live, setLive] = useState<TournamentLiveRow[]>([]);
 
+  const { offerPush, PushOfferDialog } = useFollowPushOffer(detail?.tournament.name ?? '');
+
   const load = useCallback(
     async (pickedDivision: string | null) => {
       if (!id) return;
-      const [t, liveRes] = await Promise.all([getTournament(id), getTournamentLive(id)]);
+      const [t, liveRes, follow] = await Promise.all([getTournament(id), getTournamentLive(id), getTournamentFollow(id)]);
+      if (follow.data) setLink(follow.data.link);
       setLive(liveRes.data ?? []);
       if (t.error !== null) {
         setFailed(t.error);
@@ -193,6 +202,7 @@ export default function TournamentScreen() {
   const status = TOURNAMENT_STATUS_LABEL[t.status];
   const badges: { label: string; tone: BadgeTone }[] = [{ label: status.label, tone: status.tone }];
   if (division?.counts_for_ranking) badges.push({ label: 'Suma al ranking', tone: 'warning' });
+  if (link === 'JUEGA') badges.push(TOURNAMENT_LINK_LABEL.JUEGA);
   if (t.is_demo) badges.push({ label: 'Demo', tone: 'muted' });
 
   const roundsCount = data?.rounds.length ?? 0;
@@ -208,6 +218,8 @@ export default function TournamentScreen() {
   const tabs = TABS.filter((tb) => (tb.key !== 'llave' || hasBracketStage) && (tb.key !== 'tabla' || !!league));
   const shownTab: TabKey = tabs.some((tb) => tb.key === activeTab) ? activeTab : 'fixture';
   const isStaff = detail.my_role !== null;
+  // Al que organiza o juega no hace falta: ya lo tiene en «Tus torneos». Terminado, solo se deja de seguir.
+  const canFollow = link === 'SIGUE' || (link === null && (t.status === 'INSCRIPCION' || t.status === 'EN_CURSO'));
   const canJoin = t.status === 'INSCRIPCION' && !isStaff;
 
   return (
@@ -283,7 +295,29 @@ export default function TournamentScreen() {
           </View>
         ) : null}
 
-        {t.status === 'BORRADOR' || t.status === 'CANCELADO' ? null : <ShareLinkButton id={t.id} name={t.name} />}
+        {canFollow || t.status !== 'CANCELADO' ? (
+          <View className="flex-row gap-2">
+            {canFollow ? (
+              <View className="flex-1">
+                <FollowButton
+                  tournamentId={t.id}
+                  secondary={canJoin}
+                  following={link === 'SIGUE'}
+                  onChange={(next) => {
+                    setLink(next ? 'SIGUE' : null);
+                    if (next) void offerPush();
+                  }}
+                  onError={(message) => showAlert('No se pudo', message, undefined, 'error')}
+                />
+              </View>
+            ) : null}
+            {t.status === 'BORRADOR' || t.status === 'CANCELADO' ? null : (
+              <View className="flex-1">
+                <ShareLinkButton id={t.id} name={t.name} />
+              </View>
+            )}
+          </View>
+        ) : null}
 
         <LiveStrip rows={live} onPressMatch={(matchId) => router.push(`/tournament/match/${matchId}`)} />
 
@@ -294,8 +328,10 @@ export default function TournamentScreen() {
           <GlobalLoader label="Cargando la división" />
         ) : shownTab === 'fixture' ? (
           <FixtureList
+            key={divisionId}
             rounds={data.rounds}
             initialRoundIndex={roundIndex}
+            initialRoundId={divisionId === divisionParam ? roundParam : null}
             highlightTeamIds={detail.my_team_ids}
             live={Object.fromEntries(live.map((r) => [r.match_id, { a: r.goals_a ?? 0, b: r.goals_b ?? 0 }]))}
             onPressMatch={(matchId) => router.push(`/tournament/match/${matchId}`)}
@@ -335,6 +371,7 @@ export default function TournamentScreen() {
         )}
       </ScrollView>
       <ReportModal visible={reporting} onClose={() => setReporting(false)} entityType="TOURNAMENT" entityId={t.id} />
+      {PushOfferDialog}
       {AlertComponent}
     </View>
   );
