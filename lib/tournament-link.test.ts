@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildTournamentJoinMessage, buildTournamentLink, buildTournamentShareMessage } from './tournament-link';
+import {
+  buildTeamClaimLink,
+  buildTeamClaimMessage,
+  buildTournamentJoinMessage,
+  buildTournamentLink,
+  buildTournamentShareMessage,
+} from './tournament-link';
 
 // El contrato que fija este test lo leen otros dos lados:
 //   · lib/deep-linking.ts, que abre la ficha (o «Anotar mi equipo» con `c`).
@@ -31,6 +37,22 @@ describe('mensajes', () => {
     const m = buildTournamentJoinMessage({ id: ID, name: 'Copa', joinCode: 'K3ZPM8' });
     expect(m).toContain('código K3ZPM8');
     expect(m).toContain('&c=K3ZPM8');
+    expect(m).not.toContain('tornear://');
+  });
+});
+
+describe('reclamar un equipo', () => {
+  const input = { tournamentId: ID, teamName: ' Los perros ', claimCode: 'K3ZPM8QX' };
+
+  it('el link lleva el equipo y el código en `r`', () => {
+    expect(buildTeamClaimLink(input)).toBe(`https://tornear.vercel.app/i/torneo/${ID}?t=Los%20perros&r=K3ZPM8QX`);
+  });
+
+  it('el mensaje trae el link https, el código en texto y dónde pegarlo, y ningún tornear://', () => {
+    const m = buildTeamClaimMessage(input);
+    expect(m).toContain(buildTeamClaimLink(input));
+    expect(m).toContain('Unirme a un equipo');
+    expect(m).toContain('K3ZPM8QX');
     expect(m).not.toContain('tornear://');
   });
 });

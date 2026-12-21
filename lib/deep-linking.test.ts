@@ -249,6 +249,13 @@ describe('resolveDeepLink · Torneo (https://tornear.vercel.app/i/torneo/<id>)',
     });
   });
 
+  it('con código de reclamo, abre «Reclamar mi equipo» con el código cargado', () => {
+    expect(resolveDeepLink(`https://tornear.vercel.app/i/torneo/${id}?t=Los%20perros&r=k3zpm8qx`, true)).toEqual({
+      kind: 'navigate',
+      href: { pathname: '/tournament-claim', params: { code: 'K3ZPM8QX' } },
+    });
+  });
+
   it('un id que no es un uuid no abre ninguna ficha', () => {
     expect(resolveDeepLink('https://tornear.vercel.app/i/torneo/cualquiera', true)).toEqual({ kind: 'ignore' });
   });

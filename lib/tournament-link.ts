@@ -23,6 +23,23 @@ export function buildTournamentLink({ id, name, joinCode }: TournamentLinkInput)
   return `${TOURNAMENT_LINK_BASE_URL}/${id}?n=${encodeURIComponent(name.trim())}${code}`;
 }
 
+/**
+ * Para el capitán de un equipo cargado sin cuenta: abre «Reclamar mi equipo»
+ * con el código cargado (`?r=`). El equipo viaja en `t` para la página web.
+ * El código va también en texto y con dónde pegarlo, por si el link no abre la app.
+ */
+export function buildTeamClaimLink({ tournamentId, teamName, claimCode }: { tournamentId: string; teamName: string; claimCode: string }): string {
+  return `${TOURNAMENT_LINK_BASE_URL}/${tournamentId}?t=${encodeURIComponent(teamName.trim())}&r=${encodeURIComponent(claimCode)}`;
+}
+
+export function buildTeamClaimMessage(input: { tournamentId: string; teamName: string; claimCode: string }): string {
+  return (
+    `Reclamá «${input.teamName.trim()}» en TorneAR: así el equipo queda a tu nombre y suma al ranking con todo lo que juega en el torneo.\n` +
+    `Tocá este link: ${buildTeamClaimLink(input)}\n` +
+    `Si no se abre, en la app entrá a Equipo › Unirme a un equipo y pegá el código ${input.claimCode}`
+  );
+}
+
 /** Para jugadores e hinchas: abre la ficha. */
 export function buildTournamentShareMessage({ id, name }: { id: string; name: string }): string {
   return `${name.trim()}: mirá el fixture, la tabla y los goleadores en TorneAR.\n${buildTournamentLink({ id, name })}`;
