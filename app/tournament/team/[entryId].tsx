@@ -26,6 +26,7 @@ import { ReportModal } from '@/components/reports/ReportModal';
 import { ShieldEditor } from '@/components/tournaments/ShieldEditor';
 import { PrimaryButton, SectionLabel, TextField } from '@/components/tournaments/form';
 import { TABLE_WIDTH } from '@/constants/layout';
+import { buildTeamClaimMessage } from '@/lib/tournament-link';
 
 type Pending = { kind: 'claim'; playerId: string; name: string } | null;
 
@@ -107,10 +108,7 @@ export default function TournamentTeamScreen() {
   const shareCode = () => {
     if (!detail.claim_code) return;
     void Share.share({
-      message:
-        `Reclamá «${team.name}» en TorneAR con el código ${detail.claim_code}: ` +
-        `tornear://tournament-claim?code=${detail.claim_code}\n` +
-        'Así el equipo queda a tu nombre y suma al ranking con todo lo que juega en el torneo.',
+      message: buildTeamClaimMessage({ tournamentId: detail.tournament_id, teamName: team.name, claimCode: detail.claim_code }),
     });
   };
 
@@ -158,7 +156,7 @@ export default function TournamentTeamScreen() {
               {detail.claim_code}
             </Text>
             <Text className="font-ui text-[13px] text-neutral-on-surface-variant">
-              Pasáselo al capitán. Con el código, el equipo queda a su nombre y aparece en el ranking con lo que sumó.
+              Compartilo con el capitán: le llega un link que abre la app con el código cargado. Con el código, el equipo queda a su nombre y aparece en el ranking con lo que sumó.
             </Text>
             <PrimaryButton icon="share-variant" label="Compartir el código" onPress={shareCode} />
           </View>

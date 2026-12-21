@@ -144,6 +144,11 @@ function normalizeUniversalLink(url: string): string {
   if (encodedUsername.startsWith(TOURNAMENT_UNIVERSAL_LINK_PREFIX)) {
     const id = encodedUsername.slice(TOURNAMENT_UNIVERSAL_LINK_PREFIX.length);
     if (!UUID.test(id)) return `${APP_SCHEME}://`;
+    // Reclamar un equipo cargado sin cuenta (`?r=`, ver `buildTeamClaimLink`).
+    const claimCode = normalizeTeamInviteCode(
+      typeof parsed.queryParams?.r === 'string' ? parsed.queryParams.r : null,
+    );
+    if (claimCode) return `${APP_SCHEME}://tournament-claim?code=${encodeURIComponent(claimCode)}`;
     const joinCode = normalizeTeamInviteCode(
       typeof parsed.queryParams?.c === 'string' ? parsed.queryParams.c : null,
     );
