@@ -21,6 +21,7 @@ import type { TeamMissingPlayers } from '@/lib/team-join-missing';
 import { Logger } from '@/lib/logger';
 import { normalizeTeamInviteCode } from '@/lib/team-invite-link';
 import { fetchTeamPosts, type MarketTeamPost } from '@/lib/market-api';
+import { findTeamByClaimCode } from '@/lib/tournaments-api';
 import { FindTeamSection } from '@/components/team-join/FindTeamSection';
 import { PendingJoinRequests } from '@/components/team-join/PendingJoinRequests';
 import { TeamJoinCard } from '@/components/team-join/TeamJoinCard';
@@ -120,6 +121,17 @@ export default function TeamJoinScreen() {
       const foundTeam = await findTeamByCode(code);
 
       if (!foundTeam) {
+        // Los capitanes del torneo pegan acá el código con el que el organizador
+        // les pasa un equipo cargado sin cuenta: si lo es, van a «Reclamar mi equipo».
+        const claimable = await findTeamByClaimCode(code);
+        if (claimable.error === null) {
+          Logger.info('Código de reclamo de torneo ingresado en «Unirme a un equipo»; se deriva a reclamar', {
+            scope: 'team-join.handleFindTeam',
+            fromLink: code === linkCode,
+          });
+          router.push({ pathname: '/tournament-claim', params: { code } });
+          return;
+        }
         Logger.warn('Código de invitación sin equipo asociado', {
           scope: 'team-join.handleFindTeam',
           codeLength: code.length,
