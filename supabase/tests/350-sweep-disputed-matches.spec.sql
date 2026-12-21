@@ -21,6 +21,8 @@
 --   D-8      Disputa reciente (dentro de las 24 h) → intacta.
 --   D-9      Idempotencia: la segunda corrida no reprocesa (no duplica ELO).
 --   D-10     La RPC manual ya no existe.
+--   D-11/12  El aviso nombra al ganador del partido, aunque la versión votada
+--            sea la del equipo que perdió (caso Wolves vs. Los perros, 21/12).
 --
 -- Equipos nuevos y aislados (elo 1000 de arranque) para que las aserciones de
 -- ELO sean deterministas, igual que en 300-sweep-stale-matches.
@@ -30,7 +32,7 @@
 -- ============================================================
 
 begin;
-select plan(12);
+select plan(14);
 
 -- ── Setup ───────────────────────────────────────────────────────────────────
 -- Fair Play explícito: es el criterio de desempate y el default (100) haría que
@@ -124,6 +126,36 @@ insert into match_results (match_id, team_id, submitted_by, goals_scored, goals_
    '33333333-3333-3333-3333-000000000004', 2, 2);
 
 
+-- m6: los dos votan la versión de G, que dice que G PERDIÓ 18-23. El partido lo
+-- gana H 23-18; el aviso tiene que nombrar a H, no a G.
+insert into teams (id, name, category, zone, preferred_format, fair_play_score) values
+  ('51000000-0000-0000-0000-000000000010', 'DISP_G', 'HOMBRES', 'ZDISP', 'FUTBOL_5', 50),
+  ('51000000-0000-0000-0000-000000000011', 'DISP_H', 'HOMBRES', 'ZDISP', 'FUTBOL_5', 50);
+
+insert into team_members (team_id, profile_id, role) values
+  ('51000000-0000-0000-0000-000000000010', '33333333-3333-3333-3333-000000000007', 'CAPITAN'),
+  ('51000000-0000-0000-0000-00000000000a', '33333333-3333-3333-3333-000000000007', 'JUGADOR');
+
+insert into matches (id, team_a_id, team_b_id, status, match_type, format, season_id,
+                     scheduled_at, disputed_at) values
+  ('5b000000-0000-0000-0000-0000000000f6', '51000000-0000-0000-0000-000000000010',
+   '51000000-0000-0000-0000-000000000011', 'EN_DISPUTA', 'AMISTOSO', 'FUTBOL_5',
+   (select id from seasons where is_active = true limit 1),
+   now() - interval '2 days', now() - interval '30 hours');
+
+insert into match_results (match_id, team_id, submitted_by, goals_scored, goals_against) values
+  ('5b000000-0000-0000-0000-0000000000f6', '51000000-0000-0000-0000-000000000010',
+   '33333333-3333-3333-3333-000000000001', 18, 23),
+  ('5b000000-0000-0000-0000-0000000000f6', '51000000-0000-0000-0000-000000000011',
+   '33333333-3333-3333-3333-000000000004', 23, 16);
+
+insert into match_dispute_votes (match_id, profile_id, voted_team_id) values
+  ('5b000000-0000-0000-0000-0000000000f6', '33333333-3333-3333-3333-000000000001',
+   '51000000-0000-0000-0000-000000000010'),
+  ('5b000000-0000-0000-0000-0000000000f6', '33333333-3333-3333-3333-000000000004',
+   '51000000-0000-0000-0000-000000000010');
+
+
 -- ── Corrida ─────────────────────────────────────────────────────────────────
 select lives_ok(
   $$ select public.sweep_disputed_matches() $$,
@@ -202,6 +234,23 @@ select is_empty(
      join pg_namespace n on n.oid = p.pronamespace
      where n.nspname = 'public' and p.proname = 'resolve_match_dispute' $$,
   'D-10: resolve_match_dispute fue eliminada — no hay resolución disparable por el cliente');
+
+-- ── D-11/12. Texto del aviso ────────────────────────────────────────────────
+select results_eq(
+  $$ select body from notifications
+     where type = 'DISPUTA_RESUELTA'
+       and profile_id = '33333333-3333-3333-3333-000000000007'
+       and data->>'match_id' = '5b000000-0000-0000-0000-0000000000f6' $$,
+  array['Cerró la votación del partido. Ganó DISP_H 23-18: es el resultado que cargó DISP_G y ganó la votación 2 a 0.'],
+  'D-11: si se vota la versión del que perdió, el aviso nombra al ganador del partido');
+
+select results_eq(
+  $$ select body from notifications
+     where type = 'DISPUTA_RESUELTA'
+       and profile_id = '33333333-3333-3333-3333-000000000007'
+       and data->>'match_id' = '5b000000-0000-0000-0000-0000000000f1' $$,
+  array['Cerró la votación del partido. Ganó DISP_A 2-1: es el resultado que cargó DISP_A y ganó la votación 2 a 0.'],
+  'D-12: si se vota la versión del ganador, el aviso dice el marcador y la votación');
 
 select * from finish();
 rollback;
