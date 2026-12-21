@@ -7,7 +7,7 @@
 -- ============================================================
 
 begin;
-select plan(16);
+select plan(18);
 
 update app_settings set value = 1 where key = 'tournaments_public';
 select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000001');
@@ -47,6 +47,11 @@ select is(public.get_tournament_entry((select id from t_ids where k = 'e'))->>'c
 select throws_ok('select public.find_team_by_claim_code(''ZZZZZZZZ'')', 'INVALID_CLAIM_CODE', 'R-6 un código inválido no encuentra nada');
 select is(jsonb_array_length(public.find_team_by_claim_code(lower((select v from t_txt where k = 'code')))->'players'), 3,
   'R-7 con el código ve el plantel para elegir quién es (sin importar mayúsculas)');
+-- Antes de reclamar, quien reclama y otra persona pidieron «Soy yo» por Juan.
+insert into t_ids values ('c_mio', public.request_tournament_player_claim((select id from t_ids where k = 'juan')));
+select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000004');
+insert into t_ids values ('c_otro', public.request_tournament_player_claim((select id from t_ids where k = 'juan')));
+select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000011');
 select public.claim_tournament_team((select v from t_txt where k = 'code'), (select id from t_ids where k = 'juan'));
 
 select tests.clear_auth();
@@ -58,6 +63,11 @@ select is((select count(*)::int || ':' || count(profile_id)::int from tournament
   '3:1', 'R-10 Juan queda unido y no se duplica en el plantel');
 select is((select count(*)::int from notifications where profile_id = '0b000000-0000-0000-0000-000000000010'
             and data->>'kind' = 'tournament' and title like '%Reclamaron%'), 1, 'R-11 se avisa al organizador');
+
+select is((select status from tournament_player_claims where id = (select id from t_ids where k = 'c_mio')), 'APROBADA',
+  'R-17 reclamar eligiéndose cierra su propio «Soy yo» como aprobado');
+select is((select status from tournament_player_claims where id = (select id from t_ids where k = 'c_otro')), 'RECHAZADA',
+  'R-18 el «Soy yo» de otra persona por el mismo jugador se cierra como rechazado');
 
 -- «Soy yo»
 select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000007');
