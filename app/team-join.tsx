@@ -73,7 +73,7 @@ export default function TeamJoinScreen() {
   useEffect(() => {
     if (!zone || !profileId) return;
     let cancelled = false;
-    fetchTeamsMissingPlayers(zone, profileId)
+    fetchTeamsMissingPlayers(zone)
       .then((teams) => {
         if (!cancelled) setTeamsMissing(teams);
       })

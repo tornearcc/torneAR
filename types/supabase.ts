@@ -6041,6 +6041,7 @@ export type Database = {
         Args: { p_entry_id: string; p_reason: string }
         Returns: undefined
       }
+      expire_join_requests: { Args: never; Returns: number }
       fair_play_absence_penalty: { Args: { p_reason: string }; Returns: number }
       find_team_by_claim_code: { Args: { p_code: string }; Returns: Json }
       find_tournament_by_code: { Args: { p_code: string }; Returns: Json }
@@ -7156,6 +7157,20 @@ export type Database = {
         Returns: undefined
       }
       team_captain_ids: { Args: { p_team_id: string }; Returns: string[] }
+      teams_looking_for_players: {
+        Args: { p_limit?: number; p_zone: string }
+        Returns: {
+          category: string
+          elo_rating: number
+          id: string
+          members: number
+          missing: number
+          name: string
+          preferred_format: string
+          shield_url: string
+          zone: string
+        }[]
+      }
       tournament_audience: {
         Args: {
           p_division_id?: string

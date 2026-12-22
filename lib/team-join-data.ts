@@ -2,7 +2,7 @@ import { supabase } from '@/lib/supabase';
 import { Logger } from '@/lib/logger';
 import { resolveShieldUrl } from '@/lib/supabase-storage';
 import { TeamCategory, TeamFormat, TeamRole } from '@/lib/team-options';
-import { pickTeamsMissingPlayers, type TeamMissingPlayers, type TeamRowForJoin } from '@/lib/team-join-missing';
+import { toTeamMissingPlayers, type TeamMissingPlayers } from '@/lib/team-join-missing';
 
 export type TeamPreview = {
   id: string;
@@ -151,29 +151,14 @@ export async function sendJoinRequest(
 }
 
 /**
- * Equipos de la zona a los que les faltan jugadores (embudo 10/12). Se miran
- * los 200 más nuevos de la zona: alcanza para llenar la lista y evita traer
- * todo el padrón en las zonas grandes. Ver `pickTeamsMissingPlayers`.
+ * Equipos de la zona a los que les faltan jugadores y cuyo capitán usa la app
+ * (P3-52, mejora 9). Los elige la base: ver `teams_looking_for_players`.
  */
-export async function fetchTeamsMissingPlayers(zone: string, myProfileId: string, limit = 8): Promise<TeamMissingPlayers[]> {
-  const { data: teams, error } = await supabase
-    .from('teams')
-    .select('id, name, zone, category, preferred_format, elo_rating, shield_url, created_at')
-    .eq('zone', zone)
-    .eq('is_active', true)
-    .order('created_at', { ascending: false })
-    .limit(200);
+export async function fetchTeamsMissingPlayers(zone: string, limit = 8): Promise<TeamMissingPlayers[]> {
+  const { data, error } = await supabase.rpc('teams_looking_for_players', { p_zone: zone, p_limit: limit });
   if (error) throw error;
-  if (!teams || teams.length === 0) return [];
-
-  const { data: members, error: membersError } = await supabase
-    .from('team_members')
-    .select('team_id, profile_id')
-    .in('team_id', teams.map((t) => t.id));
-  if (membersError) throw membersError;
-
-  return pickTeamsMissingPlayers(teams as TeamRowForJoin[], members ?? [], myProfileId, limit).map((t) => ({
-    ...t,
-    shieldUrl: resolveShieldUrl(t.shieldUrl),
-  }));
+  return (data ?? []).map((row) => {
+    const team = toTeamMissingPlayers(row);
+    return { ...team, shieldUrl: resolveShieldUrl(team.shieldUrl) };
+  });
 }
