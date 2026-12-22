@@ -177,6 +177,7 @@ export type Database = {
         Row: {
           accepted_at: string
           created_at: string
+          follow_missing_at: string | null
           follow_verified_at: string | null
           follow_verified_by: string | null
           instagram: string
@@ -194,6 +195,7 @@ export type Database = {
         Insert: {
           accepted_at?: string
           created_at?: string
+          follow_missing_at?: string | null
           follow_verified_at?: string | null
           follow_verified_by?: string | null
           instagram: string
@@ -211,6 +213,7 @@ export type Database = {
         Update: {
           accepted_at?: string
           created_at?: string
+          follow_missing_at?: string | null
           follow_verified_at?: string | null
           follow_verified_by?: string | null
           instagram?: string
@@ -5378,6 +5381,10 @@ export type Database = {
         Returns: undefined
       }
       admin_list_venue_requests: { Args: { p_status?: string }; Returns: Json }
+      admin_mark_ambassador_not_following: {
+        Args: { p_profile_id: string }
+        Returns: undefined
+      }
       admin_reject_venue_request: {
         Args: { p_id: string; p_reason: string }
         Returns: undefined
@@ -5755,6 +5762,7 @@ export type Database = {
           debut_state: string
           earned: number
           email: string
+          follow_missing_at: string
           follow_verified_at: string
           full_name: string
           instagram: string
