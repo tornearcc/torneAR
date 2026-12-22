@@ -1312,6 +1312,38 @@ export type Database = {
           },
         ]
       }
+      match_coordination_nudges: {
+        Row: {
+          match_id: string
+          profile_id: string
+          ref_id: string
+          sent_at: string
+          stage: string
+        }
+        Insert: {
+          match_id: string
+          profile_id: string
+          ref_id: string
+          sent_at?: string
+          stage: string
+        }
+        Update: {
+          match_id?: string
+          profile_id?: string
+          ref_id?: string
+          sent_at?: string
+          stage?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_coordination_nudges_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       match_dispute_votes: {
         Row: {
           created_at: string
@@ -6910,6 +6942,7 @@ export type Database = {
       }
       remind_join_requests: { Args: never; Returns: number }
       remind_pending_challenges: { Args: never; Returns: number }
+      remind_uncoordinated_matches: { Args: never; Returns: number }
       remove_team_member: {
         Args: { p_profile_id: string; p_team_id: string }
         Returns: Json
@@ -7282,6 +7315,18 @@ export type Database = {
       unblock_user: {
         Args: { p_blocked_profile_id: string }
         Returns: undefined
+      }
+      uncoordinated_match_nudges: {
+        Args: never
+        Returns: {
+          match_id: string
+          profile_id: string
+          propuesta: string
+          ref_id: string
+          rival: string
+          stage: string
+          vencida: boolean
+        }[]
       }
       update_bracket_options: {
         Args: {
