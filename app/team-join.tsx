@@ -21,7 +21,8 @@ import type { TeamMissingPlayers } from '@/lib/team-join-missing';
 import { Logger } from '@/lib/logger';
 import { normalizeTeamInviteCode } from '@/lib/team-invite-link';
 import { fetchTeamPosts, type MarketTeamPost } from '@/lib/market-api';
-import { findTeamByClaimCode } from '@/lib/tournaments-api';
+import { findTeamByClaimCode, findUsedClaimCode } from '@/lib/tournaments-api';
+import { usedClaimCodeAlert } from '@/lib/tournament-helpers';
 import { FindTeamSection } from '@/components/team-join/FindTeamSection';
 import { PendingJoinRequests } from '@/components/team-join/PendingJoinRequests';
 import { TeamJoinCard } from '@/components/team-join/TeamJoinCard';
@@ -130,6 +131,17 @@ export default function TeamJoinScreen() {
             fromLink: code === linkCode,
           });
           router.push({ pathname: '/tournament-claim', params: { code } });
+          return;
+        }
+        const used = await findUsedClaimCode(code);
+        if (used) {
+          const { title, message } = usedClaimCodeAlert(used);
+          setTeam(null);
+          showAlert(
+            title,
+            message,
+            used.is_member ? () => router.replace({ pathname: '/team-manage', params: { teamId: used.team_id } }) : undefined,
+          );
           return;
         }
         Logger.warn('Código de invitación sin equipo asociado', {

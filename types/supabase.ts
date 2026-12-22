@@ -4743,6 +4743,39 @@ export type Database = {
           },
         ]
       }
+      used_team_claim_codes: {
+        Row: {
+          code: string
+          team_id: string
+          used_at: string
+        }
+        Insert: {
+          code: string
+          team_id: string
+          used_at?: string
+        }
+        Update: {
+          code?: string
+          team_id?: string
+          used_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "used_team_claim_codes_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "used_team_claim_codes_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "v_team_ranking"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_blocks: {
         Row: {
           blocked_profile_id: string
@@ -6708,6 +6741,7 @@ export type Database = {
         Args: { p_profile_id: string }
         Returns: number
       }
+      get_used_claim_code: { Args: { p_code: string }; Returns: Json }
       grant_captain_role: {
         Args: { p_new_captain_profile_id: string; p_team_id: string }
         Returns: Json
