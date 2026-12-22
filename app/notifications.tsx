@@ -240,6 +240,8 @@ export default function NotificationsScreen() {
           // ficha del equipo que publicó, con la `url` que arma el servidor.
           // «Ocultamos tu aviso del Mercado» (`kind: 'market_post_hidden'`,
           // hide_unanswered_team_posts, P3-37) abre los postulados del aviso.
+          // «No respondió tu pedido» (`kind: 'join_request_expired'`,
+          // expire_join_requests, P3-52) abre «Sumarme a un equipo». No trae `team_id`.
           if (maybeData.kind === 'ambassador_reward') router.push('/ambassador');
           // Invitación a un torneo (`kind: 'tournament_invite'`, P3-20): abre «Anotar mi equipo»
           // con la invitación para aceptar o rechazar (la ficha puede estar en borrador).
@@ -249,6 +251,7 @@ export default function NotificationsScreen() {
             maybeData.kind === 'new_profile_nudge' ||
             maybeData.kind === 'rival_post' ||
             maybeData.kind === 'market_post_hidden' ||
+            maybeData.kind === 'join_request_expired' ||
             // Avisos de torneos (etapa 4): el rival cargó, las cargas no coinciden,
             // cambió tu partido, «Soy yo», reclamaron un equipo.
             maybeData.kind === 'tournament'

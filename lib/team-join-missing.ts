@@ -1,26 +1,21 @@
+import type { Database } from '@/types/supabase';
 import type { TeamCategory, TeamFormat } from '@/lib/team-options';
 
 /**
- * Embudo 10/12: «Sumarme a un equipo» solo mostraba avisos del Mercado (5 en todo
- * el país) mientras 771 equipos tenían menos de 3 jugadores. Esto elige, de los
- * equipos de la zona, los que todavía no completan su formato.
+ * «Sumarme a un equipo»: equipos de la zona a los que les faltan jugadores.
+ *
+ * Embudo 10/12: la pantalla solo mostraba avisos del Mercado mientras 771
+ * equipos tenían menos de 3 jugadores, así que se sumó esta lista. El 22/12
+ * (P3-52, mejora 9) se vio que mandaba a la gente a equipos abandonados: 673 de
+ * los 1.009 equipos activos tenían el capitán sin abrir la app hacía más de 14
+ * días, y ahí se trababan los pedidos. Ahora elige la base
+ * (`teams_looking_for_players`): solo equipos con capitán o subcapitán activo,
+ * que no completan su formato, primero los que tienen más gente.
  *
  * Puro (sin Supabase) para poder probarlo: la consulta vive en `team-join-data`.
  */
-const PLAYERS_ON_FIELD: Record<string, number> = {
-  FUTBOL_5: 5, FUTBOL_6: 6, FUTBOL_7: 7, FUTBOL_8: 8, FUTBOL_9: 9, FUTBOL_11: 11,
-};
-
-export interface TeamRowForJoin {
-  id: string;
-  name: string;
-  zone: string;
-  category: string;
-  preferred_format: string;
-  elo_rating: number;
-  shield_url: string | null;
-  created_at: string;
-}
+export type TeamLookingForPlayersRow =
+  Database['public']['Functions']['teams_looking_for_players']['Returns'][number];
 
 export interface TeamMissingPlayers {
   id: string;
@@ -35,37 +30,16 @@ export interface TeamMissingPlayers {
   missing: number;
 }
 
-export function pickTeamsMissingPlayers(
-  teams: TeamRowForJoin[],
-  memberRows: { team_id: string; profile_id: string }[],
-  myProfileId: string,
-  limit: number,
-): TeamMissingPlayers[] {
-  const count = new Map<string, number>();
-  const mine = new Set<string>();
-  for (const m of memberRows) {
-    count.set(m.team_id, (count.get(m.team_id) ?? 0) + 1);
-    if (m.profile_id === myProfileId) mine.add(m.team_id);
-  }
-  return teams
-    .filter((t) => !mine.has(t.id))
-    .map((t) => {
-      const members = count.get(t.id) ?? 0;
-      const full = PLAYERS_ON_FIELD[t.preferred_format] ?? 5;
-      return { t, members, missing: Math.max(full - members, 0) };
-    })
-    .filter((x) => x.missing > 0)
-    .sort((a, b) => b.members - a.members || b.t.created_at.localeCompare(a.t.created_at))
-    .slice(0, limit)
-    .map(({ t, members, missing }) => ({
-      id: t.id,
-      name: t.name,
-      zone: t.zone,
-      category: t.category as TeamCategory,
-      preferred_format: t.preferred_format as TeamFormat,
-      elo_rating: t.elo_rating,
-      shieldUrl: t.shield_url,
-      members,
-      missing,
-    }));
+export function toTeamMissingPlayers(row: TeamLookingForPlayersRow): TeamMissingPlayers {
+  return {
+    id: row.id,
+    name: row.name,
+    zone: row.zone,
+    category: row.category as TeamCategory,
+    preferred_format: row.preferred_format as TeamFormat,
+    elo_rating: row.elo_rating,
+    shieldUrl: row.shield_url ?? null,
+    members: row.members,
+    missing: row.missing,
+  };
 }
