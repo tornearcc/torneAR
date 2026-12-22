@@ -39,9 +39,11 @@ export default function ForgotPasswordScreen() {
         scope: 'forgot-password.handleResetPassword',
       });
 
+      // Supabase responde igual exista o no la cuenta: no se puede afirmar que el
+      // correo salió. Casi todos los que llegan acá nunca se registraron con ese mail.
       showAlert(
-        'Correo enviado',
-        'Revisá tu bandeja de entrada o la carpeta de spam para obtener las instrucciones para restablecer tu contraseña.',
+        'Revisá tu correo',
+        'Si ese correo tiene una cuenta, en unos minutos te llegan las instrucciones. Mirá también en spam.\n\nSi no te llega, puede que te hayas registrado con Google o Apple, o que todavía no tengas cuenta: volvé y entrá con ese botón o tocá «Registrate».',
         () => router.back()
       );
     } catch (error) {
@@ -70,7 +72,8 @@ export default function ForgotPasswordScreen() {
       <View className="flex-1 px-4 pt-3" style={FORM_WIDTH}>
         <Text className="font-displayBlack text-[28px] leading-[32px] uppercase text-neutral-on-surface mb-2">Recuperar Acceso</Text>
         <Text className="font-ui mb-6 text-[15px] leading-[22px] text-neutral-on-surface-variant">
-          Ingresá el correo electrónico asociado a tu cuenta y te enviaremos las instrucciones para restablecer la contraseña.
+          Ingresá el correo con el que te registraste y te mandamos las instrucciones para cambiar la contraseña. Si entrabas con Google o Apple, no
+          hace falta: volvé y usá ese botón.
         </Text>
 
         <View className="mb-6 gap-2">

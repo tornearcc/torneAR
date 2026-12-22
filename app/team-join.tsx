@@ -27,6 +27,7 @@ import { FindTeamSection } from '@/components/team-join/FindTeamSection';
 import { PendingJoinRequests } from '@/components/team-join/PendingJoinRequests';
 import { TeamJoinCard } from '@/components/team-join/TeamJoinCard';
 import { TABLE_WIDTH } from '@/constants/layout';
+import { useTeamStore } from '@/stores/teamStore';
 
 export default function TeamJoinScreen() {
   const router = useRouter();
@@ -111,6 +112,17 @@ export default function TeamJoinScreen() {
 
   const normalizedCode = inviteCode.trim().toUpperCase();
 
+  // Poner el código del propio equipo pasa seguido (9 personas en la semana del
+  // 16 al 22/12): en vez de dejar un aviso sin salida, se lo lleva a su equipo.
+  const showAlreadyMember = (teamId: string, teamName: string) => {
+    setTeam(null);
+    showAlert(
+      'Ya estás en ese equipo',
+      `Ya formás parte de ${teamName}. El código sirve para que se sumen tus compañeros.`,
+      () => router.replace({ pathname: '/team-manage', params: { teamId } }),
+    );
+  };
+
   const findTeam = async (code: string) => {
     if (code.length < 6) {
       showAlert('Código inválido', 'Revisá el código de invitación e intentá nuevamente.');
@@ -151,6 +163,11 @@ export default function TeamJoinScreen() {
         });
         setTeam(null);
         showAlert('No encontrado', 'No existe un equipo con ese código.');
+        return;
+      }
+
+      if (useTeamStore.getState().myTeams.some((t) => t.id === foundTeam.id)) {
+        showAlreadyMember(foundTeam.id, foundTeam.name);
         return;
       }
 
@@ -207,7 +224,7 @@ export default function TeamJoinScreen() {
           teamId: team.id,
           profileId: profile.id,
         });
-        showAlert('Ya sos miembro', 'Ya formás parte de este equipo.');
+        showAlreadyMember(team.id, team.name);
       } else if (error?.message === 'REQUEST_PENDING') {
         Logger.warn('Solicitud de unión rechazada: ya hay una pendiente', {
           scope: 'team-join.handleJoinTeam',
