@@ -7,7 +7,7 @@
 -- ============================================================
 
 begin;
-select plan(18);
+select plan(25);
 
 update app_settings set value = 1 where key = 'tournaments_public';
 select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000001');
@@ -47,6 +47,7 @@ select is(public.get_tournament_entry((select id from t_ids where k = 'e'))->>'c
 select throws_ok('select public.find_team_by_claim_code(''ZZZZZZZZ'')', 'INVALID_CLAIM_CODE', 'R-6 un código inválido no encuentra nada');
 select is(jsonb_array_length(public.find_team_by_claim_code(lower((select v from t_txt where k = 'code')))->'players'), 3,
   'R-7 con el código ve el plantel para elegir quién es (sin importar mayúsculas)');
+select is(public.get_used_claim_code((select v from t_txt where k = 'code')), null, 'R-19 un código sin usar no figura como usado');
 -- Antes de reclamar, quien reclama y otra persona pidieron «Soy yo» por Juan.
 insert into t_ids values ('c_mio', public.request_tournament_player_claim((select id from t_ids where k = 'juan')));
 select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000004');
@@ -68,6 +69,19 @@ select is((select status from tournament_player_claims where id = (select id fro
   'R-17 reclamar eligiéndose cierra su propio «Soy yo» como aprobado');
 select is((select status from tournament_player_claims where id = (select id from t_ids where k = 'c_otro')), 'RECHAZADA',
   'R-18 el «Soy yo» de otra persona por el mismo jugador se cierra como rechazado');
+
+-- Código ya usado
+select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000011');
+select throws_ok(format('select public.find_team_by_claim_code(%L)', (select v from t_txt where k = 'code')), 'INVALID_CLAIM_CODE',
+  'R-20 el código usado no vuelve a servir');
+select is(public.get_used_claim_code(' ' || lower((select v from t_txt where k = 'code')) || ' '),
+  jsonb_build_object('team_id', (select id from t_ids where k = 'team'), 'team_name', 'Los Pibes FC', 'is_member', true),
+  'R-21 al capitán le dice que ese equipo ya es suyo');
+select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000004');
+select is(public.get_used_claim_code((select v from t_txt where k = 'code'))->>'is_member', 'false', 'R-22 a otra persona, que ya se usó');
+select is(public.get_used_claim_code('ZZZZZZZZ'), null, 'R-23 un código inventado no devuelve nada');
+select throws_ok('select * from public.used_team_claim_codes', '42501', null, 'R-24 la tabla de códigos usados no se lee directo');
+select ok(not has_function_privilege('anon', 'public.get_used_claim_code(text)', 'execute'), 'R-25 sin sesión no se consulta');
 
 -- «Soy yo»
 select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000007');

@@ -23,6 +23,7 @@ import {
   sanctionText,
   parseShirtNumber,
   documentErrorCode,
+  usedClaimCodeAlert,
   parseDocument,
   type DivisionFixtureRow,
 } from './tournament-helpers';
@@ -420,5 +421,23 @@ describe('splitMyTournaments', () => {
   });
   it('si son todos míos no deja un bloque vacío', () => {
     expect(splitMyTournaments([{ id: 'a' }], { a: 'SIGUE' })).toEqual([{ title: 'Tus torneos', data: [{ id: 'a' }] }]);
+  });
+});
+
+describe('código de reclamo ya usado', () => {
+  it('a quien está en el equipo le dice que ya es suyo', () => {
+    const a = usedClaimCodeAlert({ team_name: 'Los Pibes', is_member: true });
+    expect(a.title).toBe('Ese equipo ya es tuyo');
+    expect(a.message).toContain('Ya estás en Los Pibes');
+  });
+
+  it('a otra persona le dice que se lo pida al capitán', () => {
+    const a = usedClaimCodeAlert({ team_name: 'Los Pibes', is_member: false });
+    expect(a.title).toBe('Ese código ya se usó');
+    expect(a.message).toContain('Los Pibes ya tiene capitán');
+  });
+
+  it('un código desconocido recuerda dónde está el equipo ya reclamado', () => {
+    expect(getTournamentErrorMessage({ message: 'INVALID_CLAIM_CODE' })).toContain('«Mis equipos»');
   });
 });

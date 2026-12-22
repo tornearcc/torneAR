@@ -11,11 +11,13 @@ import {
   tournamentEntryDetailSchema,
   entryRosterSchema,
   teamByClaimCodeSchema,
+  usedClaimCodeSchema,
   matchSheetSchema,
   type MatchSheet,
   type TournamentEntryDetail,
   type EntryRoster,
   type TeamByClaimCode,
+  type UsedClaimCode,
   type MatchProposal,
   type BracketProposal,
   type DivisionBracket,
@@ -597,6 +599,14 @@ export const findTeamByClaimCode = (code: string): Promise<TournamentResult<Team
   runParsed('find_team_by_claim_code', supabase.rpc('find_team_by_claim_code', { p_code: code.trim() }), (raw) =>
     teamByClaimCodeSchema.safeParse(raw)
   );
+
+/** Si el código no encontró equipo: ¿es uno que ya se usó? Ante un error responde null y queda el mensaje de siempre. */
+export const findUsedClaimCode = async (code: string): Promise<UsedClaimCode | null> => {
+  const r = await runParsed('get_used_claim_code', supabase.rpc('get_used_claim_code', { p_code: code.trim() }), (raw) =>
+    usedClaimCodeSchema.safeParse(raw)
+  );
+  return r.data;
+};
 
 export const claimTournamentTeam = (code: string, playerId: string | null) =>
   run<string>(

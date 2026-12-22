@@ -339,6 +339,12 @@ export const teamByClaimCodeSchema = z.object({
 });
 export type TeamByClaimCode = z.infer<typeof teamByClaimCodeSchema>;
 
+/** Código con el que ya se reclamó un equipo (`get_used_claim_code`). null: nunca se usó. */
+export const usedClaimCodeSchema = z
+  .object({ team_id: z.string(), team_name: z.string(), is_member: z.boolean() })
+  .nullable();
+export type UsedClaimCode = NonNullable<z.infer<typeof usedClaimCodeSchema>>;
+
 /** Planilla de un partido (`get_match_sheets`). Trae DNI: solo la recibe el staff del torneo. */
 export const matchSheetSchema = z.object({
   match_id: z.string(),

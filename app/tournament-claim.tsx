@@ -8,7 +8,8 @@ import { useAuth } from '@/context/AuthContext';
 import { useBottomInset } from '@/hooks/useBottomInset';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { resolveShieldUrl } from '@/lib/supabase-storage';
-import { claimTournamentTeam, findTeamByClaimCode } from '@/lib/tournaments-api';
+import { claimTournamentTeam, findTeamByClaimCode, findUsedClaimCode } from '@/lib/tournaments-api';
+import { usedClaimCodeAlert } from '@/lib/tournament-helpers';
 import type { TeamByClaimCode } from '@/lib/schemas/tournament';
 import { useTeamStore } from '@/stores/teamStore';
 import { PrimaryButton, SectionLabel, TextField } from '@/components/tournaments/form';
@@ -41,15 +42,24 @@ export default function TournamentClaimScreen() {
       if (value.trim().length < 6) return;
       setBusy(true);
       const r = await findTeamByClaimCode(value);
-      setBusy(false);
       if (r.error !== null) {
+        // El caso real: el capitán vuelve a poner el código que ya usó y cree que perdió el equipo.
+        const used = await findUsedClaimCode(value);
+        setBusy(false);
         setFound(null);
-        return showError(r.error);
+        if (!used) return showError(r.error);
+        const { title, message } = usedClaimCodeAlert(used);
+        return showAlert(
+          title,
+          message,
+          used.is_member ? () => router.replace({ pathname: '/team-manage', params: { teamId: used.team_id } }) : undefined
+        );
       }
+      setBusy(false);
       setFound(r.data);
       setMe(null);
     },
-    [showError]
+    [showError, showAlert, router]
   );
 
   // Con el link del organizador (?code=) busca solo, una vez.

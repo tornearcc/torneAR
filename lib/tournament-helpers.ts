@@ -234,7 +234,8 @@ export const TOURNAMENT_ERROR_MESSAGES: Record<string, string> = {
   INVALID_DOCUMENT: 'El DNI tiene que tener entre 6 y 9 números.',
   DOCUMENT_MAYBE_MINOR: 'Ese DNI puede ser de un menor de 18: no se carga. Dejalo vacío.',
   DOCUMENTS_DISABLED: 'Este torneo no usa DNI.',
-  INVALID_CLAIM_CODE: 'No encontramos un equipo con ese código. Revisalo con el organizador.',
+  INVALID_CLAIM_CODE:
+    'No encontramos un equipo con ese código. Se usa una sola vez: si ya reclamaste tu equipo, está en Inicio, en «Mis equipos». Si no, revisalo con el organizador.',
   ALREADY_LINKED: 'Ese jugador ya está unido a una cuenta.',
   ALREADY_IN_TEAM: 'Ya figurás en el plantel de este equipo con otro nombre.',
   CLAIM_PENDING: 'Ya pediste ser otro jugador de este equipo: esperá la respuesta.',
@@ -327,6 +328,19 @@ export function getTournamentErrorMessage(error: unknown, fallback?: string): st
   const text = errorText(error);
   const code = Object.keys(TOURNAMENT_ERROR_MESSAGES).find((c) => new RegExp(`\\b${c}\\b`).test(text));
   return code ? TOURNAMENT_ERROR_MESSAGES[code] : getGenericSupabaseErrorMessage(error, fallback);
+}
+
+/** Aviso para quien pone un código de reclamo que ya se usó. */
+export function usedClaimCodeAlert(used: { team_name: string; is_member: boolean }): { title: string; message: string } {
+  return used.is_member
+    ? {
+        title: 'Ese equipo ya es tuyo',
+        message: `Ya estás en ${used.team_name}. El código se usa una sola vez: no hace falta volver a ponerlo.`,
+      }
+    : {
+        title: 'Ese código ya se usó',
+        message: `${used.team_name} ya tiene capitán en TorneAR. Pedile que te pase el link para sumarte al equipo.`,
+      };
 }
 
 const DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
