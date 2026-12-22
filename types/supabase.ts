@@ -5465,6 +5465,10 @@ export type Database = {
         Args: { p_at: string; p_team_id: string }
         Returns: string[]
       }
+      ambassador_tournament_blocked: {
+        Args: { p_ambassador_id: string; p_team_id: string }
+        Returns: boolean
+      }
       annul_tournament_match: {
         Args: { p_match_id: string; p_reason?: string }
         Returns: undefined
