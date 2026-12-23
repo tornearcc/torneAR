@@ -205,6 +205,33 @@ describe('acceptChallengeWithNotification', () => {
     await expect(acceptChallengeWithNotification('c1', 'teamFrom')).rejects.toThrow('No autorizado');
   });
 
+  it.each([
+    [1, 'Te faltan 2 jugadores'],
+    [5, 'Proponé día y cancha'],
+  ])('con %i en el plantel, el aviso al que desafió dice «%s»', async (count, texto) => {
+    supabaseRpcMock.mockResolvedValueOnce({ data: { matchId: 'm1', conversationId: 'conv1' }, error: null });
+    const inserts = createQueryBuilder({ data: null, error: null });
+    const byTable: Record<string, unknown[]> = {
+      teams: [createQueryBuilder({ data: { preferred_format: 'FUTBOL_5' }, error: null })],
+      team_members: [
+        createQueryBuilder({ data: null, error: null, ...{ count } }),
+        createQueryBuilder({ data: [{ profile_id: 'p1' }], error: null }),
+      ],
+      format_rules: [createQueryBuilder({ data: { min_players_to_start: 4 }, error: null })],
+      app_settings: [createQueryBuilder({ data: { value: 1 }, error: null })],
+      notifications: [inserts],
+    };
+    supabaseMock.from.mockImplementation((table: string) => byTable[table].shift());
+
+    await acceptChallengeWithNotification('c1', 'teamFrom');
+
+    await vi.waitFor(() => expect(inserts.insert).toHaveBeenCalled());
+    expect(inserts.insert).toHaveBeenCalledWith([
+      expect.objectContaining({ profile_id: 'p1', type: 'DESAFIO_ACEPTADO', body: expect.stringContaining(texto) }),
+    ]);
+    supabaseMock.from.mockReset();
+  });
+
   // La guarda de partido de ranking activo vive también en accept_challenge:
   // entre el envío del desafío y su aceptación pueden pasar días.
   it('propaga el rechazo por partido de ranking sin resolver', async () => {

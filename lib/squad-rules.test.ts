@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildMembersToConfirm, DEFAULT_MEMBERS_TO_CONFIRM, membersNeededToConfirm } from './squad-rules';
+import {
+  buildMembersToConfirm,
+  DEFAULT_MEMBERS_TO_CONFIRM,
+  membersNeededToConfirm,
+  missingPlayersNote,
+  rivalSquadNote,
+} from './squad-rules';
 
 describe('membersNeededToConfirm (D-60)', () => {
   it('descuenta los lugares de invitado del mínimo del formato', () => {
@@ -40,5 +46,24 @@ describe('buildMembersToConfirm (embudo 10/12)', () => {
     expect(DEFAULT_MEMBERS_TO_CONFIRM).toEqual({
       FUTBOL_5: 3, FUTBOL_6: 4, FUTBOL_7: 5, FUTBOL_8: 5, FUTBOL_9: 6, FUTBOL_11: 6,
     });
+  });
+});
+
+describe('textos del plantel (P3-62)', () => {
+  const squad = (memberCount: number) => ({ memberCount, minRequired: 3, format: 'FUTBOL_5' as const });
+
+  it('antes de desafiar dice cuántos son y si no alcanza', () => {
+    expect(rivalSquadNote(squad(7))).toBe('El rival tiene 7 jugadores en el plantel.');
+    expect(rivalSquadNote(squad(1))).toBe(
+      'El rival tiene 1 jugador y para F5 necesita al menos 3: hasta que sume gente no se puede confirmar el partido.',
+    );
+  });
+
+  it('al aceptar dice cuántos faltan, o nada si alcanza', () => {
+    expect(missingPlayersNote(squad(1))).toBe(
+      'Te faltan 2 jugadores para poder confirmarlo: hoy tenés 1 y para F5 necesitás al menos 3.',
+    );
+    expect(missingPlayersNote(squad(2))).toContain('Te falta 1 jugador para');
+    expect(missingPlayersNote(squad(3))).toBeNull();
   });
 });

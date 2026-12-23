@@ -352,7 +352,8 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         answer:
           'No. Una vez por hora corre un barrido automático que cierra todo lo que quedó sin resolver. Ningún partido queda colgado indefinidamente, y ningún desafío bloquea a dos equipos para siempre.',
         facts: [
-          { label: 'Pendiente sin coordinar', value: 'Se cancela a los 14 días' },
+          { label: 'Pendiente sin propuestas ni mensajes', value: 'Se cancela a los 7 días' },
+          { label: 'Pendiente sin confirmar', value: 'Se cancela a los 14 días' },
           { label: 'En vivo sin resultado', value: 'Se cierra a las 24 h' },
           { label: 'En vivo con un solo resultado', value: 'Pasa a disputa a las 24 h' },
           { label: 'Desafío sin respuesta', value: 'Vence a los 3 días' },
