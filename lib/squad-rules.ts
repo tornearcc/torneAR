@@ -23,6 +23,36 @@ export const DEFAULT_MEMBERS_TO_CONFIRM: Record<TeamFormat, number> = {
   FUTBOL_5: 3, FUTBOL_6: 4, FUTBOL_7: 5, FUTBOL_8: 5, FUTBOL_9: 6, FUTBOL_11: 6,
 };
 
+/** Lo que hace falta de `SquadReadiness` para armar los textos. */
+interface SquadCount {
+  memberCount: number;
+  minRequired: number;
+  format: TeamFormat;
+}
+
+const plural = (n: number) => (n === 1 ? '1 jugador' : `${n} jugadores`);
+const formatShort = (f: TeamFormat) => f.replace('FUTBOL_', 'F');
+
+/** Miembros que le faltan al plantel para poder confirmar un partido (0 si alcanza). */
+export function missingToConfirm(squad: SquadCount): number {
+  return Math.max(squad.minRequired - squad.memberCount, 0);
+}
+
+/** Cuántos son los rivales, antes de desafiarlos (P3-62). Informa, no bloquea. */
+export function rivalSquadNote(squad: SquadCount): string {
+  const tiene = `El rival tiene ${plural(squad.memberCount)}`;
+  return missingToConfirm(squad) === 0
+    ? `${tiene} en el plantel.`
+    : `${tiene} y para ${formatShort(squad.format)} necesita al menos ${squad.minRequired}: hasta que sume gente no se puede confirmar el partido.`;
+}
+
+/** Lo que le falta al equipo propio cuando se acepta un desafío; null si alcanza (P3-62). */
+export function missingPlayersNote(squad: SquadCount): string | null {
+  const faltan = missingToConfirm(squad);
+  if (faltan === 0) return null;
+  return `Te ${faltan === 1 ? 'falta' : 'faltan'} ${plural(faltan)} para poder confirmarlo: hoy tenés ${squad.memberCount} y para ${formatShort(squad.format)} necesitás al menos ${squad.minRequired}.`;
+}
+
 /** Tabla «formato → miembros para poder jugar» a partir de `format_rules` y el cupo de invitados. */
 export function buildMembersToConfirm(
   rules: { format: TeamFormat; min_players_to_start: number }[],

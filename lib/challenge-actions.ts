@@ -2,7 +2,7 @@ import { supabase } from '@/lib/supabase';
 import { getSupabaseStorageUrl } from '@/lib/supabase-storage';
 import { getGenericSupabaseErrorMessage } from '@/lib/auth-error-messages';
 import { Logger } from '@/lib/logger';
-import { membersNeededToConfirm } from '@/lib/squad-rules';
+import { membersNeededToConfirm, missingPlayersNote } from '@/lib/squad-rules';
 import {
   getMixedCompositionErrorMessage,
   isMixedCompositionError,
@@ -289,7 +289,7 @@ export async function fetchSquadReadiness(teamId: string): Promise<SquadReadines
 
   // Ante cualquier hueco devolvemos null: el aviso se omite, pero nunca se
   // bloquea ni se miente con un número inventado.
-  if (countError || rulesError || !rules || count === null) return null;
+  if (countError || rulesError || !rules || count == null) return null;
 
   // Sin la fila, el mismo default que el servidor (1 lugar de invitado).
   const guestSlots = slotsRow ? Number(slotsRow.value) : 1;
@@ -347,13 +347,25 @@ export async function acceptChallengeWithNotification(
 
   const result = data as { matchId: string; conversationId: string };
 
-  void notifyTeamLeaders(
+  void notifyChallengeAccepted(challengeId, fromTeamId, result.matchId);
+
+  return result;
+}
+
+// P3-62: si al equipo que desafió le falta gente, el aviso se lo dice. Sin ese
+// dato sale igual, con el paso que sigue.
+async function notifyChallengeAccepted(challengeId: string, fromTeamId: string, matchId: string) {
+  const missing = await fetchSquadReadiness(fromTeamId)
+    .then((squad) => (squad ? missingPlayersNote(squad) : null))
+    .catch(() => null);
+
+  await notifyTeamLeaders(
     fromTeamId,
     'DESAFIO_ACEPTADO',
     '✅ ¡Desafío aceptado!',
-    'Tu desafío fue aceptado. ¡Ya tienen un partido creado!',
-    { challengeId, matchId: result.matchId },
+    missing
+      ? `Ya tienen un partido creado. ${missing} Invitalos desde tu equipo.`
+      : 'Ya tienen un partido creado. Proponé día y cancha.',
+    { challengeId, matchId },
   );
-
-  return result;
 }

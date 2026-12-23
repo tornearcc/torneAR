@@ -5,10 +5,12 @@ import { Image } from 'expo-image';
 import { ExpandablePhoto } from '@/components/ui/image-viewer/ExpandablePhoto';
 import { useTeamStore } from '@/stores/teamStore';
 import { AppIcon } from '@/components/ui/AppIcon';
+import CustomAlert from '@/components/ui/CustomAlert';
 import { SecondaryHeader } from '@/components/ui/SecondaryHeader';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
-import { fetchChallengesInbox, acceptChallengeWithNotification, updateChallengeStatus, cancelChallenge, getChallengeErrorMessage, isChallengeRuleRejection } from '@/lib/challenge-actions';
+import { fetchChallengesInbox, acceptChallengeWithNotification, fetchSquadReadiness, updateChallengeStatus, cancelChallenge, getChallengeErrorMessage, isChallengeRuleRejection } from '@/lib/challenge-actions';
 import type { ChallengeInboxEntry } from '@/components/ranking/types';
+import { missingPlayersNote } from '@/lib/squad-rules';
 import { Logger } from '@/lib/logger';
 import { TABLE_WIDTH } from '@/constants/layout';
 import { ScrollTabs } from '@/components/tournaments/ScrollTabs';
@@ -33,6 +35,9 @@ export default function ChallengesInboxScreen() {
     const [challenges, setChallenges] = useState<ChallengeInboxEntry[]>([]);
     const [tab, setTab] = useState<'RECIBIDOS' | 'ENVIADOS' | 'HISTORIAL'>('RECIBIDOS');
     const [actionLoading, setActionLoading] = useState<string | null>(null);
+
+    // P3-62: aceptó, pero su plantel no alcanza para confirmar el partido.
+    const [missingNote, setMissingNote] = useState<string | null>(null);
 
     const loadInbox = useCallback(async () => {
         if (!activeTeamId) return;
@@ -70,10 +75,18 @@ export default function ChallengesInboxScreen() {
                 activeTeamId,
                 matchId,
             });
-            await loadInbox();
+            const [squad] = await Promise.all([
+                activeTeamId ? fetchSquadReadiness(activeTeamId).catch(() => null) : null,
+                loadInbox(),
+            ]);
+            const missing = squad ? missingPlayersNote(squad) : null;
+            if (missing) {
+                setMissingNote(missing);
+                return;
+            }
             showAlert(
                 '¡Partido creado!',
-                'El desafío fue aceptado. Ya tienen un partido en estado Pendiente.',
+                'El desafío fue aceptado. Ahora propongan día y cancha.',
                 () => router.push({ pathname: '/match-detail' as never, params: { matchId } }),
             );
         } catch (error: unknown) {
@@ -300,6 +313,16 @@ export default function ChallengesInboxScreen() {
                 )}
             </ScrollView>
             {AlertComponent}
+            <CustomAlert
+                visible={missingNote !== null}
+                title="¡Partido creado!"
+                message={`${missingNote ?? ''} Mientras tanto, ya pueden proponer día y cancha.`}
+                onClose={() => setMissingNote(null)}
+                action={{
+                    label: 'Invitar jugadores',
+                    onPress: () => router.push({ pathname: '/team-manage', params: { teamId: activeTeamId ?? '' } }),
+                }}
+            />
         </View>
     );
 }
