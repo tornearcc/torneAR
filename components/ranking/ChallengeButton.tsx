@@ -8,6 +8,7 @@ import {
   type SquadReadiness,
 } from '@/lib/challenge-actions';
 import { Logger } from '@/lib/logger';
+import { missingToConfirm, rivalSquadNote } from '@/lib/squad-rules';
 
 const FORMAT_SHORT: Record<string, string> = {
   FUTBOL_5: 'F5', FUTBOL_6: 'F6', FUTBOL_7: 'F7',
@@ -35,13 +36,20 @@ export function ChallengeButton({
   const [confirming, setConfirming] = useState(false);
   const [readiness, setReadiness] = useState<SquadReadiness | null>(null);
 
+  const [rivalSquad, setRivalSquad] = useState<SquadReadiness | null>(null);
+
   const isRanking = matchType === 'RANKING';
 
   // El cupo se consulta al abrir la confirmación, no en cada render: así es una
   // query por tap en vez de una por tarjeta del listado.
   async function handleInitiate() {
     setConfirming(true);
-    setReadiness(await fetchSquadReadiness(challengerTeamId));
+    const [mine, rival] = await Promise.all([
+      fetchSquadReadiness(challengerTeamId),
+      fetchSquadReadiness(opponentTeamId),
+    ]);
+    setReadiness(mine);
+    setRivalSquad(rival);
   }
 
   async function handleConfirm() {
@@ -109,6 +117,15 @@ export function ChallengeButton({
         <Text className="mb-2 text-center font-ui text-xs text-neutral-on-surface-variant">
           ¿Confirmar desafío {isRanking ? 'por el ranking' : 'amistoso'}?
         </Text>
+
+        {/* P3-62: cuántos son ellos, para no desafiar a ciegas. */}
+        {rivalSquad && (
+          <Text
+            className={`mb-2 text-center font-ui text-xs ${missingToConfirm(rivalSquad) > 0 ? 'text-warning-tertiary' : 'text-neutral-on-surface'}`}
+          >
+            {rivalSquadNote(rivalSquad)}
+          </Text>
+        )}
 
         {/* E1: aviso NO bloqueante. El freno duro está en la confirmación de la
             propuesta; acá sólo se adelanta para no llegar a esa pared. */}
