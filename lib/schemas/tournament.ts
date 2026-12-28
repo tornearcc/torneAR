@@ -70,6 +70,8 @@ export const tournamentInfoSchema = z.object({
   shield_url: z.string().nullable(),
   owner_name: z.string().nullable(),
   is_demo: z.boolean(),
+  /** Color del panel web del organizador (#rrggbb). La app no lo usa. */
+  accent_color: z.string().nullable().default(null),
   join_code: z.string().nullable().optional(),
   venues: z.array(tournamentVenueSchema).nullable().transform((v) => v ?? []),
   sponsors: z.array(tournamentSponsorSchema).nullable().transform((v) => v ?? []),
