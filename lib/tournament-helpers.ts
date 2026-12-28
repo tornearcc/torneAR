@@ -278,6 +278,7 @@ export const TOURNAMENT_ERROR_MESSAGES: Record<string, string> = {
   INVALID_MINUTES: 'La duración del partido tiene que estar entre 20 y 240 minutos.',
   INVALID_BRACKET_SIZE: 'La llave tiene que ser de 2, 4, 8, 16 o 32 lugares.',
   INVALID_SPLIT_ROUND: 'Elegí una ronda anterior a la final para partir en Oro y Plata.',
+  INVALID_COLOR: 'Elegí un color de la lista o uno propio.',
   INVALID_CODE: 'Ese código no corresponde a ningún torneo.',
   INVALID_SCORE: 'El resultado no es válido.',
   INVALID_TRANSITION: 'El torneo no puede pasar a ese estado.',
