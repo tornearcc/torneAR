@@ -238,7 +238,7 @@ select ok(
 select ok(
   not has_function_privilege('anon', 'public.publish_rival_post(uuid, team_format, text, smallint[], text[], date, time, uuid, text, text)', 'EXECUTE')
   and not has_function_privilege('authenticated', 'public.alert_rival_post(uuid)', 'EXECUTE')
-  and not has_function_privilege('anon', 'public.get_suggested_rivals(uuid, integer)', 'EXECUTE'),
+  and not has_function_privilege('anon', 'public.get_suggested_rivals(uuid, integer, boolean)', 'EXECUTE'),
   'R-27: anon no publica ni pide sugeridos, y nadie dispara el aviso a mano');
 
 

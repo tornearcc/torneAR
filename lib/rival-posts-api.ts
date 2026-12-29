@@ -188,10 +188,11 @@ export async function closeRivalPost(teamId: string): Promise<void> {
   if (error) throw error;
 }
 
-export async function fetchSuggestedRivals(teamId: string, limit = 10): Promise<SuggestedRival[]> {
+export async function fetchSuggestedRivals(teamId: string, limit = 10, onlyActive = false): Promise<SuggestedRival[]> {
   const { data, error } = await supabase.rpc('get_suggested_rivals', {
     p_team_id: teamId,
     p_limit: limit,
+    ...(onlyActive ? { p_only_active: true } : {}),
   });
   if (error) throw error;
   return (data ?? []).map(mapSuggestedRivalRow);

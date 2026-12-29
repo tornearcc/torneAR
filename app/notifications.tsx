@@ -145,6 +145,7 @@ export default function NotificationsScreen() {
         conversation_id?: unknown;
         tournament_id?: unknown;
         joined?: unknown;
+        from_team_id?: unknown;
       };
       const teamId = typeof maybeData.team_id === 'string' ? maybeData.team_id : null;
       // `matchId`: así lo mandaban las solicitudes de cancelación hasta P3-55.
@@ -190,9 +191,16 @@ export default function NotificationsScreen() {
 
         case 'DESAFIO_RECIBIDO':
         case 'DESAFIO_ACEPTADO':
-        case 'DESAFIO_RECHAZADO':
+        case 'DESAFIO_RECHAZADO': {
+          // P3-73: al que desafió y no le respondieron, rivales activos.
+          const fromTeamId = maybeData.from_team_id;
+          if (typeof fromTeamId === 'string') {
+            router.push({ pathname: '/rival-search', params: { expired: '1', teamId: fromTeamId } });
+            break;
+          }
           router.push('/challenge-inbox');
           break;
+        }
 
         case 'ROL_ACTUALIZADO':
         case 'EXPULSADO_EQUIPO':

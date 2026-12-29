@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { parseTeamActivity } from '@/lib/team-activity';
 import { Logger } from '@/lib/logger';
 import { getSupabaseStorageUrl } from '@/lib/supabase-storage';
 import { resolveBestFormatRanking, type FormatRankingRow } from '@/lib/team-ranking-format';
@@ -92,7 +93,7 @@ export async function searchRivalTeams(
 
     return (data ?? []).map((row) => {
         const entry = mapToRankingTeamEntry(row, userTeamIds);
-        return { ...entry, inRanking: row.in_ranking ?? false };
+        return { ...entry, inRanking: row.in_ranking ?? false, activity: parseTeamActivity(row.activity) };
     });
 }
 
