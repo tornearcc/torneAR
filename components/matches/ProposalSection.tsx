@@ -22,6 +22,11 @@ interface Props {
    * vez de dejar tocar y rebotar con SQUAD_TOO_SMALL.
    */
   blockedReason?: string | null;
+  /** El partido es de ranking y esta propuesta lo pasa a amistoso (P3-64). */
+  becomesFriendly?: boolean;
+  /** Reenvía los mismos datos como amistoso. Sólo se ofrece junto a `blockedReason`. */
+  onProposeFriendly?: () => void;
+  proposingFriendly?: boolean;
 }
 
 // Mismo criterio que el Tile de MatchDetailsSection: el valor de "Lugar" es
@@ -40,7 +45,7 @@ function formatFormat(fmt: string): string {
   return fmt.replace('FUTBOL_', 'F').replace('_', ' ');
 }
 
-export function ProposalSection({ proposal, myTeamId, canManage, onAccept, onReject, onCounterPropose, onCancelProposal, blockedReason }: Props) {
+export function ProposalSection({ proposal, myTeamId, canManage, onAccept, onReject, onCounterPropose, onCancelProposal, blockedReason, becomesFriendly, onProposeFriendly, proposingFriendly }: Props) {
   const isFromMe = proposal.fromTeamId === myTeamId;
 
   return (
@@ -61,6 +66,7 @@ export function ProposalSection({ proposal, myTeamId, canManage, onAccept, onRej
       </View>
 
             <View className="mb-3">
+        <InfoRow label="Tipo" value={proposal.matchType === 'RANKING' && !becomesFriendly ? 'Por el ranking' : 'Amistoso'} />
         <InfoRow label="Fecha" value={formatDate(proposal.scheduledAt)} />
         <InfoRow label="Hora" value={formatTime(proposal.scheduledAt)} />
         <InfoRow label="Formato" value={`${formatFormat(proposal.format)} · ${proposal.durationMinutes} min`} />
@@ -68,6 +74,12 @@ export function ProposalSection({ proposal, myTeamId, canManage, onAccept, onRej
         {proposal.signalAmount !== null && <InfoRow label="Seña" value={`$${proposal.signalAmount}`} />}
         {proposal.totalCost !== null && <InfoRow label="Costo total" value={`$${proposal.totalCost}`} />}
       </View>
+
+      {becomesFriendly && (
+        <Text className="font-ui mb-3 text-[13px] leading-5 text-info-secondary">
+          Si se acepta, el partido pasa a ser amistoso: no mueve el Rating.
+        </Text>
+      )}
 
       {!canManage ? (
         // Mismo criterio que CancellationRequestSection: en vez de esconder la
@@ -102,6 +114,18 @@ export function ProposalSection({ proposal, myTeamId, canManage, onAccept, onRej
         <View>
         {blockedReason && (
           <Text className="font-ui mb-2 text-center text-[13px] leading-5 text-warning-tertiary">{blockedReason}</Text>
+        )}
+        {blockedReason && onProposeFriendly && (
+          <TouchableOpacity
+            onPress={onProposeFriendly}
+            disabled={proposingFriendly}
+            activeOpacity={0.85}
+            className={`mb-2 min-h-[44px] justify-center rounded-lg px-3 py-2 ${proposingFriendly ? 'bg-brand-primary/30' : 'bg-brand-primary'}`}
+          >
+            <Text className="font-uiBold text-center text-sm text-[#003914]">
+              {proposingFriendly ? 'Enviando...' : 'Proponer como amistoso'}
+            </Text>
+          </TouchableOpacity>
         )}
         <View className="flex-row gap-2">
           <TouchableOpacity

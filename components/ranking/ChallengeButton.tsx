@@ -119,7 +119,7 @@ export function ChallengeButton({
         </Text>
 
         {/* P3-62: cuántos son ellos, para no desafiar a ciegas. */}
-        {rivalSquad && (
+        {isRanking && rivalSquad && (
           <Text
             className={`mb-2 text-center font-ui text-xs ${missingToConfirm(rivalSquad) > 0 ? 'text-warning-tertiary' : 'text-neutral-on-surface'}`}
           >
@@ -129,7 +129,7 @@ export function ChallengeButton({
 
         {/* E1: aviso NO bloqueante. El freno duro está en la confirmación de la
             propuesta; acá sólo se adelanta para no llegar a esa pared. */}
-        {readiness && !readiness.ok && (
+        {isRanking && readiness && !readiness.ok && (
           <View className="mb-2 rounded-lg bg-warning-tertiary/10 px-3 py-2">
             <Text className="font-ui text-[11px] leading-4 text-warning-tertiary">
               Tenés {readiness.memberCount} jugador{readiness.memberCount === 1 ? '' : 'es'} en el
@@ -138,8 +138,7 @@ export function ChallengeButton({
               {readiness.guestSlots > 0
                 ? ` (el resto lo podés completar con ${readiness.guestSlots === 1 ? 'un invitado' : `${readiness.guestSlots} invitados`})`
                 : ''}
-              . Podés desafiar igual, pero no vas a poder confirmar el partido hasta sumar gente o
-              acordar un formato más chico.
+              . Podés desafiar igual: si no llegan a sumar gente, van a poder jugarlo como amistoso.
             </Text>
           </View>
         )}

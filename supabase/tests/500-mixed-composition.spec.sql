@@ -175,11 +175,17 @@ delete from team_members
  where team_id = 'f3c00000-0000-0000-0000-00000000000a'
    and profile_id = 'f3b00000-0000-0000-0000-000000000005';
 
+-- Desde P3-64 la composición se exige sólo en RANKING, que además pide cancha.
+insert into venues (id, name, lat, lng) values ('f3f00000-0000-0000-0000-000000000001', 'Cancha F3', -34.6, -58.4);
+update matches set match_type = 'RANKING'
+ where team_a_id = 'f3c00000-0000-0000-0000-00000000000a'
+   and team_b_id = 'f3c00000-0000-0000-0000-00000000000b';
+
 insert into match_proposals (id, match_id, proposed_by, from_team_id, format, match_type,
-                             scheduled_at, duration_minutes)
+                             scheduled_at, duration_minutes, venue_id)
 select 'f3e00000-0000-0000-0000-000000000001', m.id, 'f3b00000-0000-0000-0000-000000000001',
-       'f3c00000-0000-0000-0000-00000000000a', 'FUTBOL_5', 'AMISTOSO',
-       now() + interval '2 days', 60
+       'f3c00000-0000-0000-0000-00000000000a', 'FUTBOL_5', 'RANKING',
+       now() + interval '2 days', 60, 'f3f00000-0000-0000-0000-000000000001'
 from matches m
 where m.team_a_id = 'f3c00000-0000-0000-0000-00000000000a'
   and m.team_b_id = 'f3c00000-0000-0000-0000-00000000000b';
@@ -218,7 +224,8 @@ select is(
 -- La propuesta agendó el partido en 2 días. Para las listas y los check-ins de
 -- abajo el horario pasa a "ahora": desde 20260928210000 fuera de la ventana
 -- (2 h antes / 1 h después) no hay check-in, y acá se prueba la composición.
-update matches set scheduled_at = now() where id = (select id from f3_match);
+-- Sin cancha desde acá, para que el geofence no interfiera.
+update matches set scheduled_at = now(), venue_id = null where id = (select id from f3_match);
 
 
 

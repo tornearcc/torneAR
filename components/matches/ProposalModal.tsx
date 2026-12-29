@@ -20,6 +20,7 @@ import type { MatchProposalFormData } from '@/components/matches/types';
 import type { Database } from '@/types/supabase';
 import { fetchZonesWithVenues, fetchVenuesByZone } from '@/lib/venue-data';
 import type { ZoneEntry, VenueEntry } from '@/lib/venue-data';
+import { fetchMatchSquadStatus, rankingShortNotice, type MatchSquadStatus } from '@/lib/match-squad-status';
 import { Logger } from '@/lib/logger';
 
 type TeamFormat = Database['public']['Enums']['team_format'];
@@ -39,6 +40,8 @@ const DURATIONS = [60, 75, 90];
 interface Props {
   visible: boolean;
   matchType?: MatchType;
+  /** Los dos equipos, para avisar si alguno no llega al mínimo del ranking (P3-64). */
+  teams?: { mine: { id: string; name: string }; rival: { id: string; name: string } } | null;
   onClose: () => void;
   onSubmit: (data: MatchProposalFormData) => Promise<void>;
 }
@@ -51,7 +54,10 @@ function defaultScheduledDate(): Date {
   return new Date(Date.now() + 2 * 60 * 60 * 1000);
 }
 
-export function ProposalModal({ visible, matchType = 'RANKING', onClose, onSubmit }: Props) {
+export function ProposalModal({ visible, matchType: agreedType = 'RANKING', teams, onClose, onSubmit }: Props) {
+  // P3-64: un partido de ranking se puede proponer como amistoso; al revés no.
+  const [asFriendly, setAsFriendly] = useState(false);
+  const matchType: MatchType = agreedType === 'AMISTOSO' || asFriendly ? 'AMISTOSO' : 'RANKING';
   const [format, setFormat] = useState<TeamFormat>('FUTBOL_5');
   const [scheduledDate, setScheduledDate] = useState(defaultScheduledDate);
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -167,8 +173,30 @@ export function ProposalModal({ visible, matchType = 'RANKING', onClose, onSubmi
     return () => clearInterval(intervalId);
   }, [visible]);
 
+  // P3-64: ¿llegan los dos planteles al mínimo del ranking con este formato?
+  const mineId = teams?.mine.id;
+  const rivalId = teams?.rival.id;
+  const [squad, setSquad] = useState<{ format: TeamFormat; status: MatchSquadStatus | null } | null>(null);
+  useEffect(() => {
+    if (!visible || agreedType !== 'RANKING' || !teams) return;
+    let cancelled = false;
+    void fetchMatchSquadStatus(teams.mine, teams.rival, format).then((status) => {
+      if (!cancelled) setSquad({ format, status });
+    });
+    return () => {
+      cancelled = true;
+    };
+    // `teams` se arma en cada render de la pantalla: alcanzan los ids.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, agreedType, mineId, rivalId, format]);
+  const shortNotice =
+    matchType === 'RANKING' && squad?.format === format && squad.status
+      ? rankingShortNotice(squad.status, format)
+      : null;
+
   function handleClose() {
     // Reset state
+    setAsFriendly(false);
     setFormat('FUTBOL_5');
     setScheduledDate(defaultScheduledDate());
     setDurationMinutes(60);
@@ -422,6 +450,50 @@ export function ProposalModal({ visible, matchType = 'RANKING', onClose, onSubmi
             </TouchableOpacity>
           ))}
         </View>
+
+        {/* ── Tipo (P3-64) ── */}
+        {agreedType === 'RANKING' && (
+          <View className="mb-4">
+            <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">Tipo de partido</Text>
+            <View className="flex-row gap-2">
+              {([['RANKING', 'Por el ranking'], ['AMISTOSO', 'Amistoso']] as const).map(([value, label]) => {
+                const selected = matchType === value;
+                return (
+                  <TouchableOpacity
+                    key={value}
+                    onPress={() => setAsFriendly(value === 'AMISTOSO')}
+                    activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    className={`min-h-[44px] flex-1 justify-center rounded-lg border px-1 ${
+                      selected ? 'border-brand-primary bg-brand-primary/15' : 'border-transparent bg-surface-high'
+                    }`}
+                  >
+                    <Text className={`font-uiBold text-center text-sm ${selected ? 'text-brand-primary' : 'text-neutral-on-surface'}`}>
+                      {label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+            {matchType === 'AMISTOSO' ? (
+              <Text className="font-ui mt-2 text-xs leading-5 text-neutral-on-surface-variant">
+                Se confirma aunque falten jugadores en los planteles y no mueve el Rating.
+              </Text>
+            ) : shortNotice ? (
+              <View className="mt-2 rounded-lg bg-warning-tertiary/10 px-3 py-2.5">
+                <Text className="font-ui text-xs leading-5 text-warning-tertiary">{shortNotice}</Text>
+                <TouchableOpacity
+                  onPress={() => setAsFriendly(true)}
+                  activeOpacity={0.8}
+                  className="mt-1 min-h-[44px] justify-center"
+                >
+                  <Text className="font-uiBold text-sm text-brand-primary">Jugarlo como amistoso</Text>
+                </TouchableOpacity>
+              </View>
+            ) : null}
+          </View>
+        )}
 
         {/* ── Zone ── */}
         <Text className="font-uiBold mb-2 text-sm text-neutral-on-surface">
