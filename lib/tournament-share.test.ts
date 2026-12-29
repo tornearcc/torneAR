@@ -6,8 +6,8 @@ describe('standingsShareContent', () => {
   it('arma la tabla de una zona con los que clasifican', () => {
     const c = standingsShareContent(
       [
-        { group_label: 'A', position: 1, team_id: 'a', team_name: 'Alfa', shield_url: '', played: 3, won: 3, drawn: 0, lost: 0, goals_for: 6, goals_against: 1, goal_diff: 5, points: 9, fair_play: 0 },
-        { group_label: 'B', position: 1, team_id: 'b', team_name: 'Beta', shield_url: '', played: 3, won: 2, drawn: 0, lost: 1, goals_for: 3, goals_against: 2, goal_diff: 1, points: 6, fair_play: 0 },
+        { group_label: 'A', position: 1, team_id: 'a', team_name: 'Alfa', shield_url: '', played: 3, won: 3, drawn: 0, lost: 0, goals_for: 6, goals_against: 1, goal_diff: 5, points: 9, fair_play: 0, tie_from: null as unknown as number, tie_resolved: false },
+        { group_label: 'B', position: 1, team_id: 'b', team_name: 'Beta', shield_url: '', played: 3, won: 2, drawn: 0, lost: 1, goals_for: 3, goals_against: 2, goal_diff: 1, points: 6, fair_play: 0, tie_from: null as unknown as number, tie_resolved: false },
       ],
       'A',
       2

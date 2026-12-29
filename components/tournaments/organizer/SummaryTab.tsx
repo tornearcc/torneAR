@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { formatMatchDay, formatMatchTime, type DivisionFixtureRow, type OrganizerSummary } from '@/lib/tournament-helpers';
@@ -5,6 +6,8 @@ import { MatchTeamsRow } from '../MatchTeamsRow';
 import { CounterTile, SectionLabel } from '../form';
 
 interface Props {
+  /** Empates sin definir que deciden algo: se resuelven acá mismo. */
+  tieCards?: ReactNode;
   summary: OrganizerSummary;
   minRoster: number | null;
   onOpenResults: () => void;
@@ -58,10 +61,10 @@ function MiniMatch({ m, onPress }: { m: DivisionFixtureRow; onPress: () => void 
 }
 
 /** Panel › Resumen (lámina 6): lo urgente primero. */
-export function SummaryTab({ summary, minRoster, onOpenResults, onOpenTeams, onOpenMatch, toValidate, onOpenValidate, suspendedCount, followers, onOpenSanctions }: Props) {
+export function SummaryTab({ summary, minRoster, onOpenResults, onOpenTeams, onOpenMatch, toValidate, onOpenValidate, suspendedCount, followers, onOpenSanctions, tieCards }: Props) {
   const { requests, shortRosters, upcoming } = summary;
   const toLoad = summary.toLoad.filter((m) => !toValidate.some((v) => v.match_id === m.match_id));
-  const nothing = toLoad.length === 0 && requests.length === 0 && shortRosters.length === 0 && toValidate.length === 0;
+  const nothing = toLoad.length === 0 && requests.length === 0 && shortRosters.length === 0 && toValidate.length === 0 && !tieCards;
   return (
     <View className="gap-4">
       <View className="flex-row gap-2">
@@ -82,6 +85,7 @@ export function SummaryTab({ summary, minRoster, onOpenResults, onOpenTeams, onO
       <View>
         <SectionLabel>Para resolver</SectionLabel>
         <View className="gap-2">
+          {tieCards}
           {toValidate.length > 0 ? (
             <Alert
               icon="clipboard-check-outline"

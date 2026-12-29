@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { TEAM_CATEGORY_OPTIONS, TEAM_FORMAT_OPTIONS, type TeamCategory, type TeamFormat } from '@/lib/team-options';
-import { setTournamentStatus, updateTournament, upsertTournamentDivision, type DivisionTemplate } from '@/lib/tournaments-api';
+import { closeCheckWarning } from '@/lib/tournament-helpers';
+import { getTournamentCloseCheck, setTournamentStatus, updateTournament, upsertTournamentDivision, type DivisionTemplate } from '@/lib/tournaments-api';
 import type { TournamentDetail, TournamentDivision } from '@/lib/schemas/tournament';
 import { Badge } from '../Badge';
 import { ChipGroup, PrimaryButton, SectionLabel, TextField } from '../form';
@@ -55,6 +56,20 @@ export function SettingsTab({ detail, division, onOpenStaff, onOpenSanctions, ma
       if (r.error !== null) showError(r.error);
       else onChanged();
     });
+
+  /** Antes de terminar, dice qué quedaría sin definir. */
+  const finish = async () => {
+    setStatusBusy(true);
+    const check = await getTournamentCloseCheck(t.id);
+    setStatusBusy(false);
+    if (check.error !== null) return showError(check.error);
+    const warning = closeCheckWarning(check.data);
+    changeStatus(
+      'FINALIZADO',
+      warning ? 'Todavía falta algo' : 'Terminar torneo',
+      `${warning ? `${warning}\n\n¿Lo terminás igual? ` : ''}El torneo pasa a «Finalizado» y se definen el campeón y el goleador. Si te equivocaste, después lo podés reabrir.`
+    );
+  };
 
   const saveInfo = async () => {
     setSaving(true);
@@ -118,7 +133,7 @@ export function SettingsTab({ detail, division, onOpenStaff, onOpenSanctions, ma
           <PrimaryButton label="Empezar el torneo" loading={statusBusy} onPress={() => changeStatus('EN_CURSO', 'Empezar torneo', 'Se cierra la inscripción y el torneo pasa a «En curso».')} />
         ) : null}
         {isOwner && t.status === 'EN_CURSO' ? (
-          <PrimaryButton variant="outline" label="Terminar el torneo" loading={statusBusy} onPress={() => changeStatus('FINALIZADO', 'Terminar torneo', 'El torneo pasa a «Finalizado» y se definen el campeón y el goleador. Si te equivocaste, después lo podés reabrir.')} />
+          <PrimaryButton variant="outline" label="Terminar el torneo" loading={statusBusy} onPress={() => void finish()} />
         ) : null}
         {isOwner && t.status === 'FINALIZADO' ? (
           <PrimaryButton

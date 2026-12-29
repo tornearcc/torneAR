@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { TeamShield } from '@/components/ui/TeamShield';
 import { resolveShieldUrl } from '@/lib/supabase-storage';
+import { tableTies } from '@/lib/tournament-helpers';
 import type { StandingRow } from './types';
 
 interface Props {
@@ -45,6 +46,8 @@ export function StandingsTable({ rows, highlightTeamIds = [], qualifyCount }: Pr
 
   const rowBg = (row: StandingRow) =>
     highlightTeamIds.includes(row.team_id) ? 'bg-brand-primary/10' : '';
+  const openTies = tableTies(rows).filter((t) => !t.resolved);
+  const isTied = (row: StandingRow) => openTies.some((t) => t.teams.some((x) => x.team_id === row.team_id));
   const qualifies = (row: StandingRow) => !!qualifyCount && row.position <= qualifyCount;
 
   return (
@@ -60,10 +63,10 @@ export function StandingsTable({ rows, highlightTeamIds = [], qualifyCount }: Pr
               className={`flex-row items-center gap-2 border-t border-surface-variant pr-2 ${rowBg(row)}`}
               style={{ height: ROW_H }}
               accessible
-              accessibilityLabel={`${row.position}. ${row.team_name}, ${row.points} puntos, ${row.played} jugados`}
+              accessibilityLabel={`${row.position}. ${row.team_name}, ${row.points} puntos, ${row.played} jugados${isTied(row) ? ', empate sin definir' : ''}`}
             >
               <View className={`h-full w-[3px] ${qualifies(row) ? 'bg-brand-primary' : 'bg-transparent'}`} />
-              <Text className="w-5 text-center font-uiBold text-[12px] text-neutral-on-surface-variant">{row.position}</Text>
+              <Text className={`w-5 text-center font-uiBold text-[12px] ${isTied(row) ? 'text-warning-tertiary' : 'text-neutral-on-surface-variant'}`}>{row.position}</Text>
               <TeamShield shieldUrl={resolveShieldUrl(row.shield_url)} size={24} name={row.team_name} />
               <Text className="flex-1 font-uiBold text-[13px] leading-4 text-neutral-on-surface" numberOfLines={2}>
                 {row.team_name}
@@ -117,6 +120,11 @@ export function StandingsTable({ rows, highlightTeamIds = [], qualifyCount }: Pr
           </Text>
         </View>
       ) : null}
+      {openTies.map((t) => (
+        <Text key={t.from} className="mt-2 px-1 font-ui text-[12px] text-warning-tertiary">
+          {`Empate sin definir: ${t.teams.map((x) => x.team_name).join(', ')} son iguales en todo. El orden lo decide el organizador.`}
+        </Text>
+      ))}
     </View>
   );
 }

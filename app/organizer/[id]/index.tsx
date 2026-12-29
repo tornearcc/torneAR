@@ -12,9 +12,11 @@ import {
   getDivisionFixture,
   getDivisionPendingValidations,
   getDivisionSanctions,
+  getDivisionStandings,
   getTournament,
   getTournamentFollow,
   type DivisionEntryRow,
+  type DivisionStandingRow,
 } from '@/lib/tournaments-api';
 import {
   formatMatchDay,
@@ -23,6 +25,9 @@ import {
   currentRoundIndex,
   isMatchClosed,
   organizerSummary,
+  tableTies,
+  tieKey,
+  tiesThatMatter,
   type DivisionFixtureRow,
 } from '@/lib/tournament-helpers';
 import type { TournamentDetail } from '@/lib/schemas/tournament';
@@ -32,6 +37,7 @@ import { FixtureList } from '@/components/tournaments/FixtureList';
 import { MatchTeamsRow } from '@/components/tournaments/MatchTeamsRow';
 import { PrimaryButton, SectionLabel } from '@/components/tournaments/form';
 import { SummaryTab } from '@/components/tournaments/organizer/SummaryTab';
+import { TieBreakCard } from '@/components/tournaments/organizer/TieBreakCard';
 import { PrintRoundButton } from '@/components/tournaments/organizer/PrintRoundButton';
 import { TeamsTab } from '@/components/tournaments/organizer/TeamsTab';
 import { SettingsTab } from '@/components/tournaments/organizer/SettingsTab';
@@ -57,6 +63,7 @@ export default function OrganizerPanelScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
+  const [standings, setStandings] = useState<DivisionStandingRow[]>([]);
   const [confirmState, setConfirmState] = useState<{ title: string; message: string; onYes: () => void } | null>(null);
 
   const showError = useCallback((message: string) => showAlert('No se pudo', message, undefined, 'error'), [showAlert]);
@@ -75,18 +82,21 @@ export default function OrganizerPanelScreen() {
       const div = t.data.divisions.find((d) => d.id === pickedDivision) ?? t.data.divisions[0] ?? null;
       setDivisionId(div?.id ?? null);
       if (div) {
-        const [f, e, v, s] = await Promise.all([
+        const [f, e, v, s, st] = await Promise.all([
           getDivisionFixture(div.id),
           getDivisionEntries(div.id),
           getDivisionPendingValidations(div.id),
           getDivisionSanctions(div.id),
+          getDivisionStandings(div.id),
         ]);
+        setStandings(st.data ?? []);
         if (f.error ?? e.error) showError((f.error ?? e.error) as string);
         setFixture(f.data ?? []);
         setEntries(e.data ?? []);
         setPendingIds((v.data ?? []).map((x) => x.match_id));
         setSuspendedCount(new Set((s.data ?? []).filter((x) => x.kind === 'SUSPENSION' && (x.remaining ?? 0) > 0).map((x) => x.player_id)).size);
       } else {
+        setStandings([]);
         setFixture([]);
         setEntries([]);
         setPendingIds([]);
@@ -109,6 +119,11 @@ export default function OrganizerPanelScreen() {
   const division = detail?.divisions.find((d) => d.id === divisionId);
   const rounds = useMemo(() => groupFixtureByRound(fixture), [fixture]);
   const summary = useMemo(() => organizerSummary(fixture, entries, division?.min_roster ?? null, new Date()), [fixture, entries, division]);
+  const league = division?.stages.find((s) => s.kind === 'LIGA');
+  // Con la llave armada ya no se define desde acá: la tabla no decide más los cruces.
+  const openTies = fixture.some((m) => m.stage_kind === 'LLAVE')
+    ? []
+    : tiesThatMatter(tableTies(standings), league?.qualify_per_group ?? null).filter((x) => !x.resolved);
   const toValidate = useMemo(() => fixture.filter((m) => pendingIds.includes(m.match_id)), [fixture, pendingIds]);
 
   if (loading) return <GlobalLoader label="Cargando el panel" />;
@@ -126,7 +141,7 @@ export default function OrganizerPanelScreen() {
   const openValidate = (matchId: string) => router.push(`/organizer/${t.id}/validate/${matchId}` as never);
   const openSanctions = () => router.push({ pathname: `/organizer/${t.id}/sanctions` as never, params: { divisionId: division?.id ?? '', role: detail.my_role ?? '' } });
   const tabs = [
-    { key: 'resumen', label: 'Resumen', badge: summary.toLoad.filter((m) => !pendingIds.includes(m.match_id)).length + summary.requests.length + toValidate.length || undefined },
+    { key: 'resumen', label: 'Resumen', badge: summary.toLoad.filter((m) => !pendingIds.includes(m.match_id)).length + summary.requests.length + toValidate.length + openTies.length || undefined },
     { key: 'fixture', label: 'Fixture' },
     { key: 'resultados', label: 'Resultados', badge: toValidate.length || undefined },
     { key: 'equipos', label: 'Equipos', badge: summary.requests.length || undefined },
@@ -175,6 +190,13 @@ export default function OrganizerPanelScreen() {
             suspendedCount={suspendedCount}
             followers={followers}
             onOpenSanctions={openSanctions}
+            tieCards={
+              openTies.length > 0 && detail.my_role !== 'ARBITRO'
+                ? openTies.map((tie) => (
+                    <TieBreakCard key={tieKey(tie)} divisionId={division.id} tie={tie} showError={showError} onSaved={() => load(divisionId)} />
+                  ))
+                : null
+            }
           />
         ) : activeTab === 'fixture' && division ? (
           <View className="gap-4">
