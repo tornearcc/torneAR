@@ -103,10 +103,9 @@ select lives_ok(format($$select public.submit_tournament_result(%L, 2, 1, jsonb_
 
 -- El resultado ya cargado tampoco se edita directo.
 select tests.authenticate_as_profile('0a000000-0000-0000-0000-000000000002');
-update match_results set goals_scored = 9 where match_id = (select id from t_ids where k = 'jugado');
-select tests.clear_auth();
-select is((select max(goals_scored)::int from match_results where match_id = (select id from t_ids where k = 'jugado')), 2,
+select throws_ok($$update match_results set goals_scored = 9 where match_id = (select id from t_ids where k = 'jugado')$$, '42501', null,
   'G-14 un capitán no cambia un resultado cargado');
+select tests.clear_auth();
 
 -- ── N. Un solo aviso al reprogramar ─────────────────────────────────────────
 delete from notifications;

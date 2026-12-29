@@ -278,21 +278,21 @@ select throws_ok(
      values ('77777777-0000-0000-0000-000000000007', '33333333-3333-3333-3333-000000000001',
              '22222222-2222-2222-2222-222222222221', false) $$,
   '42501', null, 'S5a: un capitán no puede insertar una fila directa (no-guest)');
-select is(
-  tests.sq_rowcount($$ update match_participants set did_checkin = true
-    where match_id='77777777-0000-0000-0000-000000000007' and profile_id='33333333-3333-3333-3333-000000000004' $$),
-  0, 'S5b: un capitán no toca la fila de otro jugador (0 filas por RLS)');
+select throws_ok(
+  $$ update match_participants set did_checkin = true
+    where match_id='77777777-0000-0000-0000-000000000007' and profile_id='33333333-3333-3333-3333-000000000004' $$,
+  '42501', null, 'S5b: la presencia no se marca directo, solo por función');
 select throws_ok(
   $$ update match_participants set lineup_role = 'TITULAR' where profile_id='33333333-3333-3333-3333-000000000001' $$,
   '42501', null, 'S5c: lineup_role no es actualizable por fuera de la RPC (sin grant de columna)');
 
--- S5d: un invitado SÍ puede auto-registrarse (compat join_match_as_guest).
+-- S5d: un invitado entra con el código (join_match_as_guest), no directo.
 select tests.authenticate_as_profile('8e7bd5df-5201-4622-8f6b-b94725c18da8');
-select lives_ok(
+select throws_ok(
   $$ insert into match_participants (match_id, profile_id, team_id, is_guest)
      values ('77777777-0000-0000-0000-000000000007', 'ef88b757-4d4e-48b1-b300-51da1cb2e678',
              '22222222-2222-2222-2222-222222222221', true) $$,
-  'S5d: el alta self-service de invitado sigue funcionando');
+  '42501', null, 'S5d: un invitado no se suma directo');
 select tests.clear_auth();
 
 select * from finish();
