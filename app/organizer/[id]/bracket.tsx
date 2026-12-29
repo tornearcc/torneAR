@@ -9,15 +9,18 @@ import { useBottomInset } from '@/hooks/useBottomInset';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
 import {
   createBracket,
+  getDivisionStandings,
   getDivisionBracket,
   getTournament,
   proposeBracket,
   updateBracketOptions,
   updateTournamentStage,
+  type DivisionStandingRow,
 } from '@/lib/tournaments-api';
-import { bracketRoundName, swapBracketSlots } from '@/lib/tournament-helpers';
+import { bracketRoundName, swapBracketSlots, tableTies, tieKey, tiesThatMatter } from '@/lib/tournament-helpers';
 import type { BracketProposal, BracketProposalSlot, DivisionBracket, TournamentDetail } from '@/lib/schemas/tournament';
 import { BracketView } from '@/components/tournaments/BracketView';
+import { TieBreakCard } from '@/components/tournaments/organizer/TieBreakCard';
 import { ScoreStepper } from '@/components/tournaments/ScoreStepper';
 import { ChipGroup, PrimaryButton, SectionLabel, ToggleRow } from '@/components/tournaments/form';
 import { TABLE_WIDTH } from '@/constants/layout';
@@ -32,6 +35,7 @@ export default function OrganizerBracketScreen() {
   const [proposal, setProposal] = useState<BracketProposal | null>(null);
   const [proposalError, setProposalError] = useState<string | null>(null);
   const [slots, setSlots] = useState<BracketProposalSlot[]>([]);
+  const [standings, setStandings] = useState<DivisionStandingRow[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [rebuilding, setRebuilding] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -56,7 +60,8 @@ export default function OrganizerBracketScreen() {
 
   const load = useCallback(async () => {
     if (!id || !divisionId) return;
-    const [t, b] = await Promise.all([getTournament(id), getDivisionBracket(divisionId)]);
+    const [t, b, st] = await Promise.all([getTournament(id), getDivisionBracket(divisionId), getDivisionStandings(divisionId)]);
+    setStandings(st.data ?? []);
     if (t.error !== null) showError(t.error);
     setDetail(t.data);
     setBracket(b.data ?? null);
@@ -88,6 +93,9 @@ export default function OrganizerBracketScreen() {
 
   const built = !!bracket && !rebuilding;
   const hasResults = !!bracket?.brackets.some((b) => b.rounds.some((r) => r.slots.some((s) => s.winner !== null)));
+  const champion = !!bracket?.brackets.some((b) => b.champion);
+  const ties = tiesThatMatter(tableTies(standings), league?.qualify_per_group ?? null);
+  const openTies = ties.filter((t) => !t.resolved).length;
   const isSplit = proposal?.split ?? false;
   const size = proposal?.size ?? slots.length;
   const roundsCount = size > 1 ? Math.round(Math.log2(size)) : 0;
@@ -137,6 +145,16 @@ export default function OrganizerBracketScreen() {
       <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 12, paddingBottom: 24, gap: 18 }}>
         {built ? (
           <>
+            {bracket.table_changed && !champion ? (
+              <View className="flex-row items-start gap-2 rounded-lg border border-warning-tertiary/40 bg-surface-container p-3">
+                <AppIcon name="alert-outline" size={18} color="#FABD32" />
+                <Text className="flex-1 font-ui text-[13px] text-neutral-on-surface">
+                  {hasResults
+                    ? 'La tabla cambió después de armar la llave. Como ya tiene resultados, los cruces quedan como estaban.'
+                    : 'La tabla cambió después de armar la llave: los cruces son los de antes. Con «Volver a armar» quedan al día.'}
+                </Text>
+              </View>
+            ) : null}
             <BracketView
               bracket={bracket}
               onPressMatch={(matchId) => router.push(`/organizer/${detail.tournament.id}/result/${matchId}` as never)}
@@ -201,6 +219,19 @@ export default function OrganizerBracketScreen() {
               ) : null}
             </View>
 
+            {ties.map((tie) => (
+              <TieBreakCard
+                key={tieKey(tie)}
+                divisionId={division.id}
+                tie={tie}
+                showError={showError}
+                onSaved={async () => {
+                  await load();
+                  await loadProposal(stage.id);
+                }}
+              />
+            ))}
+
             {proposalError ? (
               <View className="flex-row items-start gap-2 rounded-lg border border-warning-tertiary/40 bg-surface-container p-3">
                 <AppIcon name="alert-outline" size={18} color="#FABD32" />
@@ -251,7 +282,7 @@ export default function OrganizerBracketScreen() {
       <ConfirmDialog
         visible={confirming}
         title="Confirmar llave"
-        message={bracket ? 'Se borra la llave anterior (no tiene resultados) y se arma esta.' : 'Se crean los partidos de la primera ronda. Los que pasan directo ya quedan en la siguiente.'}
+        message={(openTies > 0 ? 'Hay un empate sin definir: si seguís, esos equipos quedan por orden alfabético. ' : '') + (bracket ? 'Se borra la llave anterior (no tiene resultados) y se arma esta.' : 'Se crean los partidos de la primera ronda. Los que pasan directo ya quedan en la siguiente.')}
         confirmLabel="Confirmar"
         onCancel={() => setConfirming(false)}
         onConfirm={() => {

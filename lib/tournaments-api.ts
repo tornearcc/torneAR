@@ -7,6 +7,7 @@ import {
   tournamentByCodeSchema,
   divisionBracketSchema,
   bracketProposalSchema,
+  closeCheckSchema,
   matchProposalSchema,
   tournamentEntryDetailSchema,
   entryRosterSchema,
@@ -20,6 +21,7 @@ import {
   type UsedClaimCode,
   type MatchProposal,
   type BracketProposal,
+  type CloseCheck,
   type DivisionBracket,
   type TournamentByCode,
   type TournamentDetail,
@@ -182,6 +184,12 @@ export const updateTournamentStage = (stageId: string, legs: 1 | 2, groupCount: 
 
 export const setTournamentStatus = (tournamentId: string, status: Enums['tournament_status']) =>
   run<null>('set_tournament_status', supabase.rpc('set_tournament_status', { p_tournament_id: tournamentId, p_status: status }));
+
+/** Partidos, llaves y empates que quedarían sin definir al terminar el torneo. */
+export const getTournamentCloseCheck = (tournamentId: string) =>
+  runParsed<CloseCheck>('get_tournament_close_check', supabase.rpc('get_tournament_close_check', { p_tournament_id: tournamentId }), (raw) =>
+    closeCheckSchema.safeParse(raw)
+  );
 
 // ── Equipos y planteles ─────────────────────────────────────────────────
 export const createTournamentTeam = (divisionId: string, name: string, shieldUrl?: string) =>
@@ -498,6 +506,10 @@ export const getTournamentMatch = (matchId: string) =>
 
 export const getDivisionFixture = (divisionId: string) =>
   run<Fns['get_division_fixture']['Returns']>('get_division_fixture', supabase.rpc('get_division_fixture', { p_division_id: divisionId }));
+
+/** Ordena a los equipos iguales en todos los criterios: el primero de la lista queda más arriba. */
+export const setDivisionTiebreak = (divisionId: string, teamIds: string[]) =>
+  run<null>('set_division_tiebreak', supabase.rpc('set_division_tiebreak', { p_division_id: divisionId, p_team_ids: teamIds }));
 
 export const getDivisionStandings = (divisionId: string) =>
   run<DivisionStandingRow[]>('get_division_standings', supabase.rpc('get_division_standings', { p_division_id: divisionId }));

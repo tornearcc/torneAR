@@ -7,6 +7,7 @@ import { AppIcon } from '@/components/ui/AppIcon';
 import { useAuth } from '@/context/AuthContext';
 import { useBottomInset } from '@/hooks/useBottomInset';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { fetchVenuesByZoneName, type VenueEntry } from '@/lib/venue-data';
 import { TEAM_CATEGORY_OPTIONS, TEAM_FORMAT_OPTIONS, type TeamCategory, type TeamFormat } from '@/lib/team-options';
 import { createTournament, updateTournament, upsertTournamentDivision, type DivisionTemplate } from '@/lib/tournaments-api';
@@ -71,6 +72,8 @@ export default function CreateTournamentScreen() {
     };
   }, [zone]);
 
+  const { allowLeave, DiscardDialog } = useDiscardGuard(name.trim().length > 0);
+
   const toggleVenue = (id: string) =>
     setVenueIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
@@ -90,6 +93,7 @@ export default function CreateTournamentScreen() {
       setSaving(false);
       return showAlert('No se pudo crear', created.error, undefined, 'error');
     }
+    allowLeave();
     const id = created.data;
     const patch = await updateTournament(id, {
       shield_url: shield,
@@ -250,6 +254,7 @@ export default function CreateTournamentScreen() {
           Queda en borrador: nadie lo ve hasta que lo publiques.
         </Text>
       </ScrollView>
+      {DiscardDialog}
       {AlertComponent}
     </KeyboardAvoidingView>
   );

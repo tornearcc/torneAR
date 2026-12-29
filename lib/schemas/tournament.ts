@@ -188,6 +188,8 @@ export const bracketRoundSchema = z.object({
 export const divisionBracketSchema = z
   .object({
     stage_id: z.string(),
+    /** La tabla cambió después de armar la llave. */
+    table_changed: z.boolean().optional(),
     third_place: z.boolean(),
     split_after_round: z.number().nullable(),
     brackets: z.array(
@@ -199,6 +201,10 @@ export const divisionBracketSchema = z
     ),
   })
   .nullable();
+
+/** Lo que falta antes de terminar un torneo. */
+export const closeCheckSchema = z.object({ pending_matches: z.number(), brackets_missing: z.number(), undefined_ties: z.number() });
+export type CloseCheck = z.infer<typeof closeCheckSchema>;
 
 const proposalSlotSchema = z.object({ team_id: z.string(), team_name: z.string(), label: z.string() }).nullable();
 
