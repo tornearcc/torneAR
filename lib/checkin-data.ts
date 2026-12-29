@@ -157,7 +157,7 @@ export async function fetchCheckinViewData(
 ): Promise<CheckinViewData> {
   const { data: match, error: matchError } = await supabase
     .from('matches')
-    .select('id, status, format, venue_id, scheduled_at, team_a_id, checkin_team_a_at, checkin_team_b_at')
+    .select('id, status, match_type, format, venue_id, scheduled_at, team_a_id, checkin_team_a_at, checkin_team_b_at')
     .eq('id', matchId)
     .single();
   if (matchError) throw matchError;
@@ -217,6 +217,9 @@ export async function fetchCheckinViewData(
   }
 
   const isMyTeamA = match.team_a_id === teamId;
+  // P3-64: un amistoso no pide mínimo de titulares ni composición mixta. Espejo
+  // de submit_team_checkin.
+  const isFriendly = match.match_type === 'AMISTOSO';
   return {
     matchId: match.id,
     matchStatus: match.status,
@@ -224,10 +227,10 @@ export async function fetchCheckinViewData(
     scheduledAt: match.scheduled_at,
     venueId: match.venue_id,
     myTeamCheckinAt: isMyTeamA ? match.checkin_team_a_at : match.checkin_team_b_at,
-    rules,
+    rules: isFriendly ? { ...rules, minPlayersToStart: 1 } : rules,
     roster,
     mixedMinPerGender:
-      mixedStatus?.applies && mixedStatus.enforced && mixedStatus.counts
+      !isFriendly && mixedStatus?.applies && mixedStatus.enforced && mixedStatus.counts
         ? mixedStatus.counts.minPerGender
         : null,
   };

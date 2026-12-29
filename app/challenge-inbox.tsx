@@ -67,7 +67,7 @@ export default function ChallengesInboxScreen() {
     async function handleAccept(c: ChallengeInboxEntry) {
         try {
             setActionLoading(c.challengeId);
-            const { matchId } = await acceptChallengeWithNotification(c.challengeId, c.opponentTeamId);
+            const { matchId } = await acceptChallengeWithNotification(c.challengeId, c.opponentTeamId, c.matchType);
             Logger.info('Desafío aceptado', {
                 scope: 'challenge-inbox.handleAccept',
                 challengeId: c.challengeId,
@@ -76,7 +76,7 @@ export default function ChallengesInboxScreen() {
                 matchId,
             });
             const [squad] = await Promise.all([
-                activeTeamId ? fetchSquadReadiness(activeTeamId).catch(() => null) : null,
+                activeTeamId && c.matchType === 'RANKING' ? fetchSquadReadiness(activeTeamId).catch(() => null) : null,
                 loadInbox(),
             ]);
             const missing = squad ? missingPlayersNote(squad) : null;

@@ -33,12 +33,12 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         question: 'Ya marqué mi llegada, ¿por qué mi equipo sigue en "Pendiente"?',
         answer:
-          'Porque son dos cosas distintas. "Yo llegué" es tu registro personal y se guarda siempre, con hora y ubicación. "Mi equipo se presentó" recién se sella cuando el equipo junta el mínimo de jugadores con check-in.\n\nEsto es a propósito y es el corazón del sistema: antes, el tap de una sola persona sellaba la presencia del equipo entero, y como el walkover automático lee justamente ese sello, un jugador solo podía regalarse un 3-0. Hoy no puede.',
+          'Porque son dos cosas distintas. "Yo llegué" es tu registro personal y se guarda siempre, con hora y ubicación. "Mi equipo se presentó" recién se sella cuando el equipo junta el mínimo de jugadores con check-in.\n\nEsto es a propósito y es el corazón del sistema: el walkover automático lee justamente ese sello, así que un jugador solo no puede regalarse un 3-0.\n\nEn los amistosos alcanza con que marque su llegada el capitán, el subcapitán o el DT.',
       },
       {
         question: '¿Cuánta gente necesito para dar el equipo por presentado?',
         answer:
-          'Depende del formato. El mínimo sale del catálogo oficial y es el mismo número que se valida al confirmar el partido y al presentar la lista.',
+          'En un amistoso, alcanza con que marque el capitán, el subcapitán o el DT. En un partido de ranking depende del formato: el mínimo sale del catálogo oficial y es el mismo número que se valida al confirmar el partido y al presentar la lista.',
         facts: [
           { label: 'Fútbol 5', value: '4 jugadores' },
           { label: 'Fútbol 6', value: '5 jugadores' },
@@ -91,7 +91,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         question: '¿Cuál es la diferencia concreta?',
         answer:
-          'La grande: el amistoso no mueve el Rating y el de ranking sí. Pero los dos suman partidos jugados, ganados, empatados, perdidos y goles, y los dos cuentan para goleadores, MVP y trofeos.\n\nLa otra diferencia importante es la cancha: el de ranking exige un complejo del catálogo, el amistoso no.',
+          'La grande: el amistoso no mueve el Rating y el de ranking sí. Pero los dos suman partidos jugados, ganados, empatados, perdidos y goles, y los dos cuentan para goleadores, MVP y trofeos.\n\nY el de ranking pide más: un complejo del catálogo y un mínimo de jugadores en cada plantel. Un amistoso se puede confirmar, jugar y cerrar sólo con los capitanes en la app.',
         facts: [
           { label: 'Mueve el Rating', value: 'Sólo Ranking' },
           { label: 'Suma estadísticas', value: 'Los dos' },
@@ -127,7 +127,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         question: '¿Por qué no me deja confirmar el partido?',
         answer:
-          'Al confirmar se verifica que los dos planteles lleguen al mínimo de jugadores del formato acordado, dejando un lugar para completar con un invitado (para un formato que pide 4, alcanza con 3 miembros). Se validan los dos, no sólo el que confirma: el que propuso es justamente quien eligió el formato, y nada garantizaba que pudiera cubrirlo.\n\nLa regla existía desde antes, pero se aplicaba recién en la cancha, dentro de las 2 horas previas. Ahora se avisa cuando todavía se puede corregir.',
+          'En los partidos de ranking, al confirmar se verifica que los dos planteles lleguen al mínimo de jugadores del formato acordado, dejando un lugar para completar con un invitado (para un formato que pide 4, alcanza con 3 miembros). Se validan los dos, no sólo el que confirma.\n\nSi no llegan, pueden jugarlo como amistoso: tocá "Proponer como amistoso" en la propuesta, o elegí "Amistoso" al proponer día y cancha. Un amistoso se confirma aunque falten jugadores en los planteles.',
       },
     ],
   },

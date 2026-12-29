@@ -63,6 +63,7 @@ import { SquadShortBanner } from '@/components/matches/SquadShortBanner';
 import {
   fetchMatchSquadStatus,
   fetchTeamInviteCode,
+  effectiveMatchType,
   proposalBlockedReason,
   type MatchSquadStatus,
 } from '@/lib/match-squad-status';
@@ -233,7 +234,7 @@ export default function MatchDetailScreen() {
   const matchStatus = match?.status ?? null;
   // Sólo CONFIRMADO: es el único estado con la sección de check-in (EN_VIVO
   // ya implica los dos equipos presentados).
-  const needsMixedRule = !!myTeamId && !!format && matchStatus === 'CONFIRMADO';
+  const needsMixedRule = !!myTeamId && !!format && matchStatus === 'CONFIRMADO' && match?.matchType === 'RANKING';
   const mixedRuleKey = `${myTeamId}|${format}`;
   const mixedMinPerGender = mixedRule?.key === mixedRuleKey ? mixedRule.minPerGender : null;
 
@@ -260,8 +261,11 @@ export default function MatchDetailScreen() {
       : { mine: match.teamB, rival: match.teamA }
     : null;
   const squadKey = `${matchId}|${squadFormat}|${loadedAtTs}`;
-  const needsSquad = matchStatus === 'PENDIENTE' && !!squadFormat && !!squadTeams;
-  const squadStatus = squad?.key === squadKey ? squad.status : null;
+  // P3-64: un amistoso se confirma sin plantel completo, así que no hay aviso.
+  const activeType = match ? effectiveMatchType(match.matchType, match.activeProposal?.matchType) : null;
+  const needsSquad = matchStatus === 'PENDIENTE' && activeType === 'RANKING' && !!squadFormat && !!squadTeams;
+  const squadStatus = needsSquad && squad?.key === squadKey ? squad.status : null;
+  const [proposingFriendly, setProposingFriendly] = useState(false);
 
   useEffect(() => {
     if (!needsSquad || !squadTeams || !squadFormat) return;
@@ -415,6 +419,43 @@ export default function MatchDetailScreen() {
     showAlert('Propuesta enviada', 'El rival recibirá tu propuesta.');
   }
 
+  // P3-64: mismos datos que la propuesta recibida, pero como amistoso. El rival
+  // la acepta y el partido se confirma sin plantel completo.
+  async function handleProposeFriendly() {
+    const proposal = match?.activeProposal;
+    if (!match || !proposal || proposingFriendly) return;
+    try {
+      setProposingFriendly(true);
+      await submitProposal(match.id, myTeamId, {
+        format: proposal.format,
+        matchType: 'AMISTOSO',
+        scheduledAt: new Date(proposal.scheduledAt),
+        durationMinutes: proposal.durationMinutes,
+        venueId: proposal.venueId,
+        location: proposal.location,
+        signalAmount: proposal.signalAmount,
+        totalCost: proposal.totalCost,
+      });
+      Logger.info('Partido de ranking propuesto como amistoso', {
+        scope: 'match-detail.handleProposeFriendly',
+        matchId: match.id,
+        proposalId: proposal.id,
+      });
+      await loadData();
+      showAlert('Propuesta enviada', 'Mismo día y cancha, como amistoso. Si el rival la acepta, el partido queda confirmado.');
+    } catch (err) {
+      Logger.error('No se pudo proponer el partido como amistoso', {
+        scope: 'match-detail.handleProposeFriendly',
+        matchId: match.id,
+        error: err,
+      });
+      await loadData();
+      showAlert('No se pudo enviar', getProposalErrorMessage(err));
+    } finally {
+      setProposingFriendly(false);
+    }
+  }
+
   async function handleCheckin() {
     if (!match) return;
     try {
@@ -451,10 +492,14 @@ export default function MatchDetailScreen() {
       if (result.justSealed) {
         showAlert(
           '¡Equipo presentado!',
-          `Con tu llegada son ${result.checkedInPlayers}: tu equipo queda presentado para este partido.`,
+          match.matchType === 'AMISTOSO'
+            ? 'Tu equipo queda presentado para este partido.'
+            : `Con tu llegada son ${result.checkedInPlayers}: tu equipo queda presentado para este partido.`,
         );
       } else if (result.teamSealed) {
         showAlert('¡Check-in realizado!', 'Marcaste tu llegada. Tu equipo ya estaba presentado.');
+      } else if (match.matchType === 'AMISTOSO') {
+        showAlert('¡Check-in realizado!', 'Marcaste tu llegada. Falta que marque el capitán, el subcapitán o el DT de tu equipo.');
       } else {
         const missing = Math.max(result.minPlayers - result.checkedInPlayers, 0);
         // F3: en un equipo MIXTO el quórum solo no alcanza; el servidor dice
@@ -660,7 +705,7 @@ export default function MatchDetailScreen() {
                 }
               />
             )}
-            <MatchStepper step={2}>
+            <MatchStepper step={2} friendly={activeType === 'AMISTOSO'}>
             {match.activeProposal ? (
               <ProposalSection
                 proposal={match.activeProposal}
@@ -670,6 +715,9 @@ export default function MatchDetailScreen() {
                 onReject={() => void handleRejectProposal()}
                 onCounterPropose={() => setShowProposalModal(true)}
                 onCancelProposal={() => void handleCancelProposal()}
+                becomesFriendly={match.matchType === 'RANKING' && activeType === 'AMISTOSO'}
+                onProposeFriendly={() => void handleProposeFriendly()}
+                proposingFriendly={proposingFriendly}
                 blockedReason={squadStatus ? proposalBlockedReason(squadStatus, match.activeProposal.format) : null}
               />
             ) : (
@@ -713,7 +761,7 @@ export default function MatchDetailScreen() {
         {/* ─── CONFIRMADO ─── */}
         {status === 'CONFIRMADO' && (
           <>
-            <MatchStepper step={3}>
+            <MatchStepper step={3} friendly={match.matchType === 'AMISTOSO'}>
             <MatchDetailsSection match={match} />
             <CheckinSection
               match={match}
@@ -927,6 +975,7 @@ export default function MatchDetailScreen() {
       <ProposalModal
         visible={showProposalModal}
         matchType={match.matchType}
+        teams={squadTeams}
         onClose={() => setShowProposalModal(false)}
         onSubmit={handleProposalSubmit}
       />

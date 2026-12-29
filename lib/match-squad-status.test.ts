@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { proposalBlockedReason, squadShortfalls } from './match-squad-status';
+import { effectiveMatchType, proposalBlockedReason, rankingShortNotice, squadShortfalls } from './match-squad-status';
 
 vi.mock('@/lib/supabase', () => ({ supabase: { from: vi.fn() } }));
 
@@ -17,6 +17,30 @@ describe('squadShortfalls (embudo 10/12)', () => {
 
   it('nunca da faltantes negativos', () => {
     expect(squadShortfalls({ ...mine, members: 8 }, rival, 3).mine.missing).toBe(0);
+  });
+});
+
+describe('effectiveMatchType (P3-64)', () => {
+  it('una propuesta amistosa pasa un partido de ranking a amistoso', () => {
+    expect(effectiveMatchType('RANKING', 'AMISTOSO')).toBe('AMISTOSO');
+    expect(effectiveMatchType('RANKING', 'RANKING')).toBe('RANKING');
+    expect(effectiveMatchType('RANKING')).toBe('RANKING');
+  });
+
+  it('un amistoso nunca pasa a ranking', () => {
+    expect(effectiveMatchType('AMISTOSO', 'RANKING')).toBe('AMISTOSO');
+  });
+});
+
+describe('rankingShortNotice (P3-64)', () => {
+  it('nombra a los dos equipos si a los dos les falta', () => {
+    expect(rankingShortNotice(squadShortfalls(mine, { ...rival, members: 2 }, 3), 'FUTBOL_5')).toBe(
+      'Por el ranking, un F5 se confirma con 3 en cada plantel: a tu equipo le faltan 2 jugadores y a La Banda le falta 1 jugador.',
+    );
+  });
+
+  it('sin faltantes no avisa', () => {
+    expect(rankingShortNotice(squadShortfalls({ ...mine, members: 3 }, rival, 3), 'FUTBOL_5')).toBeNull();
   });
 });
 

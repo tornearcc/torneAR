@@ -49,20 +49,24 @@ insert into team_members (team_id, profile_id, role) values
 
 update format_rules set min_players_to_start = 4 where format = 'FUTBOL_5';
 
+-- De RANKING y con cancha: los amistosos no piden plantel (P3-64, ver 780).
+insert into venues (id, name, lat, lng) values ('d6f00000-0000-0000-0000-000000000001', 'Cancha D60', -34.6, -58.4);
+
 -- Tres partidos PENDIENTE entre GA y GB, cada uno con su propuesta de GA en
 -- días distintos (así no chocan entre sí al confirmarse).
 insert into matches (id, team_a_id, team_b_id, status, match_type, scheduled_at)
 select ('d6d00000-0000-0000-0000-00000000000' || g)::uuid,
        'd6c00000-0000-0000-0000-00000000000a', 'd6c00000-0000-0000-0000-00000000000b',
-       'PENDIENTE', 'AMISTOSO', now() + make_interval(days => g + 1)
+       'PENDIENTE', 'RANKING', now() + make_interval(days => g + 1)
 from generate_series(1, 3) g;
 
 insert into match_proposals (id, match_id, proposed_by, from_team_id, format, match_type,
-                             scheduled_at, duration_minutes)
+                             scheduled_at, duration_minutes, venue_id)
 select ('d6e00000-0000-0000-0000-00000000000' || g)::uuid,
        ('d6d00000-0000-0000-0000-00000000000' || g)::uuid,
        'd6b00000-0000-0000-0000-000000000001', 'd6c00000-0000-0000-0000-00000000000a',
-       'FUTBOL_5', 'AMISTOSO', now() + make_interval(days => g + 1), 60
+       'FUTBOL_5', 'RANKING', now() + make_interval(days => g + 1), 60,
+       'd6f00000-0000-0000-0000-000000000001'
 from generate_series(1, 3) g;
 
 select is(

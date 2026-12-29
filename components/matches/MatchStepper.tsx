@@ -13,13 +13,20 @@ interface Props {
   doneDetail?: Partial<Record<MatchStepNumber, string>>;
   /** El paso actual en amarillo (falta algo tuyo) o en verde (en marcha). */
   tone?: 'warning' | 'live';
+  /** Amistoso (P3-64): los pasos que faltan se explican distinto. */
+  friendly?: boolean;
 }
+
+const FRIENDLY_UPCOMING: Partial<Record<MatchStepNumber, string>> = {
+  3: 'Ese día alcanza con que marque el capitán de cada equipo.',
+  4: 'Si los dos capitanes coinciden, el partido queda cerrado.',
+};
 
 /**
  * Un partido, paso a paso (rediseño, etapa 4; spec §8.4): una línea vertical
  * de 4 pasos donde solo el actual está abierto.
  */
-export function MatchStepper({ step, children, doneDetail = {}, tone = 'warning' }: Props) {
+export function MatchStepper({ step, children, doneDetail = {}, tone = 'warning', friendly = false }: Props) {
   const current = step === 'done' ? 5 : step;
   const accent = tone === 'live' ? '#50D675' : '#FABD32';
 
@@ -30,6 +37,7 @@ export function MatchStepper({ step, children, doneDetail = {}, tone = 'warning'
         const done = n < current;
         const isCurrent = n === current;
         const last = n === 4;
+        const upcoming = (friendly && FRIENDLY_UPCOMING[n]) || s.upcoming;
         return (
           <View key={s.title} className="flex-row gap-3.5">
             <View className="items-center">
@@ -54,7 +62,7 @@ export function MatchStepper({ step, children, doneDetail = {}, tone = 'warning'
                 {s.title}
               </Text>
               {done && doneDetail[n] ? <Text className="font-ui mt-0.5 text-xs text-neutral-outline">{doneDetail[n]}</Text> : null}
-              {!done && !isCurrent && s.upcoming ? <Text className="font-ui mt-0.5 text-xs text-neutral-outline">{s.upcoming}</Text> : null}
+              {!done && !isCurrent && upcoming ? <Text className="font-ui mt-0.5 text-xs text-neutral-outline">{upcoming}</Text> : null}
               {isCurrent ? <View className="mt-1">{children}</View> : null}
             </View>
           </View>
