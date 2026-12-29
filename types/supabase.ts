@@ -5878,6 +5878,7 @@ export type Database = {
           matches_created: number
           matches_finished: number
           matches_scheduled: number
+          tournament_finished: number
         }[]
       }
       dashboard_ambassador_rewards: {
@@ -6016,6 +6017,10 @@ export type Database = {
           views: number
         }[]
       }
+      dashboard_journey: {
+        Args: { p_from?: string; p_to?: string; p_zone?: string }
+        Returns: Json
+      }
       dashboard_link_clicks: {
         Args: { p_from?: string; p_to?: string }
         Returns: {
@@ -6115,6 +6120,21 @@ export type Database = {
           views: number
         }[]
       }
+      dashboard_stuck_matches: {
+        Args: { p_zone?: string }
+        Returns: {
+          match_id: string
+          match_type: Database["public"]["Enums"]["match_type"]
+          members_a: number
+          members_b: number
+          needed: number
+          reason: string
+          since: string
+          team_a: string
+          team_b: string
+          zone: string
+        }[]
+      }
       dashboard_team_squads: {
         Args: never
         Returns: {
@@ -6123,6 +6143,7 @@ export type Database = {
           teams_solo_now: number
         }[]
       }
+      dashboard_test_profiles: { Args: never; Returns: string[] }
       dashboard_top_referrers: {
         Args: { p_limit?: number }
         Returns: {

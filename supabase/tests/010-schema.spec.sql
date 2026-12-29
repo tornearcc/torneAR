@@ -86,8 +86,8 @@ select table_privs_are('public', 'matches', 'authenticated',
 -- Que DELETE NO aparezca acá es la aserción que protege la integridad del
 -- ledger de trayectoria.
 select table_privs_are('public', 'team_members', 'authenticated',
-  array['INSERT','REFERENCES','SELECT','TRIGGER','UPDATE'],
-  'team_members: authenticated NO tiene DELETE (las salidas pasan por RPC con motivo)');
+  array['INSERT','REFERENCES','SELECT','TRIGGER'],
+  'team_members: sin DELETE (las salidas pasan por RPC con motivo) y UPDATE solo de role, por columna');
 
 -- profiles: SIN UPDATE **y SIN SELECT** a nivel tabla. Los dos están por
 -- columna ahora, por dos lockdowns distintos y con motivos distintos:
