@@ -1,3 +1,4 @@
+import type { TeamActivity } from '@/lib/team-activity';
 export type RankingMode = 'RANKING' | 'RIVALES';
 export type LeaderboardStat = 'goals' | 'mvps' | 'matches' | 'clean_sheets' | 'win_rate';
 
@@ -27,6 +28,8 @@ export interface RankingTeamEntry {
 
 export interface RivalTeamEntry extends Omit<RankingTeamEntry, 'rankPosition'> {
     inRanking: boolean;
+    /** Solo para los activos (P3-73). Al inactivo no se lo marca en la lista. */
+    activity: TeamActivity | null;
 }
 
 export interface PlayerLeaderboardEntry {

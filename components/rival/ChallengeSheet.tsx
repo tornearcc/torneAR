@@ -8,7 +8,7 @@ import { PLACE_REQUEST_MODAL_CLOSE_DELAY_MS } from '@/lib/place-request';
 import type { RivalPost } from '@/lib/rival-posts-api';
 
 interface Props {
-  post: RivalPost;
+  post: Pick<RivalPost, 'teamId' | 'teamName' | 'matchTypePref'>;
   team: { id: string; name: string };
   visible: boolean;
   onClose: () => void;

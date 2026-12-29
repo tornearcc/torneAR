@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import {
   sendChallenge,
@@ -22,6 +22,10 @@ interface Props {
   showAlert: (title: string, message: string, onClose?: () => void) => void;
   onSuccess?: () => void;
   alreadyChallenged?: boolean;
+  /** Si está, el toque la llama en lugar de pedir la confirmación (rival inactivo, P3-73). */
+  onIntercept?: () => void;
+  /** Arranca pidiendo la confirmación: viene de «Desafiar igual». */
+  startConfirming?: boolean;
 }
 
 export function ChallengeButton({
@@ -31,9 +35,11 @@ export function ChallengeButton({
   showAlert,
   onSuccess,
   alreadyChallenged,
+  onIntercept,
+  startConfirming = false,
 }: Props) {
   const [loading, setLoading] = useState(false);
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState(startConfirming);
   const [readiness, setReadiness] = useState<SquadReadiness | null>(null);
 
   const [rivalSquad, setRivalSquad] = useState<SquadReadiness | null>(null);
@@ -42,14 +48,26 @@ export function ChallengeButton({
 
   // El cupo se consulta al abrir la confirmación, no en cada render: así es una
   // query por tap en vez de una por tarjeta del listado.
-  async function handleInitiate() {
+  const loadSquads = useCallback(
+    () =>
+      Promise.all([fetchSquadReadiness(challengerTeamId), fetchSquadReadiness(opponentTeamId)]).then(([mine, rival]) => {
+        setReadiness(mine);
+        setRivalSquad(rival);
+      }),
+    [challengerTeamId, opponentTeamId],
+  );
+
+  useEffect(() => {
+    if (startConfirming) void loadSquads();
+  }, [startConfirming, loadSquads]);
+
+  function handleInitiate() {
+    if (onIntercept) {
+      onIntercept();
+      return;
+    }
     setConfirming(true);
-    const [mine, rival] = await Promise.all([
-      fetchSquadReadiness(challengerTeamId),
-      fetchSquadReadiness(opponentTeamId),
-    ]);
-    setReadiness(mine);
-    setRivalSquad(rival);
+    void loadSquads();
   }
 
   async function handleConfirm() {
@@ -173,7 +191,7 @@ export function ChallengeButton({
     <TouchableOpacity
       activeOpacity={0.8}
       disabled={loading}
-      onPress={() => void handleInitiate()}
+      onPress={handleInitiate}
       className={`min-h-[46px] items-center justify-center rounded-lg ${isRanking ? 'bg-brand-primary' : 'border border-surface-variant bg-transparent'}`}
     >
       {loading ? (
