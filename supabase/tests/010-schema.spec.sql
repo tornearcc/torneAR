@@ -101,7 +101,7 @@ select table_privs_are('public', 'team_members', 'authenticated',
 -- podía angostar nada. Que SELECT tampoco aparezca acá es parte de la
 -- aserción.
 select table_privs_are('public', 'profiles', 'authenticated',
-  array['DELETE','INSERT','REFERENCES','TRIGGER'],
+  array['DELETE','REFERENCES','TRIGGER'],
   'profiles: authenticated NO tiene UPDATE ni SELECT a nivel tabla (ambos por columna)');
 select table_privs_are('public', 'teams', 'authenticated',
   array['DELETE','INSERT','REFERENCES','SELECT','TRIGGER'],
@@ -119,22 +119,22 @@ select table_privs_are('public', 'team_stints', 'authenticated',
 -- SELECT de tabla completa a mano. Estas tres aserciones fijan lo que el
 -- lockdown de verdad promete, columna por columna.
 --
--- ⚠️ INSERT aparece en los tres arrays porque el GRANT de INSERT sí es de
+-- ⚠️ INSERT no aparece: el alta va por save_own_profile(). REFERENCES sí es de
 -- tabla, e information_schema lo expande a todas las columnas. Lo que estos
 -- tests vigilan es la presencia/ausencia de SELECT y UPDATE.
 select column_privs_are('public', 'profiles', 'date_of_birth', 'authenticated',
-  array['INSERT','REFERENCES','UPDATE'],
+  array['REFERENCES','UPDATE'],
   'profiles.date_of_birth: SIN SELECT — la fecha exacta no se lee por SELECT directo (sólo age derivada, vía profiles_public)');
 
 select column_privs_are('public', 'profiles', 'expo_push_token', 'authenticated',
-  array['INSERT','REFERENCES','UPDATE'],
+  array['REFERENCES','UPDATE'],
   'profiles.expo_push_token: SIN SELECT — no se pueden cosechar tokens ajenos (sólo las RPCs acotadas de 20260819100000)');
 
 -- La contracara del array de tabla: is_admin se puede LEER (lo necesita el
 -- gate del dashboard, 20260819140000) pero no ESCRIBIR. Si algún día vuelve
 -- a aparecer UPDATE acá, la escalada de privilegios del 19-jul está de vuelta.
 select column_privs_are('public', 'profiles', 'is_admin', 'authenticated',
-  array['INSERT','REFERENCES','SELECT'],
+  array['REFERENCES','SELECT'],
   'profiles.is_admin: legible pero SIN UPDATE (anti-escalada de privilegios)');
 
 select * from finish();
