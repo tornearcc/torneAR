@@ -17,7 +17,7 @@ import {
   updateTournamentStage,
   type DivisionStandingRow,
 } from '@/lib/tournaments-api';
-import { bracketRoundName, swapBracketSlots, tableTies, tieKey, tiesThatMatter } from '@/lib/tournament-helpers';
+import { bracketLabel, bracketRoundName, lastQualifyingPosition, positionRange, swapBracketSlots, tableTies, tieKey, tiesThatMatter } from '@/lib/tournament-helpers';
 import type { BracketProposal, BracketProposalSlot, DivisionBracket, TournamentDetail } from '@/lib/schemas/tournament';
 import { BracketView } from '@/components/tournaments/BracketView';
 import { TieBreakCard } from '@/components/tournaments/organizer/TieBreakCard';
@@ -35,8 +35,8 @@ export default function OrganizerBracketScreen() {
   const [proposal, setProposal] = useState<BracketProposal | null>(null);
   const [proposalError, setProposalError] = useState<string | null>(null);
   const [slots, setSlots] = useState<BracketProposalSlot[]>([]);
+  const [plata, setPlata] = useState<BracketProposalSlot[]>([]);
   const [standings, setStandings] = useState<DivisionStandingRow[]>([]);
-  const [selected, setSelected] = useState<number | null>(null);
   const [rebuilding, setRebuilding] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -49,12 +49,13 @@ export default function OrganizerBracketScreen() {
     if (p.error !== null) {
       setProposal(null);
       setSlots([]);
+      setPlata([]);
       setProposalError(p.error);
       return;
     }
     setProposal(p.data);
     setSlots(p.data.slots);
-    setSelected(null);
+    setPlata(p.data.plata ?? []);
     setProposalError(null);
   }, []);
 
@@ -94,13 +95,14 @@ export default function OrganizerBracketScreen() {
   const built = !!bracket && !rebuilding;
   const hasResults = !!bracket?.brackets.some((b) => b.rounds.some((r) => r.slots.some((s) => s.winner !== null)));
   const champion = !!bracket?.brackets.some((b) => b.champion);
-  const ties = tiesThatMatter(tableTies(standings), league?.qualify_per_group ?? null);
+  const ties = tiesThatMatter(tableTies(standings), lastQualifyingPosition(league));
   const openTies = ties.filter((t) => !t.resolved).length;
   const isSplit = proposal?.split ?? false;
   const size = proposal?.size ?? slots.length;
   const roundsCount = size > 1 ? Math.round(Math.log2(size)) : 0;
   const thirdPlace = proposal?.third_place ?? false;
   const splitAfter = proposal?.split_after_round ?? 1;
+  const plataFromTable = isSplit && splitAfter === 0;
 
   const setQualify = async (value: number) => {
     if (!league) return;
@@ -119,18 +121,12 @@ export default function OrganizerBracketScreen() {
     setBusy(false);
   };
 
-  const tapSlot = (i: number) => {
-    if (selected === null) return setSelected(i);
-    if (selected !== i) setSlots((prev) => swapBracketSlots(prev, selected, i));
-    setSelected(null);
-  };
-
   const confirm = async () => {
     setBusy(true);
     const r = await createBracket(
       stage.id,
       slots.map((s) => s?.team_id ?? null),
-      proposal?.plata?.map((s) => s?.team_id ?? null)
+      plata.length > 0 ? plata.map((s) => s?.team_id ?? null) : undefined
     );
     setBusy(false);
     if (r.error !== null) return showError(r.error);
@@ -178,7 +174,7 @@ export default function OrganizerBracketScreen() {
           <>
             {league ? (
               <View className="gap-2">
-                <SectionLabel>Clasifican por zona</SectionLabel>
+                <SectionLabel>{isSplit ? 'Van a la Copa de Oro' : 'Clasifican por zona'}</SectionLabel>
                 <View className="flex-row items-center justify-between rounded-lg border border-surface-variant px-4 py-2">
                   <Text className="flex-1 font-ui text-[13px] text-neutral-on-surface-variant">
                     {league.group_count > 1 ? `De cada una de las ${league.group_count} zonas` : 'De la tabla'}
@@ -203,18 +199,28 @@ export default function OrganizerBracketScreen() {
                 onChange={(v) => void setOptions(v, null)}
                 hint="Lo juegan los que pierden en semifinales."
               />
-              {isSplit && roundsCount > 1 ? (
+              {isSplit && league ? (
                 <View className="gap-2 rounded-lg border border-surface-variant p-4">
-                  <Text className="font-uiBold text-[13px] text-neutral-on-surface">Los que pierden en esta ronda pasan a la Copa de Plata</Text>
+                  <Text className="font-uiBold text-[13px] text-neutral-on-surface">La Copa de Plata la juegan</Text>
                   <ChipGroup
-                    options={Array.from({ length: roundsCount - 1 }, (_, i) => ({
-                      value: String(i + 1),
-                      label: bracketRoundName(size / 2 ** (i + 1)),
-                    }))}
+                    options={[
+                      { value: '0', label: 'Los que siguen en la tabla' },
+                      ...Array.from({ length: Math.max(0, roundsCount - 1) }, (_, i) => ({
+                        value: String(i + 1),
+                        label: `Los que pierden en ${bracketRoundName(size / 2 ** (i + 1))}`,
+                      })),
+                    ]}
                     value={String(splitAfter)}
                     onChange={(v) => void setOptions(thirdPlace, Number(v))}
                     disabled={busy}
                   />
+                  {plataFromTable && league.qualify_per_group ? (
+                    <Text className="font-ui text-[12px] text-neutral-on-surface-variant">
+                      {league.plata_per_group
+                        ? `${positionRange(league.qualify_per_group + 1, league.plata_per_group)}${league.group_count > 1 ? ' de cada zona' : ''}.`
+                        : 'No quedan equipos en la tabla para la Copa de Plata: bajá los que van a la Oro.'}
+                    </Text>
+                  ) : null}
                 </View>
               ) : null}
             </View>
@@ -243,36 +249,23 @@ export default function OrganizerBracketScreen() {
                   <AppIcon name="auto-fix" size={18} color="#50D675" />
                   <Text className="flex-1 font-ui text-[13px] text-neutral-on-surface">
                     {league
-                      ? 'Armamos la llave con la tabla: el 1.º de cada zona cruza con el 2.º de otra. Si las zonas no terminaron, es provisoria.'
+                      ? 'Armamos los cruces con la tabla: los mejores contra los últimos que entran. Si las zonas no terminaron, es provisoria.'
                       : 'Armamos la llave por cabeza de serie: los de más puntaje no se cruzan hasta el final.'}
                   </Text>
                 </View>
 
-                <SectionLabel>{`${bracketRoundName(size / 2)} · ${size / 2} cruces`}</SectionLabel>
-                <Text className="-mt-2 font-ui text-[12px] text-neutral-on-surface-variant">
-                  Para cambiar un cruce, tocá un equipo y después otro: se intercambian.
+                <Text className="font-ui text-[12px] text-neutral-on-surface-variant">
+                  Para cambiar un cruce, tocá un equipo y después otro{plata.length > 0 ? ' de la misma copa' : ''}: se intercambian.
                 </Text>
-                <View className="gap-2">
-                  {Array.from({ length: Math.floor(slots.length / 2) }, (_, k) => (
-                    <View key={k} className="overflow-hidden rounded-lg border border-surface-variant">
-                      {[2 * k, 2 * k + 1].map((i, j) => (
-                        <SlotRow key={i} slot={slots[i]} selected={selected === i} onPress={() => tapSlot(i)} divider={j === 1} />
-                      ))}
-                    </View>
-                  ))}
-                </View>
-                {proposal?.plata && proposal.plata.length > 0 ? (
-                  <Text className="font-ui text-[12px] text-neutral-on-surface-variant">
-                    {`La Copa de Plata arranca con ${proposal.plata.length} equipos.`}
-                  </Text>
-                ) : null}
+                <SlotPairs key={`oro-${slots.length}`} title={plata.length > 0 ? bracketLabel('ORO') : null} slots={slots} onChange={setSlots} />
+                {plata.length > 0 ? <SlotPairs key={`plata-${plata.length}`} title={bracketLabel('PLATA')} slots={plata} onChange={setPlata} /> : null}
               </>
             )}
           </>
         )}
       </ScrollView>
 
-      {!built && !proposalError && slots.length > 0 ? (
+      {!built && !proposalError && slots.length > 0 && (!plataFromTable || plata.length > 0) ? (
         <View className="gap-2 border-t border-surface-variant bg-surface-base px-4 pt-3" style={{ paddingBottom: bottomInset }}>
           <PrimaryButton label="Confirmar llave" loading={busy} onPress={() => setConfirming(true)} />
           {rebuilding ? <PrimaryButton variant="outline" label="Cancelar" onPress={() => setRebuilding(false)} /> : null}
@@ -291,6 +284,28 @@ export default function OrganizerBracketScreen() {
         }}
       />
       {AlertComponent}
+    </View>
+  );
+}
+
+/** Los cruces de la primera ronda de una llave: tocar dos equipos los intercambia. */
+function SlotPairs({ title, slots, onChange }: { title: string | null; slots: BracketProposalSlot[]; onChange: (slots: BracketProposalSlot[]) => void }) {
+  const [selected, setSelected] = useState<number | null>(null);
+  const tap = (i: number) => {
+    if (selected !== null && selected !== i) onChange(swapBracketSlots(slots, selected, i));
+    setSelected(selected === null ? i : null);
+  };
+  const matches = slots.length / 2;
+  return (
+    <View className="gap-2">
+      <SectionLabel>{`${title ? `${title} · ` : ''}${bracketRoundName(matches)} · ${matches === 1 ? '1 cruce' : `${matches} cruces`}`}</SectionLabel>
+      {Array.from({ length: matches }, (_, k) => (
+        <View key={k} className="overflow-hidden rounded-lg border border-surface-variant">
+          {[2 * k, 2 * k + 1].map((i, j) => (
+            <SlotRow key={i} slot={slots[i]} selected={selected === i} onPress={() => tap(i)} divider={j === 1} />
+          ))}
+        </View>
+      ))}
     </View>
   );
 }

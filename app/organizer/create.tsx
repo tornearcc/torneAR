@@ -22,7 +22,7 @@ const TEMPLATES: { value: DivisionTemplate; title: string; subtitle: string; soo
   { value: 'LIGA_PLAYOFFS', title: 'Liga con playoffs', subtitle: 'Los primeros pasan a una llave' },
   { value: 'ZONAS_LLAVE', title: 'Zonas con llave', subtitle: 'Grupos y después eliminación' },
   { value: 'ELIMINACION', title: 'Eliminación directa', subtitle: 'Llave desde el primer partido' },
-  { value: 'ORO_PLATA', title: 'Copa de Oro y Plata', subtitle: 'Zonas y llave: los que pierden siguen en la Plata' },
+  { value: 'ORO_PLATA', title: 'Copa de Oro y Plata', subtitle: 'Zonas y dos llaves, con un campeón en cada una' },
 ];
 
 const STEP_TITLES = ['Perfil', 'División', 'Reglas'];

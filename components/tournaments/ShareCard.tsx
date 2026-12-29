@@ -5,6 +5,7 @@ import { TeamShield } from '@/components/ui/TeamShield';
 import { wordmarkWidthFor } from '@/constants/brand';
 import { resolveShieldUrl } from '@/lib/supabase-storage';
 import { CardBackground } from '@/components/match-share/CardBackground';
+import { bracketLabel, CUP_COLOR, cupForPosition } from '@/lib/tournament-helpers';
 
 /**
  * Placa 4:5 para Instagram. Se dibuja a 360 × 450 con medidas fijas (nunca
@@ -32,7 +33,7 @@ export interface ShareMatchRow {
 }
 
 export type ShareCardContent =
-  | { kind: 'standings'; title: string; rows: ShareStandingRow[]; qualify: number | null }
+  | { kind: 'standings'; title: string; rows: ShareStandingRow[]; qualify: number | null; plata: number | null }
   | { kind: 'round'; title: string; matches: ShareMatchRow[] }
   | {
       kind: 'result';
@@ -74,7 +75,7 @@ export const ShareCard = forwardRef<View, Props>(function ShareCard({ tournament
         </Text>
 
         <View className="mt-2 flex-1">
-          {content.kind === 'standings' ? <StandingsBody rows={content.rows} qualify={content.qualify} /> : null}
+          {content.kind === 'standings' ? <StandingsBody rows={content.rows} qualify={content.qualify} plata={content.plata} /> : null}
           {content.kind === 'round' ? <RoundBody matches={content.matches} /> : null}
           {content.kind === 'result' ? <ResultBody content={content} /> : null}
         </View>
@@ -92,7 +93,7 @@ export const ShareCard = forwardRef<View, Props>(function ShareCard({ tournament
   );
 });
 
-function StandingsBody({ rows, qualify }: { rows: ShareStandingRow[]; qualify: number | null }) {
+function StandingsBody({ rows, qualify, plata }: { rows: ShareStandingRow[]; qualify: number | null; plata: number | null }) {
   const shown = rows.slice(0, 10);
   return (
     <View>
@@ -104,10 +105,11 @@ function StandingsBody({ rows, qualify }: { rows: ShareStandingRow[]; qualify: n
         <Text className="w-8 text-center font-uiBold text-[10px] text-neutral-outline">PTS</Text>
       </View>
       {shown.map((r) => {
-        const q = !!qualify && r.position <= qualify;
+        const cup = cupForPosition(r.position, qualify, plata);
+        const q = !cup && !!qualify && r.position <= qualify;
         return (
-          <View key={`${r.position}-${r.name}`} className={`h-[27px] flex-row items-center rounded-md px-1 ${q ? 'bg-brand-primary/10' : ''}`}>
-            <Text className={`w-6 font-displayBlack text-[14px] ${q ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`}>{r.position}</Text>
+          <View key={`${r.position}-${r.name}`} className={`h-[27px] flex-row items-center rounded-md px-1 ${q ? 'bg-brand-primary/10' : ''}`} style={cup ? { backgroundColor: `${CUP_COLOR[cup]}1F` } : undefined}>
+            <Text className={`w-6 font-displayBlack text-[14px] ${q ? 'text-brand-primary' : 'text-neutral-on-surface-variant'}`} style={cup ? { color: CUP_COLOR[cup] } : undefined}>{r.position}</Text>
             <View className="flex-1 flex-row items-center gap-1.5 pr-1">
               <TeamShield shieldUrl={resolveShieldUrl(r.shieldUrl)} size={18} name={r.name} />
               <Text className="flex-1 font-uiBold text-[12px] text-neutral-on-surface" numberOfLines={1}>
@@ -120,9 +122,23 @@ function StandingsBody({ rows, qualify }: { rows: ShareStandingRow[]; qualify: n
           </View>
         );
       })}
+      {qualify && plata ? <CupLegend /> : null}
       {rows.length > shown.length ? (
         <Text className="mt-1 text-center font-ui text-[10px] text-neutral-outline">{`y ${rows.length - shown.length} equipos más`}</Text>
       ) : null}
+    </View>
+  );
+}
+
+function CupLegend() {
+  return (
+    <View className="mt-2 flex-row justify-center gap-4">
+      {(['ORO', 'PLATA'] as const).map((cup) => (
+        <View key={cup} className="flex-row items-center gap-1.5">
+          <View className="h-2 w-2 rounded-sm" style={{ backgroundColor: CUP_COLOR[cup] }} />
+          <Text className="font-uiBold text-[10px] text-neutral-on-surface-variant">{bracketLabel(cup)}</Text>
+        </View>
+      ))}
     </View>
   );
 }

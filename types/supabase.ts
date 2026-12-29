@@ -5718,6 +5718,7 @@ export type Database = {
       bracket_layout_size: { Args: { p_n: number }; Returns: number }
       bracket_make_match: { Args: { p_slot_id: string }; Returns: string }
       bracket_match_winner: { Args: { p_match_id: string }; Returns: string }
+      bracket_plata_per_group: { Args: { p_stage_id: string }; Returns: number }
       bracket_round_name: { Args: { p_matches: number }; Returns: string }
       bracket_seed_first_round: {
         Args: { p_bracket: string; p_stage_id: string; p_teams: string[] }
