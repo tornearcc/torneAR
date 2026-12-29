@@ -4,13 +4,14 @@ import type { DivisionStandingRow } from '@/lib/tournaments-api';
 import { bracketLabel, formatMatchTime, formatScore, type BracketName, type FixtureRound, type MatchStatus } from '@/lib/tournament-helpers';
 
 /** Placa de la tabla: una zona (o toda la tabla si no hay zonas). */
-export function standingsShareContent(rows: DivisionStandingRow[], zone: string | null, qualify: number | null): ShareCardContent | null {
+export function standingsShareContent(rows: DivisionStandingRow[], zone: string | null, qualify: number | null, plata: number | null = null): ShareCardContent | null {
   const shown = rows.filter((r) => !zone || r.group_label === zone);
   if (shown.length === 0) return null;
   return {
     kind: 'standings',
     title: zone ? `Tabla · Zona ${zone}` : 'Tabla',
     qualify,
+    plata,
     rows: shown.map((r) => ({
       position: r.position,
       name: r.team_name,

@@ -29,6 +29,7 @@ import {
   tieKey,
   tiesThatMatter,
   type DivisionFixtureRow,
+  lastQualifyingPosition,
 } from '@/lib/tournament-helpers';
 import type { TournamentDetail } from '@/lib/schemas/tournament';
 import { ScrollTabs } from '@/components/tournaments/ScrollTabs';
@@ -123,7 +124,7 @@ export default function OrganizerPanelScreen() {
   // Con la llave armada ya no se define desde acá: la tabla no decide más los cruces.
   const openTies = fixture.some((m) => m.stage_kind === 'LLAVE')
     ? []
-    : tiesThatMatter(tableTies(standings), league?.qualify_per_group ?? null).filter((x) => !x.resolved);
+    : tiesThatMatter(tableTies(standings), lastQualifyingPosition(league)).filter((x) => !x.resolved);
   const toValidate = useMemo(() => fixture.filter((m) => pendingIds.includes(m.match_id)), [fixture, pendingIds]);
 
   if (loading) return <GlobalLoader label="Cargando el panel" />;

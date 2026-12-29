@@ -98,7 +98,7 @@ export function TournamentInfo({ tournament, division }: { tournament: Tournamen
             <Row label="Desempate" value={division.tiebreakers.map((t) => TIEBREAKER_LABEL[t] ?? t).join(', ')} />
             {league ? <Row label="Ruedas" value={league.legs === 2 ? 'Ida y vuelta' : 'Solo ida'} /> : null}
             {league?.qualify_per_group ? (
-              <Row label="Clasifican" value={`${league.qualify_per_group} por zona`} />
+              <Row label="Clasifican" value={league.plata_per_group ? `Por zona: ${league.qualify_per_group} a la Copa de Oro y ${league.plata_per_group} a la de Plata` : `${league.qualify_per_group} por zona`} />
             ) : null}
             <Row label="Ranking de TorneAR" value={division.counts_for_ranking ? 'Suma al puntaje' : 'No suma'} />
             <Row label="Carga de resultados" value="El organizador" />

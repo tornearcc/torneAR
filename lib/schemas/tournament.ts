@@ -31,6 +31,8 @@ export const tournamentStageSchema = z.object({
   legs: z.number(),
   group_count: z.number(),
   qualify_per_group: z.number().nullable(),
+  /** Cuántos de cada zona, después de los que clasifican, van directo a la Copa de Plata. */
+  plata_per_group: z.number().nullable().optional(),
 });
 
 export const tournamentDivisionSchema = z.object({

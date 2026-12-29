@@ -16,6 +16,7 @@ describe('standingsShareContent', () => {
       kind: 'standings',
       title: 'Tabla · Zona A',
       qualify: 2,
+      plata: null,
       rows: [{ position: 1, name: 'Alfa', shieldUrl: '', played: 3, goalDiff: 5, points: 9 }],
     });
   });
