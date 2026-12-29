@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useTeamStore } from '@/stores/teamStore';
 import { SecondaryHeader } from '@/components/ui/SecondaryHeader';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
 import { getGenericSupabaseErrorMessage } from '@/lib/auth-error-messages';
+import { ActiveRivals } from '@/components/rival/ActiveRivals';
 import { searchRivalTeams } from '@/lib/ranking-data';
 import { Logger } from '@/lib/logger';
 import type { RivalTeamEntry } from '@/components/ranking/types';
@@ -26,7 +27,10 @@ const NO_FILTERS = { zone: null, category: null, format: null, rivalesIdeales: f
  * activo, búsqueda por nombre y la tarjeta con «Desafiar» (capitán o subcapitán).
  */
 export default function RivalSearchScreen() {
-  const { activeTeamId, myTeams } = useTeamStore();
+  // El aviso de un desafío vencido trae el equipo que desafió (P3-73).
+  const { expired, teamId: teamParam } = useLocalSearchParams<{ expired?: string; teamId?: string }>();
+  const { activeTeamId: storeTeamId, myTeams } = useTeamStore();
+  const activeTeamId = myTeams.some((t) => t.id === teamParam) ? teamParam! : storeTeamId;
   const { showAlert, AlertComponent } = useCustomAlert();
   const activeTeam = myTeams.find((t) => t.id === activeTeamId);
   const canChallenge = activeTeam?.role === 'CAPITAN' || activeTeam?.role === 'SUBCAPITAN';
@@ -89,7 +93,15 @@ export default function RivalSearchScreen() {
     <SafeAreaView edges={['bottom']} className="flex-1 bg-surface-base">
       <SecondaryHeader title="Buscar rival" subtitle="Sugeridos para tu equipo o buscalo por nombre." />
       <ScrollView className="px-4" contentContainerStyle={{ ...TABLE_WIDTH, paddingTop: 16, paddingBottom: 36 }} keyboardShouldPersistTaps="handled">
-        {activeTeamId ? (
+        {expired && activeTeam && canChallenge ? (
+          <View className="mb-5 rounded-lg border border-surface-variant bg-surface-container p-4">
+            <Text className="font-uiBold text-base text-neutral-on-surface">No te respondieron el desafío</Text>
+            <Text className="mb-3 mt-1 font-ui text-sm leading-5 text-neutral-on-surface-variant">
+              Pasaron 3 días y se cerró solo.
+            </Text>
+            <ActiveRivals team={{ id: activeTeam.id, name: activeTeam.name }} source="aviso_vencido" showAlert={showAlert} />
+          </View>
+        ) : activeTeamId ? (
           <SuggestedRivalsStrip rivals={suggested} loading={suggestedLoading} teamName={activeTeam?.name ?? null} onPress={openTeam} />
         ) : null}
         <RivalSearchBar value={query} onChangeText={onChangeQuery} />

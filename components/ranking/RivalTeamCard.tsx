@@ -1,6 +1,7 @@
 import { Text, TouchableOpacity, View } from 'react-native';
 import { TeamShield } from '@/components/ui/TeamShield';
 import type { RivalTeamEntry } from './types';
+import { activityLabel } from '@/lib/team-activity';
 
 interface Props {
     entry: RivalTeamEntry;
@@ -19,6 +20,7 @@ const CAT_SHORT: Record<string, string> = {
 };
 
 export function RivalTeamCard({ entry, onPress, canChallenge, seekingRival = false }: Props) {
+    const active = activityLabel(entry.activity);
     return (
         <TouchableOpacity activeOpacity={0.85} onPress={() => onPress(entry.teamId)} className="border-b border-surface-variant py-4">
             <View className="mb-3 flex-row items-center gap-3">
@@ -39,6 +41,9 @@ export function RivalTeamCard({ entry, onPress, canChallenge, seekingRival = fal
                     <Text className="mt-0.5 font-ui text-xs text-neutral-on-surface-variant">
                         {entry.zone} · {FORMAT_SHORT[entry.preferredFormat] || entry.preferredFormat} · {CAT_SHORT[entry.category] || entry.category}
                     </Text>
+                    {active ? (
+                        <Text className="mt-0.5 font-uiBold text-xs text-brand-primary">● {active}</Text>
+                    ) : null}
                     {seekingRival ? (
                         <Text className="mt-0.5 font-uiBold text-xs text-brand-primary">● Busca rival</Text>
                     ) : null}

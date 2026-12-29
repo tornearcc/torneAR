@@ -19,6 +19,9 @@ import { TeamBadgesSection } from '@/components/team-stats/TeamBadgesSection';
 import { fetchTeamH2H } from '@/lib/team-h2h-data';
 import { TeamH2HSection } from '@/components/team-stats/TeamH2HSection';
 import { ChallengeButton } from '@/components/ranking/ChallengeButton';
+import { InactiveRivalNotice } from '@/components/rival/InactiveRivalNotice';
+import { fetchTeamActivity, type TeamActivity } from '@/lib/team-activity';
+import { useTeamStore } from '@/stores/teamStore';
 import { getActiveChallengeWithTeam } from '@/lib/challenge-actions';
 import { Logger } from '@/lib/logger';
 import { fetchTeamRivalPost, type RivalPost } from '@/lib/rival-posts-api';
@@ -39,6 +42,11 @@ export default function TeamStatsScreen() {
   const { showAlert, AlertComponent } = useCustomAlert();
   const [h2hMatches, setH2hMatches] = useState<H2HMatch[]>([]);
   const [alreadyChallenged, setAlreadyChallenged] = useState(false);
+  // P3-73: rival que no entra hace más de una semana → se avisa antes de desafiar.
+  const [activity, setActivity] = useState<TeamActivity | null>(null);
+  const [warnFor, setWarnFor] = useState<'RANKING' | 'AMISTOSO' | null>(null);
+  const [forced, setForced] = useState<'RANKING' | 'AMISTOSO' | null>(null);
+  const viewerTeamName = useTeamStore((state) => state.myTeams.find((t) => t.id === viewerTeamId)?.name ?? 'tu equipo');
   const [teamBadges, setTeamBadges] = useState<TeamBadgeItem[]>([]);
   const [showReportModal, setShowReportModal] = useState(false);
   const [rivalPost, setRivalPost] = useState<RivalPost | null>(null);
@@ -88,10 +96,11 @@ export default function TeamStatsScreen() {
       ]);
 
       if (!isRival || !viewerTeamId) {
-        return { data, badges, rivalPost, h2h: [] as H2HMatch[], challenged: false };
+        return { data, badges, rivalPost, h2h: [] as H2HMatch[], challenged: false, rivalActivity: null };
       }
 
-      const [h2h, challenged] = await Promise.all([
+      const [h2h, challenged, rivalActivity] = await Promise.all([
+
         fetchTeamH2H(viewerTeamId, teamId).catch((error: unknown) => {
           Logger.warn('No se pudo cargar el head-to-head; se muestra vacío', {
             scope: 'team-stats.loadData',
@@ -112,18 +121,20 @@ export default function TeamStatsScreen() {
           });
           return false;
         }),
+        fetchTeamActivity(teamId),
       ]);
 
-      return { data, badges, rivalPost, h2h: h2h as H2HMatch[], challenged: challenged as boolean };
+      return { data, badges, rivalPost, h2h: h2h as H2HMatch[], challenged: challenged as boolean, rivalActivity };
     };
 
     return fetchAll()
-      .then(({ data, badges, rivalPost, h2h, challenged }) => {
+      .then(({ data, badges, rivalPost, h2h, challenged, rivalActivity }) => {
         setViewData(data);
         setTeamBadges(badges);
         setRivalPost(rivalPost);
         setH2hMatches(h2h);
         setAlreadyChallenged(challenged);
+        setActivity(rivalActivity);
       })
       .catch((error: unknown) => {
         Logger.error('No se pudo cargar el detalle de stats del equipo', {
@@ -227,22 +238,40 @@ export default function TeamStatsScreen() {
         {/* Botones de desafío al final, después de ver la plantilla */}
         {isRival && profile && viewerTeamId && (
           <View className="mt-6 gap-2.5">
-            <ChallengeButton
-              challengerTeamId={viewerTeamId}
-              opponentTeamId={teamId}
-              matchType="RANKING"
-              showAlert={showAlert}
-              alreadyChallenged={alreadyChallenged}
-              onSuccess={reloadAfterChallenge}
-            />
-            <ChallengeButton
-              challengerTeamId={viewerTeamId}
-              opponentTeamId={teamId}
-              matchType="AMISTOSO"
-              showAlert={showAlert}
-              alreadyChallenged={alreadyChallenged}
-              onSuccess={reloadAfterChallenge}
-            />
+            {warnFor ? (
+              <InactiveRivalNotice
+                rivalName={viewData.header.name}
+                team={{ id: viewerTeamId, name: viewerTeamName }}
+                showAlert={showAlert}
+                onCancel={() => setWarnFor(null)}
+                onContinue={() => {
+                  Logger.info('Desafiar igual a un rival inactivo', { scope: 'team-stats.warn', event: 'rival.inactive_anyway', teamId });
+                  setForced(warnFor);
+                  setWarnFor(null);
+                }}
+              />
+            ) : (
+              (['RANKING', 'AMISTOSO'] as const).map((matchType) => (
+                <ChallengeButton
+                  key={matchType}
+                  challengerTeamId={viewerTeamId}
+                  opponentTeamId={teamId}
+                  matchType={matchType}
+                  showAlert={showAlert}
+                  alreadyChallenged={alreadyChallenged}
+                  onSuccess={reloadAfterChallenge}
+                  startConfirming={forced === matchType}
+                  onIntercept={
+                    activity === 'INACTIVO' && !forced
+                      ? () => {
+                          Logger.info('Aviso de rival inactivo', { scope: 'team-stats.warn', event: 'rival.inactive_warning', teamId });
+                          setWarnFor(matchType);
+                        }
+                      : undefined
+                  }
+                />
+              ))
+            )}
           </View>
         )}
 
