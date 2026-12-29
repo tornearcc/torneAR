@@ -9,10 +9,12 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { TeamShield } from '@/components/ui/TeamShield';
 import { useBottomInset } from '@/hooks/useBottomInset';
 import { useCustomAlert } from '@/hooks/useCustomAlert';
+import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { resolveShieldUrl } from '@/lib/supabase-storage';
 import {
   annulTournamentMatch,
   correctTournamentResult,
+  getDivisionBracket,
   getMatchProposals,
   getMatchSuspendedPlayers,
   getTournamentMatch,
@@ -39,6 +41,8 @@ import { ChipGroup, PrimaryButton, SectionLabel } from '@/components/tournaments
 import { TABLE_WIDTH } from '@/constants/layout';
 
 type Confirm = 'correct' | 'annul' | 'wo' | null;
+
+const BRACKET_WARNING = 'La llave ya está armada: si cambian los puestos, los cruces quedan como están hasta que la vuelvas a armar.';
 
 const OUTCOME: Record<ProposalOutcome, { title: string; message: string }> = {
   PENDIENTE: { title: 'Resultado cargado', message: 'Falta que cargue el capitán rival. Si coinciden, queda oficial solo.' },
@@ -73,8 +77,14 @@ export function ResultEntryScreen({ mode }: Props) {
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
   const [confirm, setConfirm] = useState<Confirm>(null);
+  const [baseline, setBaseline] = useState<string | null>(null);
+  const [hasBracket, setHasBracket] = useState(false);
+  const [staleBracket, setStaleBracket] = useState(false);
   const [suspendedIds, setSuspendedIds] = useState<string[]>([]);
   const suspended = useMemo(() => new Set(suspendedIds), [suspendedIds]);
+
+  const values = JSON.stringify([goalsA, goalsB, penA, penB, form]);
+  const { allowLeave, DiscardDialog } = useDiscardGuard(baseline !== null && baseline !== values);
 
   const load = useCallback(async () => {
     if (!matchId) return;
@@ -85,12 +95,14 @@ export function ResultEntryScreen({ mode }: Props) {
       return;
     }
     setDetail(r.data);
+    const start = {
+      a: r.data.match.goals_a ?? (Number(liveA) || 0),
+      b: r.data.match.goals_b ?? (Number(liveB) || 0),
+      penA: r.data.match.penalties_a ?? 0,
+      penB: r.data.match.penalties_b ?? 0,
+      form: resultFormFromEvents(r.data.events),
+    };
     // Si viene del marcador en vivo, arranca con ese resultado.
-    setGoalsA(r.data.match.goals_a ?? (Number(liveA) || 0));
-    setGoalsB(r.data.match.goals_b ?? (Number(liveB) || 0));
-    setPenA(r.data.match.penalties_a ?? 0);
-    setPenB(r.data.match.penalties_b ?? 0);
-    setForm(resultFormFromEvents(r.data.events));
     const ownSide = r.data.control?.my_captain_side;
     if (captain && ownSide) {
       setSide(ownSide);
@@ -100,13 +112,23 @@ export function ResultEntryScreen({ mode }: Props) {
         const p = await getMatchProposals(matchId);
         const mine = p.data?.find((x) => x.team_id === ownTeam);
         if (mine) {
-          setGoalsA(mine.goals_a);
-          setGoalsB(mine.goals_b);
-          setPenA(mine.penalties_a ?? 0);
-          setPenB(mine.penalties_b ?? 0);
-          setForm(resultFormFromEvents(mine.events));
+          start.a = mine.goals_a;
+          start.b = mine.goals_b;
+          start.penA = mine.penalties_a ?? 0;
+          start.penB = mine.penalties_b ?? 0;
+          start.form = resultFormFromEvents(mine.events);
         }
       }
+    }
+    setGoalsA(start.a);
+    setGoalsB(start.b);
+    setPenA(start.penA);
+    setPenB(start.penB);
+    setForm(start.form);
+    setBaseline(JSON.stringify([start.a, start.b, start.penA, start.penB, start.form]));
+    if (!captain && r.data.match.stage_kind === 'LIGA') {
+      const b = await getDivisionBracket(r.data.match.division_id);
+      setHasBracket(!!b.data);
     }
     const s = await getMatchSuspendedPlayers(matchId);
     setSuspendedIds((s.data ?? []).map((x) => x.player_id));
@@ -158,6 +180,16 @@ export function ResultEntryScreen({ mode }: Props) {
   const withPenalties = needsPenalties(detail.match.stage_kind, shownA, shownB, null);
   const penaltiesMissing = withPenalties && penA === penB;
 
+  /** Vuelve, salvo que la llave haya quedado con una tabla vieja: ahí ofrece ir a verla. */
+  const leave = async () => {
+    allowLeave();
+    if (hasBracket) {
+      const b = await getDivisionBracket(detail.match.division_id);
+      if (b.data?.table_changed) return setStaleBracket(true);
+    }
+    router.back();
+  };
+
   const save = async (wo: 'A' | 'B' | null) => {
     if (!matchId) return;
     setSaving(true);
@@ -180,6 +212,7 @@ export function ResultEntryScreen({ mode }: Props) {
         return;
       }
       const o = OUTCOME[p.data] ?? OUTCOME.PENDIENTE;
+      allowLeave();
       showAlert(o.title, o.message, () => router.back(), p.data === 'DIFERENTE' ? 'warning' : 'success');
       return;
     }
@@ -190,14 +223,14 @@ export function ResultEntryScreen({ mode }: Props) {
       showAlert('No se guardó', r.error, undefined, 'error');
       return;
     }
-    showAlert('Resultado oficial', 'Ya se ven la tabla, los goleadores y el puntaje actualizados.', () => router.back());
+    showAlert('Resultado oficial', 'Ya se ven la tabla, los goleadores y el puntaje actualizados.', () => void leave());
   };
 
   const annul = async () => {
     if (!matchId) return;
     const r = await annulTournamentMatch(matchId);
     if (r.error !== null) return showAlert('No se pudo', r.error, undefined, 'error');
-    showAlert('Partido anulado', 'No cuenta para la tabla ni para el puntaje.', () => router.back());
+    showAlert('Partido anulado', 'No cuenta para la tabla ni para el puntaje.', () => void leave());
   };
 
   return (
@@ -303,7 +336,7 @@ export function ResultEntryScreen({ mode }: Props) {
       <ConfirmDialog
         visible={confirm === 'correct'}
         title="Corregir resultado"
-        message="Se recalcula el puntaje de los dos equipos, la tabla y los goleadores."
+        message={`Se recalcula el puntaje de los dos equipos, la tabla y los goleadores.${hasBracket ? ` ${BRACKET_WARNING}` : ''}`}
         confirmLabel="Corregir"
         onCancel={() => setConfirm(null)}
         onConfirm={() => {
@@ -314,7 +347,7 @@ export function ResultEntryScreen({ mode }: Props) {
       <ConfirmDialog
         visible={confirm === 'annul'}
         title="Anular partido"
-        message="El partido deja de contar para la tabla, los goleadores y el puntaje."
+        message={`El partido deja de contar para la tabla, los goleadores y el puntaje.${hasBracket ? ` ${BRACKET_WARNING}` : ''}`}
         confirmLabel="Anular"
         confirmTone="danger"
         onCancel={() => setConfirm(null)}
@@ -354,6 +387,18 @@ export function ResultEntryScreen({ mode }: Props) {
           </View>
         </View>
       ) : null}
+      <ConfirmDialog
+        visible={staleBracket}
+        title="Cambió la tabla"
+        message="La llave quedó con los cruces de antes. Revisala: si todavía no tiene resultados, la podés volver a armar."
+        confirmLabel="Ver la llave"
+        cancelLabel="Ahora no"
+        onCancel={() => router.back()}
+        onConfirm={() =>
+          router.replace({ pathname: `/organizer/${detail.match.tournament_id}/bracket` as never, params: { divisionId: detail.match.division_id } })
+        }
+      />
+      {DiscardDialog}
       {AlertComponent}
     </View>
   );

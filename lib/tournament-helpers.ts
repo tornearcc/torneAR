@@ -312,6 +312,7 @@ export const TOURNAMENT_ERROR_MESSAGES: Record<string, string> = {
   STAGE_NOT_FOUND: 'No encontramos esa fase.',
   STAGE_NOT_LEAGUE: 'Esta fase no es de liga.',
   TEAM_NOT_IN_DIVISION: 'El equipo no está anotado en esta división.',
+  TIE_CHANGED: 'La tabla cambió y ese empate ya no es el mismo. Actualizá y volvé a elegir.',
   TOURNAMENT_CANCELLED: 'El torneo está cancelado: sus partidos ya no se pueden cambiar.',
   VENUE_REQUIRED: 'Elegí al menos una cancha.',
 };
@@ -453,4 +454,62 @@ export function splitMyTournaments<T extends { id: string }>(rows: T[], links: R
   const rest = rows.filter((r) => !links[r.id]);
   if (mine.length === 0) return rest.length > 0 ? [{ title: '', data: rest }] : [];
   return [{ title: 'Tus torneos', data: mine }, ...(rest.length > 0 ? [{ title: 'Más torneos', data: rest }] : [])];
+}
+
+// ── Avisos al organizador ───────────────────────────────────────────────
+interface TieRow {
+  group_label: string | null;
+  position: number;
+  team_id: string;
+  team_name: string;
+  shield_url: string | null;
+  tie_from: number | null;
+  tie_resolved: boolean;
+}
+
+/** Equipos iguales en todos los criterios, con el puesto desde el que empatan. */
+export interface TableTie {
+  zone: string | null;
+  from: number;
+  resolved: boolean;
+  teams: { team_id: string; team_name: string; shield_url: string | null }[];
+}
+
+export function tableTies(rows: TieRow[]): TableTie[] {
+  const ties = new Map<string, TableTie>();
+  for (const r of [...rows].sort((a, b) => a.position - b.position)) {
+    if (r.tie_from == null) continue;
+    const zone = r.group_label ?? null;
+    const key = `${zone ?? ''}|${r.tie_from}`;
+    const tie = ties.get(key) ?? { zone, from: r.tie_from, resolved: r.tie_resolved, teams: [] };
+    tie.teams.push({ team_id: r.team_id, team_name: r.team_name, shield_url: r.shield_url });
+    ties.set(key, tie);
+  }
+  return [...ties.values()].sort((a, b) => (a.zone ?? '').localeCompare(b.zone ?? '') || a.from - b.from);
+}
+
+/** Los empates que deciden algo: quién clasifica o, sin corte, los dos primeros puestos. */
+export function tiesThatMatter(ties: TableTie[], qualify: number | null): TableTie[] {
+  return ties.filter((t) => t.from <= (qualify ?? 2));
+}
+
+/** Clave para volver a montar el editor cuando cambian los empatados. */
+export const tieKey = (t: TableTie) => `${t.zone ?? ''}-${t.from}-${t.teams.map((x) => x.team_id).sort().join()}`;
+
+export const tieTitle = (t: TableTie) =>
+  `Empate sin definir en el ${t.from}.º puesto${t.zone ? ` de la Zona ${t.zone}` : ''}`;
+
+/** El último se completa solo. Null si todavía falta elegir. */
+export function completeTieOrder(teamIds: string[], picked: string[]): string[] | null {
+  const rest = teamIds.filter((id) => !picked.includes(id));
+  return rest.length > 1 ? null : [...picked, ...rest];
+}
+
+/** Qué queda sin definir si el torneo se termina ahora. Null si está todo. */
+export function closeCheckWarning(c: { pending_matches: number; brackets_missing: number; undefined_ties: number }): string | null {
+  const parts: string[] = [];
+  if (c.pending_matches > 0) parts.push(c.pending_matches === 1 ? 'Falta 1 partido por jugar o cargar.' : `Faltan ${c.pending_matches} partidos por jugar o cargar.`);
+  if (c.brackets_missing > 0) parts.push(c.brackets_missing === 1 ? 'La llave no está armada.' : `Hay ${c.brackets_missing} llaves sin armar.`);
+  if (c.undefined_ties > 0) parts.push(c.undefined_ties === 1 ? 'Hay un empate sin definir en los primeros puestos.' : `Hay ${c.undefined_ties} empates sin definir en los primeros puestos.`);
+  return parts.length > 0 ? parts.join(' ') : null;
 }

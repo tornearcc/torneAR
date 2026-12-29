@@ -2952,6 +2952,39 @@ export type Database = {
           },
         ]
       }
+      team_claim_codes: {
+        Row: {
+          code: string
+          created_at: string
+          team_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          team_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_claim_codes_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: true
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_claim_codes_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: true
+            referencedRelation: "v_team_ranking"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       team_join_requests: {
         Row: {
           created_at: string
@@ -4654,6 +4687,7 @@ export type Database = {
           name: string
           position: number
           qualify_per_group: number | null
+          seeded_from: Json | null
         }
         Insert: {
           config?: Json
@@ -4665,6 +4699,7 @@ export type Database = {
           name: string
           position: number
           qualify_per_group?: number | null
+          seeded_from?: Json | null
         }
         Update: {
           config?: Json
@@ -4676,10 +4711,64 @@ export type Database = {
           name?: string
           position?: number
           qualify_per_group?: number | null
+          seeded_from?: Json | null
         }
         Relationships: [
           {
             foreignKeyName: "tournament_stages_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "tournament_divisions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tournament_tiebreaks: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          division_id: string
+          id: string
+          team_ids: string[]
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          division_id: string
+          id?: string
+          team_ids: string[]
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          division_id?: string
+          id?: string
+          team_ids?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tournament_tiebreaks_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_tiebreaks_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_tiebreaks_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "v_player_stats"
+            referencedColumns: ["profile_id"]
+          },
+          {
+            foreignKeyName: "tournament_tiebreaks_division_id_fkey"
             columns: ["division_id"]
             isOneToOne: false
             referencedRelation: "tournament_divisions"
@@ -5635,6 +5724,10 @@ export type Database = {
         Returns: number
       }
       bracket_seed_positions: { Args: { p_size: number }; Returns: number[] }
+      bracket_seed_snapshot: {
+        Args: { p_limit: number; p_stage_id: string }
+        Returns: Json
+      }
       bracket_targets: {
         Args: { p_match_id: string }
         Returns: {
@@ -6262,6 +6355,8 @@ export type Database = {
           shield_url: string
           team_id: string
           team_name: string
+          tie_from: number
+          tie_resolved: boolean
           won: number
         }[]
       }
@@ -6737,6 +6832,10 @@ export type Database = {
         }[]
       }
       get_tournament: { Args: { p_tournament_id: string }; Returns: Json }
+      get_tournament_close_check: {
+        Args: { p_tournament_id: string }
+        Returns: Json
+      }
       get_tournament_entry: { Args: { p_entry_id: string }; Returns: Json }
       get_tournament_follow: {
         Args: { p_tournament_id: string }
@@ -7112,6 +7211,10 @@ export type Database = {
       }
       set_auto_sanction_matches: {
         Args: { p_matches: number; p_sanction_id: string }
+        Returns: undefined
+      }
+      set_division_tiebreak: {
+        Args: { p_division_id: string; p_team_ids: string[] }
         Returns: undefined
       }
       set_entry_group: {
