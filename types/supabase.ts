@@ -4689,6 +4689,7 @@ export type Database = {
       }
       tournaments: {
         Row: {
+          accent_color: string | null
           contact: string | null
           created_at: string
           description: string | null
@@ -4710,6 +4711,7 @@ export type Database = {
           zone: string
         }
         Insert: {
+          accent_color?: string | null
           contact?: string | null
           created_at?: string
           description?: string | null
@@ -4731,6 +4733,7 @@ export type Database = {
           zone: string
         }
         Update: {
+          accent_color?: string | null
           contact?: string | null
           created_at?: string
           description?: string | null

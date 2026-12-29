@@ -341,23 +341,32 @@ export async function sendChallenge(
 export async function acceptChallengeWithNotification(
   challengeId: string,
   fromTeamId: string,
+  matchType: 'RANKING' | 'AMISTOSO' = 'RANKING',
 ): Promise<{ matchId: string; conversationId: string }> {
   const { data, error } = await supabase.rpc('accept_challenge', { p_challenge_id: challengeId });
   if (error) throw error;
 
   const result = data as { matchId: string; conversationId: string };
 
-  void notifyChallengeAccepted(challengeId, fromTeamId, result.matchId);
+  void notifyChallengeAccepted(challengeId, fromTeamId, result.matchId, matchType);
 
   return result;
 }
 
 // P3-62: si al equipo que desafió le falta gente, el aviso se lo dice. Sin ese
 // dato sale igual, con el paso que sigue.
-async function notifyChallengeAccepted(challengeId: string, fromTeamId: string, matchId: string) {
-  const missing = await fetchSquadReadiness(fromTeamId)
-    .then((squad) => (squad ? missingPlayersNote(squad) : null))
-    .catch(() => null);
+// P3-64: en un amistoso no hace falta plantel completo, así que no se avisa.
+async function notifyChallengeAccepted(
+  challengeId: string,
+  fromTeamId: string,
+  matchId: string,
+  matchType: 'RANKING' | 'AMISTOSO',
+) {
+  const missing = matchType === 'AMISTOSO'
+    ? null
+    : await fetchSquadReadiness(fromTeamId)
+        .then((squad) => (squad ? missingPlayersNote(squad) : null))
+        .catch(() => null);
 
   await notifyTeamLeaders(
     fromTeamId,

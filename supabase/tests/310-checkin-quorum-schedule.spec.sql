@@ -48,10 +48,11 @@ insert into team_members (team_id, profile_id, role) values
 -- Quórum de 2 para FUTBOL_5 mientras dure esta transacción.
 update format_rules set min_players_to_start = 2 where format = 'FUTBOL_5';
 
--- mq1: el partido sobre el que se hace check-in.
+-- mq1: el partido sobre el que se hace check-in. De RANKING: en un amistoso
+-- alcanza con el capitán (P3-64, ver 780).
 insert into matches (id, team_a_id, team_b_id, status, match_type, format, scheduled_at) values
   ('5b000000-0000-0000-0000-0000000000f1', '51000000-0000-0000-0000-00000000000a',
-   '51000000-0000-0000-0000-00000000000b', 'CONFIRMADO', 'AMISTOSO', 'FUTBOL_5',
+   '51000000-0000-0000-0000-00000000000b', 'CONFIRMADO', 'RANKING', 'FUTBOL_5',
    now() + interval '1 hour');
 
 -- mq2: mismo par de equipos, todavía PENDIENTE → el check-in no corre.

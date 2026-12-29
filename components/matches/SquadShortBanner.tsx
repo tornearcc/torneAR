@@ -27,7 +27,7 @@ export function SquadShortBanner({ status, formatLabel, onInvite, inviting, onOp
           {mine.missing === 1 ? 'Te falta 1 jugador para confirmar' : `Te faltan ${mine.missing} jugadores para confirmar`}
         </Text>
         <Text className="font-ui mt-1 text-sm leading-5 text-neutral-on-surface-variant">
-          {`Un ${formatLabel} se confirma con ${needed} en el plantel y tu equipo tiene ${mine.members}. El día del partido podés sumar un invitado.`}
+          {`Un ${formatLabel} se confirma con ${needed} en el plantel y tu equipo tiene ${mine.members}. El día del partido podés sumar un invitado. Si no llegan, pueden jugarlo como amistoso.`}
         </Text>
         <TouchableOpacity
           onPress={onInvite}
@@ -54,7 +54,7 @@ export function SquadShortBanner({ status, formatLabel, onInvite, inviting, onOp
         {`A ${rival.teamName} le ${rival.missing === 1 ? 'falta 1 jugador' : `faltan ${rival.missing} jugadores`}`}
       </Text>
       <Text className="font-ui mt-1 text-sm leading-5 text-neutral-on-surface-variant">
-        {`Un ${formatLabel} se confirma con ${needed} en el plantel y ellos tienen ${rival.members}. Hasta que sumen, el partido no se puede confirmar.`}
+        {`Un ${formatLabel} se confirma con ${needed} en el plantel y ellos tienen ${rival.members}. Hasta que sumen no se puede confirmar por el ranking, pero sí jugarlo como amistoso.`}
       </Text>
       {onOpenChat && (
         <TouchableOpacity onPress={onOpenChat} activeOpacity={0.85} className="mt-3 h-11 items-center justify-center rounded-lg border border-surface-variant bg-surface-low">

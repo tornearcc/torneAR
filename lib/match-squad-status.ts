@@ -3,6 +3,7 @@ import { fetchMembersToConfirm } from '@/lib/squad-requirements';
 import type { Database } from '@/types/supabase';
 
 type TeamFormat = Database['public']['Enums']['team_format'];
+type MatchType = Database['public']['Enums']['match_type'];
 
 /**
  * Embudo 10/12: de los 31 partidos pendientes, ninguno tenía a los dos equipos
@@ -32,6 +33,27 @@ export function squadShortfalls(mine: SquadSide, rival: SquadSide, needed: numbe
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? `1 ${one}` : `${n} ${many}`);
 const short = (format: TeamFormat) => format.replace('FUTBOL_', 'F');
+
+/**
+ * Con qué reglas se confirma: un amistoso no pide plantel mínimo (P3-64), y una
+ * propuesta AMISTOSO sobre un partido de ranking lo pasa a amistoso al aceptarla.
+ * Misma cuenta que `confirm_match_proposal`.
+ */
+export function effectiveMatchType(matchType: MatchType, proposalType?: MatchType | null): MatchType {
+  return matchType === 'AMISTOSO' ? 'AMISTOSO' : proposalType ?? matchType;
+}
+
+/** Aviso al proponer por el ranking cuando algún plantel no llega; `null` si alcanza. */
+export function rankingShortNotice(status: MatchSquadStatus, format: TeamFormat): string | null {
+  const falta = (s: SquadShortfall, quien: string) =>
+    `${quien} le ${s.missing === 1 ? 'falta' : 'faltan'} ${plural(s.missing, 'jugador', 'jugadores')}`;
+  const parts = [
+    status.mine.missing > 0 ? falta(status.mine, 'a tu equipo') : null,
+    status.rival.missing > 0 ? falta(status.rival, `a ${status.rival.teamName}`) : null,
+  ].filter(Boolean);
+  if (parts.length === 0) return null;
+  return `Por el ranking, un ${short(format)} se confirma con ${status.needed} en cada plantel: ${parts.join(' y ')}.`;
+}
 
 /** Por qué no se puede aceptar todavía una propuesta, o `null` si se puede. Lo propio va primero. */
 export function proposalBlockedReason(status: MatchSquadStatus, format: TeamFormat): string | null {

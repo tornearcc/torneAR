@@ -101,6 +101,9 @@ export function CheckinSection({
   const iCheckedIn = participants.some((p) => p.profileId === myProfileId && p.didCheckin);
   const myTeamArrived = participants.filter((p) => p.teamId === myTeam.id && p.didCheckin).length;
   const opponentArrived = participants.filter((p) => p.teamId === opponentTeam.id && p.didCheckin).length;
+  // P3-64: en un amistoso alcanza con que marque el capitán, el subcapitán o el DT
+  // (los que pueden abrir la lista). La convocatoria queda como opción.
+  const isFriendly = match.matchType === 'AMISTOSO';
   const missing = minPlayers ? Math.max(minPlayers - myTeamArrived, 0) : 0;
 
   const canCheckin = !iCheckedIn && isWithin2Hours(scheduledAt);
@@ -114,14 +117,14 @@ export function CheckinSection({
           checkinAt={myCheckinAt}
           isMyTeam
           arrivedCount={myTeamArrived}
-          minPlayers={minPlayers}
+          minPlayers={isFriendly ? null : minPlayers}
         />
         <TeamCheckinBox
           teamName={opponentTeam.name}
           checkinAt={opponentCheckinAt}
           isMyTeam={false}
           arrivedCount={opponentArrived}
-          minPlayers={minPlayers}
+          minPlayers={isFriendly ? null : minPlayers}
         />
       </View>
 
@@ -133,8 +136,14 @@ export function CheckinSection({
         </View>
       )}
 
+      {isFriendly && !teamSealed && (
+        <Text className="font-ui mb-3 text-center text-[13px] leading-5 text-neutral-on-surface-variant">
+          Es un amistoso: alcanza con que el capitán, el subcapitán o el DT de cada equipo marque su llegada.
+        </Text>
+      )}
+
       {canCheckin && (
-        onOpenSquadList ? (
+        onOpenSquadList && !isFriendly ? (
           <TouchableOpacity
             onPress={onOpenSquadList}
             activeOpacity={0.8}
@@ -155,6 +164,12 @@ export function CheckinSection({
         )
       )}
 
+      {canCheckin && isFriendly && onOpenSquadList && (
+        <TouchableOpacity onPress={onOpenSquadList} activeOpacity={0.8} className="min-h-[44px] justify-center">
+          <Text className="font-ui text-center text-[13px] text-brand-primary underline">Prefiero armar la lista de jugadores</Text>
+        </TouchableOpacity>
+      )}
+
       {iCheckedIn && (
         <View className="rounded-lg bg-brand-primary/10 px-4 py-3">
           <Text className="font-uiBold text-center text-sm text-brand-primary">
@@ -164,7 +179,9 @@ export function CheckinSection({
               presentó al equipo, y cuánta gente falta para que lo haga. */}
           {!teamSealed && (
             <Text className="font-ui mt-1 text-center text-xs text-neutral-on-surface-variant">
-              {minPlayers && missing === 0 && mixedMinPerGender
+              {isFriendly
+                ? 'Falta que marque el capitán, el subcapitán o el DT de tu equipo.'
+                : minPlayers && missing === 0 && mixedMinPerGender
                 ? // F3: el quórum está, lo que falta es la composición. El
                   // cliente no sabe el género de los presentes: enuncia la regla
                   // (el alert del check-in dice cuántos faltan).
