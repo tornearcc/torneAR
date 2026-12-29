@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { closeCheckWarning, completeTieOrder, tableTies, tieKey, tiesThatMatter, tieTitle } from './tournament-helpers';
+import { closeCheckWarning, completeTieOrder, tableTies, tieKey, tiesThatMatter, tieTitle, cupForPosition, lastQualifyingPosition, positionRange } from './tournament-helpers';
 
 const row = (id: string, position: number, tie_from: number | null, over: { group_label?: string | null; tie_resolved?: boolean } = {}) => ({
   team_id: id, team_name: id.toUpperCase(), shield_url: null, position, tie_from, tie_resolved: false, group_label: null as string | null, ...over,
@@ -40,5 +40,25 @@ describe('antes de terminar el torneo', () => {
     expect(closeCheckWarning({ pending_matches: 3, brackets_missing: 1, undefined_ties: 2 })).toBe(
       'Faltan 3 partidos por jugar o cargar. La llave no está armada. Hay 2 empates sin definir en los primeros puestos.'
     );
+  });
+});
+
+describe('copas desde la tabla', () => {
+  it('dice a qué copa va cada puesto', () => {
+    expect([1, 4, 5, 8, 9].map((p) => cupForPosition(p, 4, 4))).toEqual(['ORO', 'ORO', 'PLATA', 'PLATA', null]);
+    expect(cupForPosition(1, 4, null)).toBeNull();
+    expect(cupForPosition(1, null, 4)).toBeNull();
+  });
+
+  it('un empate por un puesto de la Plata también importa', () => {
+    expect(lastQualifyingPosition({ qualify_per_group: 4, plata_per_group: 4 })).toBe(8);
+    expect(lastQualifyingPosition({ qualify_per_group: 4 })).toBe(4);
+    expect(lastQualifyingPosition({ qualify_per_group: null, plata_per_group: 4 })).toBeNull();
+    expect(lastQualifyingPosition(undefined)).toBeNull();
+  });
+
+  it('nombra el rango de puestos', () => {
+    expect(positionRange(5, 4)).toBe('Del 5.º al 8.º');
+    expect(positionRange(3, 1)).toBe('El 3.º');
   });
 });

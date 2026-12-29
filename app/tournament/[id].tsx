@@ -250,7 +250,7 @@ export default function TournamentScreen() {
                 : shownTab === 'llave'
                   ? bracketShareContent(data.bracket, 'ORO')
                   : shownTab === 'tabla'
-                    ? standingsShareContent(data.standings, activeZone, league?.qualify_per_group ?? null)
+                    ? standingsShareContent(data.standings, activeZone, league?.qualify_per_group ?? null, league?.plata_per_group ?? null)
                     : fixtureRoundShareContent(data.rounds[roundIndex])
             }
           />
@@ -359,6 +359,7 @@ export default function TournamentScreen() {
                 rows={data.standings.filter((r) => !activeZone || r.group_label === activeZone)}
                 highlightTeamIds={detail.my_team_ids}
                 qualifyCount={league?.qualify_per_group ?? null}
+                plataCount={league?.plata_per_group ?? null}
               />
             </View>
           )

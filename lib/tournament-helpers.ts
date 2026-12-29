@@ -224,6 +224,24 @@ export function bracketLabel(bracket: BracketName): string {
   return 'Llave';
 }
 
+type Cut = { qualify_per_group: number | null; plata_per_group?: number | null } | undefined;
+
+/** Con la Plata desde la tabla, a qué copa va cada puesto. Null si las copas no salen de la tabla. */
+export function cupForPosition(position: number, qualify: number | null, plata: number | null): 'ORO' | 'PLATA' | null {
+  if (!qualify || !plata) return null;
+  if (position <= qualify) return 'ORO';
+  return position <= qualify + plata ? 'PLATA' : null;
+}
+
+/** El último puesto de la tabla que lleva a la llave, contando las dos copas. */
+export const lastQualifyingPosition = (league: Cut): number | null =>
+  league?.qualify_per_group == null ? null : league.qualify_per_group + (league.plata_per_group ?? 0);
+
+/** «Del 5.º al 8.º», o «El 5.º» si es uno solo. */
+export const positionRange = (from: number, count: number) => (count === 1 ? `El ${from}.º` : `Del ${from}.º al ${from + count - 1}.º`);
+
+export const CUP_COLOR = { ORO: '#E9B949', PLATA: '#B9C6CF' } as const;
+
 export const TOURNAMENT_ERROR_MESSAGES: Record<string, string> = {
   ALREADY_ENTERED: 'Ese equipo ya está anotado en esta división.',
   ALREADY_STAFF: 'Esa persona ya está en el equipo de trabajo.',
@@ -298,7 +316,7 @@ export const TOURNAMENT_ERROR_MESSAGES: Record<string, string> = {
   ONE_MVP: 'Elegí un solo jugador del partido.',
   OWN_TEAM_MATCH: 'No podés cargar resultados de un partido de tu propio equipo.',
   PENALTIES_REQUIRED: 'En la llave un empate se define por penales: cargá los penales de cada equipo (no pueden empatar).',
-  PLATA_REQUIRED: 'Elegí los equipos de la Copa de Plata.',
+  PLATA_REQUIRED: 'No quedan equipos en la tabla para la Copa de Plata: bajá los que clasifican a la Oro.',
   PLAYER_NAME_LOCKED: 'Ese jugador ya tiene cuenta o partidos: su nombre no se cambia. Si es otra persona, agregala aparte.',
   ROSTER_CLOSED: 'El plantel está cerrado. Si necesitás un cambio, hablá con el organizador.',
   ROSTER_FULL: 'El plantel ya llegó al máximo de jugadores. Dá de baja a uno para sumar a otro.',

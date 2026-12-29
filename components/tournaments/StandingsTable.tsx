@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { TeamShield } from '@/components/ui/TeamShield';
 import { resolveShieldUrl } from '@/lib/supabase-storage';
-import { tableTies } from '@/lib/tournament-helpers';
+import { bracketLabel, CUP_COLOR, cupForPosition, positionRange, tableTies } from '@/lib/tournament-helpers';
 import type { StandingRow } from './types';
 
 interface Props {
@@ -10,6 +10,8 @@ interface Props {
   highlightTeamIds?: string[];
   /** Cuántos clasifican a la fase siguiente (raya verde a la izquierda). */
   qualifyCount?: number | null;
+  /** Cuántos de los que siguen van directo a la Copa de Plata (rayas dorada y plateada). */
+  plataCount?: number | null;
 }
 
 const MIN_COL = 36;
@@ -37,7 +39,7 @@ function fmt(key: keyof StandingRow, value: StandingRow[keyof StandingRow]): str
  * nombre: la columna del equipo queda fija y los números se deslizan. En tablet
  * las columnas se estiran hasta ocupar todo el ancho.
  */
-export function StandingsTable({ rows, highlightTeamIds = [], qualifyCount }: Props) {
+export function StandingsTable({ rows, highlightTeamIds = [], qualifyCount, plataCount }: Props) {
   const [width, setWidth] = useState(0);
   // Si las 8 columnas entran con aire, el equipo se lleva hasta el 40 % y el resto se reparte parejo.
   const fits = width >= FIXED_W + MIN_COL * COLUMNS.length;
@@ -48,6 +50,7 @@ export function StandingsTable({ rows, highlightTeamIds = [], qualifyCount }: Pr
     highlightTeamIds.includes(row.team_id) ? 'bg-brand-primary/10' : '';
   const openTies = tableTies(rows).filter((t) => !t.resolved);
   const isTied = (row: StandingRow) => openTies.some((t) => t.teams.some((x) => x.team_id === row.team_id));
+  const cupOf = (row: StandingRow) => cupForPosition(row.position, qualifyCount ?? null, plataCount ?? null);
   const qualifies = (row: StandingRow) => !!qualifyCount && row.position <= qualifyCount;
 
   return (
@@ -63,9 +66,12 @@ export function StandingsTable({ rows, highlightTeamIds = [], qualifyCount }: Pr
               className={`flex-row items-center gap-2 border-t border-surface-variant pr-2 ${rowBg(row)}`}
               style={{ height: ROW_H }}
               accessible
-              accessibilityLabel={`${row.position}. ${row.team_name}, ${row.points} puntos, ${row.played} jugados${isTied(row) ? ', empate sin definir' : ''}`}
+              accessibilityLabel={`${row.position}. ${row.team_name}, ${row.points} puntos, ${row.played} jugados${cupOf(row) ? `, ${bracketLabel(cupOf(row)!)}` : ''}${isTied(row) ? ', empate sin definir' : ''}`}
             >
-              <View className={`h-full w-[3px] ${qualifies(row) ? 'bg-brand-primary' : 'bg-transparent'}`} />
+              <View
+                className={`h-full w-[3px] ${qualifies(row) ? 'bg-brand-primary' : 'bg-transparent'}`}
+                style={cupOf(row) ? { backgroundColor: CUP_COLOR[cupOf(row)!] } : undefined}
+              />
               <Text className={`w-5 text-center font-uiBold text-[12px] ${isTied(row) ? 'text-warning-tertiary' : 'text-neutral-on-surface-variant'}`}>{row.position}</Text>
               <TeamShield shieldUrl={resolveShieldUrl(row.shield_url)} size={24} name={row.team_name} />
               <Text className="flex-1 font-uiBold text-[13px] leading-4 text-neutral-on-surface" numberOfLines={2}>
@@ -112,7 +118,18 @@ export function StandingsTable({ rows, highlightTeamIds = [], qualifyCount }: Pr
           </View>
         </ScrollView>
       </View>
-      {qualifyCount ? (
+      {qualifyCount && plataCount ? (
+        <View className="mt-2 flex-row flex-wrap gap-x-4 gap-y-1 px-1">
+          {(['ORO', 'PLATA'] as const).map((cup) => (
+            <View key={cup} className="flex-row items-center gap-2">
+              <View className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: CUP_COLOR[cup] }} />
+              <Text className="font-ui text-[12px] text-neutral-on-surface-variant">
+                {`${bracketLabel(cup)}: ${(cup === 'ORO' ? positionRange(1, qualifyCount) : positionRange(qualifyCount + 1, plataCount)).toLowerCase()}`}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ) : qualifyCount ? (
         <View className="mt-2 flex-row items-center gap-2 px-1">
           <View className="h-2.5 w-2.5 rounded-sm bg-brand-primary" />
           <Text className="font-ui text-[11px] text-neutral-on-surface-variant">
